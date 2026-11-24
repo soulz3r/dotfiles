@@ -9,9 +9,12 @@ indexed colors. The theme is green-dominant by design: the traditional
 blue, magenta and cyan ANSI slots are deliberately remapped to green,
 sage and mint shades.
 
-## Where the colors come from and what they mean
+The separate Termux Launcher palette adds Material-style surface and
+container colors. Those are not extra syntax colors, so they are mapped
+to Kitty's background, transparency, border and mark settings instead
+of being inserted into ANSI slots.
 
-### Core Neovim palette
+## Core editor palette
 
 | Source name | Hex | Meaning in minmax.nvim |
 | --- | --- | --- |
@@ -26,7 +29,7 @@ sage and mint shades.
 | string | `#b6bd78` | Strings and character literals |
 | red | `#d97968` | Errors, deleted content and error diagnostics |
 
-### Terminal ANSI palette
+## Terminal ANSI palette
 
 These are copied exactly from the existing minmax.nvim terminal port.
 Some ANSI shades are intentionally distinct from the ten core editor
@@ -51,7 +54,7 @@ colors to give terminal applications a useful bright/dim hierarchy.
 | color14 | `#a4d8b0` | Bright cyan slot remapped to mint |
 | color15 | `#c4e6a0` | Bright foreground |
 
-### Extra indexed colors
+## Extra indexed colors
 
 Indexes 16-25 are the ten semantic colors already defined by the
 minmax.nvim WezTerm port:
@@ -73,6 +76,39 @@ Indexes 26-255 are intentionally left at Kitty's fixed legacy values,
 matching the minmax.nvim terminal-port documentation. No generated
 semantic palette is used.
 
+## Launcher surfaces and UI roles
+
+The launcher port contains additional colors designed for Material-style
+surfaces. Kitty has no named Material surface system, so the seven surface
+shades are mapped to `transparent_background_colors`. This lets terminal
+applications using those exact backgrounds inherit the matching glass
+opacity without changing their foreground or ANSI colors.
+
+| Launcher role | Hex | Kitty use |
+| --- | --- | --- |
+| surface_dim | `#070a06` | Transparent background slot |
+| surface_container_lowest | `#060906` | Transparent background slot |
+| surface_container_low | `#0c120a` | Transparent background slot |
+| surface_container | `#111a0e` | Transparent background slot |
+| surface_container_high | `#182315` | Transparent background slot |
+| surface_container_highest | `#202d1b` | Transparent background slot |
+| surface_bright | `#263522` | Transparent background slot |
+| outline | `#526b46` | Inactive pane border |
+| outline_variant | `#293a25` | Scrollbar track and tab margin |
+| primary_container | `#24391d` | Green mark background |
+| on_primary_container | `#c4e6a0` | Green mark foreground |
+| tertiary_container | `#3a2b16` | Amber mark background |
+| on_tertiary_container | `#efc477` | Amber mark foreground |
+| error_container | `#3c1e19` | Error mark background |
+| on_error_container | `#ef9888` | Error mark foreground |
+
+The remaining launcher roles `on_surface_variant #829b72`,
+`secondary_container #1a2a15` and
+`on_secondary_container #b6d69b` are retained in the source palette but
+have no better dedicated Kitty slot than the existing terminal-port
+foreground, selection and tab colors. Those original terminal mappings
+are kept intact rather than silently replaced.
+
 ## Where Kitty uses the colors
 
 | Kitty setting | Palette role |
@@ -82,13 +118,13 @@ semantic palette is used.
 | `selection_foreground` / `selection_background` | bright / muted |
 | `url_color` | mid |
 | `active_border_color` | mid |
-| `inactive_border_color` / `tab_bar_margin_color` | muted / black |
+| `inactive_border_color` | outline |
 | `bell_border_color` | red |
 | Active tab | black text on mid green |
 | Inactive tab | dim text on muted green |
-| Mark 1 / 2 / 3 | mid / amber / red |
-| Scrollbar handle / track | dim / muted |
-| Transparent background mappings | black / muted / dim |
+| Mark 1 / 2 / 3 | primary / tertiary / error containers |
+| Scrollbar handle / track | dim / outline variant |
+| Transparent backgrounds | seven launcher surface shades |
 
 The tab bar is currently hidden, but its colors are configured so it is
 ready if you enable it later.
