@@ -1,0 +1,17 @@
+# ============================================================
+# MINMAX PHOSPHOR - KITTY SHADER PIPELINE
+# CRT + SPOTLIGHT
+# ============================================================
+
+# CRT effect: toggle with Ctrl+Shift+F7
+startgroup
+    animation_toggle user:crt
+    var float4 TINT = float4(0.25, 0.75, 0.30, 1.0)
+    shaders crt
+endgroup
+
+# Spotlight effect: toggle with Ctrl+Shift+F6
+startgroup
+    animation_toggle user:spotlight
+    shaders spotlight
+endgroup
