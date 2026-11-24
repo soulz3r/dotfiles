@@ -83,13 +83,17 @@ startgroup
     shaders focus-highlight
 endgroup
 
-# Shake the affected pane when a BEL event is received.
+# Random-direction shake on BEL. Kitty provides screen-shake.slang;
+# RANDOM mode is selected through the shader's documented pipeline variable.
 startgroup
     animation_start bell-in-window
     animation_stop 520
-    animation_duration 280
+    animation_curve linear
     animation_step 16
-    shaders screen-shake-random
+    var int SHAKE_MODE = 1
+    var float AMPLITUDE_PIXELS = 10
+    var float SHAKES = 6
+    shaders screen-shake
 endgroup
 
 # Cursor trail: smooth motion blur.
