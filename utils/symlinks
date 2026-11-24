@@ -1,3 +1,4 @@
+
 #!/usr/bin/env bash
 
 link_dot() {
@@ -14,9 +15,9 @@ check_existing() {
   local dest_path="$2"
 
   if [[ -L "$dest_path" ]] &&
-     [[ "$(readlink -- "$dest_path")" == "$source_path" ]]; then
-    printf 'Already linked: %s\n' "$dest_path"
-    return 0
+    [[ "$(readlink -- "$dest_path")" == "$source_path" ]]; then
+  printf 'Already linked: %s\n' "$dest_path"
+  return 0
   fi
 
   if [[ -e "$dest_path" || -L "$dest_path" ]]; then
@@ -24,7 +25,7 @@ check_existing() {
 
     if ! ask_yes_no; then
       printf 'Skipped: %s\n' "$dest_path"
-      return 0
+      return 2
     fi
 
     rm -rf -- "$dest_path" || return 1
@@ -33,19 +34,48 @@ check_existing() {
   link_dot "$source_path" "$dest_path"
 }
 
+link_bash() {
+  local source_path="$CONFIG_DIR/bash"
+  local dest_path="$HOME/.config/bash"
+  local source_line='source "$HOME/.config/bash/main"'
+  local status
+
+  check_existing "$source_path" "$dest_path"
+  status=$?
+
+  case "$status" in
+    0) ;;
+    2) return 0 ;;
+    *) return 1 ;;
+  esac
+
+  touch "$HOME/.bashrc" || return 1
+
+  if ! grep -Fqx "$source_line" "$HOME/.bashrc"; then
+    printf '%s\n' "$source_line" >> "$HOME/.bashrc" || return 1
+  fi
+}
+
 link_array() {
   local -n arr="$1"
   local dot tool_name destination
   local status=0
+  local result
 
   for dot in "${arr[@]}"; do
     tool_name="${dot#*config/}"
     destination="$HOME/.config/$tool_name"
 
     if [[ -e "$dot" || -L "$dot" ]]; then
-      if ! check_existing "$dot" "$destination"; then
-        printf 'Failed to link: %s\n' "$dot"
-        status=1
+      if check_existing "$dot" "$destination"; then
+        :
+      else
+        result=$?
+
+        if (( result != 2 )); then
+          printf 'Failed to link: %s\n' "$dot"
+          status=1
+        fi
       fi
     else
       printf 'Warning: Source not found: %s\n' "$dot"
@@ -60,11 +90,18 @@ link() {
   detect_platform
 
   case "$PLATFORM" in
-    arch)   link_array ARCH_DOTS ;;
-    termux) link_array TERMUX_DOTS ;;
+    arch)
+      link_array ARCH_DOTS || return 1
+      link_bash
+      ;;
+    termux)
+      link_array TERMUX_DOTS || return 1
+      link_bash
+      ;;
     *)
       printf 'Symlink installation is not configured for platform: %s\n' "$PLATFORM"
       return 1
       ;;
   esac
 }
+

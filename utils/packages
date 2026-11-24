@@ -133,17 +133,15 @@ WINDOWS_PACKAGES=(
 
 
 ARCH_DOTS=(
-  "$CONFIG_DIR/bash"
   "$CONFIG_DIR/fish"
-  "$CONFIG_DIR/zsh"
+  # "$CONFIG_DIR/zsh"
   "$CONFIG_DIR/herdr"
   "$CONFIG_DIR/hypr"
   "$CONFIG_DIR/kitty"
 )
 
 TERMUX_DOTS=(
-  "$CONFIG_DIR/bash"
   "$CONFIG_DIR/fish"
-  "$CONFIG_DIR/zsh"
+  # "$CONFIG_DIR/zsh"
   "$CONFIG_DIR/fastfetch"
 )
