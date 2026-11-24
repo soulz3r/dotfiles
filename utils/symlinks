@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+
+source ./packages
+source ./common
+
+link_dot(){
+  local source_path="$1"
+  local dest_path="$2"
+
+  if [[ -n "$source_path" && -n "$dest_path" ]]; then 
+    ln -sfn "$source_path" "$dest_path"
+  else
+    return 1
+  fi
+}
+
+check_existing(){
+  local source_path="$1"
+  local dest_path="$2"
+
+  if [[ -n "$source_path" && -n "$dest_path" ]]; then 
+    echo -e "Dot: $1 already exists\n"
+    if ask_yes_no; then
+      link_dot "$source_path" "$dest_path" 
+    fi
+  else
+    link_dot "$source_path" "$dest_path" 
+  fi
+}
+
+link_linux() {
+  local -n arr="$1"
+    for dot in "$arr[@]"; do
+      tool_name="${dot#*config/}"
+      destination="$HOME/.config/$tool_name"
+      source_path="$PROJECT_ROOT/$dot"
+
+      if [[ -d "$source_path" ]]; then
+        check_existing "$source_path" "$destination"
+      else
+        echo "Warning: Source not found: $source_path"
+      fi
+    done
+}
+
+link() {
+  detect_platform
+  if [[ "$PLATFORM" == "arch" ]]; then
+    link_linux $ARCH_DOTS 
+  else
+    link_linux $TERMUX_DOTS 
+  fi
+}
