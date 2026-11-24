@@ -2,7 +2,7 @@
 
 Arch Linux / Hyprland / Kitty 0.51.1 / Maple Mono NF.
 
-A vivid phosphor terminal with deliberately quiet UI chrome. The terminal itself keeps its saturated 256-color palette and bright green-mint phosphor text; borders, tabs, title bars and scrollbar use muted dark greens so the content carries the color.
+A soft Everforest-inspired terminal palette with restrained UI chrome. Terminal output uses muted pastel ANSI colors and warm mint text; borders, selection, cursor, URLs, bells, marks, title-bar colors and scrollbar states all have explicit colors.
 
 ## Install correctly
 
@@ -26,12 +26,14 @@ The expected path is `~/Projects/dotfiles/platforms/arch/config/kitty`.
 
 ## Visual direction
 
-- **Terminal content:** vivid, saturated ANSI palette (all 256 indices remain defined), bright phosphor-green foreground and near-black green background.
-- **Selection and cursor:** bright acid green, intentionally high contrast.
-- **Pane borders:** thin 1pt lines in muted forest green.
-- **Tabs and title bars:** flat dark-green surfaces with subdued labels; active tab gets a restrained mint accent.
-- **Scrollbar:** dim green handle and nearly invisible track.
-- **No rainbow chrome:** no magenta borders, bright title bars, or colorful tab backgrounds.
+- **Terminal content:** all 256 color indices remain explicitly defined; the base 16 and extended palette use softer, lower-saturation tones.
+- **Selection:** muted sage-green background with a readable warm-dark foreground.
+- **Cursor:** soft ochre cursor with matching dark cursor text.
+- **URLs:** muted aqua; **visual bell and bell border:** soft coral.
+- **Pane borders:** thin 1pt muted green-grey lines.
+- **Tab bar:** retained in the config but disabled with `tab_bar_style hidden`; tab colors and layout settings remain ready if you re-enable it.
+- **Title bars, marks and scrollbar:** each has explicit muted colors, including separate active/inactive and handle/track colors.
+- **No rainbow chrome:** no neon borders, bright title bars, or visible tab backgrounds.
 - **Transparency and shaders:** retained, including scanlines and animated shader effects.
 - **No CRT curvature or geometry warp.**
 
