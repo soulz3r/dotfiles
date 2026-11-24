@@ -1,0 +1,22 @@
+2026-11-24T05:50:00.936523Z  INFO herdr::api::server: api server listening path=/home/soulz3r/.config/herdr/herdr.sock
+2026-11-24T05:50:00.937515Z  INFO herdr::persist::io: session file is missing event="persist.restore" subsystem="persist" outcome="missing" path=/home/soulz3r/.config/herdr/session.json
+2026-11-24T05:50:00.937601Z  INFO herdr::app: using pane scrollback configuration pane_scrollback_limit_bytes=10000000
+2026-11-24T05:50:01.034219Z  INFO herdr::logging: checking for updates event="update.check.start" subsystem="update" outcome="started"
+2026-11-24T05:50:01.034556Z  INFO herdr::logging: spawning pane terminal event="pane.spawn.start" subsystem="pane" outcome="started" pane_id=1 rows=40 cols=119 scrollback_limit_bytes=10000000
+2026-11-24T05:50:01.035223Z  INFO herdr::logging: pane child spawned event="pane.spawned" subsystem="pane" outcome="ok" pane_id=1 pid=85007
+2026-11-24T05:50:01.035382Z  INFO herdr::logging: workspace created event="workspace.create" subsystem="workspace" outcome="ok" workspace_id="w1" pane_id=1
+2026-11-24T05:50:01.035386Z  INFO herdr::logging: workspace focused event="workspace.focus" subsystem="workspace" outcome="ok" workspace_id="w1"
+2026-11-24T05:50:01.035389Z  INFO herdr::logging: tab focused event="tab.focus" subsystem="tab" outcome="ok" workspace_id="w1" tab_id="w1:t1"
+2026-11-24T05:50:01.035392Z  INFO herdr::server::headless::bootstrap: created startup workspace cwd=/home/soulz3r/.config
+2026-11-24T05:50:01.035434Z  INFO herdr::server::headless: client protocol socket listening path=/home/soulz3r/.config/herdr/herdr-client.sock
+2026-11-24T05:50:01.035461Z  INFO herdr::server::headless::bootstrap: herdr server started api_socket=/home/soulz3r/.config/herdr/herdr.sock client_socket=/home/soulz3r/.config/herdr/herdr-client.sock
+2026-11-24T05:50:01.035523Z  INFO herdr::logging: herdr starting event="app.startup" subsystem="server" outcome="started" pid=84986
+2026-11-24T05:50:01.037781Z  INFO herdr::server::headless: client connected client_id=2 cols=61 rows=39 cell_width_px=8 cell_height_px=18 surface_active=true render_encoding=SemanticFrame
+2026-11-24T05:50:06.050241Z  INFO herdr::persist::writer: preserved session recovery copy event="persist.backup" subsystem="persist" outcome="ok" path=/home/soulz3r/.config/herdr/session.json backup_path=/home/soulz3r/.config/herdr/session-snapshots/session-000000000000000000001795499406046227652-84986-0.json
+2026-11-24T05:50:06.050265Z  INFO herdr::logging: session saved event="persist.save" subsystem="persist" outcome="ok" path=/home/soulz3r/.config/herdr/session.json workspaces=1
+2026-11-24T05:53:05.372363Z  INFO herdr::server::headless: client detached client_id=2
+2026-11-24T06:20:01.035830Z  INFO herdr::logging: checking for updates event="update.check.start" subsystem="update" outcome="started"
+2026-11-24T06:50:01.036131Z  INFO herdr::logging: checking for updates event="update.check.start" subsystem="update" outcome="started"
+2026-11-24T07:20:01.037160Z  INFO herdr::logging: checking for updates event="update.check.start" subsystem="update" outcome="started"
+2026-11-24T07:25:42.204756Z  INFO herdr::server::headless: client connected client_id=4 cols=61 rows=39 cell_width_px=8 cell_height_px=18 surface_active=true render_encoding=SemanticFrame
+2026-11-24T07:25:51.507263Z  INFO herdr::server::headless: client detached client_id=4
