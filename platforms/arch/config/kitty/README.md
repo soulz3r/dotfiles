@@ -1,8 +1,8 @@
-# Kitty · Phosphor Overdrive
+# Kitty · Phosphor / Quiet Chrome
 
 Arch Linux / Hyprland / Kitty 0.51.1 / Maple Mono NF.
 
-A deliberately maximal neon-phosphor terminal: full 256-color palette, visible powerline tabs, colored pane borders, a persistent scrollbar, glass transparency, scanlines, animated ambience, mouse effects, pane transitions, bell feedback and particle cursor trails.
+A vivid phosphor terminal with deliberately quiet UI chrome. The terminal itself keeps its saturated 256-color palette and bright green-mint phosphor text; borders, tabs, title bars and scrollbar use muted dark greens so the content carries the color.
 
 ## Install correctly
 
@@ -23,6 +23,17 @@ kitty --debug-config
 ```
 
 The expected path is `~/Projects/dotfiles/platforms/arch/config/kitty`.
+
+## Visual direction
+
+- **Terminal content:** vivid, saturated ANSI palette (all 256 indices remain defined), bright phosphor-green foreground and near-black green background.
+- **Selection and cursor:** bright acid green, intentionally high contrast.
+- **Pane borders:** thin 1pt lines in muted forest green.
+- **Tabs and title bars:** flat dark-green surfaces with subdued labels; active tab gets a restrained mint accent.
+- **Scrollbar:** dim green handle and nearly invisible track.
+- **No rainbow chrome:** no magenta borders, bright title bars, or colorful tab backgrounds.
+- **Transparency and shaders:** retained, including scanlines and animated shader effects.
+- **No CRT curvature or geometry warp.**
 
 ## Effects
 
@@ -46,19 +57,9 @@ The expected path is `~/Projects/dotfiles/platforms/arch/config/kitty`.
 
 The shader stack uses Kitty's bundled shader collection and event-driven pipeline groups. Disabled toggle groups are not rendered. The scanline pass is static; the northern-lights background animates while the Kitty OS window is focused.
 
-## Visual system
-
-- Neon mint, acid green, cyan, electric blue, violet, magenta, coral and amber.
-- Explicit colors 0 through 255.
-- Colored cursor, selection, URL, marks, borders, tabs, title bars, scrollbar, progress bar and visual bell.
-- Powerline tab bar with index/title formatting and a visible new-tab button.
-- Always-visible colored scrollbar and top progress indicator.
-- 82% background opacity, dynamic opacity and Wayland background blur where supported.
-- No CRT curvature or geometry warp.
-
 ## Notes
 
 - Kitty's background opacity affects cells using the terminal's default background. Applications that paint their own opaque background can hide the desktop behind that area.
 - `background_blur` only works when the Wayland compositor supports the required blur protocol.
-- Shader effects are GPU work. This configuration intentionally favors visual density over battery life and low GPU usage.
-- Shells and TUIs can override some ANSI colors using their own color settings.
+- Shader effects are GPU work and can affect performance.
+- Shells and TUIs can override ANSI colors using their own color settings.
