@@ -1,0 +1,59 @@
+# ============================================================
+# PHOSPHOR CRT - KITTY SHADER PIPELINE
+#
+# Flat phosphor scanlines. No curvature, warp, or geometry
+# distortion. Uses Kitty's bundled shaders plus one local shader.
+# ============================================================
+
+# Static, subtle scanlines. animation_step 0 avoids continuous
+# redraws when the terminal contents have not changed.
+startgroup
+    animation_step 0
+    shaders phosphor-scanlines
+endgroup
+
+# Animated Matrix ambience. OFF by default; toggle with Ctrl+Shift+F7.
+startgroup
+    animation_toggle user:matrix
+    animation_step 16
+    shaders inside-the-matrix
+endgroup
+
+# Mouse spotlight. Toggle with Ctrl+Shift+F6.
+startgroup
+    animation_toggle user:spotlight
+    animation_step 16
+    animation_duration 220
+    animation_reverse yes
+    shaders spotlight
+endgroup
+
+# Soft ripple on mouse click. Runs briefly, then releases.
+startgroup
+    animation_start pointer-left-button-press
+    animation_stop 850
+    animation_duration 500
+    animation_reverse yes
+    animation_curve ease-out
+    animation_step 16
+    shaders pond-ripple
+endgroup
+
+# Brief focus highlight when switching Kitty panes.
+startgroup
+    animation_start window-focus-in
+    animation_stop 420
+    animation_duration 240
+    animation_reverse yes
+    animation_curve ease-out
+    animation_step 16
+    shaders focus-highlight
+endgroup
+
+# Smooth cursor-trail rendering. Requires cursor_trail in kitty.conf.
+startgroup
+    animation_start cursor-trail-move
+    animation_stop cursor-trail-stop
+    animation_step 16
+    shaders cursor-trail-motion-blur
+endgroup
