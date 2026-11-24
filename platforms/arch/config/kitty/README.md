@@ -8,7 +8,7 @@ A dark green phosphor terminal with a deliberately full-color ANSI spectrum. The
 
 - **Screen:** deep green-black with a pale phosphor-green default foreground.
 - **ANSI colors:** standard xterm 256-color spectrum with a curated, vivid base 16.
-- **CRT treatment:** subtle phosphor bias, fine scanlines, edge falloff and color-preserving text bloom. Glyph edges stay sharp; no curvature, barrel distortion or pixel movement.
+- **CRT treatment:** subtle phosphor bias, fine scanlines, edge falloff and selective neon bloom. Only saturated green, cyan and amber accents glow; pale default text, white, gray, red, blue and purple stay crisp. No curvature, barrel distortion or pixel movement.
 - **Chrome:** subdued green pane borders, hidden tab bar, no permanent scrollbar, compact margins and generous text padding.
 - **Transparency:** retained for the glass-like desktop integration. Text bloom is highlight-only and samples Kitty's original frame, so it does not require an opaque multi-pass pipeline.
 
@@ -16,6 +16,7 @@ A dark green phosphor terminal with a deliberately full-color ANSI spectrum. The
 
 | Shortcut / event | Effect |
 | --- | --- |
+| Ctrl+Shift+Alt+F7 | Toggle neon background grid and scan sweep |
 | Ctrl+Shift+F8 | Toggle mouse spotlight |
 | Ctrl+Shift+F9 | Toggle Matrix rain |
 | Ctrl+Shift+F10 | Toggle northern-lights ambience |
@@ -26,11 +27,12 @@ A dark green phosphor terminal with a deliberately full-color ANSI spectrum. The
 | Ctrl+Shift+Alt+F11 | Toggle cursor pixie particles |
 | Ctrl+Shift+Alt+F12 | Toggle cursor railgun particles |
 | Mouse click | Pond ripple |
-| Pane focus change | Tab-change + focus pulse + holographic corner brackets and scan sweep |
+| Pane focus change | Tab-change + dual holographic scan sweeps, glowing corner brackets and edge glints |
+| Command running | Live cyan-green pane rails, corner markers and scan sweep |
 | BEL event | Randomized screen shake |
 | Cursor movement | Motion blur and enabled particle layers |
 
-The default screen stays calm and readable. Large animated effects are opt-in rather than permanently layered over command output.
+The default screen stays calm and readable. Accent bloom is always on but hue-filtered; the neon grid and large animated effects are opt-in. The command HUD runs only between command-start and command-finish events.
 
 ## Install
 
