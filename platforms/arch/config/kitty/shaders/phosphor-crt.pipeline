@@ -28,10 +28,11 @@ startgroup
     shaders fireworks
 endgroup
 
-# Liquid animated background. Toggle with Ctrl+Shift+Alt+F8.
+# Water caustics overlay. UV displacement is disabled to keep pixels stationary.
 startgroup
     animation_toggle user:water
     animation_step 16
+    var float UV_DISPLACEMENT = 0.0
     shaders water
 endgroup
 
