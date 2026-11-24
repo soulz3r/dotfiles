@@ -6,7 +6,8 @@
 import kitty_custom_shader_types;
 
 static const float PULSE_STRENGTH = 0.16;
-static const float MIN_SATURATION = 0.58;
+// Includes the configured ANSI accent colors without catching pale default text.
+static const float MIN_SATURATION = 0.30;
 
 float
 accent_mask(float3 c) {
