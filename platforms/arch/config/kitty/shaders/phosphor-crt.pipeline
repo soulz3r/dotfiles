@@ -2,16 +2,9 @@
 # TEXT-FIRST PHOSPHOR PIPELINE
 # Kitty 0.51.1+
 #
-# Four groups only. Effects target colored glyph pixels and the
-# text cursor. No backgrounds, HUDs, screen shake, or distortion.
+# Three groups. Text stays sharp: no sampled bloom or blur pass.
+# Only accent glyph brightness and the cursor trail are animated.
 # ============================================================
-
-# Selective glow for saturated green, cyan and amber text only.
-# Default phosphor text and the rest of the ANSI palette stay crisp.
-startgroup
-    animation_step 0
-    shaders text-bloom
-endgroup
 
 # Subtle animated pulse on accent-colored glyphs while a command runs.
 # Requires Kitty shell integration.
