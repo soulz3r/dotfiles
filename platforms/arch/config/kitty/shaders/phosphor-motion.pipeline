@@ -1,0 +1,42 @@
+# ============================================================
+# PHOSPHOR MOTION
+# Kitty 0.51.1+
+#
+# Text remains sharp. No bloom, screen blur, scanlines or distortion.
+# Each effect runs only in response to its matching event.
+# ============================================================
+
+# Soft brightness breathing on green, cyan and amber glyphs while a
+# command is running. The shader never samples neighboring pixels.
+startgroup
+    animation_start command-start
+    animation_stop command-finish
+    animation_step 33
+    shaders text-pulse
+endgroup
+
+# A quick, thin border highlight when a Kitty pane or tab gains focus.
+# No inactive-window dimming and no whole-screen brightness flash.
+startgroup
+    animation_start window-focus-in | tab-change
+    animation_stop 420
+    animation_duration 420
+    animation_curve ease-out
+    var float HIGHLIGHT_INTENSITY = 0.0
+    var float BORDER_WIDTH = 0.0015
+    var float BORDER_GLOW = 0.16
+    var float INACTIVE_DIM = 1.0
+    shaders focus-highlight
+endgroup
+
+# Motion smoothing is applied only to the cursor trail, never to text.
+startgroup
+    animation_start cursor-trail-move
+    animation_stop cursor-trail-stop
+    animation_step 16
+    var bool MOTION_BLUR = true
+    var int MOTION_BLUR_SAMPLES = 8
+    var bool ANTIALIASING = true
+    var bool CONNECTED = false
+    shaders cursor-trail-motion-blur
+endgroup
