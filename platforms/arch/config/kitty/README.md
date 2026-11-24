@@ -1,37 +1,42 @@
-# Kitty · Phosphor Motion
+# Kitty · minmax.nvim Phosphor
 
 Arch Linux / Hyprland / Kitty 0.51.1 / Maple Mono NF.
 
-A Kitty port of the actual `minmax.nvim` Phosphor palette: deep green-black background, softened sage default text, moss-green structure, amber accents, olive strings and restrained red diagnostics. It preserves the palette's distinct color roles instead of converting every ANSI color to green. Event-driven shaders remain limited to text, cursor and pane-focus animation.
+This is a direct Kitty port of the **Phosphor palette** in
+`lua/minmax/theme.lua`. The ten source colors are copied exactly:
+black, foreground, bright, mid, dim, muted, amber accent,
+bright amber accent, olive string, and diagnostic red.
 
-## Visual direction
+No softened foreground substitutions, Everforest colors, or extra
+hand-picked ANSI colors are mixed into the theme. The ANSI and extended
+semantic slots reuse only those source colors. Kitty's
+`palette_generate semantic` fills otherwise-unset 256-color slots from
+the configured base palette rather than leaving the unrelated xterm cube.
 
-- **Screen:** deep green-black with a pale phosphor-green default foreground.
-- **ANSI colors:** the dedicated `minmax-phosphor.conf` port keeps the original 16-color roles and uses Kitty's `palette_generate semantic` for unset 256-color entries. This prevents the default xterm cube from injecting an unrelated palette.
-- **Text:** default terminal text is a softened version of the theme foreground (`#91b879`). The original Phosphor palette remains intact for ANSI colors and accents. Applications that mark text as faint are dimmed with `dim_opacity 0.52`.
-- **Comments:** Neovim's `minmax.nvim` assigns comments the dedicated deeper green (`#58734a`), so comments are visibly quieter than normal text. Kitty itself cannot infer comment syntax in arbitrary terminal output.
-- **Cursor:** Kitty's cursor trail is smoothed with an effect applied only to the trail geometry.
-- **Pane focus:** a thin border highlight briefly appears when a Kitty pane or tab gains focus. Inactive content is not dimmed.
-- **Chrome:** subdued green pane borders, matching phosphor cursor trail, forest-tinted transparency and scrollbar colors, hidden tab bar, no permanent scrollbar, compact margins and generous text padding.
+## Color roles
 
-## Animation events
-
-| Trigger | Effect |
+| Role | Hex |
 | --- | --- |
-| Command starts / finishes | Accent glyph pulse starts / stops |
-| Kitty pane gains focus | Thin border highlight fades out |
-| Tab changes | Thin border highlight fades out |
-| Cursor moves | Smooth cursor trail |
+| Background / black | `#090d08` |
+| Main foreground | `#9acb78` |
+| Bright foreground / cursor | `#c4e6a0` |
+| Moss / types | `#79a85b` |
+| Dim / comments | `#58734a` |
+| Muted / separators | `#344b32` |
+| Amber / constants and operators | `#d6a45d` |
+| Bright amber / booleans and search | `#efc477` |
+| Olive / strings | `#b6bd78` |
+| Red / errors | `#d97968` |
 
-The pipeline has three groups. Each group is event-driven, and the focus highlight uses Kitty's built-in `focus-highlight` shader with inactive dimming disabled.
+## Effects
 
-## Important limitations
-
-- Kitty shaders process rendered pixels. They can select glyphs by color, but cannot identify C keywords, functions, variables or other semantic token types by themselves.
-- The text pulse changes brightness by at most 3.5%; it does not add glow or blur. Kitty's `dim_opacity` affects faint terminal text, not semantic source-code comments.
-- Pane and tab focus animations happen inside Kitty. Switching separate desktop windows is controlled by Hyprland, not Kitty.
-- Shell integration is required for command-start and command-finish events.
-- Shader compilation and GPU rendering must be checked on the target system.
+- Cursor trail uses the exact bright phosphor color.
+- Pane borders, scrollbar and transparent background mappings use colors
+  from the same ten-color palette.
+- The existing `phosphor-motion` shader pipeline is retained.
+- Text remains crisp: no global glow, blur, scanlines or CRT distortion.
+- Kitty cannot infer source-code syntax. Semantic colors such as comments,
+  functions and types are supplied by Neovim, not guessed by terminal shaders.
 
 ## Install
 
