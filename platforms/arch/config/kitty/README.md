@@ -21,8 +21,10 @@ The symlink makes `~/.config/kitty` point directly into this repository. Adjust 
 
 | Shortcut / event | Effect |
 | --- | --- |
-| Ctrl+Shift+F6 | Toggle mouse spotlight |
-| Ctrl+Shift+F7 | Toggle animated Matrix ambience |
+| Ctrl+Shift+F8 | Toggle mouse spotlight |
+| Ctrl+Shift+F9 | Toggle animated Matrix ambience |
+| Ctrl+Shift+Alt+Up / Down | Increase / decrease transparency |
+| Ctrl+Shift+Alt+0 | Reset opacity to 0.90 |
 | Mouse left-click | Brief pond ripple |
 | Switch Kitty panes | Brief focus highlight |
 | Move terminal cursor | Motion-blurred cursor trail |
@@ -43,8 +45,12 @@ Momentum scrolling applies to touch/finger devices on Wayland; it does not make 
 
 - Green phosphor foreground on a deep green-black background.
 - Distinct ANSI red, orange, yellow, green, cyan, blue, violet, and magenta.
-- Subtle scanlines, transparency, cursor trail, and color-matched borders.
+- 10% window transparency by default, with live opacity controls.
+- Motion-blurred phosphor-green cursor trail.
+- Static scanlines plus event-driven spotlight, Matrix ambience, click ripple, and pane-focus highlight shaders.
 - No CRT curvature, barrel distortion, or geometry warp.
+
+Kitty transparency is enabled in the terminal config. If you also want a blurred wallpaper behind Kitty, configure blur in Hyprland; that part belongs to the compositor, not Kitty's shader pipeline.
 
 ## Requirements
 
