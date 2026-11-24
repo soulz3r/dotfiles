@@ -35,10 +35,11 @@ startgroup
     shaders water
 endgroup
 
-# Static phosphor / scanline pass.
+# Static phosphor treatment plus color-preserving text bloom.
+# Bloom samples the original frame and adds a soft halo without blurring glyphs.
 startgroup
     animation_step 0
-    shaders phosphor-scanlines
+    shaders phosphor-scanlines text-bloom
 endgroup
 
 # Mouse spotlight toggle.
@@ -72,7 +73,9 @@ startgroup
     shaders tab-change
 endgroup
 
-# Focus highlight pulse.
+# Focus highlight with a holographic HUD sweep.
+# The built-in shader highlights the pane; the local pass draws corner brackets
+# and a short cyan-green scan across it without moving terminal pixels.
 startgroup
     animation_start window-focus-in
     animation_stop 500
@@ -80,7 +83,7 @@ startgroup
     animation_reverse yes
     animation_curve ease-out
     animation_step 16
-    shaders focus-highlight
+    shaders focus-highlight holographic-focus
 endgroup
 
 # Random-direction shake on BEL. Kitty provides screen-shake.slang;
