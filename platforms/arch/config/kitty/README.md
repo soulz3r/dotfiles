@@ -2,41 +2,111 @@
 
 Arch Linux / Hyprland / Kitty 0.51.1 / Maple Mono NF.
 
-This is a direct Kitty port of the **Phosphor palette** in
-`lua/minmax/theme.lua`. The ten source colors are copied exactly:
-black, foreground, bright, mid, dim, muted, amber accent,
-bright amber accent, olive string, and diagnostic red.
+This is a direct Kitty port of the Phosphor variant in
+`lua/minmax/theme.lua`, using the existing terminal palette from
+`ports/wezterm/minmax-phosphor.toml` as the authority for ANSI and
+indexed colors. The theme is green-dominant by design: the traditional
+blue, magenta and cyan ANSI slots are deliberately remapped to green,
+sage and mint shades.
 
-No softened foreground substitutions, Everforest colors, or extra
-hand-picked ANSI colors are mixed into the theme. The ANSI and extended
-semantic slots reuse only those source colors. Kitty's
-`palette_generate semantic` fills otherwise-unset 256-color slots from
-the configured base palette rather than leaving the unrelated xterm cube.
+## Where the colors come from and what they mean
 
-## Color roles
+### Core Neovim palette
 
-| Role | Hex |
+| Source name | Hex | Meaning in minmax.nvim |
+| --- | --- | --- |
+| black | `#090d08` | Background and dark text on bright UI surfaces |
+| fg | `#9acb78` | Normal text, identifiers, general editor foreground |
+| bright | `#c4e6a0` | Cursor, functions, important declarations and selected text |
+| mid | `#79a85b` | Types, structures, labels, directories and secondary UI |
+| dim | `#58734a` | Comments, line numbers, hints and inactive text |
+| muted | `#344b32` | Separators, end-of-buffer, whitespace and quiet surfaces |
+| accent | `#d6a45d` | Constants, numbers, operators, search and emphasis |
+| accent_bright | `#efc477` | Booleans, active search, special characters and TODOs |
+| string | `#b6bd78` | Strings and character literals |
+| red | `#d97968` | Errors, deleted content and error diagnostics |
+
+### Terminal ANSI palette
+
+These are copied exactly from the existing minmax.nvim terminal port.
+Some ANSI shades are intentionally distinct from the ten core editor
+colors to give terminal applications a useful bright/dim hierarchy.
+
+| Kitty index | Hex | Intended role |
+| --- | --- | --- |
+| color0 | `#090d08` | Black / background |
+| color1 | `#d97968` | Red / errors |
+| color2 | `#79a85b` | Green / primary accent |
+| color3 | `#d6a45d` | Yellow / amber |
+| color4 | `#58734a` | Blue slot remapped to dim moss |
+| color5 | `#b6d69b` | Magenta slot remapped to pale sage |
+| color6 | `#78b88a` | Cyan slot remapped to mint green |
+| color7 | `#9acb78` | Default foreground |
+| color8 | `#344b32` | Bright black / muted |
+| color9 | `#ef9888` | Bright red |
+| color10 | `#c4e6a0` | Bright green |
+| color11 | `#efc477` | Bright amber |
+| color12 | `#79a85b` | Bright blue slot remapped to moss |
+| color13 | `#d5e8bd` | Bright magenta slot remapped to pale sage |
+| color14 | `#a4d8b0` | Bright cyan slot remapped to mint |
+| color15 | `#c4e6a0` | Bright foreground |
+
+### Extra indexed colors
+
+Indexes 16-25 are the ten semantic colors already defined by the
+minmax.nvim WezTerm port:
+
+| Index | Hex | Use |
+| --- | --- | --- |
+| 16 | `#090d08` | Black |
+| 17 | `#9acb78` | Foreground |
+| 18 | `#c4e6a0` | Bright |
+| 19 | `#79a85b` | Mid |
+| 20 | `#58734a` | Dim |
+| 21 | `#344b32` | Muted |
+| 22 | `#d6a45d` | Accent |
+| 23 | `#efc477` | Bright accent |
+| 24 | `#b6bd78` | String |
+| 25 | `#d97968` | Red |
+
+Indexes 26-255 are intentionally left at Kitty's fixed legacy values,
+matching the minmax.nvim terminal-port documentation. No generated
+semantic palette is used.
+
+## Where Kitty uses the colors
+
+| Kitty setting | Palette role |
 | --- | --- |
-| Background / black | `#090d08` |
-| Main foreground | `#9acb78` |
-| Bright foreground / cursor | `#c4e6a0` |
-| Moss / types | `#79a85b` |
-| Dim / comments | `#58734a` |
-| Muted / separators | `#344b32` |
-| Amber / constants and operators | `#d6a45d` |
-| Bright amber / booleans and search | `#efc477` |
-| Olive / strings | `#b6bd78` |
-| Red / errors | `#d97968` |
+| `foreground` / `background` | fg / black |
+| `cursor` / `cursor_text_color` / `cursor_trail_color` | bright / black |
+| `selection_foreground` / `selection_background` | bright / muted |
+| `url_color` | mid |
+| `active_border_color` | mid |
+| `inactive_border_color` / `tab_bar_margin_color` | muted / black |
+| `bell_border_color` | red |
+| Active tab | black text on mid green |
+| Inactive tab | dim text on muted green |
+| Mark 1 / 2 / 3 | mid / amber / red |
+| Scrollbar handle / track | dim / muted |
+| Transparent background mappings | black / muted / dim |
 
-## Effects
+The tab bar is currently hidden, but its colors are configured so it is
+ready if you enable it later.
 
-- Cursor trail uses the exact bright phosphor color.
-- Pane borders, scrollbar and transparent background mappings use colors
-  from the same ten-color palette.
-- The existing `phosphor-motion` shader pipeline is retained.
-- Text remains crisp: no global glow, blur, scanlines or CRT distortion.
-- Kitty cannot infer source-code syntax. Semantic colors such as comments,
-  functions and types are supplied by Neovim, not guessed by terminal shaders.
+## What Kitty cannot do
+
+Kitty controls the terminal's default colors, ANSI palette, selection,
+cursor, links, marks, borders, tabs and other terminal UI. It does not
+understand C syntax or Neovim highlight groups. Functions, types, strings,
+comments and diagnostics receive their semantic colors from
+`minmax.nvim` inside Neovim. Other terminal programs must choose ANSI
+colors themselves.
+
+The existing shader pipeline remains deliberately restrained:
+- Accent pulse is limited to green and amber glyph colors.
+- Focus highlight is limited to the pane/tab border.
+- Motion smoothing affects the cursor trail only.
+- No full-screen glow, blur, scanlines or CRT distortion is added.
 
 ## Install
 
