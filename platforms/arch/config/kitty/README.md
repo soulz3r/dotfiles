@@ -2,13 +2,13 @@
 
 Arch Linux / Hyprland / Kitty 0.51.1 / Maple Mono NF.
 
-A dark green phosphor terminal with a full-color ANSI palette. The visual system keeps text crisp and uses event-driven shaders only for restrained text, cursor and pane-focus animations.
+A dark green phosphor terminal with a green-only ANSI palette, ranging from muted forest shades to bright phosphor highlights. The visual system keeps text crisp and uses event-driven shaders only for restrained text, cursor and pane-focus animations.
 
 ## Visual direction
 
 - **Screen:** deep green-black with a pale phosphor-green default foreground.
-- **ANSI colors:** vivid, distinct xterm 256-color spectrum.
-- **Text:** selected green, cyan and amber glyphs receive a very small brightness pulse while a command runs. No bloom, blur, pixel displacement or neighboring-pixel sampling.
+- **ANSI colors:** the complete 256-color palette is remapped into green phosphor shades. Syntax colors stay distinct through brightness and saturation rather than red, blue or purple hues.
+- **Text:** selected green accent glyphs receive a very small brightness pulse while a command runs. No bloom, blur, pixel displacement or neighboring-pixel sampling.
 - **Cursor:** Kitty's cursor trail is smoothed with an effect applied only to the trail geometry.
 - **Pane focus:** a thin border highlight briefly appears when a Kitty pane or tab gains focus. Inactive content is not dimmed.
 - **Chrome:** subdued green pane borders, hidden tab bar, no permanent scrollbar, compact margins and generous text padding.
