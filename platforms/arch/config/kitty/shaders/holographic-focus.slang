@@ -1,14 +1,16 @@
 #language slang 2026
 // Holographic pane-focus overlay.
-// Thin corner brackets and a cyan-green scan sweep; no pixel displacement.
+// Dual scan sweeps, luminous corner brackets and edge glints.
+// No pixel displacement, curvature or geometry distortion.
 
 import kitty_custom_shader_types;
 
-static const float CORNER_LENGTH = 25.0;
+static const float CORNER_LENGTH = 30.0;
 static const float BRACKET_THICKNESS = 1.8;
-static const float SCAN_THICKNESS = 2.2;
-static const float SCAN_TAIL_LENGTH = 34.0;
-static const float3 HUD_COLOR = float3(0.08, 0.86, 0.72);
+static const float SCAN_THICKNESS = 2.0;
+static const float SCAN_TAIL_LENGTH = 42.0;
+static const float3 HUD_CYAN = float3(0.045, 0.72, 0.82);
+static const float3 HUD_GREEN = float3(0.08, 0.92, 0.48);
 
 public float4
 fragment_main(float4 color, KittyTextures t, KittyCustomShaderData d) {
@@ -18,33 +20,45 @@ fragment_main(float4 color, KittyTextures t, KittyCustomShaderData d) {
     float2 viewport = float2(d.viewport_size_pixels);
     float2 local = (t.pos - g.xy) * viewport;
     float2 size = g.zw * viewport;
-
     if (any(local < float2(0.0)) || any(local > size)) return color;
 
     float2 edge = min(local, size - local);
-    float x_from_corner = edge.x;
-    float y_from_corner = edge.y;
-    float corner_length = min(CORNER_LENGTH, min(size.x, size.y) * 0.18);
+    float corner_length = min(CORNER_LENGTH, min(size.x, size.y) * 0.20);
 
-    float horizontal = (1.0 - smoothstep(0.8, BRACKET_THICKNESS, y_from_corner))
-                     * (1.0 - smoothstep(corner_length - 2.0, corner_length + 2.0, x_from_corner));
-    float vertical = (1.0 - smoothstep(0.8, BRACKET_THICKNESS, x_from_corner))
-                   * (1.0 - smoothstep(corner_length - 2.0, corner_length + 2.0, y_from_corner));
+    float horizontal = (1.0 - smoothstep(0.7, BRACKET_THICKNESS, edge.y))
+                     * (1.0 - smoothstep(corner_length - 2.0, corner_length + 2.0, edge.x));
+    float vertical = (1.0 - smoothstep(0.7, BRACKET_THICKNESS, edge.x))
+                   * (1.0 - smoothstep(corner_length - 2.0, corner_length + 2.0, edge.y));
     float brackets = max(horizontal, vertical);
 
+    float corner_distance = min(
+        min(length(local), length(local - float2(size.x, 0.0))),
+        min(length(local - float2(0.0, size.y)), length(local - size))
+    );
+    float corner_nodes = exp(-corner_distance / 3.2);
+
     float progress = t.animation_progress;
+    float envelope = sin(progress * 3.14159265);
     float scan_y = size.y * progress;
-    float scan_distance = abs(local.y - scan_y);
-    float scan_line = exp(-scan_distance / SCAN_THICKNESS);
-    float behind_scan = scan_y - local.y;
-    float scan_tail = exp(-max(behind_scan, 0.0) / SCAN_TAIL_LENGTH)
-                    * (1.0 - smoothstep(-1.0, 1.0, -behind_scan));
-    float scan_envelope = sin(progress * 3.14159265);
-    float scan = max(scan_line, scan_tail * 0.14) * scan_envelope;
+    float scan_x = size.x * (1.0 - progress);
 
-    float bracket_strength = 0.52 * (1.0 - 0.55 * progress);
-    float scan_strength = 0.48;
-    float overlay = brackets * bracket_strength + scan * scan_strength;
+    float y_distance = abs(local.y - scan_y);
+    float x_distance = abs(local.x - scan_x);
+    float scan_h = exp(-y_distance / SCAN_THICKNESS);
+    float scan_v = exp(-x_distance / SCAN_THICKNESS);
 
-    return float4(color.rgb + HUD_COLOR * overlay, color.a);
+    float y_tail = exp(-max(scan_y - local.y, 0.0) / SCAN_TAIL_LENGTH);
+    float x_tail = exp(-max(local.x - scan_x, 0.0) / SCAN_TAIL_LENGTH);
+    float scan = max(scan_h, scan_v) + 0.12 * max(y_tail, x_tail);
+    scan *= envelope;
+
+    float edge_halo = exp(-min(edge.x, edge.y) / 5.5) * 0.12 * envelope;
+    float3 hud = lerp(HUD_CYAN, HUD_GREEN, saturate(local.x / max(size.x, 1.0)));
+
+    float overlay = brackets * 0.58 * (1.0 - 0.35 * progress)
+                  + corner_nodes * 0.26 * envelope
+                  + scan * 0.42
+                  + edge_halo;
+
+    return float4(color.rgb + hud * overlay, color.a);
 }
