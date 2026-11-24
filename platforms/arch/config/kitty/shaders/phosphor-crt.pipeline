@@ -1,15 +1,15 @@
 # ============================================================
-# PHOSPHOR OVERDRIVE - ANIMATED SHADER PIPELINE
+# PHOSPHOR CRT - EFFECT PIPELINE
 # Kitty 0.51.1+
 #
-# Layered motion, particle trails, event feedback and ambience.
-# No CRT curvature or geometry warp.
+# The always-on pass stays subtle and static.
+# Motion effects are opt-in so they never fight terminal readability.
+# No curvature, barrel distortion or geometry warp.
 # ============================================================
 
-# Ambient aurora runs while the Kitty OS window is focused.
+# Optional northern-lights ambience. Toggle with Ctrl+Shift+F10.
 startgroup
-    animation_start os-window-focus-in
-    animation_stop os-window-focus-out
+    animation_toggle user:aurora
     animation_step 16
     shaders northern-lights
 endgroup
@@ -35,7 +35,7 @@ startgroup
     shaders water
 endgroup
 
-# Static scanline / phosphor pass.
+# Static phosphor / scanline pass.
 startgroup
     animation_step 0
     shaders phosphor-scanlines
