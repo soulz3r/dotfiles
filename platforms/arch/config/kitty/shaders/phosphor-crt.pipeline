@@ -63,17 +63,6 @@ startgroup
     shaders pond-ripple
 endgroup
 
-# Pane switching flash.
-startgroup
-    animation_start window-focus-in
-    animation_stop 650
-    animation_duration 360
-    animation_reverse yes
-    animation_curve ease-out
-    animation_step 16
-    shaders tab-change
-endgroup
-
 # Focus highlight with a holographic HUD sweep.
 # The built-in shader highlights the pane; the local pass draws corner brackets
 # and a short cyan-green scan across it without moving terminal pixels.
@@ -84,7 +73,7 @@ startgroup
     animation_reverse yes
     animation_curve ease-out
     animation_step 16
-    shaders focus-highlight holographic-focus
+    shaders tab-change focus-highlight holographic-focus
 endgroup
 
 
@@ -94,15 +83,7 @@ startgroup
     animation_start command-start
     animation_stop command-finish
     animation_step 16
-    shaders command-hud
-endgroup
-
-# Optional neon grid and background scan. Toggle with Ctrl+Shift+Alt+F7.
-# The shader masks out text and non-dark terminal cells.
-startgroup
-    animation_toggle user:neon_grid
-    animation_step 16
-    shaders neon-grid
+    shaders command-hud neon-grid
 endgroup
 
 # Random-direction shake on BEL. Kitty provides screen-shake.slang;
