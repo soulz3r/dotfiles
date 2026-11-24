@@ -8,9 +8,9 @@ A dark green phosphor terminal with a deliberately full-color ANSI spectrum. The
 
 - **Screen:** deep green-black with a pale phosphor-green default foreground.
 - **ANSI colors:** standard xterm 256-color spectrum with a curated, vivid base 16.
-- **CRT treatment:** subtle phosphor bias, fine scanlines and edge falloff. No curvature, barrel distortion or pixel movement.
+- **CRT treatment:** subtle phosphor bias, fine scanlines, edge falloff and color-preserving text bloom. Glyph edges stay sharp; no curvature, barrel distortion or pixel movement.
 - **Chrome:** subdued green pane borders, hidden tab bar, no permanent scrollbar, compact margins and generous text padding.
-- **Transparency:** retained for the glass-like desktop integration. Kitty's shader does not attempt a full-screen bloom pass, which would require a different opaque multi-pass pipeline.
+- **Transparency:** retained for the glass-like desktop integration. Text bloom is highlight-only and samples Kitty's original frame, so it does not require an opaque multi-pass pipeline.
 
 ## Effects
 
@@ -26,7 +26,7 @@ A dark green phosphor terminal with a deliberately full-color ANSI spectrum. The
 | Ctrl+Shift+Alt+F11 | Toggle cursor pixie particles |
 | Ctrl+Shift+Alt+F12 | Toggle cursor railgun particles |
 | Mouse click | Pond ripple |
-| Pane focus change | Tab-change + focus pulse |
+| Pane focus change | Tab-change + focus pulse + holographic corner brackets and scan sweep |
 | BEL event | Randomized screen shake |
 | Cursor movement | Motion blur and enabled particle layers |
 
