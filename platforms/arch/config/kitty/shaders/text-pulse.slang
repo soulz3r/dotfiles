@@ -4,7 +4,7 @@
 // Kitty shaders see rendered colors, not semantic tokens.
 import kitty_custom_shader_types;
 
-static const float MIN_SATURATION = 0.30;
+static const float MIN_SATURATION = 0.46;
 static const float PULSE_AMOUNT = 0.035;
 
 static float
