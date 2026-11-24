@@ -20,7 +20,6 @@ Check that it is actually linked:
 ```sh
 readlink -f ~/.config/kitty
 kitty --debug-config
-kitty +kitten themes --reload-in=all
 ```
 
 The expected path is `~/Projects/dotfiles/platforms/arch/config/kitty`.
@@ -31,7 +30,7 @@ The expected path is `~/Projects/dotfiles/platforms/arch/config/kitty`.
 | --- | --- |
 | Ctrl+Shift+F8 | Toggle mouse spotlight |
 | Ctrl+Shift+F9 | Toggle Matrix rain |
-| Ctrl+Shift+F10 | Toggle northern lights |
+| Ctrl+Shift+F10 | Toggle cursor torpedo wake |
 | Ctrl+Shift+F11 | Toggle fireworks |
 | Ctrl+Shift+Alt+F8 | Toggle liquid/water ambience |
 | Ctrl+Shift+Alt+F9 | Toggle cursor flame |
@@ -42,9 +41,10 @@ The expected path is `~/Projects/dotfiles/platforms/arch/config/kitty`.
 | Pane focus change | Tab-change + focus pulse |
 | BEL event | Randomized screen shake |
 | Cursor movement | Motion blur and enabled particle layers |
+| Kitty focused | Animated northern-lights ambience |
 | Ctrl+Shift+F12 | Reload Kitty config |
 
-The shader stack uses Kitty's bundled shader collection and event-driven pipeline groups. Disabled toggle groups are not rendered. The always-on scanline pass is static; the aurora is enabled by default.
+The shader stack uses Kitty's bundled shader collection and event-driven pipeline groups. Disabled toggle groups are not rendered. The scanline pass is static; the northern-lights background animates while the Kitty OS window is focused.
 
 ## Visual system
 
