@@ -4,9 +4,9 @@ link_dot() {
   local source_path="$1"
   local dest_path="$2"
 
-  [[ -e "$source_path" ]] || return 1
+  [[ -e "$source_path" || -L "$source_path" ]] || return 1
   mkdir -p -- "$(dirname -- "$dest_path")" || return 1
-  ln -sfnT -- "$source_path" "$dest_path"
+  ln -sfn -- "$source_path" "$dest_path"
 }
 
 check_existing() {
@@ -15,7 +15,12 @@ check_existing() {
 
   if [[ -e "$dest_path" || -L "$dest_path" ]]; then
     printf 'Destination already exists: %s\n' "$dest_path"
-    ask_yes_no || return 0
+
+    if ! ask_yes_no; then
+      printf 'Skipped: %s\n' "$dest_path"
+      return 0
+    fi
+
     rm -rf -- "$dest_path" || return 1
   fi
 
@@ -25,17 +30,24 @@ check_existing() {
 link_array() {
   local -n arr="$1"
   local dot tool_name destination
+  local status=0
 
   for dot in "${arr[@]}"; do
     tool_name="${dot#*config/}"
     destination="$HOME/.config/$tool_name"
 
-    if [[ -e "$dot" ]]; then
-      check_existing "$dot" "$destination"
+    if [[ -e "$dot" || -L "$dot" ]]; then
+      if ! check_existing "$dot" "$destination"; then
+        printf 'Failed to link: %s\n' "$dot"
+        status=1
+      fi
     else
       printf 'Warning: Source not found: %s\n' "$dot"
+      status=1
     fi
   done
+
+  return "$status"
 }
 
 link() {
