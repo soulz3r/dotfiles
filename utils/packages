@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+
+CONFIG_DIR="$PROJECT_ROOT/config"
+
+# Arch Linux (native + WSL)
+ARCH_PACKAGES=(
+  # System
+  git
+  curl
+  wget
+  unzip
+  zip
+  jq
+  openssh
+  base-devel
+
+  # Shell
+  fish
+  zsh
+  zoxide
+
+  # Terminal
+  kitty
+  fastfetch
+  fzf
+  ripgrep
+  fd
+  bat
+  # 
+  chafa
+  imagemagick
+  lsd
+
+  # Prompt
+  oh-my-posh
+
+  # Neovim
+  neovim
+
+  # C development
+  clang
+  llvm
+  lldb
+  cmake
+  make
+  pkgconf
+
+  # Runtime
+  nodejs
+  npm
+  python
+
+  # Containers
+  docker
+  docker-compose
+)
+
+# Termux
+TERMUX_PACKAGES=(
+  # System
+  git
+  curl
+  wget
+  unzip
+  zip
+  openssh
+  jq
+
+  # Shell
+  fish
+  zsh
+  zoxide
+
+  # Terminal
+  fastfetch
+  fzf
+  ripgrep
+  fd
+  bat
+  chafa
+  imagemagick
+
+  # Neovim
+  neovim
+
+  # C development
+  clang
+  lldb
+  make
+  cmake
+  pkg-config
+
+  # Runtime
+  nodejs
+  python
+)
+
+# Windows (WinGet)
+WINDOWS_PACKAGES=(
+  # System
+  Git.Git
+  Microsoft.PowerShell
+
+  # Prompt
+  JanDeDobbeleer.OhMyPosh
+
+  # Terminal
+  Fastfetch-cli.Fastfetch
+  junegunn.fzf
+  BurntSushi.ripgrep.MSVC
+  sharkdp.fd
+  sharkdp.bat
+  ImageMagick.ImageMagick
+
+  # Neovim
+  Neovim.Neovim
+
+  # C development
+  LLVM.LLVM
+  Kitware.CMake
+  Ninja-build.Ninja
+
+  # Runtime
+  OpenJS.NodeJS
+  Python.Python.3.13
+
+  # Applications
+  Spotify.Spotify
+  Zen-Team.Zen-Browser
+)
+
+# For now a hold on windows one this is more complicated than linux for me
+
+
+ARCH_DOTS=(
+  "$CONFIG_DIR/bash"
+  "$CONFIG_DIR/fish"
+  "$CONFIG_DIR/zsh"
+  "$CONFIG_DIR/herdr"
+  "$CONFIG_DIR/hypr"
+  "$CONFIG_DIR/kitty"
+)
+
+TERMUX_DOTS=(
+  "$CONFIG_DIR/bash"
+  "$CONFIG_DIR/fish"
+  "$CONFIG_DIR/zsh"
+  "$CONFIG_DIR/herdr"
+)

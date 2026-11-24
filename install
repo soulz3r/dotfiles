@@ -1,3 +1,10 @@
 #!/usr/bin/env bash
 
+<<<<<<< HEAD
+=======
+export PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+>>>>>>> e9069ae (restructured the repo)
 
+source "$PROJECT_ROOT/utils/common"
+source "$PROJECT_ROOT/utils/packages"
+source "$PROJECT_ROOT/utils/symlinks"
