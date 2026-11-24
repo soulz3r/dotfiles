@@ -145,5 +145,5 @@ TERMUX_DOTS=(
   "$CONFIG_DIR/bash"
   "$CONFIG_DIR/fish"
   "$CONFIG_DIR/zsh"
-  "$CONFIG_DIR/herdr"
+  "$CONFIG_DIR/fastfetch"
 )

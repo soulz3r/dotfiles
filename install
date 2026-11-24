@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 export PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -6,5 +7,5 @@ source "$PROJECT_ROOT/utils/common"
 source "$PROJECT_ROOT/utils/packages"
 source "$PROJECT_ROOT/utils/symlinks"
 
-# links linux dots
+# Link platform dotfiles
 link
