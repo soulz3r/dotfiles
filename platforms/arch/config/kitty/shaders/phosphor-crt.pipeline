@@ -1,149 +1,41 @@
 # ============================================================
-# PHOSPHOR CRT - EFFECT PIPELINE
+# TEXT-FIRST PHOSPHOR PIPELINE
 # Kitty 0.51.1+
 #
-# The always-on pass stays subtle and static.
-# Motion effects are opt-in so they never fight terminal readability.
-# No curvature, barrel distortion or geometry warp.
+# Four groups only. Effects target colored glyph pixels and the
+# text cursor. No backgrounds, HUDs, screen shake, or distortion.
 # ============================================================
 
-# Optional northern-lights ambience. Toggle with Ctrl+Shift+F10.
-startgroup
-    animation_toggle user:aurora
-    animation_step 16
-    shaders northern-lights
-endgroup
-
-# Matrix rain overlay. Toggle with Ctrl+Shift+F9.
-startgroup
-    animation_toggle user:matrix
-    animation_step 16
-    shaders inside-the-matrix
-endgroup
-
-# Fireworks background. Toggle with Ctrl+Shift+F11.
-startgroup
-    animation_toggle user:fireworks
-    animation_step 16
-    shaders fireworks
-endgroup
-
-# Water caustics overlay. UV displacement is disabled to keep pixels stationary.
-startgroup
-    animation_toggle user:water
-    animation_step 16
-    var float UV_DISPLACEMENT = 0.0
-    shaders water
-endgroup
-
-# Static phosphor treatment plus color-preserving text bloom.
-# Bloom samples the original frame and adds a soft halo without blurring glyphs.
+# Selective glow for saturated green, cyan and amber text only.
+# Default phosphor text and the rest of the ANSI palette stay crisp.
 startgroup
     animation_step 0
-    shaders phosphor-scanlines text-bloom
+    shaders text-bloom
 endgroup
 
-# Mouse spotlight toggle.
-startgroup
-    animation_toggle user:spotlight
-    animation_step 16
-    animation_duration 260
-    animation_reverse yes
-    shaders spotlight
-endgroup
-
-# Click ripple.
-startgroup
-    animation_start pointer-left-button-press
-    animation_stop 1050
-    animation_duration 700
-    animation_reverse yes
-    animation_curve ease-out
-    animation_step 16
-    shaders pond-ripple
-endgroup
-
-# Focus highlight with a holographic HUD sweep.
-# The built-in shader highlights the pane; the local pass draws corner brackets
-# and a short cyan-green scan across it without moving terminal pixels.
-startgroup
-    animation_start window-focus-in
-    animation_stop 500
-    animation_duration 300
-    animation_reverse yes
-    animation_curve ease-out
-    animation_step 16
-    shaders tab-change focus-highlight holographic-focus
-endgroup
-
-
-# Live command HUD: animated neon rails and scan sweep while a command runs.
-# It is inactive at the shell prompt and does not tint command output.
+# Subtle animated pulse on accent-colored glyphs while a command runs.
+# Requires Kitty shell integration.
 startgroup
     animation_start command-start
     animation_stop command-finish
-    animation_step 16
-    shaders command-hud neon-grid
+    animation_step 33
+    shaders text-pulse
 endgroup
 
-# Random-direction shake on BEL. Kitty provides screen-shake.slang;
-# RANDOM mode is selected through the shader's documented pipeline variable.
+# Manually pulse accent-colored glyphs for a short moment.
 startgroup
-    animation_start bell-in-window
-    animation_stop 520
-    animation_curve linear
+    animation_start user:text-flash
+    animation_stop 650
+    animation_duration 260
+    animation_reverse yes
     animation_step 16
-    var int SHAKE_MODE = 1
-    var float AMPLITUDE_PIXELS = 10
-    var float SHAKES = 6
-    shaders screen-shake
+    shaders text-pulse
 endgroup
 
-# Cursor trail: smooth motion blur.
+# Smooth motion on the actual text cursor trail.
 startgroup
     animation_start cursor-trail-move
     animation_stop cursor-trail-stop
     animation_step 16
     shaders cursor-trail-motion-blur
-endgroup
-
-# Cursor trail: flame.
-startgroup
-    animation_toggle user:cursor_blaze
-    animation_step 16
-    shaders cursor-trail-blaze
-endgroup
-
-# Cursor trail: lightning.
-startgroup
-    animation_toggle user:cursor_lightning
-    animation_step 16
-    shaders cursor-trail-lightning
-endgroup
-
-# Cursor trail: pixie dust particles.
-# Kitty implements pixie dust with its shared particle shader and MODE 2.
-startgroup
-    animation_toggle user:cursor_pixiedust
-    animation_step 16
-    var int MODE = 2
-    shaders cursor-trail-default cursor-trail-particles
-endgroup
-
-# Cursor trail: railgun spiral.
-# Kitty implements railgun with its shared particle shader and MODE 0.
-startgroup
-    animation_toggle user:cursor_railgun
-    animation_step 16
-    var int MODE = 0
-    shaders cursor-trail-default cursor-trail-particles
-endgroup
-
-# Cursor trail: torpedo wake.
-# Kitty implements torpedo with its shared particle shader and MODE 1.
-startgroup
-    animation_toggle user:cursor_torpedo
-    animation_step 16
-    var int MODE = 1
-    shaders cursor-trail-default cursor-trail-particles
 endgroup
