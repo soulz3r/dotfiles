@@ -16,7 +16,6 @@ A dark green phosphor terminal with a deliberately full-color ANSI spectrum. The
 
 | Shortcut / event | Effect |
 | --- | --- |
-| Ctrl+Shift+Alt+F7 | Toggle neon background grid and scan sweep |
 | Ctrl+Shift+F8 | Toggle mouse spotlight |
 | Ctrl+Shift+F9 | Toggle Matrix rain |
 | Ctrl+Shift+F10 | Toggle northern-lights ambience |
@@ -28,11 +27,11 @@ A dark green phosphor terminal with a deliberately full-color ANSI spectrum. The
 | Ctrl+Shift+Alt+F12 | Toggle cursor railgun particles |
 | Mouse click | Pond ripple |
 | Pane focus change | Tab-change + dual holographic scan sweeps, glowing corner brackets and edge glints |
-| Command running | Live cyan-green pane rails, corner markers and scan sweep |
+| Command running | Live cyan-green pane rails, corner markers, scan sweep and masked neon grid |
 | BEL event | Randomized screen shake |
 | Cursor movement | Motion blur and enabled particle layers |
 
-The default screen stays calm and readable. Accent bloom is always on but hue-filtered; the neon grid and large animated effects are opt-in. The command HUD runs only between command-start and command-finish events.
+The default screen stays calm and readable. Accent bloom is always on but hue-filtered; the command HUD and its neon background grid run only between command-start and command-finish events. Other large animated effects remain opt-in.
 
 ## Install
 
