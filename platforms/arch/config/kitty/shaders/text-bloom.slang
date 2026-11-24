@@ -9,7 +9,9 @@ static const float BLOOM_THRESHOLD = 0.24;
 static const float BLOOM_INTENSITY = 1.18;
 static const float BLOOM_NEAR_RADIUS = 2.8;
 static const float BLOOM_FAR_RADIUS = 7.5;
-static const float MIN_ACCENT_SATURATION = 0.58;
+// The configured ANSI green/cyan/amber accents sit around 0.44-0.54 saturation.
+// Keep the pale default foreground (~0.21) outside the effect.
+static const float MIN_ACCENT_SATURATION = 0.30;
 
 float
 accent_hue_mask(float3 c) {
