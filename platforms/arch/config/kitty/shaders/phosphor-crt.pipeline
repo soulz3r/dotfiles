@@ -6,9 +6,10 @@
 # No CRT curvature or geometry warp.
 # ============================================================
 
-# Constant ambient aurora. Toggle it with Ctrl+Shift+F10.
+# Ambient aurora runs while the Kitty OS window is focused.
 startgroup
-    animation_toggle user:aurora
+    animation_start os-window-focus-in
+    animation_stop os-window-focus-out
     animation_step 16
     shaders northern-lights
 endgroup
@@ -125,4 +126,11 @@ startgroup
     animation_toggle user:cursor_railgun
     animation_step 16
     shaders cursor-trail-railgun
+endgroup
+
+# Cursor trail: torpedo wake.
+startgroup
+    animation_toggle user:cursor_torpedo
+    animation_step 16
+    shaders cursor-trail-torpedo
 endgroup
