@@ -1,37 +1,28 @@
-# Kitty · Green Phosphor / Full Spectrum
+# Kitty · Text-First Phosphor
 
 Arch Linux / Hyprland / Kitty 0.51.1 / Maple Mono NF.
 
-A dark green phosphor terminal with a deliberately full-color ANSI spectrum. The foreground and cursor carry the P1-green identity; syntax colors stay distinct instead of being pushed through a muddy green filter. Window chrome is quiet, while optional shader effects provide the animated side of the setup.
+A dark green phosphor terminal with a full-color ANSI palette. The shader pipeline is intentionally text-first: selective glow for chosen accent glyphs, a restrained animated pulse during command activity, and a smooth cursor trail. It avoids decorative screen overlays and keeps ordinary text sharp.
 
 ## Visual direction
 
 - **Screen:** deep green-black with a pale phosphor-green default foreground.
-- **ANSI colors:** standard xterm 256-color spectrum with a curated, vivid base 16.
-- **CRT treatment:** subtle phosphor bias, fine scanlines, edge falloff and selective neon bloom. Only saturated green, cyan and amber accents glow; pale default text, white, gray, red, blue and purple stay crisp. No curvature, barrel distortion or pixel movement.
+- **ANSI colors:** vivid, distinct xterm 256-color spectrum.
+- **Selective glow:** only saturated green, cyan and amber glyph colors bloom. Pale default text, white, gray, red, blue and purple remain crisp.
+- **Text animation:** selected accent-colored glyphs gently pulse while a command runs. This requires Kitty shell integration.
+- **Cursor:** smooth motion blur follows the actual text cursor.
 - **Chrome:** subdued green pane borders, hidden tab bar, no permanent scrollbar, compact margins and generous text padding.
-- **Transparency:** retained for the glass-like desktop integration. Text bloom is highlight-only and samples Kitty's original frame, so it does not require an opaque multi-pass pipeline.
+- **Geometry:** no curvature, barrel distortion, screen shake, background grid, HUD, or pixel displacement.
 
 ## Effects
 
 | Shortcut / event | Effect |
 | --- | --- |
-| Ctrl+Shift+F8 | Toggle mouse spotlight |
-| Ctrl+Shift+F9 | Toggle Matrix rain |
-| Ctrl+Shift+F10 | Toggle northern-lights ambience |
-| Ctrl+Shift+F11 | Toggle fireworks |
-| Ctrl+Shift+Alt+F8 | Toggle pixel-stable water caustics overlay |
-| Ctrl+Shift+Alt+F9 | Toggle cursor flame |
-| Ctrl+Shift+Alt+F10 | Toggle cursor lightning |
-| Ctrl+Shift+Alt+F11 | Toggle cursor pixie particles |
-| Ctrl+Shift+Alt+F12 | Toggle cursor railgun particles |
-| Mouse click | Pond ripple |
-| Pane focus change | Tab-change + dual holographic scan sweeps, glowing corner brackets and edge glints |
-| Command running | Live cyan-green pane rails, corner markers, scan sweep and masked neon grid |
-| BEL event | Randomized screen shake |
-| Cursor movement | Motion blur and enabled particle layers |
+| Ctrl+Shift+F8 | Briefly pulse selected green, cyan and amber glyphs |
+| Command running | Subtle pulse on selected accent-colored glyphs |
+| Cursor movement | Smooth cursor-trail motion blur |
 
-The default screen stays calm and readable. Accent bloom is always on but hue-filtered; the command HUD and its neon background grid run only between command-start and command-finish events. Other large animated effects remain opt-in.
+The pipeline contains four groups, comfortably below Kitty's 16-group limit. The always-on bloom is selective and static; animated passes run only when their matching event is active.
 
 ## Install
 
@@ -46,11 +37,11 @@ readlink -f ~/.config/kitty
 kitty --debug-config
 ```
 
-Reload Kitty with `Ctrl+Shift+F12`.
+Reload Kitty with `Ctrl+Shift+F12`. If shader files changed, fully close and reopen Kitty.
 
 ## Notes
 
-- Kitty's background opacity affects cells using the terminal's default background. Applications that paint their own opaque backgrounds can hide desktop transparency.
-- `background_blur` requires compositor support for the relevant Wayland blur protocol.
-- Shader compilation and rendering still need to be verified on the target GPU.
+- Kitty custom shaders process the final rendered frame. They can target pixels by color, but cannot inherently know whether a colored pixel belongs to a particular programming-language token. The selective effects therefore use the glyph's rendered color as their filter.
+- Shell integration is required for command-start and command-finish events.
+- Shader compilation and rendering must be verified on the target GPU.
 - Shells and TUIs can override ANSI colors using their own theme settings.
