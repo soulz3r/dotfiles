@@ -2,14 +2,14 @@
 
 Arch Linux / Hyprland / Kitty 0.51.1 / Maple Mono NF.
 
-A muted forest terminal theme: deep charcoal-green background, softened sage foreground, and restrained moss, aqua, ochre and rose accents. The visual system keeps text crisp and uses event-driven shaders only for restrained text, cursor and pane-focus animations.
+A Kitty port of the actual `minmax.nvim` Phosphor palette: deep green-black background, softened sage default text, moss-green structure, amber accents, olive strings and restrained red diagnostics. It preserves the palette's distinct color roles instead of converting every ANSI color to green. Event-driven shaders remain limited to text, cursor and pane-focus animation.
 
 ## Visual direction
 
 - **Screen:** deep green-black with a pale phosphor-green default foreground.
-- **ANSI colors:** a deliberate 16-color palette inspired by Everforest's dark natural hues; Kitty generates the extended palette semantically for 256-color applications.
-- **Text:** the default foreground is muted sage rather than bright mint. Applications that mark text as faint are dimmed further with `dim_opacity 0.52`. Selected accent glyphs receive a very small brightness pulse while a command runs. No bloom, blur, pixel displacement or neighboring-pixel sampling.
-- **Comments:** Kitty cannot detect programming-language comments. Their exact color is controlled by the editor or syntax highlighter; `dim_opacity` only affects text explicitly emitted with the terminal's faint attribute.
+- **ANSI colors:** the dedicated `minmax-phosphor.conf` port uses the same 16-color roles and extended semantic colors as `minmax.nvim`.
+- **Text:** default terminal text is a softened version of the theme foreground (`#91b879`). The original Phosphor palette remains intact for ANSI colors and accents. Applications that mark text as faint are dimmed with `dim_opacity 0.52`.
+- **Comments:** Neovim's `minmax.nvim` assigns comments the dedicated deeper green (`#58734a`), so comments are visibly quieter than normal text. Kitty itself cannot infer comment syntax in arbitrary terminal output.
 - **Cursor:** Kitty's cursor trail is smoothed with an effect applied only to the trail geometry.
 - **Pane focus:** a thin border highlight briefly appears when a Kitty pane or tab gains focus. Inactive content is not dimmed.
 - **Chrome:** subdued green pane borders, hidden tab bar, no permanent scrollbar, compact margins and generous text padding.
