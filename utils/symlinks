@@ -1,53 +1,52 @@
 #!/usr/bin/env bash
 
-source ./packages
-source ./common
-
-link_dot(){
+link_dot() {
   local source_path="$1"
   local dest_path="$2"
 
-  if [[ -n "$source_path" && -n "$dest_path" ]]; then 
-    ln -sfn "$source_path" "$dest_path"
-  else
-    return 1
-  fi
+  [[ -e "$source_path" ]] || return 1
+  mkdir -p -- "$(dirname -- "$dest_path")" || return 1
+  ln -sfnT -- "$source_path" "$dest_path"
 }
 
-check_existing(){
+check_existing() {
   local source_path="$1"
   local dest_path="$2"
 
-  if [[ -n "$source_path" && -n "$dest_path" ]]; then 
-    echo -e "Dot: $1 already exists\n"
-    if ask_yes_no; then
-      link_dot "$source_path" "$dest_path" 
-    fi
-  else
-    link_dot "$source_path" "$dest_path" 
+  if [[ -e "$dest_path" || -L "$dest_path" ]]; then
+    printf 'Destination already exists: %s\n' "$dest_path"
+    ask_yes_no || return 0
+    rm -rf -- "$dest_path" || return 1
   fi
+
+  link_dot "$source_path" "$dest_path"
 }
 
-link_linux() {
+link_array() {
   local -n arr="$1"
-    for dot in "$arr[@]"; do
-      tool_name="${dot#*config/}"
-      destination="$HOME/.config/$tool_name"
-      source_path="$PROJECT_ROOT/$dot"
+  local dot tool_name destination
 
-      if [[ -d "$source_path" ]]; then
-        check_existing "$source_path" "$destination"
-      else
-        echo "Warning: Source not found: $source_path"
-      fi
-    done
+  for dot in "${arr[@]}"; do
+    tool_name="${dot#*config/}"
+    destination="$HOME/.config/$tool_name"
+
+    if [[ -e "$dot" ]]; then
+      check_existing "$dot" "$destination"
+    else
+      printf 'Warning: Source not found: %s\n' "$dot"
+    fi
+  done
 }
 
 link() {
   detect_platform
-  if [[ "$PLATFORM" == "arch" ]]; then
-    link_linux $ARCH_DOTS 
-  else
-    link_linux $TERMUX_DOTS 
-  fi
+
+  case "$PLATFORM" in
+    arch)   link_array ARCH_DOTS ;;
+    termux) link_array TERMUX_DOTS ;;
+    *)
+      printf 'Symlink installation is not configured for platform: %s\n' "$PLATFORM"
+      return 1
+      ;;
+  esac
 }
