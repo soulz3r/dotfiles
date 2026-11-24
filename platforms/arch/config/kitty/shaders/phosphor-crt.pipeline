@@ -1,59 +1,128 @@
 # ============================================================
-# PHOSPHOR CRT - KITTY SHADER PIPELINE
+# PHOSPHOR OVERDRIVE - ANIMATED SHADER PIPELINE
+# Kitty 0.51.1+
 #
-# Flat phosphor scanlines. No curvature, warp, or geometry
-# distortion. Uses Kitty's bundled shaders plus one local shader.
+# Layered motion, particle trails, event feedback and ambience.
+# No CRT curvature or geometry warp.
 # ============================================================
 
-# Static, subtle scanlines. animation_step 0 avoids continuous
-# redraws when the terminal contents have not changed.
+# Constant ambient aurora. Toggle it with Ctrl+Shift+F10.
 startgroup
-    animation_step 0
-    shaders phosphor-scanlines
+    animation_toggle user:aurora
+    animation_step 16
+    shaders northern-lights
 endgroup
 
-# Animated Matrix ambience. OFF by default; toggle with Ctrl+Shift+F7.
+# Matrix rain overlay. Toggle with Ctrl+Shift+F9.
 startgroup
     animation_toggle user:matrix
     animation_step 16
     shaders inside-the-matrix
 endgroup
 
-# Mouse spotlight. Toggle with Ctrl+Shift+F6.
+# Fireworks background. Toggle with Ctrl+Shift+F11.
+startgroup
+    animation_toggle user:fireworks
+    animation_step 16
+    shaders fireworks
+endgroup
+
+# Liquid animated background. Toggle with Ctrl+Shift+Alt+F8.
+startgroup
+    animation_toggle user:water
+    animation_step 16
+    shaders water
+endgroup
+
+# Static scanline / phosphor pass.
+startgroup
+    animation_step 0
+    shaders phosphor-scanlines
+endgroup
+
+# Mouse spotlight toggle.
 startgroup
     animation_toggle user:spotlight
     animation_step 16
-    animation_duration 220
+    animation_duration 260
     animation_reverse yes
     shaders spotlight
 endgroup
 
-# Soft ripple on mouse click. Runs briefly, then releases.
+# Click ripple.
 startgroup
     animation_start pointer-left-button-press
-    animation_stop 850
-    animation_duration 500
+    animation_stop 1050
+    animation_duration 700
     animation_reverse yes
     animation_curve ease-out
     animation_step 16
     shaders pond-ripple
 endgroup
 
-# Brief focus highlight when switching Kitty panes.
+# Pane switching flash.
 startgroup
     animation_start window-focus-in
-    animation_stop 420
-    animation_duration 240
+    animation_stop 650
+    animation_duration 360
+    animation_reverse yes
+    animation_curve ease-out
+    animation_step 16
+    shaders tab-change
+endgroup
+
+# Focus highlight pulse.
+startgroup
+    animation_start window-focus-in
+    animation_stop 500
+    animation_duration 300
     animation_reverse yes
     animation_curve ease-out
     animation_step 16
     shaders focus-highlight
 endgroup
 
-# Smooth cursor-trail rendering. Requires cursor_trail in kitty.conf.
+# Shake the affected pane when a BEL event is received.
+startgroup
+    animation_start bell-in-window
+    animation_stop 520
+    animation_duration 280
+    animation_step 16
+    shaders screen-shake-random
+endgroup
+
+# Cursor trail: smooth motion blur.
 startgroup
     animation_start cursor-trail-move
     animation_stop cursor-trail-stop
     animation_step 16
     shaders cursor-trail-motion-blur
+endgroup
+
+# Cursor trail: flame.
+startgroup
+    animation_toggle user:cursor_blaze
+    animation_step 16
+    shaders cursor-trail-blaze
+endgroup
+
+# Cursor trail: lightning.
+startgroup
+    animation_toggle user:cursor_lightning
+    animation_step 16
+    shaders cursor-trail-lightning
+endgroup
+
+# Cursor trail: pixie particles.
+startgroup
+    animation_toggle user:cursor_pixiedust
+    animation_step 16
+    shaders cursor-trail-pixiedust
+endgroup
+
+# Cursor trail: railgun spiral.
+startgroup
+    animation_toggle user:cursor_railgun
+    animation_step 16
+    shaders cursor-trail-railgun
 endgroup
