@@ -6,7 +6,7 @@
 # Each effect runs only in response to its matching event.
 # ============================================================
 
-# Soft brightness breathing on green, cyan and amber glyphs while a
+# Soft brightness breathing on Phosphor green and amber glyphs while a
 # command is running. The shader never samples neighboring pixels.
 startgroup
     animation_start command-start
