@@ -5,7 +5,11 @@ export PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 source "$PROJECT_ROOT/utils/common"
 source "$PROJECT_ROOT/utils/packages"
+source "$PROJECT_ROOT/utils/installs"
 source "$PROJECT_ROOT/utils/symlinks"
+
+# install the tools
+install_tools
 
 # Link platform dotfiles
 link

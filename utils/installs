@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+
+install_tools() {
+  detect_platform
+
+  case "$PLATFORM" in
+    arch)
+      sudo pacman -Syu --needed "${ARCH_PACKAGES[@]}"
+      ;;
+    termux)
+      pkg update
+      pkg upgrade -y
+      pkg install "${TERMUX_PACKAGES[@]}"
+      ;;
+    windows)
+      printf 'Windows package installation is not implemented yet.\n'
+      return 1
+      ;;
+    *)
+      printf 'Unsupported platform: %s\n' "$PLATFORM"
+      return 1
+      ;;
+  esac
+}

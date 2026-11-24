@@ -13,6 +13,12 @@ check_existing() {
   local source_path="$1"
   local dest_path="$2"
 
+  if [[ -L "$dest_path" ]] &&
+     [[ "$(readlink -- "$dest_path")" == "$source_path" ]]; then
+    printf 'Already linked: %s\n' "$dest_path"
+    return 0
+  fi
+
   if [[ -e "$dest_path" || -L "$dest_path" ]]; then
     printf 'Destination already exists: %s\n' "$dest_path"
 
