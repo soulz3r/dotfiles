@@ -1,5 +1,5 @@
 #language slang 2026
-// A restrained brightness pulse for selected ANSI accent glyphs.
+// A restrained brightness pulse for Phosphor green and amber accent glyphs.
 // No neighboring-pixel sampling, blur, or geometry movement.
 // Kitty shaders see rendered colors, not semantic tokens.
 import kitty_custom_shader_types;
@@ -26,9 +26,8 @@ accent_mask(float3 c) {
 
     float saturation = chroma / max(hi, 0.0001);
     float green = smoothstep(78.0, 94.0, hue) * (1.0 - smoothstep(142.0, 158.0, hue));
-    float cyan = smoothstep(158.0, 174.0, hue) * (1.0 - smoothstep(188.0, 204.0, hue));
     float amber = smoothstep(32.0, 40.0, hue) * (1.0 - smoothstep(60.0, 70.0, hue));
-    float selected = max(green, max(cyan, amber));
+    float selected = max(green, amber);
     float bright = smoothstep(0.12, 0.28, hi);
     return selected * smoothstep(MIN_SATURATION, MIN_SATURATION + 0.12, saturation) * bright;
 }
