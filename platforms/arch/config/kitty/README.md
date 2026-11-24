@@ -21,7 +21,7 @@ A dark green phosphor terminal with a deliberately full-color ANSI spectrum. The
 | Ctrl+Shift+F9 | Toggle Matrix rain |
 | Ctrl+Shift+F10 | Toggle northern-lights ambience |
 | Ctrl+Shift+F11 | Toggle fireworks |
-| Ctrl+Shift+Alt+F8 | Toggle liquid/water ambience |
+| Ctrl+Shift+Alt+F8 | Toggle pixel-stable water caustics overlay |
 | Ctrl+Shift+Alt+F9 | Toggle cursor flame |
 | Ctrl+Shift+Alt+F10 | Toggle cursor lightning |
 | Ctrl+Shift+Alt+F11 | Toggle cursor pixie particles |
