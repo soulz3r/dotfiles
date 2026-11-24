@@ -118,23 +118,29 @@ startgroup
     shaders cursor-trail-lightning
 endgroup
 
-# Cursor trail: pixie particles.
+# Cursor trail: pixie dust particles.
+# Kitty implements pixie dust with its shared particle shader and MODE 2.
 startgroup
     animation_toggle user:cursor_pixiedust
     animation_step 16
-    shaders cursor-trail-pixiedust
+    var int MODE = 2
+    shaders cursor-trail-default cursor-trail-particles
 endgroup
 
 # Cursor trail: railgun spiral.
+# Kitty implements railgun with its shared particle shader and MODE 0.
 startgroup
     animation_toggle user:cursor_railgun
     animation_step 16
-    shaders cursor-trail-railgun
+    var int MODE = 0
+    shaders cursor-trail-default cursor-trail-particles
 endgroup
 
 # Cursor trail: torpedo wake.
+# Kitty implements torpedo with its shared particle shader and MODE 1.
 startgroup
     animation_toggle user:cursor_torpedo
     animation_step 16
-    shaders cursor-trail-torpedo
+    var int MODE = 1
+    shaders cursor-trail-default cursor-trail-particles
 endgroup
