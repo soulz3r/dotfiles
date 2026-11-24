@@ -9,7 +9,7 @@ static const float BLOOM_THRESHOLD = 0.24;
 static const float BLOOM_INTENSITY = 1.18;
 static const float BLOOM_NEAR_RADIUS = 2.8;
 static const float BLOOM_FAR_RADIUS = 7.5;
-static const float MIN_ACCENT_SATURATION = 0.32;
+static const float MIN_ACCENT_SATURATION = 0.58;
 
 float
 accent_hue_mask(float3 c) {
