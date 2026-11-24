@@ -1,59 +1,64 @@
-# Kitty · Phosphor CRT
+# Kitty · Phosphor Overdrive
 
-Arch Linux / Hyprland configuration for Kitty 0.51.1.
+Arch Linux / Hyprland / Kitty 0.51.1 / Maple Mono NF.
 
-A green-phosphor terminal with a full-color ANSI palette, subtle horizontal scanlines, and modern event-driven effects. The scanline shader only changes brightness by row: it does **not** curve, warp, or shift the screen. The terminal theme is self-contained and independent of the Neovim colorscheme.
+A deliberately maximal neon-phosphor terminal: full 256-color palette, visible powerline tabs, colored pane borders, a persistent scrollbar, glass transparency, scanlines, animated ambience, mouse effects, pane transitions, bell feedback and particle cursor trails.
 
-## Install
+## Install correctly
 
-From the dotfiles repository root:
+Run from the dotfiles repository root. This replaces the old Kitty config directory with a direct symlink to this repository:
 
 ```sh
-# Back up an existing Kitty config directory before replacing it.
-mv ~/.config/kitty ~/.config/kitty.bak
-
-ln -sf ~/Projects/dotfiles/platforms/arch/config/kitty/ ~/.config/
+if [ -e "$HOME/.config/kitty" ] && [ ! -L "$HOME/.config/kitty" ]; then
+    mv "$HOME/.config/kitty" "$HOME/.config/kitty.backup"
+fi
+ln -sfnT "$HOME/Projects/dotfiles/platforms/arch/config/kitty" "$HOME/.config/kitty"
 ```
 
-The symlink makes `~/.config/kitty` point directly into this repository. Adjust the source path if your clone lives elsewhere.
+Check that it is actually linked:
 
-## Effects and controls
+```sh
+readlink -f ~/.config/kitty
+kitty --debug-config
+kitty +kitten themes --reload-in=all
+```
+
+The expected path is `~/Projects/dotfiles/platforms/arch/config/kitty`.
+
+## Effects
 
 | Shortcut / event | Effect |
 | --- | --- |
 | Ctrl+Shift+F8 | Toggle mouse spotlight |
-| Ctrl+Shift+F9 | Toggle animated Matrix ambience |
-| Ctrl+Shift+Alt+Up / Down | Increase / decrease transparency |
-| Ctrl+Shift+Alt+0 | Reset opacity to 0.90 |
-| Mouse left-click | Brief pond ripple |
-| Switch Kitty panes | Brief focus highlight |
-| Move terminal cursor | Motion-blurred cursor trail |
-| Ctrl+Shift+F12 | Reload Kitty configuration |
+| Ctrl+Shift+F9 | Toggle Matrix rain |
+| Ctrl+Shift+F10 | Toggle northern lights |
+| Ctrl+Shift+F11 | Toggle fireworks |
+| Ctrl+Shift+Alt+F8 | Toggle liquid/water ambience |
+| Ctrl+Shift+Alt+F9 | Toggle cursor flame |
+| Ctrl+Shift+Alt+F10 | Toggle cursor lightning |
+| Ctrl+Shift+Alt+F11 | Toggle cursor pixie particles |
+| Ctrl+Shift+Alt+F12 | Toggle cursor railgun particles |
+| Mouse click | Pond ripple |
+| Pane focus change | Tab-change + focus pulse |
+| BEL event | Randomized screen shake |
+| Cursor movement | Motion blur and enabled particle layers |
+| Ctrl+Shift+F12 | Reload Kitty config |
 
-Matrix ambience and spotlight are off by default. Ripple, focus highlight, and cursor trail are event-driven. The scanline pass is static and redraws only when terminal content changes.
+The shader stack uses Kitty's bundled shader collection and event-driven pipeline groups. Disabled toggle groups are not rendered. The always-on scanline pass is static; the aurora is enabled by default.
 
-## Smooth scrolling
+## Visual system
 
-- `pixel_scroll yes` enables sub-line scrolling on high-precision devices.
-- `momentum_scroll 0.96` configures inertial finger scrolling on Wayland.
-- `wheel_scroll_multiplier 2.0` controls mouse-wheel speed.
-- `scroll_line_up smooth` and `scroll_line_down smooth` animate keyboard scrollback.
+- Neon mint, acid green, cyan, electric blue, violet, magenta, coral and amber.
+- Explicit colors 0 through 255.
+- Colored cursor, selection, URL, marks, borders, tabs, title bars, scrollbar, progress bar and visual bell.
+- Powerline tab bar with index/title formatting and a visible new-tab button.
+- Always-visible colored scrollbar and top progress indicator.
+- 82% background opacity, dynamic opacity and Wayland background blur where supported.
+- No CRT curvature or geometry warp.
 
-Momentum scrolling applies to touch/finger devices on Wayland; it does not make a conventional mouse wheel inertial.
+## Notes
 
-## Palette and rendering
-
-- Green phosphor foreground on a deep green-black background.
-- Distinct ANSI red, orange, yellow, green, cyan, blue, violet, and magenta.
-- 10% window transparency by default, with live opacity controls.
-- Motion-blurred phosphor-green cursor trail.
-- Static scanlines plus event-driven spotlight, Matrix ambience, click ripple, and pane-focus highlight shaders.
-- No CRT curvature, barrel distortion, or geometry warp.
-
-Kitty transparency is enabled in the terminal config. If you also want a blurred wallpaper behind Kitty, configure blur in Hyprland; that part belongs to the compositor, not Kitty's shader pipeline.
-
-## Requirements
-
-- Kitty 0.51.1
-- Maple Mono NF
-- Arch Linux / Wayland (Hyprland)
+- Kitty's background opacity affects cells using the terminal's default background. Applications that paint their own opaque background can hide the desktop behind that area.
+- `background_blur` only works when the Wayland compositor supports the required blur protocol.
+- Shader effects are GPU work. This configuration intentionally favors visual density over battery life and low GPU usage.
+- Shells and TUIs can override some ANSI colors using their own color settings.
