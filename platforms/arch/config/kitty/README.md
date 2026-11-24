@@ -7,12 +7,12 @@ A Kitty port of the actual `minmax.nvim` Phosphor palette: deep green-black back
 ## Visual direction
 
 - **Screen:** deep green-black with a pale phosphor-green default foreground.
-- **ANSI colors:** the dedicated `minmax-phosphor.conf` port uses the same 16-color roles and extended semantic colors as `minmax.nvim`.
+- **ANSI colors:** the dedicated `minmax-phosphor.conf` port keeps the original 16-color roles and uses Kitty's `palette_generate semantic` for unset 256-color entries. This prevents the default xterm cube from injecting an unrelated palette.
 - **Text:** default terminal text is a softened version of the theme foreground (`#91b879`). The original Phosphor palette remains intact for ANSI colors and accents. Applications that mark text as faint are dimmed with `dim_opacity 0.52`.
 - **Comments:** Neovim's `minmax.nvim` assigns comments the dedicated deeper green (`#58734a`), so comments are visibly quieter than normal text. Kitty itself cannot infer comment syntax in arbitrary terminal output.
 - **Cursor:** Kitty's cursor trail is smoothed with an effect applied only to the trail geometry.
 - **Pane focus:** a thin border highlight briefly appears when a Kitty pane or tab gains focus. Inactive content is not dimmed.
-- **Chrome:** subdued green pane borders, hidden tab bar, no permanent scrollbar, compact margins and generous text padding.
+- **Chrome:** subdued green pane borders, matching phosphor cursor trail, forest-tinted transparency and scrollbar colors, hidden tab bar, no permanent scrollbar, compact margins and generous text padding.
 
 ## Animation events
 
