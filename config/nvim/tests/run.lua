@@ -61,7 +61,7 @@ test("core and UI setup", function()
 
   assert(vim.o.expandtab)
   assert(vim.o.autoindent)
-  assert(vim.o.smartindent)
+  assert(not vim.o.smartindent)
   assert(vim.o.clipboard == "unnamedplus")
   assert(vim.o.cmdheight == 0)
   assert(vim.o.shiftwidth == 4)
