@@ -38,3 +38,10 @@ hl.window_rule({
     move = "20 monitor_h-120",
     float = true,
 })
+
+-- Float the compact terminal hosting the native fzf launcher.
+hl.window_rule({
+    name = "fzf-app-launcher",
+    match = { class = "^fzf-app-launcher$" },
+    float = true,
+})
