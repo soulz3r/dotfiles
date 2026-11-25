@@ -69,9 +69,14 @@ function M.setup()
   -- Remove background fills from the editor and plugin UI, including Mini.
   clear_backgrounds()
   local group = vim.api.nvim_create_augroup("SoulTransparentUI", { clear = true })
-  vim.api.nvim_create_autocmd({ "ColorScheme", "User" }, {
+  vim.api.nvim_create_autocmd("ColorScheme", {
     group = group,
-    pattern = { "*", "VeryLazy" },
+    pattern = "*",
+    callback = clear_backgrounds,
+  })
+  vim.api.nvim_create_autocmd("User", {
+    group = group,
+    pattern = "VeryLazy",
     callback = clear_backgrounds,
   })
 
