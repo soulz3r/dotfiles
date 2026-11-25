@@ -1,0 +1,81 @@
+/* minmax.nvim-inspired compact terminal launcher */
+
+configuration {
+    show-icons: false;
+    display-drun: "applications";
+    display-run: "commands";
+    drun-display-format: "{name}";
+    disable-history: false;
+    hide-scrollbar: true;
+}
+
+* {
+    font: "JetBrainsMono Nerd Font 11";
+    background-color: #101714;
+    text-color: #d3c6aa;
+    selected-normal-background: #263a2b;
+    selected-normal-foreground: #a7c080;
+    border-color: #526d50;
+}
+
+window {
+    width:  thirty;
+    location: center;
+    anchor: center;
+    border: 1px;
+    border-radius: 7px;
+    border-color: #526d50;
+    padding: 14px;
+    background-color: #101714;
+}
+
+mainbox {
+    spacing: 10px;
+    children: [ inputbar, listview ];
+    background-color: transparent;
+}
+
+inputbar {
+    padding: 8px 10px;
+    spacing: 8px;
+    border-radius: 4px;
+    background-color: #1e2721;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    text-color: #a7c080;
+    background-color: transparent;
+}
+
+entry {
+    placeholder: "type to search...";
+    placeholder-color: #657b65;
+    text-color: #d3c6aa;
+    cursor-color: #a7c080;
+    background-color: transparent;
+}
+
+listview {
+    lines: 5;
+    spacing: 3px;
+    scrollbar: false;
+    fixed-height: false;
+    background-color: transparent;
+}
+
+element {
+    padding: 7px 10px;
+    border-radius: 4px;
+    background-color: transparent;
+}
+
+element selected {
+    background-color: #263a2b;
+    text-color: #a7c080;
+}
+
+element-text {
+    text-color: inherit;
+    background-color: transparent;
+}
