@@ -59,26 +59,20 @@ test("core and UI setup", function()
   require("soul.ui.options").setup()
   require("soul.ui.diagnostics").setup()
 
-  assert(vim.o.expandtab)
-  assert(vim.o.autoindent)
+  -- Editing options remain at Neovim's defaults.
+  assert(not vim.o.expandtab)
+  assert(not vim.o.autoindent)
   assert(not vim.o.smartindent)
+  assert(vim.o.shiftwidth == 8)
+  assert(vim.o.softtabstop == 0)
+  assert(vim.o.tabstop == 8)
   assert(vim.o.clipboard == "unnamedplus")
+
+  -- UI preferences are independent from editing behavior.
   assert(vim.o.cmdheight == 0)
-  assert(vim.o.shiftwidth == 4)
-  assert(vim.o.softtabstop == 4)
-  assert(vim.o.tabstop == 4)
-
-  vim.bo.filetype = "lua"
-  assert(vim.bo.shiftwidth == 4)
-  assert(vim.bo.softtabstop == 4)
-  assert(vim.bo.tabstop == 4)
-
-  vim.bo.filetype = "c"
-  assert(vim.bo.shiftwidth == 4)
-  assert(vim.bo.softtabstop == 4)
-  assert(vim.bo.tabstop == 4)
   assert(vim.o.winborder == "rounded")
   assert(vim.o.pumblend == 0)
+  assert(not vim.o.termguicolors)
   assert(vim.g.health.style == "float")
   assert(#vim.api.nvim_get_autocmds({ group = "CVIMCore" }) > 0)
 
@@ -159,20 +153,18 @@ test("platform and path helpers load", function()
   end
 end)
 
-test("plugin specifications and lockfile agree", function()
+test("plugin specifications keep editing behavior native", function()
   local mini = require("soul.plugins.mini")
-  local minmax = require("soul.plugins.minmax")
   local tiny_cmdline = require("soul.plugins.tiny_cmdline")
   local toggleterm = require("soul.plugins.toggleterm")
-  local lockfile = vim.json.decode(table.concat(vim.fn.readfile(root .. "/lazy-lock.json"), "\n"))
 
-  assert(#mini == 5)
-  assert(#minmax == 1)
+  assert(#mini == 2)
+  assert(mini[1][1] == "nvim-mini/mini.files")
+  assert(mini[2][1] == "nvim-mini/mini.icons")
   assert(#toggleterm == 1)
   assert(toggleterm[1][1] == "akinsho/toggleterm.nvim")
   assert(tiny_cmdline[1] == "rachartier/tiny-cmdline.nvim")
-  assert(lockfile["mini.files"] and lockfile["mini.icons"])
-  assert(lockfile["tiny-cmdline.nvim"] and lockfile["toggleterm.nvim"] and not lockfile["blink.cmp"])\n  assert(not lockfile["nvim-treesitter"], "Treesitter should not be installed")
+  assert(package.searchpath("soul.plugins.eyeliner", package.path) == nil)
 end)
 
 test("PowerShell resolution falls back to Windows PowerShell", function()

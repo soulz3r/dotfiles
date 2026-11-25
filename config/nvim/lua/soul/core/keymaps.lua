@@ -14,21 +14,7 @@ function M.setup()
   map("n", "<C-l>", "<C-w>l", opts)
   map("n", "<M-Tab>", "<C-^>", opts)
 
-  -- Search and movement.
-  map("n", "n", "nzzzv", opts)
-  map("n", "N", "Nzzzv", opts)
-  map("n", "*", "*zz", opts)
-  map("n", "#", "#zz", opts)
-  map("n", "g*", "g*zz", opts)
-  map("n", "g#", "g#zz", opts)
-  map({ "n", "x" }, "j", "gj", opts)
-  map({ "n", "x" }, "k", "gk", opts)
-  map({ "n", "o", "x" }, "<S-h>", "^", opts)
-  map({ "n", "o", "x" }, "<S-l>", "g_", opts)
-  map("x", "p", [["_dP]], opts)
-  map("n", "J", "mzJ`z", opts)
-  map("n", "<C-d>", "<C-d>zz", opts)
-  map("n", "<C-u>", "<C-u>zz", opts)
+  -- Move lines without replacing Vim's built-in motions.
   map("n", "<M-j>", ":m .+1<CR>==", opts)
   map("n", "<M-k>", ":m .-2<CR>==", opts)
   map("x", "<M-j>", ":m '>+1<CR>gv=gv", opts)
@@ -128,6 +114,7 @@ function M.setup()
     vim.cmd.cd(vim.fn.fnameescape(root))
   end, described("Change cwd to Git root"))
 
+  -- Keep the personal insert/visual escape mapping.
   map({ "i", "x" }, ",,", "<Esc>", opts)
   map("n", ",,", "<cmd>nohlsearch<CR>", opts)
 end

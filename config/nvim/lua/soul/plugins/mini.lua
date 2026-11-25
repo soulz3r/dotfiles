@@ -20,9 +20,6 @@ local M = {
     config = setup("files"),
   },
   { "nvim-mini/mini.icons", event = "VeryLazy", config = setup("icons") },
-  { "nvim-mini/mini.pairs", event = "InsertEnter", config = setup("pairs") },
-  { "nvim-mini/mini.ai", event = { "BufReadPost", "BufNewFile" }, config = setup("ai") },
-  { "nvim-mini/mini.surround", event = { "BufReadPost", "BufNewFile" }, config = setup("surround") },
 }
 
 return M
