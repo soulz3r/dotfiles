@@ -15,8 +15,8 @@ check_existing() {
 
   if [[ -L "$dest_path" ]] &&
     [[ "$(readlink -- "$dest_path")" == "$source_path" ]]; then
-  printf 'Already linked: %s\n' "$dest_path"
-  return 0
+    printf 'Already linked: %s\n' "$dest_path"
+    return 0
   fi
 
   if [[ -e "$dest_path" || -L "$dest_path" ]]; then
@@ -39,14 +39,16 @@ link_bash() {
   local source_line='source "$HOME/.config/bash/main"'
   local status
 
-  check_existing "$source_path" "$dest_path"
-  status=$?
+  if check_existing "$source_path" "$dest_path"; then
+    :
+  else
+    status=$?
 
-  case "$status" in
-    0) ;;
-    2) return 0 ;;
-    *) return 1 ;;
-  esac
+    case "$status" in
+      2) return 0 ;;
+      *) return 1 ;;
+    esac
+  fi
 
   touch "$HOME/.bashrc" || return 1
 
@@ -103,4 +105,3 @@ link() {
       ;;
   esac
 }
-
