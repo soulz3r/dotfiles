@@ -11,6 +11,8 @@ config/herdr/herdr
 config/kitty/kitty
 config/hypr/hypr
 
+config/nvim/lazy-lock.json
+
 # Temporary files
 *.tmp
 *.bak

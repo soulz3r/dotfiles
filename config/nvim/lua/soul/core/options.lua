@@ -9,8 +9,6 @@ function M.setup()
   vim.opt.ignorecase = true
   vim.opt.mouse = "a"
   vim.opt.smartcase = true
-  vim.opt.autoindent = true
-  vim.cmd("filetype plugin indent on")
   vim.cmd("syntax on")
   vim.opt.clipboard = "unnamedplus"
   vim.opt.splitbelow = true
@@ -21,10 +19,6 @@ function M.setup()
   vim.opt.undofile = true
   vim.opt.updatetime = 100
   vim.opt.writebackup = false
-  vim.opt.expandtab = true
-  vim.opt.shiftwidth = 4
-  vim.opt.softtabstop = 4
-  vim.opt.tabstop = 4
   vim.g.loaded_node_provider = 0
   vim.g.loaded_perl_provider = 0
   vim.g.loaded_python3_provider = 0
