@@ -16,6 +16,17 @@ function M.setup()
   vim.cmd("filetype plugin off")
   vim.cmd("filetype indent on")
 
+  -- Use Vim's built-in C indentation for C and C++ buffers.
+  vim.api.nvim_create_autocmd("FileType", {
+    pattern = { "c", "cpp" },
+    priority = -1,
+    callback = function()
+      vim.opt_local.cindent = true
+      vim.opt_local.indentexpr = ""
+      vim.opt_local.equalprg = ""
+    end,
+  })
+
   vim.cmd("syntax enable")
 
   -- Disable unused providers.
