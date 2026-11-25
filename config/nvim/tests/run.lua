@@ -135,7 +135,6 @@ test("platform and path helpers load", function()
   assert(type(platform.is_wsl) == "boolean")
   assert(type(platform.name) == "string")
   assert(type(paths.projects) == "string" and paths.projects ~= "")
-
 end)
 
 test("plugin specifications keep editing behavior native", function()
