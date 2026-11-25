@@ -11,6 +11,12 @@
 
 export PATH="$HOME/.local/bin:$PATH"
 
+# ai
+dai(){
+  # docker compose up
+  echo "|"
+}
+
 # ============================================================
 # Termux Launcher integration
 # ============================================================

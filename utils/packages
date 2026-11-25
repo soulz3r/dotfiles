@@ -27,7 +27,9 @@ ARCH_PACKAGES=(
 	ripgrep
 	fd
 	bat
-	#
+  wl-clipboard
+
+  # Fastfetch
 	chafa
 	imagemagick
 	lsd
@@ -141,6 +143,7 @@ ARCH_DOTS=(
 	"$CONFIG_DIR/fish"
 	# "$CONFIG_DIR/zsh"
 	"$CONFIG_DIR/herdr"
+	"$CONFIG_DIR/nvim"
 	"$CONFIG_DIR/hypr"
 	"$CONFIG_DIR/kitty"
 	"$CONFIG_DIR/fastfetch"
