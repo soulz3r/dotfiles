@@ -9,7 +9,6 @@ function M.setup()
   vim.opt.ignorecase = true
   vim.opt.mouse = "a"
   vim.opt.smartcase = true
-  vim.cmd("syntax on")
   vim.opt.clipboard = "unnamedplus"
   vim.opt.splitbelow = true
   vim.opt.splitright = true
