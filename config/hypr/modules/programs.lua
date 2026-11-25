@@ -1,0 +1,7 @@
+-- Applications used by keybindings and other modules.
+
+return {
+    terminal    = "kitty",
+    fileManager = "dolphin",
+    menu        = "hyprlauncher",
+}
