@@ -27,7 +27,21 @@ install_aur_packages() {
 		return 1
 	fi
 
-	paru -S --needed "${AUR_PACKAGES[@]}"
+	local -a not_installed=()
+	local package
+
+	for package in "${AUR_PACKAGES[@]}"; do
+		if ! pacman -Q "$package" >/dev/null 2>&1; then
+			not_installed+=("$package")
+		fi
+	done
+
+	if (("${#not_installed[@]}" == 0)); then
+		printf 'All AUR packages are already installed\n'
+		return 0
+	fi
+
+	paru -S --needed "${not_installed[@]}"
 }
 
 install_tools() {
