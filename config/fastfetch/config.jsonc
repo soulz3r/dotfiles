@@ -5,7 +5,8 @@
   "logo": {
     "type": "kitty",
     "source": "~/.config/fastfetch/logo-ez.gif",
-    "width": 21,
+    "width": 16,
+    "animationFrame": 0,
     "printRemaining": false,
     "padding": {
       "top": 1,
