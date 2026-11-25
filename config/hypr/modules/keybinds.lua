@@ -7,7 +7,9 @@ local mainMod = "SUPER"
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(programs.terminal), { description = "Open terminal" })
 
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close active window" })
-hl.bind(mainMod .. " + M", hl.dsp.exit(), { description = "Exit Hyprland session" })
+-- Toggle Spotify in its own special workspace.
+local spotify_toggle = 'bash "$HOME/.config/hypr/scripts/spotify-toggle.sh"'
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(spotify_toggle), { description = "Toggle Spotify" })
 
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(programs.fileManager), { description = "Open file manager" })
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating" })
