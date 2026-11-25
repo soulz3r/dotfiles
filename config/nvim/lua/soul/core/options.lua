@@ -18,8 +18,13 @@ function M.setup()
   vim.opt.softtabstop = 0
   vim.opt.tabstop = 8
 
-  -- Do not load filetype-specific indentation or format rules.
+  -- Disable automatic indentation and text formatting.
   vim.cmd("filetype indent off")
+  vim.opt.formatoptions = ""
+  vim.opt.formatexpr = ""
+  vim.opt.textwidth = 0
+  vim.opt.wrapmargin = 0
+
   vim.cmd("syntax enable")
 
   -- Disable unused providers.
