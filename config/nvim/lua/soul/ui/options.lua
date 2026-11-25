@@ -20,13 +20,20 @@ function M.setup()
   vim.opt.number = true
   vim.opt.relativenumber = true
   vim.opt.numberwidth = 2
-  vim.opt.signcolumn = "yes"
+  vim.opt.signcolumn = "no"
   vim.opt.wrap = false
   vim.opt.scrolloff = 4
   vim.opt.sidescrolloff = 8
 
   -- Use Vim's built-in colors without overriding terminal detection.
   vim.cmd.colorscheme("vim")
+  vim.api.nvim_set_hl(0, "CursorLine", {
+    bg = "NONE",
+    ctermbg = "NONE",
+    underline = true,
+    cterm = { underline = true },
+  })
+
   vim.opt.winborder = "rounded"
   vim.opt.fillchars:append({
     eob = " ",
