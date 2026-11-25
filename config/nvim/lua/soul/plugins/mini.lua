@@ -1,9 +1,3 @@
-local function setup(module)
-  return function()
-    require("soul.core.helpers.mini." .. module).setup()
-  end
-end
-
 local M = {
   {
     "nvim-mini/mini.files",
@@ -17,12 +11,14 @@ local M = {
         desc = "Open Mini.files",
       },
     },
-    config = setup("files"),
+    config = function()
+      require("soul.core.helpers.mini.files").setup()
+    end,
   },
-  { "nvim-mini/mini.icons", event = "VeryLazy", config = setup("icons") },
-  { "nvim-mini/mini.pairs", event = "InsertEnter", config = setup("pairs") },
-  { "nvim-mini/mini.ai", event = { "BufReadPost", "BufNewFile" }, config = setup("ai") },
-  { "nvim-mini/mini.surround", event = { "BufReadPost", "BufNewFile" }, config = setup("surround") },
+  { "nvim-mini/mini.icons", event = "VeryLazy", opts = {} },
+  { "nvim-mini/mini.pairs", event = "InsertEnter", opts = {} },
+  { "nvim-mini/mini.ai", event = { "BufReadPost", "BufNewFile" }, opts = {} },
+  { "nvim-mini/mini.surround", event = { "BufReadPost", "BufNewFile" }, opts = {} },
 }
 
 return M
