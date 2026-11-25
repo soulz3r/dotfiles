@@ -8,14 +8,6 @@ function M.setup()
   vim.opt.writebackup = false
   vim.opt.clipboard = "unnamedplus"
 
-  -- Match Vim's default indentation options. Filetype scripts provide language-specific indentation.
-  vim.opt.autoindent = false
-  vim.opt.smartindent = false
-  vim.opt.expandtab = false
-  vim.opt.shiftwidth = 0
-  vim.opt.softtabstop = 0
-  vim.opt.tabstop = 8
-
   vim.cmd("syntax enable")
 
   -- Disable unused providers.
