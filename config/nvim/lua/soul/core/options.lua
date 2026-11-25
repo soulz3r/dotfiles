@@ -8,22 +8,12 @@ function M.setup()
   vim.opt.writebackup = false
   vim.opt.clipboard = "unnamedplus"
 
-  -- Keep editing behavior close to native Vim.
+  -- Use Vim's default tab behavior and let filetype indent scripts do their job.
   vim.opt.expandtab = false
-  vim.opt.autoindent = false
-  vim.opt.smartindent = false
-  vim.opt.cindent = false
-  vim.opt.indentexpr = ""
   vim.opt.shiftwidth = 0
   vim.opt.softtabstop = 0
   vim.opt.tabstop = 8
-
-  -- Disable automatic indentation and text formatting.
-  vim.cmd("filetype indent off")
-  vim.opt.formatoptions = ""
-  vim.opt.formatexpr = ""
-  vim.opt.textwidth = 0
-  vim.opt.wrapmargin = 0
+  vim.cmd("filetype indent on")
 
   vim.cmd("syntax enable")
 
