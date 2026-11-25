@@ -11,8 +11,17 @@ hl.bind(mainMod .. " + M", hl.dsp.exit(), { description = "Exit Hyprland session
 
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(programs.fileManager), { description = "Open file manager" })
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating" })
--- Toggle the fzf launcher scratchpad.
-hl.bind(mainMod .. " + SPACE", hl.dsp.workspace.toggle_special("launcher"), { description = "Toggle application launcher" })
+
+-- Toggle the existing launcher, or recreate it after its Kitty window exits.
+local launcher_toggle = [[
+    if hyprctl clients -j | jq -e 'any(.[]; .class == "fzf-app-launcher")' >/dev/null; then
+        hyprctl dispatch togglespecialworkspace launcher
+    else
+        ]] .. programs.menu .. [[
+    fi
+]]
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(launcher_toggle), { description = "Toggle application launcher" })
+
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Toggle pseudo-tile" })
 hl.bind(mainMod .. " + Z", hl.dsp.layout("togglesplit"), { description = "Toggle dwindle split" })
 
