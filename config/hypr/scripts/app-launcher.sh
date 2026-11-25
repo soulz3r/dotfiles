@@ -20,5 +20,10 @@ entries="$(
 )"
 
 [[ -n "$entries" ]] || exit 0
-selected="$(printf '%s\n' "$entries" | fzf --no-color --no-bold --layout=reverse --height=100% --info=hidden --prompt='> ' --with-nth=1 --accept-nth=2)" || exit 0
+selected="$(
+    printf '%s\n' "$entries" |
+        fzf --no-color --no-bold --layout=reverse --height=100% --info=hidden \
+            --prompt='> ' --delimiter='\t' --with-nth=1 --accept-nth=2
+)" || exit 0
+
 [[ -n "$selected" ]] && gio launch "$selected"
