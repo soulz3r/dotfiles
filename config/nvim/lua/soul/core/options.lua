@@ -8,12 +8,12 @@ function M.setup()
   vim.opt.writebackup = false
   vim.opt.clipboard = "unnamedplus"
 
-  -- Use Vim's default tab behavior and let filetype indent scripts do their job.
+  -- Use Vim's native filetype plugins and indentation scripts.
   vim.opt.expandtab = false
   vim.opt.shiftwidth = 0
   vim.opt.softtabstop = 0
   vim.opt.tabstop = 8
-  vim.cmd("filetype indent on")
+  vim.cmd("filetype plugin indent on")
 
   vim.cmd("syntax enable")
 
