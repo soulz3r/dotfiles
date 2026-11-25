@@ -10,6 +10,8 @@ function M.setup()
   vim.opt.mouse = "a"
   vim.opt.smartcase = true
   vim.opt.autoindent = true
+  vim.cmd("filetype plugin indent on")
+  vim.cmd("syntax on")
   vim.opt.clipboard = "unnamedplus"
   vim.opt.splitbelow = true
   vim.opt.splitright = true
