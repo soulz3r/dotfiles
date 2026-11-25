@@ -69,9 +69,9 @@ test("core and UI setup", function()
   assert(vim.o.tabstop == 4)
 
   vim.bo.filetype = "lua"
-  assert(vim.bo.shiftwidth == 2)
-  assert(vim.bo.softtabstop == 2)
-  assert(vim.bo.tabstop == 2)
+  assert(vim.bo.shiftwidth == 4)
+  assert(vim.bo.softtabstop == 4)
+  assert(vim.bo.tabstop == 4)
 
   vim.bo.filetype = "c"
   assert(vim.bo.shiftwidth == 4)
