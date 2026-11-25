@@ -64,7 +64,19 @@ test("core and UI setup", function()
   assert(vim.o.smartindent)
   assert(vim.o.clipboard == "unnamedplus")
   assert(vim.o.cmdheight == 0)
-  assert(vim.o.shiftwidth == 2)
+  assert(vim.o.shiftwidth == 4)
+  assert(vim.o.softtabstop == 4)
+  assert(vim.o.tabstop == 4)
+
+  vim.bo.filetype = "lua"
+  assert(vim.bo.shiftwidth == 2)
+  assert(vim.bo.softtabstop == 2)
+  assert(vim.bo.tabstop == 2)
+
+  vim.bo.filetype = "c"
+  assert(vim.bo.shiftwidth == 4)
+  assert(vim.bo.softtabstop == 4)
+  assert(vim.bo.tabstop == 4)
   assert(vim.o.winborder == "rounded")
   assert(vim.o.pumblend == 0)
   assert(vim.g.health.style == "float")

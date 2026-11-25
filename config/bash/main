@@ -12,9 +12,9 @@
 export PATH="$HOME/.local/bin:$PATH"
 
 # ai
-dai(){
-  # docker compose up AI
-  docker compose -f "$HOME/Projects/freellmapi/docker-compose.yml" up -d
+dai() {
+	# docker compose up AI
+	docker compose -f "$HOME/Projects/freellmapi/docker-compose.yml" up -d
 }
 
 # ============================================================

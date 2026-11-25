@@ -27,9 +27,9 @@ ARCH_PACKAGES=(
 	ripgrep
 	fd
 	bat
-  wl-clipboard
+	wl-clipboard
 
-  # Fastfetch
+	# Fastfetch
 	chafa
 	imagemagick
 	lsd
