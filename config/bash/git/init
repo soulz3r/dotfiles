@@ -1,0 +1,36 @@
+# Git helpers
+
+# Add
+alias gba='git branch --all'
+alias ga='git add "$@'
+
+# Status
+alias gss='git status'
+
+# Commit
+alias gcm='git commit -m "$1'
+alias gca='git commit --amend --not-edit'
+alias gcam='git commit --amend "$1'
+
+# Rebase
+alias gri='git rebase -i "$1'
+alias grc='git rebase --continue'
+
+# Restore
+alias grs='git restore .'
+
+# Diff & Logs
+alias gd='git diff'
+alias gdf='git diff "$1"'
+alias gds='git diff --staged'
+alias gl='git log'
+alias gll='git log --graph --decorate'
+
+# Push & Pull
+alias gp='git pull'
+alias gps='git push'
+alias gpl='git push --force-with-lease'
+
+# Branch & Switch
+alias gsw='git switch "$1"'
+alias gbd='git branch --delete $1'

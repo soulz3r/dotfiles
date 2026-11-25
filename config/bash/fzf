@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+
+# FZF
+if command -v fzf >/dev/null 2>&1; then
+	eval "$(fzf --bash)"
+
+	export FZF_DEFAULT_OPTS="
+  --color=fg:#9acb78,bg:-1,fg+:#c4e6a0,bg+:#344b32
+  --color=hl:#d6a45d,hl+:#efc477
+  --color=info:#a7c080,prompt:#a7c080,pointer:#e67e80
+  --color=marker:#a7c080,spinner:#a7c080,header:#a7c080
+  --color=border:#58734a,label:#a7c080
+  "
+
+	if command -v fd >/dev/null 2>&1; then
+		export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+		export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+	elif command -v rg >/dev/null 2>&1; then
+		export FZF_DEFAULT_COMMAND='rg --files --hidden -g "!.git"'
+		export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+	fi
+fi
+

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+if [[ -n "${TERMUX_VERSION:-}" ]]; then
+	if [[ -f "$HOME/.termux/shell-integration/termux-launcher.bash" ]]; then
+		source "$HOME/.termux/shell-integration/termux-launcher.bash"
+	fi
+
+	# pkg manager related aliases
+	alias pud="pkg update"
+	alias pul="apt list --upgradable"
+	alias pug="pkg upgrade -y"
+	alias pki="pkg install '$@'"
+	alias pks="pkg search "$@""
+fi
