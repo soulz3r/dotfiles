@@ -30,7 +30,8 @@ entries="$(
 [[ -n "$entries" ]] || exit 0
 selected="$(
     printf '%s\n' "$entries" |
-        fzf --no-color --no-bold --layout=reverse --height=100% --info=hidden \
+        fzf --no-bold --layout=reverse --height=100% --info=hidden \
+            --color='fg:#9acb78,bg:#090d08,fg+:#c4e6a0,bg+:#24391d,hl:#79a85b,hl+:#c4e6a0,pointer:#c4e6a0,prompt:#d6a45d,info:#58734a,marker:#efc477' \
             --prompt='> ' --delimiter='\t' --with-nth=1 --accept-nth=2
 )" || exit 0
 
