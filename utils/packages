@@ -40,7 +40,6 @@ ARCH_PACKAGES=(
 	# Hyprland desktop
 	hyprland
 	hyprlauncher
-	rofi
 	dolphin
 	xdg-desktop-portal
 	xdg-desktop-portal-hyprland
@@ -166,7 +165,6 @@ ARCH_DOTS=(
 	"$CONFIG_DIR/nvim"
 	"$CONFIG_DIR/hypr"
 	"$CONFIG_DIR/kitty"
-	"$CONFIG_DIR/rofi"
 )
 
 TERMUX_DOTS=(
