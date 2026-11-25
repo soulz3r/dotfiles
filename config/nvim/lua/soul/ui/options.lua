@@ -1,5 +1,43 @@
 local M = {}
 
+local function clear_backgrounds()
+  for name in pairs(vim.api.nvim_get_hl(0, {})) do
+    local highlights = vim.api.nvim_get_hl(0, {
+      name = name,
+      link = false,
+    })
+
+    highlights.bg = "NONE"
+    highlights.ctermbg = "NONE"
+
+    vim.api.nvim_set_hl(0, name, highlights)
+  end
+
+  -- Keep the editor, gutters, popup menus, and floating windows transparent.
+  for _, name in ipairs({
+    "Normal",
+    "NormalNC",
+    "NormalFloat",
+    "FloatBorder",
+    "FloatTitle",
+    "SignColumn",
+    "LineNr",
+    "CursorLineNr",
+    "FoldColumn",
+    "EndOfBuffer",
+    "MsgArea",
+    "Pmenu",
+    "PmenuSel",
+    "PmenuSbar",
+    "PmenuThumb",
+  }) do
+    vim.api.nvim_set_hl(0, name, {
+      bg = "NONE",
+      ctermbg = "NONE",
+    })
+  end
+end
+
 function M.setup()
   -- Command line and completion UI.
   vim.opt.cmdheight = 0
@@ -27,6 +65,15 @@ function M.setup()
 
   -- Use Vim's built-in colors without overriding terminal detection.
   vim.cmd.colorscheme("vim")
+
+  -- Remove background fills from the editor and plugin UI, including Mini.
+  clear_backgrounds()
+  local group = vim.api.nvim_create_augroup("SoulTransparentUI", { clear = true })
+  vim.api.nvim_create_autocmd({ "ColorScheme", "User" }, {
+    group = group,
+    pattern = { "*", "VeryLazy" },
+    callback = clear_backgrounds,
+  })
 
   vim.opt.winborder = "rounded"
   vim.opt.fillchars:append({
