@@ -3,149 +3,150 @@
 CONFIG_DIR="$PROJECT_ROOT/config"
 
 # Arch Linux (native + WSL)
-  # System
+# System
 ARCH_PACKAGES=(
-  git
-  curl
-  wget
-  unzip
-  zip
-  jq
-  openssh
-  base-devel
+	git
+	curl
+	wget
+	unzip
+	zip
+	jq
+	openssh
+	base-devel
 
-  # Shell
-  fish
-  zsh
-  zoxide
+	# Shell
+	fish
+	zsh
+	zoxide
+	shfmt
 
-  # Terminal
-  kitty
-  fastfetch
-  fzf
-  ripgrep
-  fd
-  bat
-  # 
-  chafa
-  imagemagick
-  lsd
+	# Terminal
+	kitty
+	fastfetch
+	fzf
+	ripgrep
+	fd
+	bat
+	#
+	chafa
+	imagemagick
+	lsd
 
-  # Neovim
-  neovim
+	# Neovim
+	neovim
 
-  # C development
-  clang
-  llvm
-  lldb
-  cmake
-  make
-  pkgconf
+	# C development
+	clang
+	llvm
+	lldb
+	cmake
+	make
+	pkgconf
 
-  # Runtime
-  nodejs
-  npm
-  python
+	# Runtime
+	nodejs
+	npm
+	python
 
-  # Containers
-  docker
-  docker-compose
+	# Containers
+	docker
+	docker-compose
 )
 
 AUR_PACKAGES=(
-  spotify
-  zen-browser
-  # Prompt
-  oh-my-posh
+	spotify
+	zen-browser
+	# Prompt
+	oh-my-posh
 )
 
 # Termux
 TERMUX_PACKAGES=(
-  # System
-  git
-  curl
-  wget
-  unzip
-  zip
-  openssh
-  jq
+	# System
+	git
+	curl
+	wget
+	unzip
+	zip
+	openssh
+	jq
 
-  # Shell
-  fish
-  zsh
-  zoxide
+	# Shell
+	fish
+	zsh
+	zoxide
+	shfmt
 
-  # Terminal
-  fastfetch
-  fzf
-  ripgrep
-  fd
-  bat
-  chafa
-  imagemagick
+	# Terminal
+	fastfetch
+	fzf
+	ripgrep
+	fd
+	bat
+	chafa
+	imagemagick
 
-  # Neovim
-  neovim
+	# Neovim
+	neovim
 
-  # C development
-  clang
-  lldb
-  make
-  cmake
-  pkg-config
+	# C development
+	clang
+	lldb
+	make
+	cmake
+	pkg-config
 
-  # Runtime
-  nodejs
-  python
+	# Runtime
+	nodejs
+	python
 )
 
 # Windows (WinGet)
 WINDOWS_PACKAGES=(
-  # System
-  Git.Git
-  Microsoft.PowerShell
+	# System
+	Git.Git
+	Microsoft.PowerShell
 
-  # Prompt
-  JanDeDobbeleer.OhMyPosh
+	# Prompt
+	JanDeDobbeleer.OhMyPosh
 
-  # Terminal
-  Fastfetch-cli.Fastfetch
-  junegunn.fzf
-  BurntSushi.ripgrep.MSVC
-  sharkdp.fd
-  sharkdp.bat
-  ImageMagick.ImageMagick
+	# Terminal
+	Fastfetch-cli.Fastfetch
+	junegunn.fzf
+	BurntSushi.ripgrep.MSVC
+	sharkdp.fd
+	sharkdp.bat
+	ImageMagick.ImageMagick
 
-  # Neovim
-  Neovim.Neovim
+	# Neovim
+	Neovim.Neovim
 
-  # C development
-  LLVM.LLVM
-  Kitware.CMake
-  Ninja-build.Ninja
+	# C development
+	LLVM.LLVM
+	Kitware.CMake
+	Ninja-build.Ninja
 
-  # Runtime
-  OpenJS.NodeJS
-  Python.Python.3.13
+	# Runtime
+	OpenJS.NodeJS
+	Python.Python.3.13
 
-  # Applications
-  Spotify.Spotify
-  Zen-Team.Zen-Browser
+	# Applications
+	Spotify.Spotify
+	Zen-Team.Zen-Browser
 )
 
 # For now a hold on windows one this is more complicated than linux for me
 
-
 ARCH_DOTS=(
-  "$CONFIG_DIR/fish"
-  # "$CONFIG_DIR/zsh"
-  "$CONFIG_DIR/herdr"
-  "$CONFIG_DIR/hypr"
-  "$CONFIG_DIR/kitty"
+	"$CONFIG_DIR/fish"
+	# "$CONFIG_DIR/zsh"
+	"$CONFIG_DIR/herdr"
+	"$CONFIG_DIR/hypr"
+	"$CONFIG_DIR/kitty"
 )
 
 TERMUX_DOTS=(
-  "$CONFIG_DIR/fish"
-  # "$CONFIG_DIR/zsh"
-  "$CONFIG_DIR/fastfetch"
+	"$CONFIG_DIR/fish"
+	# "$CONFIG_DIR/zsh"
+	"$CONFIG_DIR/fastfetch"
 )

@@ -1,17 +1,15 @@
-
 # Herdr runtime data
 config/herdr/*.log
+config/herdr/*.lock
 config/herdr/session.json
 config/herdr/session-snapshots/
-platforms/arch/config/herdr/*.log
-platforms/arch/config/herdr/session.json
-platforms/arch/config/herdr/session-snapshots/
+
+config/fish/fish_variables
 
 # Local symlinks
 config/herdr/herdr
 config/kitty/kitty
-platforms/arch/config/herdr/herdr
-platforms/arch/config/kitty/kitty
+config/hypr/hypr
 
 # Temporary files
 *.tmp
@@ -31,4 +29,3 @@ platforms/arch/config/kitty/kitty
 *.so
 *.a
 *.lib
-

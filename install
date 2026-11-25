@@ -11,33 +11,33 @@ source "$PROJECT_ROOT/utils/symlinks"
 detect_platform
 
 do_stuff() {
-  echo -e "Platform detected: $PLATFORM\n"
+	echo -e "Platform detected: $PLATFORM\n"
 
-  if (($# == 0)); then
-    echo -e "Installing TOOLS and LINKING dots\n"
-    install_tools
-    link
-    return
-  fi
+	if (($# == 0)); then
+		echo -e "Installing TOOLS and LINKING dots\n"
+		install_tools
+		link
+		return
+	fi
 
-  local action
+	local action
 
-  for action in "$@"; do
-    case "$action" in
-      i)
-        echo -e "Installing TOOLS Only\n"
-        install_tools
-        ;;
-      l)
-        echo -e "Setting LINKS Only\n"
-        link
-        ;;
-      *)
-        printf 'Unknown option: %s\n' "$action" >&2
-        return 1
-        ;;
-    esac
-  done
+	for action in "$@"; do
+		case "$action" in
+		i)
+			echo -e "Installing TOOLS Only\n"
+			install_tools
+			;;
+		l)
+			echo -e "Setting LINKS Only\n"
+			link
+			;;
+		*)
+			printf 'Unknown option: %s\n' "$action" >&2
+			return 1
+			;;
+		esac
+	done
 }
 
 do_stuff "$@"

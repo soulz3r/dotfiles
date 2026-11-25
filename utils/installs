@@ -1,46 +1,55 @@
 #!/usr/bin/env bash
 
-install_paru(){
-  # save current dir
-  curr_dir="$PWD"
+install_paru() {
+	local build_dir="/tmp/paru-$$"
+	local status
 
-  if ! command -v paru ; then
-    git clone https://aur.archlinux.org/paru.git "/tmp/paru-$$"
-    cd "/tmp/paru-$$"
-    makepkg -si
+	if command -v paru >/dev/null 2>&1; then
+		printf 'Paru already installed\n'
+		return 0
+	fi
 
-    # go back previous dir
-    cd "$curr_dir"
+	git clone https://aur.archlinux.org/paru.git "$build_dir" || {
+		rm -rf -- "$build_dir"
+		return 1
+	}
 
-    # remove paru from tmp
-    rm -rf "/tmp/paru-$$"
-  else
-    echo -e "Paru already installed\n"
-  fi
+	(cd "$build_dir" && makepkg -si)
+	status=$?
+
+	rm -rf -- "$build_dir"
+	return "$status"
+}
+
+install_aur_packages(){
+      if ! command -v paru >/dev/null 2>&1 ; then
+        echo -e "Paru is not installed"
+        return 1
+      fi
+      paru -S --needed "${AUR_PACKAGES[@]}"
 }
 
 install_tools() {
-  detect_platform
+	detect_platform
 
-  case "$PLATFORM" in
-    arch)
-      sudo pacman -Syu --needed "${ARCH_PACKAGES[@]}"
-      if install_paru ; then
-        paru -S "${AUR_PACKAGES[@]}"
-      fi
-      ;;
-    termux)
-      pkg update
-      pkg upgrade -y
-      pkg install "${TERMUX_PACKAGES[@]}"
-      ;;
-    windows)
-      printf 'Windows package installation is not implemented yet.\n'
-      return 1
-      ;;
-    *)
-      printf 'Unsupported platform: %s\n' "$PLATFORM"
-      return 1
-      ;;
-  esac
+	case "$PLATFORM" in
+	arch)
+		sudo pacman -Syu --needed "${ARCH_PACKAGES[@]}"
+		install_paru || return 1
+    install_aur_packages
+		;;
+	termux)
+		pkg update
+		pkg upgrade -y
+		pkg install "${TERMUX_PACKAGES[@]}"
+		;;
+	windows)
+		printf 'Windows package installation is not implemented yet.\n'
+		return 1
+		;;
+	*)
+		printf 'Unsupported platform: %s\n' "$PLATFORM"
+		return 1
+		;;
+	esac
 }
