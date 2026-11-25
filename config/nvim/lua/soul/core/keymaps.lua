@@ -15,10 +15,10 @@ function M.setup()
   map("n", "<M-Tab>", "<C-^>", opts)
 
   -- Move lines without replacing Vim's built-in motions.
-  map("n", "<M-j>", ":m .+1<CR>==", opts)
-  map("n", "<M-k>", ":m .-2<CR>==", opts)
-  map("x", "<M-j>", ":m '>+1<CR>gv=gv", opts)
-  map("x", "<M-k>", ":m '<-2<CR>gv=gv", opts)
+  map("n", "<M-j>", ":m .+1<CR>", opts)
+  map("n", "<M-k>", ":m .-2<CR>", opts)
+  map("x", "<M-j>", ":m '>+1<CR>gv", opts)
+  map("x", "<M-k>", ":m '<-2<CR>gv", opts)
 
   -- Write and quit.
   map("n", "<leader>w", "<cmd>write<CR>", described("Write file"))
