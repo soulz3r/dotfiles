@@ -16,7 +16,7 @@ function M.setup()
   vim.opt.title = false
 
   -- Editor appearance.
-  vim.opt.cursorline = true
+  vim.opt.cursorline = false
   vim.opt.number = true
   vim.opt.relativenumber = true
   vim.opt.numberwidth = 2
@@ -27,12 +27,6 @@ function M.setup()
 
   -- Use Vim's built-in colors without overriding terminal detection.
   vim.cmd.colorscheme("vim")
-  vim.api.nvim_set_hl(0, "CursorLine", {
-    bg = "NONE",
-    ctermbg = "NONE",
-    underline = true,
-    cterm = { underline = true },
-  })
 
   vim.opt.winborder = "rounded"
   vim.opt.fillchars:append({
