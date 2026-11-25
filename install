@@ -8,29 +8,36 @@ source "$PROJECT_ROOT/utils/packages"
 source "$PROJECT_ROOT/utils/installs"
 source "$PROJECT_ROOT/utils/symlinks"
 
-# Detect what platform we are in 
 detect_platform
 
-do_stuff(){
+do_stuff() {
   echo -e "Platform detected: $PLATFORM\n"
 
-  if [[ "$1" && "$1" == "i" ]] ; then
-    echo -e "Installing TOOLS Only\n"
-    install_tools
-
-  elif [[ "$1" && "$1" == "l" ]] ; then
-    echo -e "Setting LINKS Only\n"
-    link
-
-  else
+  if (($# == 0)); then
     echo -e "Installing TOOLS and LINKING dots\n"
-
-    # install the tools
     install_tools
-
-    # Link platform dotfiles
     link
+    return
   fi
+
+  local action
+
+  for action in "$@"; do
+    case "$action" in
+      i)
+        echo -e "Installing TOOLS Only\n"
+        install_tools
+        ;;
+      l)
+        echo -e "Setting LINKS Only\n"
+        link
+        ;;
+      *)
+        printf 'Unknown option: %s\n' "$action" >&2
+        return 1
+        ;;
+    esac
+  done
 }
 
-do_stuff $@
+do_stuff "$@"
