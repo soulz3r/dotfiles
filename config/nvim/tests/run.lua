@@ -52,6 +52,9 @@ test("core and UI setup", function()
   vim.g.mapleader = " "
   vim.g.maplocalleader = " "
 
+  require("soul.core.options").setup()
+  assert(vim.o.clipboard == "unnamedplus")
+
   require("soul.core.autocmds").setup()
   require("soul.core.keymaps").setup()
   require("soul.ui.float").setup()
