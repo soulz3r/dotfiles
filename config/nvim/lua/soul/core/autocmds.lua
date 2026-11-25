@@ -17,14 +17,6 @@ function M.setup()
 
   vim.api.nvim_create_autocmd("FileType", {
     group = group,
-    pattern = { "gitcommit", "markdown", "text" },
-    callback = function()
-      vim.opt_local.wrap = true
-    end,
-  })
-
-  vim.api.nvim_create_autocmd("FileType", {
-    group = group,
     pattern = { "help", "qf", "man" },
     callback = function(args)
       vim.keymap.set("n", "q", "<cmd>close<CR>", {
