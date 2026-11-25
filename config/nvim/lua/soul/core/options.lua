@@ -8,24 +8,12 @@ function M.setup()
   vim.opt.writebackup = false
   vim.opt.clipboard = "unnamedplus"
 
-  -- Keep filetype plugins disabled, but load native indentation scripts.
+  -- Match Vim's standard filetype setup.
   vim.opt.expandtab = false
   vim.opt.shiftwidth = 0
   vim.opt.softtabstop = 0
   vim.opt.tabstop = 8
-  vim.cmd("filetype plugin off")
-  vim.cmd("filetype indent on")
-
-  -- Use Vim's built-in C indentation for C and C++ buffers.
-  vim.api.nvim_create_autocmd("FileType", {
-    pattern = { "c", "cpp" },
-    priority = -1,
-    callback = function()
-      vim.opt_local.cindent = true
-      vim.opt_local.indentexpr = ""
-      vim.opt_local.equalprg = ""
-    end,
-  })
+  vim.cmd("filetype plugin indent on")
 
   vim.cmd("syntax enable")
 
