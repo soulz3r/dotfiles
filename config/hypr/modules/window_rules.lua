@@ -45,3 +45,10 @@ hl.window_rule({
     match = { class = "^fzf-app-launcher$" },
     float = true,
 })
+
+-- Keep Spotify on its own toggleable special workspace.
+hl.window_rule({
+    name = "move-spotify-to-special-workspace",
+    match = { class = "^Spotify$" },
+    workspace = "special:spotify",
+})
