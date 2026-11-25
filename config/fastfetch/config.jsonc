@@ -35,23 +35,10 @@
     }
   },
 
-  // Typography notes:
-  //   - Weight comes from the variable axis (wght 400/700) set in ~/.termux/fonts.conf,
-  //     so bold is a real instance rather than smeared synthetic bold.
-  //   - Italic is a separate face file; bold+italic combines both.
-  //   - Icons are Nerd Font 3.4 material glyphs (SPUA-A) routed to the static NF face
-  //     by the symbol_map lines in fonts.conf. They are the whole key: no text label, so
-  //     the narrow phone terminal keeps its columns for values. Fastfetch counts such a
-  //     glyph as two cells while the terminal draws one, which is why key.width is 4 for
-  //     two visible spaces after the icon.
-  //   - Maple Mono's italic draws `a` and `l` as handwritten forms; `+cv31 +cv35` in
-  //     ~/.termux/fonts.conf turns those two back into plain slanted shapes.
-  //   - Operator pairs in the values are real Maple `calt` ligatures, and zeros are
-  //     slashed by the `+zero` feature.
   "modules": [
     {
       "type": "custom",
-      "format": "{#bold_light_blue}󰆍 termux{#} {#dim_light_black}·{#} {#italic_light_magenta}material you{#}"
+      "format": "{#bold_light_blue}󰆍 arch{#} {#dim_light_black}·{#} {#italic_light_magenta}material you{#}"
     },
     {
       "type": "custom",
