@@ -21,7 +21,6 @@ function M.setup()
   vim.opt.relativenumber = true
   vim.opt.numberwidth = 2
   vim.opt.signcolumn = "no"
-  vim.opt.wrap = false
   vim.opt.scrolloff = 4
   vim.opt.sidescrolloff = 8
 
