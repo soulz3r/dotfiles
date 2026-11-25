@@ -87,12 +87,27 @@ link_array() {
 	return "$status"
 }
 
+link_fontconfig() {
+	local source_path="$CONFIG_DIR/fontconfig/60-maple-mono.conf"
+	local dest_path="$HOME/.config/fontconfig/conf.d/60-maple-mono.conf"
+	local status
+
+	if check_existing "$source_path" "$dest_path"; then
+		return 0
+	else
+		status=$?
+		((status == 2)) && return 0
+		return 1
+	fi
+}
+
 link() {
 	detect_platform
 
 	case "$PLATFORM" in
 	arch)
 		link_array ARCH_DOTS || return 1
+		link_fontconfig || return 1
 		link_bash
 		;;
 	termux)
