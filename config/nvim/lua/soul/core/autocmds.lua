@@ -10,6 +10,15 @@ function M.setup()
   })
   vim.api.nvim_create_autocmd("FileType", {
     group = group,
+    pattern = { "lua", "sh", "bash", "json", "jsonc", "yaml", "toml", "javascript", "javascriptreact", "typescript", "typescriptreact", "html", "css" },
+    callback = function()
+      vim.opt_local.shiftwidth = 2
+      vim.opt_local.softtabstop = 2
+      vim.opt_local.tabstop = 2
+    end,
+  })
+  vim.api.nvim_create_autocmd("FileType", {
+    group = group,
     pattern = { "gitcommit", "markdown", "text" },
     callback = function()
       vim.opt_local.wrap = true
