@@ -30,7 +30,6 @@ function M.setup()
     highlight VertSplit ctermbg=NONE guibg=NONE
     highlight WinSeparator ctermbg=NONE guibg=NONE
     highlight Pmenu ctermbg=NONE guibg=NONE
-    highlight PmenuSel ctermbg=NONE guibg=NONE
   ]])
 end
 
