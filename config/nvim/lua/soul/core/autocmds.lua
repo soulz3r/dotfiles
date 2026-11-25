@@ -23,15 +23,6 @@ function M.setup()
     end,
   })
 
-  -- Explicitly load Neovim/Vim native shell indentation for shell buffers.
-  vim.api.nvim_create_autocmd("FileType", {
-    group = group,
-    pattern = { "sh", "bash" },
-    callback = function()
-      vim.cmd("runtime! indent/sh.vim")
-    end,
-  })
-
   vim.api.nvim_create_autocmd("FileType", {
     group = group,
     pattern = { "help", "qf", "man" },
