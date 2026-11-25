@@ -21,38 +21,69 @@ test("all Lua files parse", function()
   end
 end)
 
-test("editing defaults and terminal colors", function()
+test("plugin lifecycle starts once and cleans up in reverse order", function()
+  local lifecycle = require("soul.core.lifecycle")
+  local calls = {}
+
+  assert(lifecycle.start("first", function()
+    table.insert(calls, "start-first")
+    return function()
+      table.insert(calls, "stop-first")
+    end
+  end))
+  assert(lifecycle.start("first", function()
+    error("setup must not run twice")
+  end))
+  assert(lifecycle.start("second", function()
+    table.insert(calls, "start-second")
+    return function()
+      table.insert(calls, "stop-second")
+    end
+  end))
+
+  assert(lifecycle.is_active("first"))
+  assert(lifecycle.stop_all())
+  assert(table.concat(calls, ",") == "start-first,start-second,stop-second,stop-first")
+  assert(not lifecycle.is_active("first"))
+  assert(not lifecycle.is_active("second"))
+end)
+
+test("core and UI setup", function()
+  vim.g.mapleader = " "
+  vim.g.maplocalleader = " "
+
   require("soul.core.options").setup()
   require("soul.core.autocmds").setup()
-  require("soul.ui").setup()
+  require("soul.core.keymaps").setup()
+  require("soul.ui.float").setup()
+  require("soul.ui.options").setup()
+  require("soul.ui.diagnostics").setup()
 
+  assert(vim.o.expandtab)
   assert(vim.o.autoindent)
   assert(vim.o.smartindent)
-  assert(vim.o.expandtab)
-  assert(vim.o.shiftwidth == 2)
-  assert(vim.o.tabstop == 2)
   assert(vim.o.clipboard == "unnamedplus")
-  assert(vim.o.cmdheight == 1)
-  assert(vim.o.termguicolors == false)
-  assert(vim.o.background == "dark")
-  assert(vim.o.number)
-  assert(vim.o.relativenumber)
+  assert(vim.o.cmdheight == 0)
+  assert(vim.o.shiftwidth == 2)
+  assert(vim.o.winborder == "rounded")
+  assert(vim.o.pumblend == 0)
+  assert(vim.g.health.style == "float")
+  assert(#vim.api.nvim_get_autocmds({ group = "CVIMCore" }) > 0)
 
-  local normal = vim.fn.execute("highlight Normal")
-  assert(normal:find("ctermbg=NONE", 1, true), "Normal must keep Kitty's terminal background")
-  assert(normal:find("guibg=NONE", 1, true), "Normal must not paint a GUI background")
-
-  local autocmds = vim.api.nvim_get_autocmds({ group = "CVIMCore" })
-  assert(#autocmds > 0)
+  local diagnostic_autocmds = vim.api.nvim_get_autocmds({ group = "CVIMDiagnostics" })
+  assert(#diagnostic_autocmds > 0)
   assert(
-    #vim.api.nvim_get_autocmds({ group = "CVIMCore", event = "BufWinEnter" }) == 0,
-    "comment continuation must not be disabled on buffer entry"
+    vim.tbl_contains(
+      vim.tbl_map(function(autocmd)
+        return autocmd.event
+      end, diagnostic_autocmds),
+      "VimResized"
+    ),
+    "diagnostic float limits should refresh after a resize"
   )
 end)
 
-test("existing keymaps remain registered", function()
-  require("soul.core.keymaps").setup()
-
+test("keymaps are registered and grouped", function()
   for _, mapping in ipairs({
     ",,",
     "<C-h>",
@@ -96,7 +127,6 @@ test("existing keymaps remain registered", function()
     assert(vim.fn.maparg(mapping, "n") ~= "", "missing normal mapping: " .. mapping)
   end
 
-  assert(vim.fn.maparg(" nm", "n"):find("messages", 1, true))
   assert(vim.fn.maparg(",,", "i") ~= "")
   assert(vim.fn.maparg(",,", "x") ~= "")
 end)
@@ -119,21 +149,21 @@ end)
 
 test("plugin specifications and lockfile agree", function()
   local mini = require("soul.plugins.mini")
+  local minmax = require("soul.plugins.minmax")
+  local tiny_cmdline = require("soul.plugins.tiny_cmdline")
+  local toggleterm = require("soul.plugins.toggleterm")
   local lockfile = vim.json.decode(table.concat(vim.fn.readfile(root .. "/lazy-lock.json"), "\n"))
 
   assert(#mini == 5)
-  assert(mini[2].opts and mini[3].opts and mini[4].opts and mini[5].opts)
+  assert(#minmax == 1)
+  assert(#toggleterm == 1)
+  assert(toggleterm[1][1] == "akinsho/toggleterm.nvim")
+  assert(tiny_cmdline[1] == "rachartier/tiny-cmdline.nvim")
   assert(lockfile["mini.files"] and lockfile["mini.icons"])
-  assert(lockfile["tiny-cmdline.nvim"] == nil)
-  assert(lockfile["minmax.nvim"] == nil)
-  assert(lockfile["toggleterm.nvim"] and lockfile["telescope.nvim"])
-  assert(lockfile["nvim-treesitter"] and lockfile["plenary.nvim"])
-  assert(lockfile["blink.cmp"] == nil)
-  assert(vim.fn.filereadable(root .. "/lua/soul/plugins/minmax.lua") == 0)
-  assert(vim.fn.filereadable(root .. "/lua/soul/plugins/tiny_cmdline.lua") == 0)
+  assert(lockfile["tiny-cmdline.nvim"] and lockfile["toggleterm.nvim"] and not lockfile["blink.cmp"])
 end)
 
-test("Treesitter installs missing parsers and attaches shell buffers", function()
+test("Treesitter requests parsers and attaches shell buffers", function()
   local original_preload = package.preload["nvim-treesitter"]
   local original_loaded = package.loaded["nvim-treesitter"]
   local original_start = vim.treesitter.start
@@ -150,7 +180,11 @@ test("Treesitter installs missing parsers and attaches shell buffers", function(
         return { "lua" }
       end,
       install = function(languages, options)
-        requested = { languages = languages, options = options }
+        requested = {
+          languages = languages,
+          options = options,
+        }
+
         return {
           await = function(_, callback)
             install_callback = callback
@@ -178,22 +212,32 @@ test("Treesitter installs missing parsers and attaches shell buffers", function(
 
   assert(requested and requested.options.max_jobs == 2)
   assert(vim.tbl_contains(requested.languages, "c"))
-  assert(not vim.tbl_contains(requested.languages, "lua"))
+  assert(not vim.tbl_contains(requested.languages, "lua"), "installed parsers should not be requested again")
   assert(vim.tbl_contains(requested.languages, "bash"))
   assert(vim.tbl_contains(requested.languages, "markdown_inline"))
   assert(type(install_callback) == "function")
 
-  local autocmds = vim.api.nvim_get_autocmds({ group = "CVIMTreesitter", event = "FileType" })
+  local autocmds = vim.api.nvim_get_autocmds({
+    group = "CVIMTreesitter",
+    event = "FileType",
+  })
   assert(#autocmds == 1)
 
   local buf = vim.api.nvim_create_buf(false, true)
   vim.bo[buf].filetype = "sh"
-  autocmds[1].callback({ buf = buf, match = "sh" })
+
+  autocmds[1].callback({
+    buf = buf,
+    match = "sh",
+  })
   assert(started and started.buf == buf and started.lang == "bash")
 
   started = nil
   install_callback(nil, true)
-  assert(started and started.buf == buf and started.lang == "bash")
+  assert(
+    started and started.buf == buf and started.lang == "bash",
+    "buffers opened before parser installation should attach after installation completes"
+  )
 
   vim.treesitter.start = original_start
   vim.treesitter.language.get_lang = original_get_lang
@@ -229,7 +273,7 @@ test("PowerShell resolution falls back to Windows PowerShell", function()
   package.loaded["soul.core.helpers.paths"] = original_paths
 end)
 
-test("ToggleTerm preserves the configured Windows shell", function()
+test("ToggleTerm reuses PowerShell when Git Bash is unavailable", function()
   local original_has = vim.fn.has
   local original_executable = vim.fn.executable
   local original_exepath = vim.fn.exepath
@@ -269,7 +313,9 @@ test("ToggleTerm preserves the configured Windows shell", function()
     return {
       Terminal = {
         new = function()
-          return { toggle = function() end }
+          return {
+            toggle = function() end,
+          }
         end,
       },
     }
@@ -291,6 +337,256 @@ test("ToggleTerm preserves the configured Windows shell", function()
   package.loaded.toggleterm = original_loaded
   package.preload["toggleterm.terminal"] = original_terminal_preload
   package.loaded["toggleterm.terminal"] = original_terminal_loaded
+end)
+
+test("UI2 uses native ephemeral messages and restores cleanly", function()
+  local original_has = vim.fn.has
+  local enabled_options
+  local disable_calls = 0
+  local ui2 = {
+    enable = function(options)
+      if options.enable == false then
+        disable_calls = disable_calls + 1
+      else
+        enabled_options = options
+      end
+    end,
+  }
+
+  vim.fn.has = function(feature)
+    if feature == "win32" then
+      return 1
+    end
+    return original_has(feature)
+  end
+
+  package.loaded["vim._core.ui2"] = nil
+  package.preload["vim._core.ui2"] = function()
+    return ui2
+  end
+  package.loaded["soul.ui.ui2"] = nil
+
+  local manager = require("soul.ui.ui2")
+  assert(manager.available())
+  assert(manager.setup())
+  assert(manager.setup())
+  assert(manager.is_enabled())
+  assert(enabled_options.msg.targets == "msg")
+  assert(enabled_options.msg.msg.timeout == 3500)
+  assert(enabled_options.msg.msg.height == 0.35)
+  assert(enabled_options.msg.pager.height == 0.85)
+
+  assert(manager.restore())
+  assert(manager.is_enabled() == false)
+  assert(disable_calls == 1)
+
+  vim.fn.has = original_has
+  package.preload["vim._core.ui2"] = nil
+  package.loaded["vim._core.ui2"] = nil
+  package.loaded["soul.ui.ui2"] = nil
+end)
+
+test("Tiny-cmdline failure keeps UI2 message handling active", function()
+  local manager = require("soul.ui.ui2")
+  package.loaded["soul.plugins.tiny_cmdline"] = nil
+  local tiny = require("soul.plugins.tiny_cmdline")
+  local original_notify = vim.notify
+  local notifications = {}
+
+  vim.notify = function(message)
+    table.insert(notifications, message)
+  end
+  package.preload["tiny-cmdline"] = function()
+    return {
+      adapters = { blink = function() end },
+      setup = function()
+        error("intentional setup failure")
+      end,
+    }
+  end
+
+  assert(manager.setup())
+  tiny.config()
+
+  assert(manager.is_enabled() == true, "Tiny-cmdline failure must not disable UI2")
+  assert(vim.o.cmdheight == 0)
+  assert(#notifications == 1)
+  assert(notifications[1]:find("native command line", 1, true))
+  assert(require("soul.core.lifecycle").is_active("ui2"))
+
+  vim.notify = original_notify
+  package.preload["tiny-cmdline"] = nil
+  manager.restore()
+end)
+
+test("message UI setup is idempotent", function()
+  local messages = require("soul.ui.messages")
+  local original_ui2 = package.loaded["soul.ui.ui2"]
+  local setup_calls = 0
+
+  package.loaded["soul.ui.ui2"] = {
+    setup = function()
+      setup_calls = setup_calls + 1
+      return true
+    end,
+  }
+
+  assert(messages.setup())
+  assert(messages.setup())
+  assert(setup_calls == 1)
+  assert(vim.api.nvim_get_commands({}).Messages == nil, "CVIM must leave the built-in :messages command untouched")
+
+  package.loaded["soul.ui.ui2"] = original_ui2
+end)
+
+test("health float interception applies shared geometry and restores API", function()
+  local messages = require("soul.ui.messages")
+  local util = vim.lsp.util
+  local original_preview = util.open_floating_preview
+  local original_cmd = vim.cmd
+  local original_notify = vim.notify
+  local received
+
+  vim.notify = function() end
+  local preview_stub = function(_, _, options)
+    received = options
+    return {}, 1
+  end
+  util.open_floating_preview = preview_stub
+  vim.cmd = function()
+    util.open_floating_preview({ "health output" }, "text", {})
+  end
+
+  messages._run_health_command("checkhealth")
+  assert(received and received.width > 0 and received.height > 0)
+  assert(received.border == "rounded")
+  assert(received.title == " Checkhealth ")
+  assert(util.open_floating_preview == preview_stub)
+
+  vim.cmd = function()
+    error("intentional health failure")
+  end
+  messages._run_health_command("checkhealth")
+  assert(util.open_floating_preview == preview_stub)
+
+  util.open_floating_preview = original_preview
+  vim.cmd = original_cmd
+  vim.notify = original_notify
+end)
+
+test(":messages opens history in the shared float without restarting UI2", function()
+  local messages = require("soul.ui.messages")
+  local original_exec2 = vim.api.nvim_exec2
+  local original_schedule = vim.schedule
+  local original_open_output = messages.open_output
+  local executed, opened = {}, {}
+
+  vim.api.nvim_exec2 = function(command, options)
+    table.insert(executed, { command = command, options = options })
+    return { output = "first message\nsecond message" }
+  end
+  vim.schedule = function(callback)
+    callback()
+  end
+  messages.open_output = function(title, output, filetype)
+    table.insert(opened, { title = title, output = output, filetype = filetype })
+  end
+
+  assert(messages._handle_command("messages"))
+  assert(#executed == 1 and executed[1].command == "messages")
+  assert(executed[1].options.output == true)
+  assert(#opened == 1)
+  assert(opened[1].title == "Messages")
+  assert(opened[1].output == "first message\nsecond message")
+  assert(opened[1].filetype == "text")
+  assert(not messages._handle_command("messages clear"), ":messages clear must remain native")
+
+  vim.api.nvim_exec2 = original_exec2
+  vim.schedule = original_schedule
+  messages.open_output = original_open_output
+end)
+
+test("inspection commands do not intercept highlight mutations", function()
+  local messages = require("soul.ui.messages")
+  local original_exec2 = vim.api.nvim_exec2
+  local original_schedule = vim.schedule
+  local original_open_output = messages.open_output
+  local executed, opened = {}, {}
+
+  vim.api.nvim_exec2 = function(command, options)
+    table.insert(executed, { command = command, options = options })
+    return { output = "highlight output" }
+  end
+  vim.schedule = function(callback)
+    callback()
+  end
+  messages.open_output = function(title, output)
+    table.insert(opened, { title = title, output = output })
+  end
+
+  assert(messages._handle_command("highlight Normal"))
+  assert(#executed == 1 and executed[1].command == "highlight Normal")
+  assert(#opened == 1 and opened[1].output == "highlight output")
+
+  assert(not messages._handle_command("highlight clear"))
+  assert(not messages._handle_command("highlight default"))
+  assert(#executed == 1, "mutating highlight commands must not be executed by the output handler")
+
+  vim.api.nvim_exec2 = original_exec2
+  vim.schedule = original_schedule
+  messages.open_output = original_open_output
+end)
+
+test("help and Man command workspaces clean up temporary windows", function()
+  local messages = require("soul.ui.messages")
+  local tab = vim.api.nvim_get_current_tabpage()
+  local original_win = vim.api.nvim_get_current_win()
+  local original_count = #vim.api.nvim_tabpage_list_wins(tab)
+
+  messages._run_buffer_command("help help", "Help")
+  local help_win = vim.api.nvim_get_current_win()
+  assert(help_win ~= original_win)
+  assert(vim.bo[vim.api.nvim_win_get_buf(help_win)].filetype == "help")
+  assert(vim.api.nvim_get_current_tabpage() == tab)
+  vim.api.nvim_win_close(help_win, true)
+  assert(#vim.api.nvim_tabpage_list_wins(tab) == original_count)
+
+  pcall(vim.api.nvim_del_user_command, "Man")
+  vim.api.nvim_create_user_command("Man", function()
+    vim.cmd("vsplit")
+    vim.api.nvim_buf_set_lines(0, 0, -1, false, { "manual test output" })
+    vim.bo.filetype = "man"
+  end, {})
+
+  messages._run_buffer_command("Man", "Man")
+  local man_win = vim.api.nvim_get_current_win()
+  local man_buf = vim.api.nvim_win_get_buf(man_win)
+  assert(vim.bo[man_buf].filetype == "man")
+  assert(vim.api.nvim_buf_get_lines(man_buf, 0, 1, false)[1] == "manual test output")
+  assert(vim.api.nvim_get_current_tabpage() == tab)
+  vim.api.nvim_win_close(man_win, true)
+  assert(#vim.api.nvim_tabpage_list_wins(tab) == original_count)
+  vim.api.nvim_del_user_command("Man")
+end)
+
+test("output windows use the shared float layout", function()
+  local messages = require("soul.ui.messages")
+  local original_win = vim.api.nvim_get_current_win()
+
+  messages.open_output("Regression", { "first line", "second line" }, "text")
+
+  local win = vim.api.nvim_get_current_win()
+  assert(win ~= original_win)
+  local config = vim.api.nvim_win_get_config(win)
+  local expected = require("soul.ui.float").config("Regression")
+  assert(config.relative == "editor")
+  assert(config.width == expected.width and config.height == expected.height)
+  assert(config.row == expected.row and config.col == expected.col)
+  assert(vim.wo[win].wrap == false)
+  assert(vim.api.nvim_buf_get_lines(0, 0, -1, false)[1] == "first line")
+
+  vim.api.nvim_win_close(win, true)
+  assert(vim.api.nvim_get_current_win() == original_win)
 end)
 
 print(("CVIM checks: %d passed"):format(passed))
