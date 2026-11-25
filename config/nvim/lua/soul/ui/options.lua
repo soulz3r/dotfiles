@@ -23,6 +23,7 @@ function M.setup()
   vim.opt.signcolumn = "no"
   vim.opt.scrolloff = 4
   vim.opt.sidescrolloff = 8
+  vim.opt.wrap = false
 
   -- The minmax plugin owns the colorscheme. Do not override its highlights here.
   vim.opt.winborder = "rounded"
