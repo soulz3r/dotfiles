@@ -32,21 +32,25 @@ selected="$(
             --prompt='> ' --delimiter='\t' --with-nth=1 --accept-nth=2
 )" || exit 0
 
-if [[ -n "$selected" ]]; then
-    desktop_id=""
-    for applications_dir in "${application_dirs[@]}"; do
-        if [[ "$selected" == "$applications_dir/"* ]]; then
-            desktop_id="${selected#"$applications_dir/"}"
-            desktop_id="${desktop_id//\//-}"
-            desktop_id="${desktop_id%.desktop}"
-            break
-        fi
-    done
+[[ -n "$selected" ]] || exit 0
 
-    if [[ -z "$desktop_id" ]]; then
-        printf 'Could not resolve desktop entry ID: %s\n' "$selected" >&2
-        exit 1
+desktop_id=""
+for applications_dir in "${application_dirs[@]}"; do
+    if [[ "$selected" == "$applications_dir/"* ]]; then
+        desktop_id="${selected#"$applications_dir/"}"
+        desktop_id="${desktop_id//\//-}"
+        desktop_id="${desktop_id%.desktop}"
+        break
     fi
+done
 
-    gtk-launch "$desktop_id"
+if [[ -z "$desktop_id" ]]; then
+    printf 'Could not resolve desktop entry ID: %s\n' "$selected" >&2
+    exit 1
 fi
+
+# Detach the desktop launcher from Kitty. The selected application owns its
+# own lifetime; closing this terminal must not terminate the application.
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/app-launcher"
+mkdir -p "$state_dir"
+setsid -f gtk-launch "$desktop_id" >>"$state_dir/launcher.log" 2>&1
