@@ -1,4 +1,5 @@
 local M = {}
+
 function M.setup()
   vim.opt.backup = false
   vim.opt.report = 9999
@@ -9,7 +10,6 @@ function M.setup()
   vim.opt.mouse = "a"
   vim.opt.smartcase = true
   vim.opt.autoindent = true
-  vim.opt.smartindent = true
   vim.opt.clipboard = "unnamedplus"
   vim.opt.splitbelow = true
   vim.opt.splitright = true
@@ -67,4 +67,5 @@ function M.setup()
     vim.opt.shellxquote = ""
   end
 end
+
 return M
