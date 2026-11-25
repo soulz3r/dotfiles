@@ -8,12 +8,13 @@ function M.setup()
   vim.opt.writebackup = false
   vim.opt.clipboard = "unnamedplus"
 
-  -- Keep filetype detection, but do not load filetype plugins or indent scripts.
+  -- Keep filetype plugins disabled, but load native indentation scripts.
   vim.opt.expandtab = false
   vim.opt.shiftwidth = 0
   vim.opt.softtabstop = 0
   vim.opt.tabstop = 8
-  vim.cmd("filetype plugin indent off")
+  vim.cmd("filetype plugin off")
+  vim.cmd("filetype indent on")
 
   vim.cmd("syntax enable")
 
