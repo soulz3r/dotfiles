@@ -152,5 +152,6 @@ ARCH_DOTS=(
 TERMUX_DOTS=(
 	"$CONFIG_DIR/fish"
 	# "$CONFIG_DIR/zsh"
+	"$CONFIG_DIR/nvim"
 	"$CONFIG_DIR/fastfetch"
 )
