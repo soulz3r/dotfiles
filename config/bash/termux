@@ -5,10 +5,16 @@ if [[ -n "${TERMUX_VERSION:-}" ]]; then
 		source "$HOME/.termux/shell-integration/termux-launcher.bash"
 	fi
 
-	# pkg manager related aliases
-	alias pud="pkg update"
-	alias pul="apt list --upgradable"
-	alias pug="pkg upgrade -y"
-	alias pki="pkg install '$@'"
-	alias pks="pkg search "$@""
+	# Package-manager shortcuts.
+	alias pud='pkg update'
+	alias pul='apt list --upgradable'
+	alias pug='pkg upgrade -y'
+
+	pki() {
+		pkg install "$@"
+	}
+
+	pks() {
+		pkg search "$@"
+	}
 fi
