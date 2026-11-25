@@ -1,6 +1,9 @@
 # Git helpers
 
 # Add
+alias ga='git add'
+alias gaa='git add --all'
+alias gap='git add --patch'
 alias gba='git branch --all'
 ga() {
 	git add "$@"
