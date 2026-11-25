@@ -23,13 +23,12 @@ function M.setup()
     end,
   })
 
-  -- Use shfmt for explicit = formatting in shell buffers only.
-  -- Other filetypes keep their normal Vim/Neovim behavior.
+  -- Explicitly load Neovim/Vim native shell indentation for shell buffers.
   vim.api.nvim_create_autocmd("FileType", {
     group = group,
     pattern = { "sh", "bash" },
     callback = function()
-      vim.opt_local.equalprg = "shfmt -ln bash"
+      vim.cmd("runtime! indent/sh.vim")
     end,
   })
 
