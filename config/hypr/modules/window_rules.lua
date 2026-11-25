@@ -39,10 +39,3 @@ hl.window_rule({
     float = true,
 })
 
--- Keep the compact fzf launcher on its own toggleable scratchpad.
-hl.window_rule({
-    name = "fzf-app-launcher",
-    match = { class = "^fzf-app-launcher$" },
-    workspace = "special:launcher",
-    float = true,
-})
