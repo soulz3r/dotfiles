@@ -27,9 +27,18 @@ install_aur_packages() {
 		return 1
 	fi
 
-	# Replace the old unhinted Maple Mono NF package with the hinted build.
-	if pacman -Q ttf-maplemono-nf-unhinted >/dev/null 2>&1; then
-		paru -R ttf-maplemono-nf-unhinted || return 1
+	# Remove either previous unhinted package name before installing the hinted AUR build.
+	local -a old_maple_packages=()
+	local old_package
+
+	for old_package in maplemono-nf-unhinted ttf-maplemono-nf-unhinted; do
+		if pacman -Q "$old_package" >/dev/null 2>&1; then
+			old_maple_packages+=("$old_package")
+		fi
+	done
+
+	if (("${#old_maple_packages[@]}" > 0)); then
+		paru -R "${old_maple_packages[@]}" || return 1
 	fi
 
 	local -a not_installed=()

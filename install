@@ -14,7 +14,7 @@ do_stuff() {
 	echo -e "Platform detected: $PLATFORM\n"
 
 	if (($# == 0)); then
-		echo -e "Installing TOOLS and LINKING dots\n"
+		echo -e "Installing TOOLS and Linking DOTS\n"
 		install_tools
 		link
 		return

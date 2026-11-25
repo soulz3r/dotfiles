@@ -56,6 +56,8 @@ ARCH_PACKAGES=(
 
 	# Shits
 	kdeconnect
+	pass
+	pavucontrol
 )
 
 AUR_PACKAGES=(
