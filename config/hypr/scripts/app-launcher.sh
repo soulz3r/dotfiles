@@ -26,4 +26,7 @@ selected="$(
             --prompt='> ' --delimiter='\t' --with-nth=1 --accept-nth=2
 )" || exit 0
 
-[[ -n "$selected" ]] && gio launch "$selected"
+if [[ -n "$selected" ]]; then
+    desktop_id="$(basename "$selected" .desktop)"
+    gtk-launch "$desktop_id"
+fi
