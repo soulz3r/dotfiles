@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 [[ $- == *i* ]] || return 0
 export PATH="$HOME/.local/bin:$PATH"
-source ./git/init
+source "${BASH_SOURCE[0]%/*}/git/init"
 
 # ai
 dai() {
@@ -9,6 +9,3 @@ dai() {
 	docker compose -f "$HOME/Projects/freellmapi/docker-compose.yml" up -d
 }
 export BAT_THEME="TwoDark"
-tfiles() {
-	fopen "$@"
-}
