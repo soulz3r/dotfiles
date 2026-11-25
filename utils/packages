@@ -63,7 +63,7 @@ AUR_PACKAGES=(
 	zen-browser
 	# Prompt
 	oh-my-posh
-        ttf-maplemono-nf
+	maplemono-nf
 )
 
 # Termux
