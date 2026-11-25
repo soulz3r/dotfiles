@@ -1,6 +1,5 @@
 -- Programs launched when the Hyprland session starts.
 
-local programs = require("modules.programs")
 local wallpaper = os.getenv("HOME") .. "/.config/hypr/assets/gif"
 
 hl.on("hyprland.start", function()
@@ -10,7 +9,4 @@ hl.on("hyprland.start", function()
         'else printf "%s\\n" "Hyprland wallpaper: mpvpaper-rs or ~/.config/hypr/assets/gif not found" >&2; fi'
     )
 
-    -- Start the launcher hidden on its special workspace so the keybind only
-    -- needs to toggle visibility; it never spawns duplicate Kitty windows.
-    hl.exec_cmd(programs.menu)
 end)
