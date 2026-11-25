@@ -23,6 +23,16 @@ function M.setup()
     end,
   })
 
+  -- Use shfmt for explicit = formatting in shell buffers only.
+  -- Other filetypes keep their normal Vim/Neovim behavior.
+  vim.api.nvim_create_autocmd("FileType", {
+    group = group,
+    pattern = { "sh", "bash" },
+    callback = function()
+      vim.opt_local.equalprg = "shfmt -ln bash"
+    end,
+  })
+
   vim.api.nvim_create_autocmd("FileType", {
     group = group,
     pattern = { "help", "qf", "man" },
