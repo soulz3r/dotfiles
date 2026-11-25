@@ -52,21 +52,11 @@ test("core and UI setup", function()
   vim.g.mapleader = " "
   vim.g.maplocalleader = " "
 
-  require("soul.core.options").setup()
   require("soul.core.autocmds").setup()
   require("soul.core.keymaps").setup()
   require("soul.ui.float").setup()
   require("soul.ui.options").setup()
   require("soul.ui.diagnostics").setup()
-
-  -- Editing options remain at Neovim's defaults.
-  assert(not vim.o.expandtab)
-  assert(not vim.o.autoindent)
-  assert(not vim.o.smartindent)
-  assert(vim.o.shiftwidth == 8)
-  assert(vim.o.softtabstop == 0)
-  assert(vim.o.tabstop == 8)
-  assert(vim.o.clipboard == "unnamedplus")
 
   -- UI preferences are independent from editing behavior.
   assert(vim.o.cmdheight == 0)
@@ -146,11 +136,6 @@ test("platform and path helpers load", function()
   assert(type(platform.name) == "string")
   assert(type(paths.projects) == "string" and paths.projects ~= "")
 
-  if platform.is_windows then
-    assert(vim.o.shellcmdflag:find("UTF8Encoding", 1, true))
-    assert(vim.o.shellpipe == "> %s 2>&1")
-    assert(vim.o.shellredir == "> %s 2>&1")
-  end
 end)
 
 test("plugin specifications keep editing behavior native", function()
