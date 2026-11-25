@@ -25,7 +25,7 @@ entries="$(
             printf '%s\t%s\n' "$name" "$desktop_file"
         fi
     done | sort -fu -t "$(printf '\t')" -k1,1
-)"
+)" || true
 
 [[ -n "$entries" ]] || exit 0
 selected="$(
