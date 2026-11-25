@@ -19,7 +19,7 @@ configuration {
 }
 
 window {
-    width:  thirty;
+    width: 34em;
     location: center;
     anchor: center;
     border: 1px;
