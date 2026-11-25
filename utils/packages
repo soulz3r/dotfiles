@@ -143,6 +143,7 @@ ARCH_DOTS=(
 	"$CONFIG_DIR/herdr"
 	"$CONFIG_DIR/hypr"
 	"$CONFIG_DIR/kitty"
+	"$CONFIG_DIR/fastfetch"
 )
 
 TERMUX_DOTS=(

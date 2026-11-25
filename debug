@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 
 find . \
-    -type d \( \
-        -path './.git' -o \
-        -path './config/fish' -o \
-        -path './config/hypr' -o \
-        -path './config/kitty' \
-    \) -prune -o \
-    -type f ! -name '*.*' -print0 |
-    xargs -0 -r shfmt -w
+	-type d \( \
+	-path './.git' -o \
+	-path './config/fish' -o \
+	-path './config/hypr' -o \
+	-path './config/kitty' \
+	\) -prune -o \
+	-type f ! -name '*.*' -print0 |
+	xargs -0 -r shfmt -w

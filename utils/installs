@@ -21,12 +21,22 @@ install_paru() {
 	return "$status"
 }
 
-install_aur_packages(){
-      if ! command -v paru >/dev/null 2>&1 ; then
-        echo -e "Paru is not installed"
-        return 1
-      fi
-      paru -S --needed "${AUR_PACKAGES[@]}"
+install_aur_packages() {
+	if ! command -v paru >/dev/null 2>&1; then
+		echo -e "Paru is not installed"
+		return 1
+	fi
+
+	not_installed=()
+	for i in "${AUR_PACKAGES[@]}"; do
+		if ! command -v $i >/dev/null 2>&1; then
+			not_installed+=($i)
+		else
+			continue
+		fi
+	done
+
+	paru -S --needed "${not_installed[@]}"
 }
 
 install_tools() {
@@ -36,7 +46,7 @@ install_tools() {
 	arch)
 		sudo pacman -Syu --needed "${ARCH_PACKAGES[@]}"
 		install_paru || return 1
-    install_aur_packages
+		install_aur_packages
 		;;
 	termux)
 		pkg update
