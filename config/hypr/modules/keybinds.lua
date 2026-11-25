@@ -12,7 +12,7 @@ hl.bind(mainMod .. " + M", hl.dsp.exit(), { description = "Exit Hyprland session
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(programs.fileManager), { description = "Open file manager" })
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating" })
 -- Toggle the fzf launcher: close it if running, otherwise launch it.
-hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("pkill -f '[f]zf-app-launcher' || " .. programs.menu), { description = "Toggle application launcher" })
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("sh -c 'pkill -f \"[f]zf-app-launcher\" || " .. programs.menu .. "'"), { description = "Toggle application launcher" })
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Toggle pseudo-tile" })
 hl.bind(mainMod .. " + Z", hl.dsp.layout("togglesplit"), { description = "Toggle dwindle split" })
 
