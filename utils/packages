@@ -37,6 +37,17 @@ ARCH_PACKAGES=(
 	# Neovim
 	neovim
 
+	# Hyprland desktop
+	hyprland
+	hyprlauncher
+	dolphin
+	xdg-desktop-portal
+	xdg-desktop-portal-hyprland
+	pipewire
+	wireplumber
+	brightnessctl
+	playerctl
+
 	# C development
 	clang
 	llvm
