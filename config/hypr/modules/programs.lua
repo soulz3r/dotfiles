@@ -3,5 +3,5 @@
 return {
     terminal    = "kitty",
     fileManager = "dolphin",
-    menu        = "hyprlauncher",
+    menu        = "rofi -show drun -p '~/system $'",
 }
