@@ -12,18 +12,8 @@ hl.bind(mainMod .. " + M", hl.dsp.exit(), { description = "Exit Hyprland session
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(programs.fileManager), { description = "Open file manager" })
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating" })
 
--- Toggle the launcher, recreating it when its Kitty window has exited.
--- Show the special workspace first only when it is currently hidden.
-local launcher_toggle = [[
-    if hyprctl clients -j | jq -e 'any(.[]; .class == "fzf-app-launcher")' >/dev/null; then
-        hyprctl dispatch togglespecialworkspace launcher
-    elif hyprctl monitors -j | jq -e 'any(.[]; .specialWorkspace.name == "special:launcher")' >/dev/null; then
-        ]] .. programs.menu .. [[
-    else
-        hyprctl dispatch togglespecialworkspace launcher
-        ]] .. programs.menu .. [[
-    fi
-]]
+-- Toggle the launcher process: close it if running, otherwise start it.
+local launcher_toggle = "pkill -f '[k]itty.*--class=fzf-app-launcher' || " .. programs.menu
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(launcher_toggle), { description = "Toggle application launcher" })
 
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Toggle pseudo-tile" })
