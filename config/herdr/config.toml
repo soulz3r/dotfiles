@@ -43,7 +43,7 @@ auto_switch = false
 [terminal]
 # Executable used for new interactive panes.
 # Empty means $SHELL, then /bin/sh.
-default_shell = "bash"
+default_shell = "fish"
 
 # Startup mode for new interactive pane shells: "auto", "login", or "non_login".
 # "auto" uses login shells on macOS and keeps the current behavior elsewhere.
@@ -263,7 +263,7 @@ sidebar_min_width = 18
 
 # Title Herdr writes to the terminal it runs in, which is what window managers
 # show in title, tab, and group bars. Tokens are {hostname}, {workspace}, {tab},
-# {pane}, and {terminal_title}; {{ and }} are literal braces.
+# {pane}, and {terminal_title}. {{ and }} are literal braces.
 # The title renders on the Herdr server, so {hostname} names the host the panes
 # run on even when attaching from a remote client.
 # Set to "" to leave the outer terminal title alone.
@@ -342,14 +342,14 @@ enabled = true
 # startup_per_agent_delay_ms = 100
 
 [remote]
-# Whether herdr manages the ssh config used for `herdr --remote`.
-# When true (default), herdr runs remote ssh through a generated config that
+# Whether Herdr manages the ssh config used for `herdr --remote`.
+# When true (default), Herdr runs remote ssh through a generated config that
 # includes your ~/.ssh/config first and adds ServerAliveInterval/
 # ServerAliveCountMax as fallbacks (so any keepalive values you set yourself
 # still win) to survive idle network/NAT timeouts. Herdr also uses a private
 # per-attach OpenSSH control socket to reuse the first authenticated connection.
 # Set false to run plain ssh against your ssh config unchanged — this does not
-# force keepalive or multiplexing off, it only stops herdr from adding its own.
+# force keepalive or multiplexing off, it only stops Herdr from adding its own.
 # manage_ssh_config = true
 
 [experimental]
@@ -357,27 +357,19 @@ enabled = true
 # allow_nested = false
 # Save recent pane screen history across full server restarts.
 pane_history = false
-# While prefix mode is active, temporarily switch the host input source to
-# an ASCII-capable mode so prefix commands register even when an IME is
-# active, then restore the previous input source when prefix mode exits. On
-# macOS this selects the ASCII-capable keyboard layout; on Windows it toggles
-# a Korean IME between Hangul and English (other IME languages are left
-# unchanged). macOS and Windows only; best-effort. Default: false.
+# While prefix mode is active, temporarily switch the host input source to an
+# ASCII-capable mode so prefix commands register even when an IME is active,
+# then restore the previous input source when prefix mode exits. macOS and
+# Windows only; best-effort. Default: false.
 # switch_ascii_input_source_in_prefix = false
-# Expose the focused pane's cursor to the outer terminal so macOS input
-# methods keep tracking the candidate window when TUIs paint their own
-# cursor (Claude Code, pi, codex). Trade-off: extra cursor visible for
-# apps that hide it without painting a replacement (vim normal mode, etc.).
+# Expose the focused pane's cursor to the outer terminal so macOS input methods
+# keep tracking the candidate window when TUIs paint their own cursor.
 # reveal_hidden_cursor_for_cjk_ime = false
-# Optional allow-list: only reveal for focused panes whose detected agent
-# matches one of these names. Empty means apply to any focused pane.
-# If the list contains no valid names, the reveal does not apply.
-# Accepted: pi, claude, codex, gemini, cursor, devin, cline, opencode,
+# Optional allow-list: pi, claude, codex, gemini, cursor, devin, cline, opencode,
 # copilot, kimi, kiro, droid, amp, grok, hermes, kilo, qodercli, qoder, qwen,
 # qwen-code, letta, letta-code, maki.
 # cjk_ime_agents = []
-# Cursor shape rendered when reveal_hidden_cursor_for_cjk_ime is true.
-# Values: block, steady_block (default), underline, steady_underline, bar, steady_bar.
+# Cursor shape: block, steady_block, underline, steady_underline, bar, steady_bar.
 # cjk_ime_cursor_shape = "steady_block"
 
 [advanced]
