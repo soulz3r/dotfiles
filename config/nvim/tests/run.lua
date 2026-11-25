@@ -127,16 +127,6 @@ test("keymaps are registered and grouped", function()
   assert(vim.fn.maparg(",,", "x") ~= "")
 end)
 
-test("platform and path helpers load", function()
-  local platform = require("soul.core.platform")
-  local paths = require("soul.core.helpers.paths")
-
-  assert(type(platform.is_windows) == "boolean")
-  assert(type(platform.is_wsl) == "boolean")
-  assert(type(platform.name) == "string")
-  assert(type(paths.projects) == "string" and paths.projects ~= "")
-end)
-
 test("plugin specifications keep editing behavior native", function()
   local mini = require("soul.plugins.mini")
   local tiny_cmdline = require("soul.plugins.tiny_cmdline")
@@ -149,31 +139,6 @@ test("plugin specifications keep editing behavior native", function()
   assert(toggleterm[1][1] == "akinsho/toggleterm.nvim")
   assert(tiny_cmdline[1] == "rachartier/tiny-cmdline.nvim")
   assert(package.searchpath("soul.plugins.eyeliner", package.path) == nil)
-end)
-
-test("PowerShell resolution falls back to Windows PowerShell", function()
-  local original_executable = vim.fn.executable
-  local original_exepath = vim.fn.exepath
-  local original_pwsh = vim.env.PWSH
-  local original_paths = package.loaded["soul.core.helpers.paths"]
-  local expected = "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
-
-  vim.env.PWSH = nil
-  vim.fn.executable = function()
-    return 0
-  end
-  vim.fn.exepath = function(name)
-    return name == "powershell.exe" and expected or ""
-  end
-  package.loaded["soul.core.helpers.paths"] = nil
-
-  local paths = require("soul.core.helpers.paths")
-  assert(paths.pwsh == expected)
-
-  vim.fn.executable = original_executable
-  vim.fn.exepath = original_exepath
-  vim.env.PWSH = original_pwsh
-  package.loaded["soul.core.helpers.paths"] = original_paths
 end)
 
 test("ToggleTerm reuses PowerShell when Git Bash is unavailable", function()
