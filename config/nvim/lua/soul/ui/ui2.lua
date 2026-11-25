@@ -32,7 +32,7 @@ function M.setup()
       enable = true,
       msg = {
         targets = "msg",
-        msg = { height = 0.35, timeout = 3500 },
+        msg = { height = 0.35, timeout = 2000 },
         pager = { height = 0.85 },
       },
     })
