@@ -15,7 +15,6 @@ function M.setup()
   vim.g.maplocalleader = " "
 
   require("soul.core.lifecycle").setup()
-  require("soul.core.options").setup()
   require("soul.core.autocmds").setup()
   require("soul.ui").setup()
   require("soul.core.keymaps").setup()
