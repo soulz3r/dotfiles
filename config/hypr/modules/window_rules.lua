@@ -39,9 +39,10 @@ hl.window_rule({
     float = true,
 })
 
--- Float the compact terminal hosting the native fzf launcher.
+-- Keep the compact fzf launcher on its own toggleable scratchpad.
 hl.window_rule({
     name = "fzf-app-launcher",
     match = { class = "^fzf-app-launcher$" },
+    workspace = "special:launcher",
     float = true,
 })
