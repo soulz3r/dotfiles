@@ -8,6 +8,20 @@ function M.setup()
   vim.opt.writebackup = false
   vim.opt.clipboard = "unnamedplus"
 
+  -- Keep editing behavior close to native Vim.
+  vim.opt.expandtab = false
+  vim.opt.autoindent = false
+  vim.opt.smartindent = false
+  vim.opt.cindent = false
+  vim.opt.indentexpr = ""
+  vim.opt.shiftwidth = 0
+  vim.opt.softtabstop = 0
+  vim.opt.tabstop = 8
+
+  -- Do not load filetype-specific indentation or format rules.
+  vim.cmd("filetype indent off")
+  vim.cmd("syntax enable")
+
   -- Disable unused providers.
   vim.g.loaded_node_provider = 0
   vim.g.loaded_perl_provider = 0
