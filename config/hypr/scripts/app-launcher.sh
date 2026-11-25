@@ -21,7 +21,9 @@ entries="$(
             in_entry && /^Exec=/ { has_exec = 1 }
             END { if (name != "" && !hidden && !terminal && !wrong_type && has_exec) print name }
         ' "$desktop_file")"
-        [[ -n "$name" ]] && printf '%s\t%s\n' "$name" "$desktop_file"
+        if [[ -n "$name" ]]; then
+            printf '%s\t%s\n' "$name" "$desktop_file"
+        fi
     done | sort -fu -t "$(printf '\t')" -k1,1
 )"
 
