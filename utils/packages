@@ -3,8 +3,8 @@
 CONFIG_DIR="$PROJECT_ROOT/config"
 
 # Arch Linux (native + WSL)
-ARCH_PACKAGES=(
   # System
+ARCH_PACKAGES=(
   git
   curl
   wget
@@ -31,9 +31,6 @@ ARCH_PACKAGES=(
   imagemagick
   lsd
 
-  # Prompt
-  oh-my-posh
-
   # Neovim
   neovim
 
@@ -53,6 +50,13 @@ ARCH_PACKAGES=(
   # Containers
   docker
   docker-compose
+)
+
+AUR_PACKAGES=(
+  spotify
+  zen-browser
+  # Prompt
+  oh-my-posh
 )
 
 # Termux

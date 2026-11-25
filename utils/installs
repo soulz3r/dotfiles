@@ -1,11 +1,33 @@
 #!/usr/bin/env bash
 
+install_paru(){
+  # save current dir
+  curr_dir="$PWD"
+
+  if ! command -v paru ; then
+    git clone https://aur.archlinux.org/paru.git "/tmp/paru-$$"
+    cd "/tmp/paru-$$"
+    makepkg -si
+
+    # go back previous dir
+    cd "$curr_dir"
+
+    # remove paru from tmp
+    rm -rf "/tmp/paru-$$"
+  else
+    echo -e "Paru already installed\n"
+  fi
+}
+
 install_tools() {
   detect_platform
 
   case "$PLATFORM" in
     arch)
       sudo pacman -Syu --needed "${ARCH_PACKAGES[@]}"
+      if install_paru ; then
+        paru -S "${AUR_PACKAGES[@]}"
+      fi
       ;;
     termux)
       pkg update
