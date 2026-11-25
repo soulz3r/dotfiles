@@ -3,5 +3,5 @@
 return {
     terminal    = "kitty",
     fileManager = "dolphin",
-    menu        = "rofi -show drun -p '~/system $'",
+    menu        = "rofi -show drun -p '>'",
 }
