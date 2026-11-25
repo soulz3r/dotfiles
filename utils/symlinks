@@ -87,6 +87,54 @@ link_array() {
 	return "$status"
 }
 
+link_fastfetch() {
+	local source_dir="$CONFIG_DIR/fastfetch"
+	local dest_dir="$HOME/.config/fastfetch"
+	local config_source
+	local status
+
+	case "$PLATFORM" in
+	termux) config_source="$source_dir/config.termux.jsonc" ;;
+	*) config_source="$source_dir/config.jsonc" ;;
+	esac
+
+	if [[ -L "$dest_dir" ]]; then
+		if [[ "$(readlink -- "$dest_dir")" == "$source_dir" ]]; then
+			rm -- "$dest_dir" || return 1
+		else
+			printf 'Destination already exists: %s\n' "$dest_dir"
+			if ! ask_yes_no; then
+				printf 'Skipped: %s\n' "$dest_dir"
+				return 0
+			fi
+			rm -f -- "$dest_dir" || return 1
+		fi
+	elif [[ -e "$dest_dir" && ! -d "$dest_dir" ]]; then
+		printf 'Destination already exists: %s\n' "$dest_dir"
+		if ! ask_yes_no; then
+			printf 'Skipped: %s\n' "$dest_dir"
+			return 0
+		fi
+		rm -f -- "$dest_dir" || return 1
+	fi
+
+	mkdir -p -- "$dest_dir" || return 1
+
+	if check_existing "$config_source" "$dest_dir/config.jsonc"; then
+		:
+	else
+		status=$?
+		((status == 2)) || return 1
+	fi
+
+	if check_existing "$source_dir/logo-ez.gif" "$dest_dir/logo-ez.gif"; then
+		:
+	else
+		status=$?
+		((status == 2)) || return 1
+	fi
+}
+
 link_fontconfig() {
 	local source_path="$CONFIG_DIR/fontconfig/60-maple-mono.conf"
 	local dest_path="$HOME/.config/fontconfig/conf.d/60-maple-mono.conf"
@@ -107,11 +155,13 @@ link() {
 	case "$PLATFORM" in
 	arch)
 		link_array ARCH_DOTS || return 1
+		link_fastfetch || return 1
 		link_fontconfig || return 1
 		link_bash
 		;;
 	termux)
 		link_array TERMUX_DOTS || return 1
+		link_fastfetch || return 1
 		link_bash
 		;;
 	*)
