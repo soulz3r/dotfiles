@@ -58,6 +58,7 @@ ARCH_PACKAGES=(
 	kdeconnect
 	pass
 	pavucontrol
+	mpv
 )
 
 AUR_PACKAGES=(
@@ -66,6 +67,7 @@ AUR_PACKAGES=(
 	# Prompt
 	oh-my-posh
 	maplemono-nf
+	mpvpaper-rs
 )
 
 # Termux
