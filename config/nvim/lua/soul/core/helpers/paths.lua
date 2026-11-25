@@ -1,6 +1,5 @@
 local M = {}
 
-local platform = require("soul.core.platform")
 local fn = vim.fn
 
 local projects_dir = vim.env.PROJECTS_DIR
@@ -39,11 +38,5 @@ setmetatable(M, {
   end,
 })
 
-if platform.is_wsl then
-  M.wsl_clipboard = {
-    copy = "clip.exe",
-    paste = "powershell.exe",
-  }
-end
 
 return M
