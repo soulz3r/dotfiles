@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+application_dirs=("\${XDG_DATA_HOME:-$HOME/.local/share}/applications")
+IFS=: read -r -a data_dirs <<< "\${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+for data_dir in "\${data_dirs[@]}"; do
+    application_dirs+=("$data_dir/applications")
+done
+
 entries="$(
-    find "$HOME/.local/share/applications" /usr/share/applications -type f -name '*.desktop' -print0 2>/dev/null |
+    find "\${application_dirs[@]}" -type f -name '*.desktop' -print0 2>/dev/null |
     while IFS= read -r -d '' desktop_file; do
         name="$(awk '
             /^\[Desktop Entry\]$/ { in_entry = 1; next }
@@ -27,6 +33,20 @@ selected="$(
 )" || exit 0
 
 if [[ -n "$selected" ]]; then
-    desktop_id="$(basename "$selected" .desktop)"
+    desktop_id=""
+    for applications_dir in "\${application_dirs[@]}"; do
+        if [[ "$selected" == "$applications_dir/"* ]]; then
+            desktop_id="\${selected#"$applications_dir/"}"
+            desktop_id="\${desktop_id//\//-}"
+            desktop_id="\${desktop_id%.desktop}"
+            break
+        fi
+    done
+
+    if [[ -z "$desktop_id" ]]; then
+        printf 'Could not resolve desktop entry ID: %s\n' "$selected" >&2
+        exit 1
+    fi
+
     gtk-launch "$desktop_id"
 fi
