@@ -1,37 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-clients="$(hyprctl clients -j)"
-spotify_exists() {
-    jq -e 'any(.[]; (.class | ascii_downcase) == "spotify")' <<< "$clients" >/dev/null
+get_spotify_address() {
+    hyprctl clients -j |
+        jq -r '[.[] | select((.class // "" | ascii_downcase) == "spotify")][0].address // empty'
 }
 
-spotify_visible() {
-    hyprctl monitors -j |
-        jq -e 'any(.[]; .specialWorkspace.name == "special:spotify")' >/dev/null
-}
+address="$(get_spotify_address)"
 
-if ! spotify_exists; then
+if [[ -z "$address" ]]; then
     # Support both native/AUR and Flatpak desktop entries.
     (gtk-launch spotify || gtk-launch com.spotify.Client) >/dev/null 2>&1 &
 
-    # Wait until Hyprland knows about the new Spotify window.
-    for _ in {1..60}; do
-        clients="$(hyprctl clients -j)"
-        if spotify_exists; then
-            break
-        fi
+    # Wait for Spotify's window to appear.
+    for _ in {1..80}; do
         sleep 0.1
+        address="$(get_spotify_address)"
+        [[ -n "$address" ]] && break
     done
-
-    # A workspace rule may have focused the special workspace automatically.
-    # If it is already visible, leave it open instead of immediately hiding it.
-    if spotify_visible; then
-        exit 0
-    fi
-else
-    # Refresh the client list before toggling an existing Spotify window.
-    clients="$(hyprctl clients -j)"
 fi
 
+if [[ -z "$address" ]]; then
+    exit 1
+fi
+
+# Always place the window on the dedicated workspace before toggling it.
+# This also fixes windows launched before the Spotify window rule was loaded.
+hyprctl dispatch movetoworkspace "special:spotify,address:$address" >/dev/null
 hyprctl dispatch togglespecialworkspace spotify
