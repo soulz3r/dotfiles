@@ -53,6 +53,9 @@ ARCH_PACKAGES=(
 	# Containers
 	docker
 	docker-compose
+
+	# Shits
+	kdeconnect
 )
 
 AUR_PACKAGES=(
@@ -60,6 +63,7 @@ AUR_PACKAGES=(
 	zen-browser
 	# Prompt
 	oh-my-posh
+        ttf-maplemono-nf-unhinted
 )
 
 # Termux

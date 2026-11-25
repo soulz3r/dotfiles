@@ -54,6 +54,9 @@ test("core and UI setup", function()
 
   require("soul.core.options").setup()
   assert(vim.o.clipboard == "unnamedplus")
+  assert(vim.o.undofile)
+  assert(vim.o.undodir == vim.fn.stdpath("state") .. "/undo")
+  assert(vim.fn.isdirectory(vim.o.undodir) == 1)
 
   require("soul.core.autocmds").setup()
   require("soul.core.keymaps").setup()
