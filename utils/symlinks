@@ -56,7 +56,15 @@ link_bash() {
 
 	# Remove the malformed line written by earlier installer versions.
 	if grep -Fqx "$broken_source_line" "$HOME/.bashrc"; then
-		awk -v line="$broken_source_line" '$0 != line' "$HOME/.bashrc" >"$temp_file" || return 1
+		if grep -Fvx "$broken_source_line" "$HOME/.bashrc" >"$temp_file"; then
+			:
+		else
+			status=$?
+			((status == 1)) || {
+				rm -f -- "$temp_file"
+				return 1
+			}
+		fi
 		cat "$temp_file" >"$HOME/.bashrc" || {
 			rm -f -- "$temp_file"
 			return 1
