@@ -114,8 +114,8 @@ function M.setup()
   end, described("Change cwd to Git root"))
 
   -- Keep the personal insert/visual escape mapping.
-  map({ "i", "x" }, ",,", "<Esc>", opts)
-  map("n", ",,", "<cmd>nohlsearch<CR>", opts)
+  map({ "i", "x" }, "jj", "<Esc>", opts)
+  map("n", "<leader>,", "<cmd>nohlsearch<CR>", opts)
 end
 
 return M

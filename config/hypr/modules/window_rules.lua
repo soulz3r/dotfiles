@@ -49,6 +49,6 @@ hl.window_rule({
 -- Keep Spotify on its own toggleable special workspace.
 hl.window_rule({
     name = "move-spotify-to-special-workspace",
-    match = { class = "^Spotify$" },
+    match = { class = "^(Spotify|spotify)$" },
     workspace = "special:spotify",
 })
