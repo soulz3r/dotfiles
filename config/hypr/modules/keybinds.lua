@@ -12,8 +12,8 @@ hl.bind(mainMod .. " + M", hl.dsp.exit(), { description = "Exit Hyprland session
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(programs.fileManager), { description = "Open file manager" })
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating" })
 
--- Toggle the launcher process: close it if running, otherwise start it.
-local launcher_toggle = "pkill -f '[k]itty.*--class=fzf-app-launcher' || " .. programs.menu
+-- Toggle the dedicated fzf launcher window.
+local launcher_toggle = 'bash "$HOME/.config/hypr/scripts/app-launcher-toggle.sh"'
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(launcher_toggle), { description = "Toggle application launcher" })
 
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Toggle pseudo-tile" })
