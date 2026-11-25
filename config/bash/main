@@ -163,61 +163,47 @@ tfiles() {
 gaa() {
 	git add .
 }
-
 ga() {
 	git add "$@"
 }
-
 gcm() {
 	git commit -m "$1"
 }
-
 gca() {
 	git commit --amend --no-edit
 }
-
 gcam() {
 	git commit --amend "$1"
 }
-
 gri() {
-	git rebase -i $1
+	git rebase -i "$1"
 }
-
 grc() {
 	git rebase --continue
 }
-
 gp() {
 	git pull
 }
-
 gps() {
 	git push
 }
-
 gpl() {
 	git push --force-with-lease
 }
-
 gss() {
 	git status
 }
-
 gsb() {
-	git switch $1
+	git switch "$1"
 }
-
 gl() {
 	git log
 }
-
 gd() {
 	git diff
 }
-
 gdf() {
-	git diff $1
+	git diff "$1"
 }
 
 fbr() {
