@@ -39,3 +39,9 @@ hl.window_rule({
     float = true,
 })
 
+-- Keep the fzf application launcher as a floating terminal window.
+hl.window_rule({
+    name = "float-fzf-app-launcher",
+    match = { class = "^fzf-app-launcher$" },
+    float = true,
+})
