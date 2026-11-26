@@ -25,10 +25,13 @@ own persistent Kitty tab.
   `Pop Launcher`. It excludes desktop entries marked `Terminal=true`.
 - Enter in Pop Launcher routes every selected desktop ID through
   `integrations/hyprland/open-app-popup.sh`.
-- The popup adapter launches through Hyprland's `dispatch exec` with inline
-  floating, size, centering, and dim-around rules. Zen uses
-  `--new-window --private-window`; Nautilus uses `--new-window`; other desktop
-  entries use `gtk-launch`.
+- The popup adapter launches through Hyprland's Lua `hl.dsp.exec_cmd`
+  dispatcher. It snapshots existing client addresses, waits for the new
+  client, then focuses, floats, resizes, centers, and dims around that exact
+  client. This is necessary for apps such as Zen that forward new-window
+  requests to an already-running process. Zen uses
+  `--new-window --private-window`; Nautilus uses `--new-window`; other
+  desktop entries use `gtk-launch`.
 - The Explorer is created as a separate Kitty tab. Pressing `q` in Yazi ends
   only that tab; the next Explorer toggle recreates it if missing.
 - Toggling the currently visible interface hides the OS window. Toggling
@@ -63,9 +66,10 @@ Yazi owns navigation and uses this project's private configuration:
 - Images: Kitty `icat`.
 - Other files: Yazi defaults.
 
-The Zen file opener and Pop Launcher share the floating popup helper. It
-passes geometry rules directly to Hyprland at launch, without polling for a
-window address afterward.
+The Zen file opener and Pop Launcher share the floating popup helper. It uses
+Hyprland's Lua dispatcher to launch the command, then identifies the new
+client by address and applies the geometry to that client. It does not rely
+on the launch process PID, which may belong to an already-running app.
 
 ## Reliability and security
 
@@ -84,9 +88,10 @@ window address afterward.
 
 Automated tests cover shell syntax, desktop-entry discovery and locale
 fallback, GUI-only filtering, fzf cancellation, popup command construction,
-and mocked session-controller tab recovery. They do not require a running
-compositor. Manual validation should verify the actual Kitty tabs, focus,
-hide/show behavior, popup geometry, and Yazi recreation.
+mocked new-client detection and geometry dispatch, and session-controller tab
+recovery. They do not require a running compositor. Manual validation should
+verify the actual Kitty tabs, focus, hide/show behavior, popup geometry, and
+Yazi recreation.
 
 ## Non-goals
 
