@@ -4,6 +4,15 @@ set -euo pipefail
 TEST_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 LAUNCHER_HOME="$(cd -- "$TEST_DIR/.." && pwd)"
 
+command -v python3 >/dev/null 2>&1 || {
+    printf 'Tests require python3 (Unix socket fixture).\n' >&2
+    exit 1
+}
+command -v jq >/dev/null 2>&1 || {
+    printf 'Tests require jq (same dependency as launcherctl).\n' >&2
+    exit 1
+}
+
 mapfile -d '' -t shell_files < <(
     {
         find "$LAUNCHER_HOME/bin" -type f -print0
@@ -17,4 +26,6 @@ bash -n "${shell_files[@]}"
 printf 'PASS shell syntax (%d files)\n' "${#shell_files[@]}"
 
 bash "$TEST_DIR/application-discovery.sh"
+bash "$TEST_DIR/fzf-lifecycle.sh"
+bash "$TEST_DIR/session-controller.sh"
 printf 'All launcher tests passed.\n'
