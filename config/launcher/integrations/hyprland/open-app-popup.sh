@@ -11,42 +11,21 @@ shift
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
-# applications.sh deliberately removes the .desktop suffix from desktop IDs.
-# Extra arguments are forwarded so Yazi can use this exact launch route for files.
-case "$desktop_id" in
-    zen|zen-browser)
-        browser="${LAUNCHER_BROWSER:-}"
-        if [[ -z "$browser" ]]; then
-            if [[ -x /opt/zen-browser-bin/zen-bin ]]; then
-                browser=/opt/zen-browser-bin/zen-bin
-            else
-                browser=zen-browser
-            fi
-        fi
+if [[ "$desktop_id" == "zen" ]]; then
+    browser="${LAUNCHER_BROWSER:-/opt/zen-browser-bin/zen-bin}"
+    profile="${XDG_DATA_HOME:-$HOME/.local/share}/zen-popup-profile"
 
-        if [[ "$browser" == */* ]]; then
-            [[ -x "$browser" ]] || {
-                printf 'Zen browser executable not found: %s\n' "$browser" >&2
-                exit 127
-            }
-        else
-            command -v "$browser" >/dev/null 2>&1 || {
-                printf 'Zen browser executable not found: %s\n' "$browser" >&2
-                exit 127
-            }
-        fi
+    [[ -x "$browser" ]] || {
+        printf 'Zen browser executable not found: %s\n' "$browser" >&2
+        exit 127
+    }
 
-        # Open a private window in the user's existing Zen profile.
-        exec bash "$script_dir/open-popup.sh" "$browser" --new-window --private-window "$@"
-        ;;
-    org.gnome.Nautilus|nautilus)
-        command -v nautilus >/dev/null 2>&1 || {
-            printf 'Nautilus executable not found.\n' >&2
-            exit 127
-        }
-        exec bash "$script_dir/open-popup.sh" nautilus --new-window "$@"
-        ;;
-    *)
-        exec bash "$script_dir/open-popup.sh" gtk-launch "$desktop_id" "$@"
-        ;;
-esac
+    mkdir -p "$profile"
+
+    exec bash "$script_dir/open-popup.sh" \
+        "$browser" --no-remote --profile "$profile" --private-window "$@"
+fi
+
+# Launch every other GUI application through the same desktop-entry route.
+# Extra arguments are forwarded so Yazi can open files with that application.
+exec bash "$script_dir/open-popup.sh" gtk-launch "$desktop_id" "$@"

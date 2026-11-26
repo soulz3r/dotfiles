@@ -23,8 +23,7 @@ done < <(hyprctl -j clients | jq -r '.[].address // empty')
 printf -v command_line '%q ' "$@"
 command_line="${command_line% }"
 
-# Apply floating geometry through Hyprland's exec dispatcher before the window
-# maps. Do not repair geometry after mapping: that reintroduces tiled -> float.
+# Let Hyprland create the application directly as a floating popup.
 lua_level=""
 while [[ "$command_line" == *"]${lua_level}]"* ]]; do
     lua_level+="="
@@ -32,8 +31,7 @@ done
 lua_command="hl.dsp.exec_cmd([${lua_level}[${command_line}]${lua_level}], { float = true, size = { 900, 600 }, center = true, dim_around = true })"
 hyprctl dispatch "$lua_command" >/dev/null
 
-# Wait for the client created by this launch and focus it. Floating is handled
-# exclusively by the first-map exec rules above.
+# Focus the window created by this popup launch.
 new_address=""
 for ((attempt = 0; attempt < 80; attempt++)); do
     while IFS= read -r address; do
