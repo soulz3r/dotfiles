@@ -7,15 +7,22 @@ temporary_dir="$(mktemp -d)"
 trap 'rm -rf -- "$temporary_dir"' EXIT
 
 mock_bin="$temporary_dir/bin"
-mkdir -p "$mock_bin"
+runtime_dir="$temporary_dir/runtime"
+mkdir -p "$mock_bin" "$runtime_dir"
+chmod 700 "$runtime_dir"
+
+export PATH="$mock_bin:$PATH"
+export XDG_RUNTIME_DIR="$runtime_dir"
+export HYPRCTL_ACTIONS="$temporary_dir/hypr-actions"
+export HYPRCTL_LAUNCHED="$temporary_dir/launched"
+export KITTEN_ACTIONS="$temporary_dir/kitten-actions"
+export CLIAMP_SOCKET="$runtime_dir/launcher/cliamp.sock"
 
 cat >"$mock_bin/hyprctl" <<'MOCK'
 #!/usr/bin/env bash
 case "$1" in
     -j)
         if [[ -e "$HYPRCTL_LAUNCHED" ]]; then
-            # Simulate Hyprland reporting Kitty's generic class while keeping
-            # the initial title set by the dedicated CLIamp window.
             printf '[{"address":"0xcliamp","class":"kitty","initialTitle":"CLIamp"}]\n'
         else
             printf '[]\n'
@@ -25,6 +32,8 @@ case "$1" in
         printf '%s\n' "$2" >>"$HYPRCTL_ACTIONS"
         if [[ "$2" == *"hl.dsp.exec_cmd("* ]]; then
             : >"$HYPRCTL_LAUNCHED"
+            mkdir -p "$(dirname "$CLIAMP_SOCKET")"
+            : >"$CLIAMP_SOCKET"
         fi
         ;;
     *)
@@ -39,30 +48,35 @@ cat >"$mock_bin/kitty" <<'MOCK'
 exit 0
 MOCK
 
-cat >"$mock_bin/cliamp" <<'MOCK'
+cat >"$mock_bin/kitten" <<'MOCK'
 #!/usr/bin/env bash
-exit 0
+if [[ "$*" == *" resize-os-window "* ]]; then
+    printf '%s\n' "$*" >>"$KITTEN_ACTIONS"
+    exit 0
+fi
+if [[ "$*" == *" ls" ]]; then
+    [[ -e "$CLIAMP_SOCKET" ]]
+    exit $?
+fi
+exit 2
 MOCK
 
 chmod +x "$mock_bin/"*
-export PATH="$mock_bin:$PATH"
-export HYPRCTL_ACTIONS="$temporary_dir/hypr-actions"
-export HYPRCTL_LAUNCHED="$temporary_dir/launched"
 
-# First invocation creates a dedicated popup, moves it silently to its own
-# special workspace, then reveals that workspace.
 bash "$LAUNCHER_HOME/bin/toggle-cliamp"
-grep -Fq -- 'kitty --config ' "$HYPRCTL_ACTIONS"
-grep -Fq -- '--config ' "$HYPRCTL_ACTIONS"
+grep -Fq -- '--listen-on unix:' "$HYPRCTL_ACTIONS"
 grep -Fq -- '--class launcher-cliamp --title CLIamp cliamp' "$HYPRCTL_ACTIONS"
-grep -Fq -- "hl.dsp.focus({ window = 'address:0xcliamp' })" "$HYPRCTL_ACTIONS"
-grep -Fq -- 'movetoworkspacesilent special:cliamp,address:0xcliamp' "$HYPRCTL_ACTIONS"
-grep -Fqx -- 'togglespecialworkspace cliamp' "$HYPRCTL_ACTIONS"
-printf 'PASS CLIamp starts in a dedicated floating Kitty window and special workspace\n'
+[[ "$(cat "$runtime_dir/launcher/cliamp.visible")" == 1 ]]
+printf 'PASS CLIamp starts with a private Kitty control socket\n'
 
-# A second invocation only toggles visibility. It must not launch a new process.
 : >"$HYPRCTL_ACTIONS"
 bash "$LAUNCHER_HOME/bin/toggle-cliamp"
-[[ "$(grep -Fc 'togglespecialworkspace cliamp' "$HYPRCTL_ACTIONS")" -eq 1 ]]
+grep -Fq -- 'resize-os-window --action=hide' "$KITTEN_ACTIONS"
+[[ "$(cat "$runtime_dir/launcher/cliamp.visible")" == 0 ]]
 ! grep -Fq -- 'hl.dsp.exec_cmd(' "$HYPRCTL_ACTIONS"
-printf 'PASS CLIamp toggle detects the existing window by its initial title\n'
+printf 'PASS CLIamp hides the existing window without stopping its process\n'
+
+bash "$LAUNCHER_HOME/bin/toggle-cliamp"
+grep -Fq -- 'resize-os-window --action=show' "$KITTEN_ACTIONS"
+[[ "$(cat "$runtime_dir/launcher/cliamp.visible")" == 1 ]]
+printf 'PASS CLIamp reveals the same running window\n'
