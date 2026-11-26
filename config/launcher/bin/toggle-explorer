@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$LAUNCHER_HOME/lib/common.sh"
+launcher_require kitty kitten flock
+runtime_dir="$(launcher_runtime_dir)"
+socket="$runtime_dir/explorer.sock"
+exec {lock_fd}>"$runtime_dir/explorer.lock"
+flock "$lock_fd"
+if launcher_kitty_ready "$socket"; then
+    kitten @ --to="unix:$socket" resize-os-window --action=toggle-visibility
+    exit 0
+fi
+[[ ! -e "$socket" ]] || rm -f -- "$socket"
+kitty --listen-on "unix:$socket" \
+    --override allow_remote_control=socket-only \
+    --override initial_window_width=108c --override initial_window_height=34c \
+    --override remember_window_size=no --override window_padding_width=8 \
+    --override background_opacity=0.86 --override hide_window_decorations=yes \
+    --override window_border_width=0 --override close_on_child_death=yes \
+    --class=launcher-explorer --title="Launcher Explorer" \
+    "$LAUNCHER_HOME/bin/explorer" >/dev/null 2>&1 &
+kitty_pid=$!
+if ! launcher_wait_for_kitty "$socket" "$kitty_pid"; then
+    kill "$kitty_pid" 2>/dev/null || true
+    [[ ! -S "$socket" ]] || rm -f -- "$socket"
+    launcher_die "Explorer Kitty window failed to start"
+fi

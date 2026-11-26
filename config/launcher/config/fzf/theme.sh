@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# These options belong only to this fzf instance.
+# Options are private to this fzf instance.
 FZF_LAUNCHER_OPTS=(
     --no-bold --layout=reverse --height=100% --border=rounded --padding=1,2
     --info=hidden --header='Enter launch  ·  Esc close' --prompt='  '

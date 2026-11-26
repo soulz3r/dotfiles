@@ -1,52 +1,88 @@
 # Launcher
 
-A self-contained Hyprland launcher and file-manager project. Its fzf and Yazi
-configuration is private to these popups and does not change global settings.
+A terminal-first application launcher and file Explorer integrated into this
+dotfiles repository. The implementation lives in `config/launcher/`; it is
+not a separate repository or installer project at this stage.
 
-## Components
+It composes existing tools:
 
-- `launcher.sh`, `theme.sh`: desktop discovery, fzf UI, and app execution.
-- `toggle.sh`: lifecycle for the application launcher Kitty window.
-- `explorer.sh`: lifecycle for the Yazi file-manager Kitty window.
-- `hyprland.lua`: this project's keybinds and floating-window rules.
-- `yazi/`: private Yazi config and file openers.
+- **fzf**: application selection.
+- **Kitty**: dedicated terminal windows and persistent Explorer visibility.
+- **Yazi**: file navigation and previews.
+- **Hyprland**: optional keybindings, floating geometry, focus, and Zen private
+  browser opener.
 
-The dotfiles link this directory to `~/.config/launcher` and load its Lua
-module. Explorer sets `YAZI_CONFIG_HOME` to this project's `yazi/` directory,
-so it never reads the normal `~/.config/yazi` configuration.
-
-## Keybinds and lifecycle
+## Keybindings
 
 | Key | Action |
 | --- | --- |
 | `SUPER + SPACE` | Toggle application launcher |
-| `SUPER + E` | Toggle file manager |
+| `SUPER + E` | Hide or restore Explorer |
 
-The two Kitty windows use separate Hyprland classes and independent toggle
-logic. Neither can close or resize the other.
+The Hyprland adapter is loaded from the main Hyprland Lua configuration.
+Without it, the command-line entrypoints can be run directly from a terminal.
+
+## Lifecycle
 
 ### Application launcher
 
-- Centered 560×320 floating Kitty window.
-- fzf lists visible desktop applications.
-- `Enter` launches the selected desktop entry detached from Kitty; fzf exits
-  and the popup closes.
-- `Esc` or `Ctrl-C` cancels and closes the popup.
+Each invocation starts a dedicated Kitty process and a fresh fzf session.
+Escape closes it; Enter launches the selected desktop entry through
+`gtk-launch` and the launcher exits. Toggling it while open closes only its
+own Kitty instance.
 
-### File manager
+### Explorer
 
-- Centered 900×600 floating Kitty window running Yazi with this project's config.
-- `Enter` on a directory navigates into it using Yazi's normal behavior.
-- `Enter` on text/source opens Neovim in the same Kitty window. Yazi is
-  suspended until Neovim exits, then resumes.
-- `Enter` on PDF/HTML/SVG opens a dedicated Zen private window. Yazi remains
-  suspended until that exact window closes.
-- `Enter` on an image displays it in the same Kitty terminal. Any key returns
-  to Yazi.
-- Other file types use Yazi's default opener behavior.
-- `q` exits Yazi and closes its Kitty window.
+Explorer is persistent. The first invocation starts one Kitty process running
+Yazi with the project-owned configuration. Subsequent invocations hide or show
+that exact Kitty OS window through a private Kitty remote-control socket.
+Hiding does not terminate Kitty or Yazi, preserving the current directory,
+tabs, and selection. Press `q` inside Yazi to end the session.
+
+Sockets and locks live under `$XDG_RUNTIME_DIR/launcher`, outside the
+repository. Remote control is enabled only for the managed Kitty instance with
+`socket-only`.
+
+## File opening
+
+- Directories: Yazi navigation.
+- Text and source: Neovim in the same Kitty window; Yazi resumes on exit.
+- PDF, HTML, and SVG: optional Hyprland Zen private-window opener.
+- Images: Kitty `icat` in the same terminal; any key returns to Yazi.
+- Other files: Yazi's normal opener behavior.
+
+The Zen opener requires Zen Browser, Hyprland, `hyprctl`, and `jq`. Set
+`LAUNCHER_BROWSER` to override the browser executable. The default is
+`zen-browser`.
 
 ## Dependencies
 
-Kitty, fzf, Yazi, jq, Hyprland, `gtk-launch`, Neovim, Zen Browser, Bash, and
-Kitty's `kitten icat`. The project does not modify global fzf or Yazi settings.
+Core: Bash 5, Kitty/`kitten`, fzf, Yazi, `flock` (util-linux), and
+`gtk-launch` (GTK 3).
+
+Optional Hyprland integration: Hyprland and the dotfiles' `hl` Lua API,
+`hyprctl`, `jq`, and Zen Browser for the private opener. Neovim is the
+default text editor. Kitty's `kitten icat` provides image preview.
+
+## Configuration isolation
+
+- fzf options: `config/fzf/theme.sh`, loaded only by this launcher.
+- Yazi: `config/launcher/yazi/` through `YAZI_CONFIG_HOME`.
+- Runtime state: `$XDG_RUNTIME_DIR/launcher`.
+- Browser profile: `$XDG_DATA_HOME/launcher/zen-private` (or
+  `~/.local/share`).
+- Logs: `$XDG_STATE_HOME/launcher` (or `~/.local/state`).
+
+No global fzf or Yazi configuration is modified.
+
+## Development
+
+Run checks with:
+
+```bash
+bash config/launcher/tests/run.sh
+```
+
+The tests do not require a running compositor. Persistent hide/show still
+requires a manual integration test in the user's Kitty/Wayland session.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for design boundaries and lifecycle.

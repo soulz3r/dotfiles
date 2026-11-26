@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$LAUNCHER_HOME/lib/common.sh"
+source "$LAUNCHER_HOME/config/fzf/theme.sh"
+launcher_require fzf gtk-launch setsid
+entries="$("$LAUNCHER_HOME/lib/applications.sh")"
+[[ -n "$entries" ]] || { printf 'No visible desktop applications were found.\n' >&2; exit 0; }
+selected="$(printf '%s\n' "$entries" | fzf "${FZF_LAUNCHER_OPTS[@]}")" || exit 0
+[[ -n "$selected" ]] || exit 0
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/launcher"
+mkdir -p -- "$state_dir"
+chmod 700 -- "$state_dir"
+# Never evaluate desktop-entry Exec values as shell source.
+setsid -f gtk-launch "$selected" >>"$state_dir/applications.log" 2>&1
