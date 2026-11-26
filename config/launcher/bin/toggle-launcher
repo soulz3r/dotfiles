@@ -1,28 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-source "$LAUNCHER_HOME/lib/common.sh"
-launcher_require kitty kitten flock
-runtime_dir="$(launcher_runtime_dir)"
-socket="$runtime_dir/apps.sock"
-exec {lock_fd}>"$runtime_dir/apps.lock"
-flock "$lock_fd"
-if launcher_kitty_ready "$socket"; then
-    kitten @ --to="unix:$socket" quit
-    exit 0
-fi
-[[ ! -e "$socket" ]] || rm -f -- "$socket"
-kitty --listen-on "unix:$socket" \
-    --override allow_remote_control=socket-only \
-    --override initial_window_width=76c --override initial_window_height=26c \
-    --override remember_window_size=no --override window_padding_width=4 \
-    --override background_opacity=0.90 --override hide_window_decorations=yes \
-    --override window_border_width=0 --override close_on_child_death=yes \
-    --class=launcher-apps --title="Application Launcher" \
-    "$LAUNCHER_HOME/bin/launcher" >/dev/null 2>&1 &
-kitty_pid=$!
-if ! launcher_wait_for_kitty "$socket" "$kitty_pid"; then
-    kill "$kitty_pid" 2>/dev/null || true
-    [[ ! -S "$socket" ]] || rm -f -- "$socket"
-    launcher_die "application launcher Kitty window failed to start"
-fi
+exec "$LAUNCHER_HOME/bin/launcherctl" apps
