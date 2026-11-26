@@ -7,6 +7,11 @@ edit = [
     { run = 'nvim %s', desc = "Neovim", block = true, for = "unix" },
 ]
 
+# Open browser-friendly documents in a private Zen window.
+browser = [
+    { run = 'zen --private-window %s', desc = "Open in Zen (Private)", orphan = true, for = "unix" },
+]
+
 # Display images directly in the current Kitty window.
 view_image = [
     { run = 'bash "$HOME/.config/yazi/scripts/view-image.sh" %s', desc = "View in Kitty", block = true, for = "unix" },
@@ -14,6 +19,13 @@ view_image = [
 
 [open]
 prepend_rules = [
+    # Documents and web content open in Zen private windows.
+    { mime = "application/pdf", use = "browser" },
+    { mime = "text/html", use = "browser" },
+    { mime = "application/xhtml+xml", use = "browser" },
+    { mime = "image/svg+xml", use = "browser" },
+    { url = "*.{pdf,html,htm,xhtml,svg}", use = "browser" },
+
     # Images open inline in Kitty (GIF animations play and loop).
     { mime = "image/*", use = "view_image" },
     { url = "*.{jpg,jpeg,png,gif,webp,bmp,tif,tiff,avif,apng}", use = "view_image" },
