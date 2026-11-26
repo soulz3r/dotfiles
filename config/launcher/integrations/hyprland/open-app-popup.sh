@@ -6,13 +6,4 @@ set -euo pipefail
     exit 2
 }
 
-command -v hyprctl >/dev/null 2>&1 || {
-    printf 'Hyprland popup launch requires hyprctl.\n' >&2
-    exit 127
-}
-
-# Desktop IDs normally need no quoting, but keep unusual valid IDs safe when
-# they are passed through Hyprland's shell-based exec dispatcher.
-printf -v desktop_id '%q' "$1"
-
-exec hyprctl dispatch exec "[float; size 900 600; center; dimaround] gtk-launch $desktop_id"
+exec "$(dirname -- "$0")/open-popup.sh" gtk-launch "$1"
