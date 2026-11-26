@@ -59,8 +59,14 @@ Type=Application
 Name=Hyprland Only
 OnlyShowIn=Hyprland;
 DESKTOP
-actual="$(HOME="$temporary_dir" XDG_DATA_HOME="$data_home" XDG_DATA_DIRS="$data_system" XDG_CURRENT_DESKTOP=Hyprland bash "$LAUNCHER_HOME/lib/applications.sh")"
-expected="$(printf 'Hyprland Only\tdesktop-only\nNot GNOME Only\tnot-show\nTerminal App\tterminal\nUser Editor\teditor')"
+cat >"$data_system/applications/gnome-only.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=GNOME Only
+OnlyShowIn=GNOME;
+DESKTOP
+actual="$(HOME="$temporary_dir" XDG_DATA_HOME="$data_home" XDG_DATA_DIRS="$data_system" XDG_CURRENT_DESKTOP=Hyprland:GNOME bash "$LAUNCHER_HOME/lib/applications.sh")"
+expected="$(printf 'GNOME Only\tgnome-only\nHyprland Only\tdesktop-only\nTerminal App\tterminal\nUser Editor\teditor')"
 [[ "$actual" == "$expected" ]] || {
     printf 'Discovery test failed.\nExpected:\n%s\nActual:\n%s\n' "$expected" "$actual" >&2
     exit 1
