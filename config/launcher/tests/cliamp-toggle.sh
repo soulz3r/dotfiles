@@ -14,7 +14,9 @@ cat >"$mock_bin/hyprctl" <<'MOCK'
 case "$1" in
     -j)
         if [[ -e "$HYPRCTL_LAUNCHED" ]]; then
-            printf '[{"address":"0xcliamp","class":"launcher-cliamp"}]\n'
+            # Simulate Hyprland reporting Kitty's generic class while keeping
+            # the initial title set by the dedicated CLIamp window.
+            printf '[{"address":"0xcliamp","class":"kitty","initialTitle":"CLIamp"}]\n'
         else
             printf '[]\n'
         fi
@@ -63,4 +65,4 @@ printf 'PASS CLIamp starts in a dedicated floating Kitty window and special work
 bash "$LAUNCHER_HOME/bin/toggle-cliamp"
 [[ "$(grep -Fc 'togglespecialworkspace cliamp' "$HYPRCTL_ACTIONS")" -eq 1 ]]
 ! grep -Fq -- 'hl.dsp.exec_cmd(' "$HYPRCTL_ACTIONS"
-printf 'PASS CLIamp toggle preserves the existing process\n'
+printf 'PASS CLIamp toggle detects the existing window by its initial title\n'
