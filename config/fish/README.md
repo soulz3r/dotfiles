@@ -10,6 +10,8 @@ A modular Fish shell configuration tuned for Termux on Android, while remaining 
 - `zen.toml`: Oh My Posh prompt theme.
 - `termux/termux.properties.example`: optional Termux cursor and display settings.
 
+Git's actual user-level configuration lives separately in `config/git/` and is linked to `~/.config/git`. The Fish Git modules only provide shell abbreviations and interactive workflows.
+
 ## Everyday workflow
 
 - Oh My Posh prompt with path, Git working-tree state, push-remote ahead/behind indicators, and execution time. Streaming is disabled on Termux to keep prompt redraws synchronous.
