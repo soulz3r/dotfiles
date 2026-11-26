@@ -15,7 +15,6 @@ export PATH="$mock_bin:$PATH"
 export XDG_RUNTIME_DIR="$runtime_dir"
 export HYPRCTL_ACTIONS="$temporary_dir/hypr-actions"
 export HYPRCTL_LAUNCHED="$temporary_dir/launched"
-export HYPRCTL_HIDDEN="$temporary_dir/hidden"
 export KITTEN_ACTIONS="$temporary_dir/kitten-actions"
 export CLIAMP_SOCKET="$runtime_dir/launcher/cliamp.sock"
 
@@ -24,9 +23,7 @@ cat >"$mock_bin/hyprctl" <<'MOCK'
 case "$1" in
     -j)
         if [[ -e "$HYPRCTL_LAUNCHED" ]]; then
-            hidden=false
-            [[ ! -e "$HYPRCTL_HIDDEN" ]] || hidden=true
-            printf '[{"address":"0xcliamp","class":"kitty","initialTitle":"CLIamp","mapped":true,"hidden":%s}]\n' "$hidden"
+            printf '[{"address":"0xcliamp","class":"kitty","initialTitle":"CLIamp"}]\n'
         else
             printf '[]\n'
         fi
@@ -55,11 +52,6 @@ cat >"$mock_bin/kitten" <<'MOCK'
 #!/usr/bin/env bash
 if [[ "$*" == *" resize-os-window "* ]]; then
     printf '%s\n' "$*" >>"$KITTEN_ACTIONS"
-    if [[ "$*" == *"--action=hide"* ]]; then
-        : >"$HYPRCTL_HIDDEN"
-    else
-        rm -f -- "$HYPRCTL_HIDDEN"
-    fi
     exit 0
 fi
 if [[ "$*" == *" ls" ]]; then
@@ -81,14 +73,12 @@ printf 'PASS CLIamp starts with a private Kitty control socket\n'
 bash "$LAUNCHER_HOME/bin/toggle-cliamp"
 grep -Fq -- 'resize-os-window --action=hide' "$KITTEN_ACTIONS"
 [[ "$(cat "$runtime_dir/launcher/cliamp.visible")" == 0 ]]
-! grep -Fq -- 'resizeactive exact 900 600' "$HYPRCTL_ACTIONS"
-printf 'PASS CLIamp hides without stopping its process\n'
+[[ ! -s "$HYPRCTL_ACTIONS" ]]
+printf 'PASS CLIamp hides without changing its window geometry\n'
 
 : >"$HYPRCTL_ACTIONS"
 bash "$LAUNCHER_HOME/bin/toggle-cliamp"
 grep -Fq -- 'resize-os-window --action=show' "$KITTEN_ACTIONS"
-grep -Fq -- 'focuswindow address:0xcliamp' "$HYPRCTL_ACTIONS"
-grep -Fq -- 'resizeactive exact 900 600' "$HYPRCTL_ACTIONS"
-grep -Fq -- 'centerwindow' "$HYPRCTL_ACTIONS"
 [[ "$(cat "$runtime_dir/launcher/cliamp.visible")" == 1 ]]
-printf 'PASS CLIamp waits for a mapped visible client before restoring 900x600 geometry\n'
+[[ ! -s "$HYPRCTL_ACTIONS" ]]
+printf 'PASS CLIamp shows without manual resizing; Hyprland owns geometry\n'
