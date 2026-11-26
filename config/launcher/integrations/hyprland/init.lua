@@ -51,7 +51,7 @@ function M.setup()
     hl.window_rule({
         name = "launcher-session",
         match = { class = "^launcher-session$" },
-        float = true, center = true, size = "580 310",
+        float = true, center = true, size = "610 310",
         dim_around = true, focus_on_activate = true,
     })
 end

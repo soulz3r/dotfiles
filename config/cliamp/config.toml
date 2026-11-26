@@ -15,7 +15,7 @@ seek_large_step_sec = 30
 eq_preset = "Flat"
 eq = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 theme = "hackerman"
-visualizer = "Bars"
+visualizer = "ClassicPeak"
 
 # Preserve vertical room for CLIamp's full playback layout.
 vis_rows = 5
