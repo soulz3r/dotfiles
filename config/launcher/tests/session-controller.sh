@@ -102,10 +102,18 @@ grep -Fq -- 'env LAUNCHER_MODE=popup' "$KITTY_TEST_LOG" || {
 
 : >"$KITTY_TEST_LOG"
 bash "$LAUNCHER_HOME/bin/launcherctl" popup
-grep -Fq -- '--action=hide' "$KITTY_TEST_LOG" || {
-    printf 'Visible Pop Launcher did not hide when toggled again.\n' >&2
+grep -Fq -- 'launch --type=tab --tab-title=Launcher' "$KITTY_TEST_LOG" || {
+    printf 'Super+Space did not switch from Pop Launcher to the main Launcher.\n' >&2
     exit 1
 }
-[[ "$(cat "$state_file")" == "popup 0" ]]
+grep -Fq -- '--action=show' "$KITTY_TEST_LOG" || {
+    printf 'Main Launcher was not shown after switching from Pop Launcher.\n' >&2
+    exit 1
+}
+if grep -Fq -- '--action=hide' "$KITTY_TEST_LOG"; then
+    printf 'Switching back to the main Launcher hid the Kitty window.\n' >&2
+    exit 1
+fi
+[[ "$(cat "$state_file")" == "apps 1" ]]
 
-printf 'PASS Pop Launcher has an independent tab, mode, and visibility toggle\n'
+printf 'PASS Pop Launcher switches back to the main Launcher instead of hiding\n'
