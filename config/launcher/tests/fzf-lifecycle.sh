@@ -35,7 +35,13 @@ cat >"$mock_bin/gtk-launch" <<'MOCK'
 #!/usr/bin/env bash
 exit 0
 MOCK
-chmod +x "$mock_bin/fzf" "$mock_bin/gtk-launch"
+
+cat >"$mock_bin/kitten" <<'MOCK'
+#!/usr/bin/env bash
+exit 0
+MOCK
+
+chmod +x "$mock_bin/fzf" "$mock_bin/gtk-launch" "$mock_bin/kitten"
 
 run_case() {
     local first_status="$1"
