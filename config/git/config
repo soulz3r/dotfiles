@@ -46,7 +46,7 @@
 	autocorrect = prompt
 
 [color]
-	ui = auto
+	ui = always
 
 [color "branch"]
 	current = bold green
