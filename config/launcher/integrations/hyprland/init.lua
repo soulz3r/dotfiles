@@ -47,11 +47,11 @@ function M.setup()
     -- CLI apps are registered here. Add future terminal tools with one entry.
     launch_cli("cliamp", {}, "SUPER + M", "Toggle CLIamp", "CLIamp")
 
-    -- Restore the original shared launcher window dimensions.
+    -- Keep the shared launcher compact; all launcher tabs use this window.
     hl.window_rule({
         name = "launcher-session",
         match = { class = "^launcher-session$" },
-        float = true, center = true, size = "560 320",
+        float = true, center = true, size = "480 280",
         dim_around = true, focus_on_activate = true,
     })
 end
