@@ -82,37 +82,37 @@ fi
 
 printf 'PASS session controller recovers missing tabs and toggles existing tabs\n'
 
-# CLIamp gets a dedicated persistent tab in the same Kitty session.
+# Generic CLI app registration creates a dedicated tab and forwards argv.
 : >"$KITTY_TEST_LOG"
 printf 'explorer 0\n' >"$state_file"
 cat >"$KITTY_TEST_TABS" <<'JSON'
 [{"id":1,"tabs":[{"id":1,"title":"Launcher","windows":[]},{"id":2,"title":"Yazi","windows":[]}]}]
 JSON
-bash "$LAUNCHER_HOME/bin/launcherctl" cliamp
+bash "$LAUNCHER_HOME/bin/launcherctl" cli cliamp CLIamp --example-flag
 
 grep -Fq -- 'launch --type=tab --tab-title=CLIamp' "$KITTY_TEST_LOG" || {
     printf 'CLIamp did not get its dedicated tab.\n' >&2
     exit 1
 }
-grep -Fq -- ' cliamp' "$KITTY_TEST_LOG" || {
-    printf 'CLIamp tab was not started with the cliamp executable.\n' >&2
+grep -Fq -- ' cliamp --example-flag' "$KITTY_TEST_LOG" || {
+    printf 'CLI app command or flags were not forwarded as arguments.\n' >&2
     exit 1
 }
-[[ "$(cat "$state_file")" == "cliamp 1" ]]
+[[ "$(cat "$state_file")" == "cli:cliamp 1" ]]
 
 : >"$KITTY_TEST_LOG"
 cat >"$KITTY_TEST_TABS" <<'JSON'
 [{"id":1,"tabs":[{"id":1,"title":"Launcher","windows":[]},{"id":2,"title":"Yazi","windows":[]},{"id":3,"title":"CLIamp","windows":[]}]}]
 JSON
-bash "$LAUNCHER_HOME/bin/launcherctl" cliamp
+bash "$LAUNCHER_HOME/bin/launcherctl" cli cliamp CLIamp --example-flag
 
 grep -Fq -- '--action=hide' "$KITTY_TEST_LOG" || {
     printf 'Toggling visible CLIamp did not hide the shared Kitty window.\n' >&2
     exit 1
 }
-[[ "$(cat "$state_file")" == "cliamp 0" ]]
+[[ "$(cat "$state_file")" == "cli:cliamp 0" ]]
 
-printf 'PASS CLIamp tab is created, reused, and toggled independently\n'
+printf 'PASS generic CLI app tabs are created, reused, and toggled independently\n'
 
 # Pop Launcher gets its own tab and launches the GUI-only mode.
 : >"$KITTY_TEST_LOG"

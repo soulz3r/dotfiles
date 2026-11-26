@@ -7,7 +7,7 @@ It composes existing tools:
 
 - **Kitty**: one persistent managed OS window and private remote-control socket.
 - **fzf**: persistent application selection interface.
-- **Yazi**: persistent file navigation interface in its own Kitty tab.
+- **Yazi**: persistent file navigation interface in its own Kitty tab.\n- **CLI apps**: registered through one helper and launched in dedicated Kitty tabs.
 - **CLIamp**: persistent terminal music player in its own Kitty tab.
 - **Hyprland**: optional keybindings, floating geometry, focus, and popup launch
   integration.
@@ -18,7 +18,7 @@ It composes existing tools:
 | --- | --- |
 | Tap `SUPER` | Show/hide the normal application launcher |
 | `SUPER + SPACE` | Show/hide Pop Launcher |
-| `SUPER + E` | Show/hide the file Explorer |
+| `SUPER + E` | Show/hide the file Explorer |\n| `SUPER + M` | Show/hide CLIamp |
 | `SUPER + M` | Show/hide CLIamp |
 | `Enter` in Launcher | Launch normally and hide the Kitty window |
 | `Enter` in Pop Launcher | Launch the selected GUI app in a centered floating window |
