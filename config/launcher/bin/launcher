@@ -21,13 +21,13 @@ while :; do
         continue
     fi
 
-    if selected="$(printf '%s\n' "$entries" | fzf --expect=ctrl-o "${FZF_LAUNCHER_OPTS[@]}")"; then
+    if selected="$(printf '%s\n' "$entries" | fzf --expect=f12 "${FZF_LAUNCHER_OPTS[@]}")"; then
         mapfile -t selection <<< "$selected"
         action="${selection[0]:-}"
         desktop_id="${selection[1]:-}"
 
         if [[ -n "$desktop_id" ]]; then
-            if [[ "$action" == "ctrl-o" ]]; then
+            if [[ "$action" == "f12" ]]; then
                 bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" "$desktop_id" >>"$log_file" 2>&1
             else
                 # Never evaluate desktop-entry Exec values as shell source.
