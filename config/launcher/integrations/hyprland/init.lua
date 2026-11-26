@@ -9,6 +9,9 @@ function M.setup()
         release = true,
         description = "Toggle application launcher",
     })
+    hl.bind("SUPER + SPACE", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-popup"'), {
+        description = "Toggle Pop Launcher",
+    })
     hl.bind("SUPER + E", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-explorer"'), {
         description = "Toggle file Explorer",
     })
