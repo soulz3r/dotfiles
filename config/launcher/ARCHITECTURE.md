@@ -41,6 +41,11 @@ interface lives in its own persistent Kitty tab.
 - Toggling the currently visible interface hides the OS window. Toggling
   another interface focuses its tab and shows the window.
 
+The managed Kitty window is centered at 1050 × 700 by the
+`launcher-session` rule in `integrations/hyprland/init.lua`. All tabs share
+this geometry; Kitty does not create a separate OS window for each CLI app.
+The terminal font size remains controlled by the main Kitty configuration.
+
 The controller serializes requests with `flock`. Kitty remote control is
 enabled only on the managed instance with `allow_remote_control=socket-only`.
 The state file under `$XDG_RUNTIME_DIR/launcher/session.state` records the
