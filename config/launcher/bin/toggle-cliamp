@@ -18,17 +18,30 @@ chmod 700 "$lock_dir"
 exec {lock_fd}>"$lock_dir/cliamp.lock"
 flock "$lock_fd"
 
-# The special workspace owns visibility. The Kitty process stays alive while
-# hidden, so playback is never restarted by toggling the shortcut.
-address="$(hyprctl -j clients | jq -r '.[] | select(.class == "launcher-cliamp") | .address' | head -n 1)"
+# Kitty/Hyprland may report the configured WM class differently across
+# versions. The initial title is stable even if CLIamp changes its live title.
+find_cliamp_address() {
+    hyprctl -j clients | jq -r '
+        .[]
+        | select(
+            (.class // "") == "launcher-cliamp"
+            or (.initialClass // "") == "launcher-cliamp"
+            or (.initialTitle // "") == "CLIamp"
+        )
+        | .address
+    ' | head -n 1
+}
+
+# The special workspace owns visibility. Keep the same Kitty process alive
+# while hidden so playback is not restarted.
+address="$(find_cliamp_address)"
 
 if [[ -n "$address" ]]; then
     hyprctl dispatch togglespecialworkspace cliamp >/dev/null
     exit 0
 fi
 
-# Reuse the launcher's Kitty font, palette, opacity, padding, and decorations,
-# while keeping this window outside the launcher's remote-control session.
+# Reuse the launcher's Kitty configuration, but not its remote-control session.
 kitty_config=(
     --config "$HOME/.config/kitty/kitty.conf"
     --config "$LAUNCHER_HOME/kitty.conf"
@@ -45,7 +58,7 @@ bash "$POPUP" kitty "${kitty_config[@]}" \
 
 address=""
 for ((attempt = 0; attempt < 40; attempt++)); do
-    address="$(hyprctl -j clients | jq -r '.[] | select(.class == "launcher-cliamp") | .address' | head -n 1)"
+    address="$(find_cliamp_address)"
     [[ -n "$address" ]] && break
     sleep 0.1
 done
