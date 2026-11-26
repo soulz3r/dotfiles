@@ -4,12 +4,19 @@ set -euo pipefail
 LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 POPUP="$LAUNCHER_HOME/integrations/hyprland/open-popup.sh"
 
-for dependency in hyprctl jq kitty; do
+for dependency in hyprctl jq kitty flock; do
     command -v "$dependency" >/dev/null 2>&1 || {
         printf 'CLIamp toggle requires %s.\n' "$dependency" >&2
         exit 127
     }
 done
+
+runtime_dir="${XDG_RUNTIME_DIR:-/tmp}"
+lock_dir="$runtime_dir/launcher"
+mkdir -p -- "$lock_dir"
+chmod 700 "$lock_dir"
+exec {lock_fd}>"$lock_dir/cliamp.lock"
+flock "$lock_fd"
 
 # The special workspace owns visibility. The Kitty process stays alive while
 # hidden, so playback is never restarted by toggling the shortcut.
