@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-[[ $# -eq 1 && -n "$1" ]] || {
-    printf 'Usage: %s DESKTOP_ID\n' "$0" >&2
+[[ $# -ge 1 && -n "$1" ]] || {
+    printf 'Usage: %s DESKTOP_ID [ARG...]\n' "$0" >&2
     exit 2
 }
+
+desktop_id="$1"
+shift
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 # applications.sh deliberately removes the .desktop suffix from desktop IDs.
-case "$1" in
+# Extra arguments are forwarded so Yazi can use this exact launch route for files.
+case "$desktop_id" in
     zen|zen-browser)
         browser="${LAUNCHER_BROWSER:-}"
         if [[ -z "$browser" ]]; then
@@ -34,16 +38,16 @@ case "$1" in
 
         # Use Zen's New Private Window action, including when Zen is already
         # running. Do not route this through gtk-launch's default Exec entry.
-        exec bash "$script_dir/open-popup.sh" "$browser" --new-window --private-window
+        exec bash "$script_dir/open-popup.sh" "$browser" --new-window --private-window "$@"
         ;;
     org.gnome.Nautilus|nautilus)
         command -v nautilus >/dev/null 2>&1 || {
             printf 'Nautilus executable not found.\n' >&2
             exit 127
         }
-        exec bash "$script_dir/open-popup.sh" nautilus --new-window
+        exec bash "$script_dir/open-popup.sh" nautilus --new-window "$@"
         ;;
     *)
-        exec bash "$script_dir/open-popup.sh" gtk-launch "$1"
+        exec bash "$script_dir/open-popup.sh" gtk-launch "$desktop_id" "$@"
         ;;
 esac
