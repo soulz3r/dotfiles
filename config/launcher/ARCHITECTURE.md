@@ -6,7 +6,7 @@ The implementation lives at `config/launcher/` in `soulz3r/dotfiles`.
 
 ## Product definition
 
-A terminal-first desktop launcher and file Explorer assembled from fzf, Kitty,
+A terminal-first application launcher and file Explorer assembled from fzf, Kitty,
 Yazi, and optional desktop integrations. The project orchestrates these tools;
 it does not replace them.
 
@@ -23,8 +23,15 @@ window and one private remote-control Unix socket.
   `gtk-launch`, hides the launcher window, and returns to fzf.
 - Shift+Enter is intercepted by a launcher-only Kitty mapping. A helper writes
   a one-shot popup marker and sends ordinary Enter to fzf through the private
-  Kitty socket. The launcher consumes the marker and dispatches the selected
-  app through Hyprland with floating geometry; fzf remains underneath.
+  Kitty socket. The launcher consumes the marker and routes the selected app
+  through the Hyprland popup adapter; fzf remains underneath.
+- Zen is launched with `--private-window`; Nautilus is launched with
+  `--new-window`. Other desktop entries use `gtk-launch`.
+- The popup adapter snapshots existing Hyprland client addresses, waits for
+  the newly-created client, and explicitly focuses, floats, resizes, and centers
+  that client. This is necessary for applications that forward launch requests
+  to an already-running process, where process-based exec rules may not match
+  the new window.
 - The Explorer is created as a separate Kitty tab in that same OS window.
 - Kitty's `--focus-existing=@title` prevents duplicate Explorer tabs.
 - Switching interfaces focuses the requested tab without closing the other.
@@ -79,7 +86,7 @@ tab still exists, the controller hides the OS window. Otherwise it focuses the
 existing tab or creates it with `--focus-existing=@title`, shows the OS window,
 and updates the state file.
 
-The application tab is created at session startup and given the fixed title
+The application tab is created at session startup and given the fixed tab title
 `Launcher`. The Explorer tab uses the fixed title `Yazi`.
 
 ## File-opening contract
@@ -92,19 +99,20 @@ Yazi owns navigation and uses this project's private configuration:
 - images: Kitty `icat` in the same terminal;
 - other files: Yazi defaults.
 
-The Zen-specific popup is an integration, not a core requirement. Its floating
-geometry and focus behavior are configured by the Hyprland window rule.
+The Zen-specific popup is an integration, not a core requirement. Its private
+window is requested by Zen's own command-line option; the shared popup helper
+applies geometry to the newly-created Hyprland client.
 
 ## Repository layout
 
-```text
+```
 config/launcher/
 ├── README.md
 ├── ARCHITECTURE.md
 ├── bin/                 # public entrypoints and session controller
 ├── lib/                 # discovery, parsing, shared runtime helpers
 ├── config/fzf/          # launcher-only fzf theme
-├── yazi/                # isolated Yazi config and scripts
+├── yazi/                # isolated Yazi config
 ├── integrations/
 │   └── hyprland/        # compositor-specific behavior
 └── tests/               # core tests, no live compositor required
@@ -112,8 +120,8 @@ config/launcher/
 
 ## Reliability and security
 
-- Never evaluate desktop-entry `Exec` values as shell source. Launch by
-  desktop-file ID through `gtk-launch`.
+- Never evaluate desktop-entry `Exec` values as shell source. Launch normal
+  applications by desktop-file ID through `gtk-launch`.
 - Respect XDG application directory precedence. A user Hidden entry masks the
   same system desktop ID.
 - Filter `Type`, `Hidden`, `NoDisplay`, `TryExec`, `OnlyShowIn`, and
@@ -129,9 +137,11 @@ config/launcher/
 
 Automated tests cover shell syntax, desktop-entry discovery and locale
 fallback, fzf cancellation, popup command construction, and mocked
-session-controller tab recovery. They do not require a running compositor.
-Manual validation should still verify the actual Kitty OS window, focus,
-hide/show, popup geometry, and Yazi recreation together.
+session-controller tab recovery. Popup tests verify Zen's private-window flag,
+Nautilus's new-window flag, and geometry being applied to the newly-created
+client. They do not require a running compositor. Manual validation should
+still verify the actual Kitty OS window, focus, hide/show, popup geometry, and
+Yazi recreation together.
 
 ## Non-goals
 
