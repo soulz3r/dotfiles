@@ -8,8 +8,8 @@ It composes existing tools:
 - **Kitty**: one persistent managed OS window and private remote-control socket.
 - **fzf**: persistent application selection interface.
 - **Yazi**: persistent file navigation interface in its own Kitty tab.
-- **Hyprland**: optional keybindings, floating geometry, focus, and Zen private
-  browser opener.
+- **Hyprland**: optional keybindings, floating geometry, focus, and popup launch
+  integration.
 
 ## Keybindings
 
@@ -17,6 +17,8 @@ It composes existing tools:
 | --- | --- |
 | `SUPER + SPACE` | Show/hide the application launcher |
 | `SUPER + E` | Show/hide the file Explorer |
+| `Enter` | Launch selected application normally and hide the launcher |
+| `Shift + Enter` | Launch selected application in a centered 900×600 floating popup |
 
 Both keybindings control the same Kitty OS window. Switching interfaces changes
 the active Kitty tab; it does not create another Kitty process or destroy the
@@ -24,8 +26,7 @@ other interface.
 
 ## Lifecycle
 
-The first invocation starts one managed Kitty instance with a private Unix
-socket at `$XDG_RUNTIME_DIR/launcher/session.sock`. It starts the application
+The first invocation starts one managed Kitty instance with the application
 launcher tab and keeps that tab alive.
 
 - Press `SUPER + SPACE` while the app launcher is visible to hide the entire
@@ -34,9 +35,11 @@ launcher tab and keeps that tab alive.
   it is created inside the same OS window.
 - Press the shortcut for the currently visible interface again to hide the
   window. Press either shortcut while hidden to show the requested interface.
-- Selecting an application launches it through `gtk-launch`, hides the shared
-  Kitty window, and returns to fzf in the background. The next launcher toggle
-  restores the same fzf session.
+- `Enter` launches the selected desktop entry through `gtk-launch`, hides the
+  shared Kitty window, and returns to fzf in the background.
+- `Shift + Enter` launches through the Hyprland exec dispatcher with floating
+  geometry. The launcher remains visible behind the popup, like the Zen file
+  popup, and fzf stays ready for another selection.
 - Pressing `q` in Yazi ends that Yazi tab only. The next Explorer toggle
   checks Kitty's live tab list and recreates the tab if it is missing.
 - Closing the managed Kitty window ends the whole session. The next keybinding
@@ -66,13 +69,14 @@ Core: Bash 5, Kitty/`kitten`, fzf, Yazi, `flock` (util-linux), `jq`,
 and `gtk-launch` (GTK 3).
 
 The optional Hyprland adapter requires Hyprland and the dotfiles' `hl` Lua
-API. Zen Browser is required only for the private browser opener. Neovim is
-the default text editor. Kitty's `kitten icat` provides image preview.
+API. The Shift+Enter popup action also requires `hyprctl`. Zen Browser is
+required only for the private browser opener. Neovim is the default text
+editor. Kitty's `kitten icat` provides image preview.
 
 ## Configuration isolation
 
 - Kitty: `config/launcher/kitty.conf` layers launcher-only settings over the
-  normal Kitty config.
+  normal Kitty config and maps Shift+Enter only while fzf is focused.
 - fzf options: `config/launcher/config/fzf/theme.sh`, loaded only by this launcher.
 - Yazi: `config/launcher/yazi/` through `YAZI_CONFIG_HOME`.
 - Runtime state: `$XDG_RUNTIME_DIR/launcher`.
@@ -87,7 +91,3 @@ Run checks with:
 ```bash
 bash config/launcher/tests/run.sh
 ```
-
-The tests do not require a running compositor. They cover application
-discovery, locale fallback, fzf cancellation, and mocked session-controller
-behavior. See [ARCHITECTURE.md](ARCHITECTURE.md) for design boundaries.
