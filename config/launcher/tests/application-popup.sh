@@ -64,7 +64,7 @@ assert_geometry() {
 
 # Pop Launcher must launch Zen through the Lua dispatcher and float the new client.
 bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" zen
-grep -Fq -- "hl.dsp.exec_cmd([[$LAUNCHER_BROWSER --new-window --private-window]])" "$HYPRCTL_ACTIONS"
+grep -Fq -- "hl.dsp.exec_cmd([[$LAUNCHER_BROWSER --new-window --private-window]], { float = true, size = { 900, 600 }, center = true, dim_around = true })" "$HYPRCTL_ACTIONS"
 assert_geometry
 printf 'PASS Pop Launcher launches Zen and applies floating geometry to its new client\n'
 
@@ -73,7 +73,7 @@ reset_mock
 file="$temporary_dir/a local page.html"
 bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" zen "$file"
 printf -v quoted_file '%q' "$file"
-grep -Fq -- "hl.dsp.exec_cmd([[$LAUNCHER_BROWSER --new-window --private-window $quoted_file]])" "$HYPRCTL_ACTIONS"
+grep -Fq -- "hl.dsp.exec_cmd([[$LAUNCHER_BROWSER --new-window --private-window $quoted_file]], { float = true, size = { 900, 600 }, center = true, dim_around = true })" "$HYPRCTL_ACTIONS"
 grep -Fq -- 'open-app-popup.sh" zen %s' "$LAUNCHER_HOME/yazi/yazi.toml"
 assert_geometry
 printf 'PASS Yazi uses Pop Launcher route, preserves paths with spaces, and floats the new client\n'
@@ -81,11 +81,11 @@ printf 'PASS Yazi uses Pop Launcher route, preserves paths with spaces, and floa
 # Nautilus and generic desktop entries retain their launch commands.
 reset_mock
 bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" org.gnome.Nautilus
-grep -Fq -- 'hl.dsp.exec_cmd([[nautilus --new-window]])' "$HYPRCTL_ACTIONS"
+grep -Fq -- 'hl.dsp.exec_cmd([[nautilus --new-window]], { float = true, size = { 900, 600 }, center = true, dim_around = true })' "$HYPRCTL_ACTIONS"
 assert_geometry
 
 reset_mock
 bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" org.example.Editor
-grep -Fq -- 'hl.dsp.exec_cmd([[gtk-launch org.example.Editor]])' "$HYPRCTL_ACTIONS"
+grep -Fq -- 'hl.dsp.exec_cmd([[gtk-launch org.example.Editor]], { float = true, size = { 900, 600 }, center = true, dim_around = true })' "$HYPRCTL_ACTIONS"
 assert_geometry
 printf 'PASS Nautilus and generic desktop IDs use the Lua popup dispatcher\n'
