@@ -21,11 +21,12 @@ window and one private remote-control Unix socket.
 - The app launcher is a persistent fzf loop.
 - Enter launches the selected desktop-file ID asynchronously through
   `gtk-launch`, hides the launcher window, and returns to fzf.
-- Kitty maps `Shift+Enter` to `Alt+Enter` using `send_key`. fzf accepts
-  `Alt+Enter` through `--expect=alt-enter` and prints the accepted key before
-  the selected entry. The launcher uses that key to choose the popup path.
-  Ordinary Enter remains the normal launch path. This avoids marker files,
-  synthetic Enter input, and a remote-control socket handoff.
+- Shift+Enter is intercepted by a launcher-only Kitty mapping. The
+  `select-popup.sh` helper writes a one-shot marker and sends ordinary Enter
+  to fzf through the managed Kitty session socket. The launcher consumes the
+  marker and routes the selected application through the Hyprland popup
+  adapter. This keeps the distinction between normal and popup launch outside
+  fzf's key parsing.
 - Zen is launched with `--private-window`; Nautilus is launched with
   `--new-window`. Other desktop entries use `gtk-launch`.
 - The popup adapter snapshots existing Hyprland client addresses, waits for
@@ -48,7 +49,9 @@ The controller serializes requests with `flock`. Kitty remote control is
 enabled only on the managed instance with `allow_remote_control=socket-only`.
 The state file under `$XDG_RUNTIME_DIR/launcher/session.state` records the
 last requested interface and visibility; Kitty's live tab list is authoritative
-for whether the requested tab exists.
+for whether the requested tab exists. Kitty startup output is retained in
+`$XDG_STATE_HOME/launcher/kitty-session.log` to make session startup failures
+visible rather than silently discarding them.
 
 ### Optional desktop integrations
 
@@ -66,7 +69,7 @@ Shift+Enter path.
 | Fuzzy selection and persistent loop | `bin/launcher`, fzf |
 | Normal application launch | `gtk-launch` |
 | Popup application launch | `integrations/hyprland/open-app-popup.sh` |
-| Shift+Enter key translation and intent | Kitty mapping + fzf `--expect=alt-enter` |
+| Shift+Enter intent handoff | Kitty mapping + `integrations/hyprland/select-popup.sh` |
 | Single terminal OS window and tabs | Kitty |
 | Lifecycle, visibility, active interface | `bin/launcherctl` |
 | File navigation | Yazi |
