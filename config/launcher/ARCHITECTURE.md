@@ -11,13 +11,14 @@ Kitty, Yazi, and optional desktop integrations.
 
 ### One persistent Kitty session
 
-The normal Launcher, Pop Launcher, and Explorer share one managed Kitty OS
+The normal Launcher, Pop Launcher, Explorer, and CLIamp share one managed Kitty OS
 window and one private remote-control Unix socket. Each interface lives in its
 own persistent Kitty tab.
 
 - Tap Super toggles the normal Launcher.
 - Super + Space toggles Pop Launcher.
 - Super + E toggles the Explorer.
+- Super + M toggles CLIamp.
 - The normal Launcher lists visible desktop applications. Enter launches the
   selected desktop ID asynchronously through `gtk-launch` and hides the Kitty
   window.
@@ -34,6 +35,9 @@ own persistent Kitty tab.
   desktop entries use `gtk-launch`.
 - The Explorer is created as a separate Kitty tab. Pressing `q` in Yazi ends
   only that tab; the next Explorer toggle recreates it if missing.
+- CLIamp runs directly in its own Kitty tab. Hiding the managed window does
+  not stop playback; closing CLIamp ends only its tab, which is recreated by
+  the next Super + M toggle.
 - Toggling the currently visible interface hides the OS window. Toggling
   another interface focuses its tab and shows the window.
 
@@ -54,6 +58,7 @@ authoritative for tab existence.
 | Keybindings and launcher window rule | `integrations/hyprland/init.lua` |
 | Session lifecycle and tab visibility | `bin/launcherctl` |
 | File navigation and file opener policy | Yazi, `yazi/` |
+| Terminal music playback | CLIamp in its own managed Kitty tab |
 | Runtime sockets, locks, and state | `$XDG_RUNTIME_DIR/launcher` |
 
 ## File-opening contract

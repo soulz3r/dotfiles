@@ -8,6 +8,7 @@ It composes existing tools:
 - **Kitty**: one persistent managed OS window and private remote-control socket.
 - **fzf**: persistent application selection interface.
 - **Yazi**: persistent file navigation interface in its own Kitty tab.
+- **CLIamp**: persistent terminal music player in its own Kitty tab.
 - **Hyprland**: optional keybindings, floating geometry, focus, and popup launch
   integration.
 
@@ -18,6 +19,7 @@ It composes existing tools:
 | Tap `SUPER` | Show/hide the normal application launcher |
 | `SUPER + SPACE` | Show/hide Pop Launcher |
 | `SUPER + E` | Show/hide the file Explorer |
+| `SUPER + M` | Show/hide CLIamp |
 | `Enter` in Launcher | Launch normally and hide the Kitty window |
 | `Enter` in Pop Launcher | Launch the selected GUI app in a centered floating window |
 
@@ -47,6 +49,9 @@ interface tab and keeps it alive.
   session.
 - Press `SUPER + E` to switch to the Explorer tab. If it does not exist yet,
   it is created inside the same OS window.
+- Press `SUPER + M` to switch to the CLIamp tab. CLIamp runs directly in that
+  tab; toggling the shortcut again hides the shared window without terminating
+  playback. If the tab was closed, the next toggle recreates it.
 - Press the shortcut for the currently visible interface again to hide the
   window. Press another interface shortcut while hidden to show that tab.
 - Pressing `q` in Yazi ends that Yazi tab only. The next Explorer toggle
@@ -75,7 +80,7 @@ Set `LAUNCHER_BROWSER` to override the Zen executable. The default is
 
 ## Dependencies
 
-Core: Bash 5, Kitty/ `kitten`, fzf, Yazi, `flock` (util-linux), `jq`,
+Core: Bash 5, Kitty/ `kitten`, fzf, Yazi, CLIamp, `flock` (util-linux), `jq`,
 and `gtk-launch` (GTK 3).
 
 The optional Hyprland adapter requires Hyprland and the dotfiles' `hl` Lua

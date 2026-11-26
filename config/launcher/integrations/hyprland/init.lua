@@ -15,6 +15,9 @@ function M.setup()
     hl.bind("SUPER + E", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-explorer"'), {
         description = "Toggle file Explorer",
     })
+    hl.bind("SUPER + M", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-cliamp"'), {
+        description = "Toggle CLIamp",
+    })
 
     -- The launcher uses one centered floating Kitty window.
     hl.window_rule({
