@@ -36,8 +36,8 @@ interface tab and keeps it alive.
   layout, but its Kitty tab is titled `Pop Launcher` and it filters out
   desktop entries marked `Terminal=true`.
 - Pop Launcher sends every selected desktop ID through the Hyprland popup
-  adapter. The adapter uses Hyprland's `dispatch exec`, waits for the new
-  client, then focuses, floats, resizes, and centers that actual window.
+  adapter. The adapter uses Hyprland's `dispatch exec` with inline float, size,
+  center, and dim-around rules.
   Zen uses `--private-window`; Nautilus uses `--new-window`; other apps use
   `gtk-launch` with their desktop ID.
 - Both launchers remain open and ready for another selection after a popup
@@ -76,8 +76,8 @@ Core: Bash 5, Kitty/ `kitten`, fzf, Yazi, `flock` (util-linux), `jq`,
 and `gtk-launch` (GTK 3).
 
 The optional Hyprland adapter requires Hyprland and the dotfiles' `hl` Lua
-API. The shared floating popup helper requires `hyprctl` and `jq`; both the
-Zen file opener and application popup reuse it. Zen Browser is required only
+API. The shared floating popup helper requires `hyprctl`; both the Zen file
+opener and application popup reuse it. Zen Browser is required only
 for the private browser opener. Neovim is the default text editor. Kitty's
 `kitten icat` provides image preview.
 
