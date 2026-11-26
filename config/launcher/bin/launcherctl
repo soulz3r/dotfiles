@@ -31,7 +31,7 @@ if ! launcher_kitty_ready "$socket"; then
     [[ ! -e "$socket" ]] || rm -f -- "$socket"
     rm -f -- "$state_file"
 
-    env LAUNCHER_SESSION=1 kitty --listen-on "unix:$socket" \
+    env LAUNCHER_SESSION=1 kitty --config "$LAUNCHER_HOME/kitty.conf" --listen-on "unix:$socket" \
         --override allow_remote_control=socket-only \
         --override remember_window_size=no --override window_padding_width=8 \
         --override background_opacity=0.88 --override hide_window_decorations=yes \
