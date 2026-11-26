@@ -18,8 +18,11 @@ The application launcher and Explorer share exactly one managed Kitty OS
 window and one private remote-control Unix socket.
 
 - The first toggle starts Kitty with the application launcher tab.
-- The app launcher is a persistent fzf loop. Enter launches the selected
-  desktop-file ID asynchronously through `gtk-launch`, then returns to fzf.
+- The app launcher is a persistent fzf loop.
+- Enter launches the selected desktop-file ID asynchronously through
+  `gtk-launch`, hides the launcher window, and returns to fzf.
+- Shift+Enter routes the same desktop-file ID through the Hyprland exec
+  dispatcher with floating geometry; the launcher stays visible underneath.
 - The Explorer is created as a separate Kitty tab in that same OS window.
 - Kitty's `--focus-existing=@title` prevents duplicate Explorer tabs.
 - Switching interfaces focuses the requested tab without closing the other.
@@ -41,7 +44,9 @@ for whether the requested tab exists.
 
 Core entrypoints do not call `hyprctl` or depend on Hyprland's Lua API. Kitty
 provides the terminal/session lifecycle. The Hyprland adapter owns keybindings,
-floating geometry, focus, dimming, and the Zen private-window opener.
+floating geometry, focus, dimming, and the Zen private-window opener. The
+application popup helper uses Hyprland's exec dispatcher only for the optional
+Shift+Enter path.
 
 ### Responsibility ownership
 
@@ -49,7 +54,8 @@ floating geometry, focus, dimming, and the Zen private-window opener.
 | --- | --- |
 | Desktop-entry discovery and filtering | `lib/applications.sh`, `lib/desktop-entry.sh` |
 | Fuzzy selection and persistent loop | `bin/launcher`, fzf |
-| Application launch | `gtk-launch` |
+| Normal application launch | `gtk-launch` |
+| Popup application launch | `integrations/hyprland/open-app-popup.sh` |
 | Single terminal OS window and tabs | Kitty |
 | Lifecycle, visibility, active interface | `bin/launcherctl` |
 | File navigation | Yazi |
@@ -119,12 +125,13 @@ config/launcher/
 ## Tests and manual validation
 
 Automated tests cover shell syntax, desktop-entry discovery and locale
-fallback, fzf cancellation, and mocked session-controller tab recovery. They
-do not require a live compositor. Manual validation should still verify that
-the actual Kitty OS window, focus, hide/show, and Yazi recreation work together.
+fallback, fzf cancellation, popup command construction, and mocked
+session-controller tab recovery. They do not require a running compositor.
+Manual validation should still verify the actual Kitty OS window, focus,
+hide/show, popup geometry, and Yazi recreation together.
 
 ## Non-goals
 
 Replacing fzf, Kitty, or Yazi; building a custom GUI/file manager; a plugin
 marketplace; supporting every compositor immediately; managing unrelated
-applications or global terminal configuration.
+applications or processes.
