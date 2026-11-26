@@ -97,12 +97,14 @@ for the private browser opener. Neovim is the default text editor. Kitty's
 - Kitty loads `~/.config/kitty/kitty.conf` first, then layers
   `config/launcher/kitty.conf` on top for launcher-only key and tab styling.
   Fonts, palettes, shaders, and other global settings come from the main config
-  and are not duplicated.
+  and are not duplicated. Kitty pane borders are disabled in the color
+  palettes.
 - Launcher window geometry and appearance are supplied by `launcherctl`
   through Kitty command-line `--override` options.
-- fzf options: `config/launcher/config/fzf/theme.sh`, loaded only by this
-  launcher.
-- Yazi: `config/launcher/yazi/` through `YAZI_CONFIG_HOME`.
+- fzf options and the Hackerman palette:
+  `config/launcher/config/fzf/theme.sh`, loaded only by this launcher.
+- Yazi's private configuration, including its Hackerman theme:
+  `config/launcher/yazi/`, selected through `YAZI_CONFIG_HOME`.
 - Runtime state: `$XDG_RUNTIME_DIR/launcher`.
 - Logs: `$XDG_STATE_HOME/launcher` (or `~/.local/state`).
 
