@@ -1,0 +1,24 @@
+# Yazi configuration
+# Text and source files open in Neovim inside this Explorer's Kitty window.
+# Yazi returns when Neovim exits; no extra terminal is spawned.
+
+[opener]
+edit = [
+    { run = 'nvim "$@"', desc = "Neovim", block = true, for = "unix" },
+]
+
+[open]
+prepend_rules = [
+    # Plain text and source files.
+    { mime = "text/*", use = "edit" },
+
+    # Text formats that may be reported as application/*.
+    { mime = "application/json", use = "edit" },
+    { mime = "application/ndjson", use = "edit" },
+    { mime = "*/javascript", use = "edit" },
+    { mime = "application/xml", use = "edit" },
+
+    # Common source/config files that can have unusual MIME types.
+    { url = "*.{c,h,i,cc,cpp,cxx,hpp,hxx,lua,py,rs,go,js,jsx,ts,tsx,html,css,scss,json,jsonc,md,markdown,txt,log,conf,cfg,ini,toml,yaml,yml,sh,bash,zsh,fish,sql,xml,svg,makefile}", use = "edit" },
+    { url = "{Makefile,makefile,Dockerfile,Containerfile,.gitignore,.gitattributes,.editorconfig,.env,.env.*}", use = "edit" },
+]
