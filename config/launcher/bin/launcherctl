@@ -22,7 +22,7 @@ flock "$lock_fd"
 if [[ "$target" == hide-apps ]]; then
     launcher_kitty_ready "$socket" || launcher_die "managed Kitty session is not responding"
     kitten @ --to="unix:$socket" resize-os-window --action=hide
-    printf 'apps 0\\n' >"$state_file"
+    printf 'apps 0\n' >"$state_file"
     chmod 600 "$state_file"
     exit 0
 fi
