@@ -31,49 +31,51 @@ launcher tab and keeps that tab alive.
 - Press `SUPER + SPACE` while the app launcher is visible to hide the entire
   Kitty window. Press it again to restore it.
 - Press `SUPER + E` to switch to the Explorer tab. If it does not exist yet,
-  it is created inside the same Kitty OS window.
+  it is created inside the same OS window.
 - Press the shortcut for the currently visible interface again to hide the
   window. Press either shortcut while hidden to show the requested interface.
 - Selecting an application launches it through `gtk-launch`, hides the shared
   Kitty window, and returns to fzf in the background. The next launcher toggle
   restores the same fzf session.
 - Pressing `q` in Yazi ends that Yazi tab only. The next Explorer toggle
-  recreates it; the application launcher tab and Kitty window remain alive.
+  checks Kitty's live tab list and recreates the tab if it is missing.
 - Closing the managed Kitty window ends the whole session. The next keybinding
   starts a clean one.
 
 The controller serializes requests with `flock`. Kitty remote control is
 enabled only on the managed instance with `socket-only`; no global Kitty
-setting is changed. Runtime state and locks stay outside the repository.
+setting is changed. Kitty's live tab list is authoritative for tab existence.
+The state file records the last requested interface and visibility. Runtime
+state and locks stay outside the repository.
 
 ## File opening
 
 - Directories: Yazi navigation.
 - Text and source: Neovim in the same Kitty tab; Yazi resumes on exit.
-- PDF, HTML, and SVG: optional Hyprland Zen private-window opener.
+- PDF, HTML, and SVG: optional Zen private-window opener, with window geometry
+  and focus handled by the Hyprland window rule.
 - Images: Kitty `icat` in the same terminal; any key returns to Yazi.
 - Other files: Yazi's normal opener behavior.
 
-The Zen opener requires Zen Browser, Hyprland, `hyprctl`, and `jq`. Set
-`LAUNCHER_BROWSER` to override the browser executable. The default is
+Set `LAUNCHER_BROWSER` to override the Zen executable. The default is
 `zen-browser`.
 
 ## Dependencies
 
-Core: Bash 5, Kitty/`kitten`, fzf, Yazi, `flock` (util-linux), and
-`gtk-launch` (GTK 3).
+Core: Bash 5, Kitty/`kitten`, fzf, Yazi, `flock` (util-linux), `jq`,
+and `gtk-launch` (GTK 3).
 
-Optional Hyprland integration: Hyprland and the dotfiles' `hl` Lua API,
-`hyprctl`, `jq`, and Zen Browser for the private opener. Neovim is the
-default text editor. Kitty's `kitten icat` provides image preview.
+The optional Hyprland adapter requires Hyprland and the dotfiles' `hl` Lua
+API. Zen Browser is required only for the private browser opener. Neovim is
+the default text editor. Kitty's `kitten icat` provides image preview.
 
 ## Configuration isolation
 
+- Kitty: `config/launcher/kitty.conf` layers launcher-only settings over the
+  normal Kitty config.
 - fzf options: `config/launcher/config/fzf/theme.sh`, loaded only by this launcher.
 - Yazi: `config/launcher/yazi/` through `YAZI_CONFIG_HOME`.
 - Runtime state: `$XDG_RUNTIME_DIR/launcher`.
-- Browser profile: `$XDG_DATA_HOME/zen-yazi-private` (or
-  `~/.local/share`).
 - Logs: `$XDG_STATE_HOME/launcher` (or `~/.local/state`).
 
 No global fzf or Yazi configuration is modified.
@@ -86,6 +88,6 @@ Run checks with:
 bash config/launcher/tests/run.sh
 ```
 
-The tests do not require a running compositor. Manually verify that switching
-between tabs and hiding/showing the OS window preserves both interfaces.
-See [ARCHITECTURE.md](ARCHITECTURE.md) for design boundaries.
+The tests do not require a running compositor. They cover application
+discovery, locale fallback, fzf cancellation, and mocked session-controller
+behavior. See [ARCHITECTURE.md](ARCHITECTURE.md) for design boundaries.
