@@ -37,7 +37,7 @@ launcher tab and keeps that tab alive.
   window. Press either shortcut while hidden to show the requested interface.
 - `Enter` launches the selected desktop entry through `gtk-launch`, hides the
   shared Kitty window, and returns to fzf in the background.
-- `Shift + Enter` launches through the Hyprland exec dispatcher with floating
+- `Shift + Enter` is intercepted by Kitty. A helper sets a one-shot marker and sends ordinary Enter to fzf through the private Kitty socket. The launcher consumes the marker and launches through the Hyprland exec dispatcher with floating
   geometry. The launcher remains visible behind the popup, like the Zen file
   popup, and fzf stays ready for another selection.
 - Pressing `q` in Yazi ends that Yazi tab only. The next Explorer toggle
