@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$LAUNCHER_HOME/lib/common.sh"
+launcher_require kitty kitten flock
+
+[[ $# -eq 1 && ( "$1" == apps || "$1" == explorer ) ]] || {
+    printf 'Usage: launcherctl {apps|explorer}\n' >&2
+    exit 2
+}
+
+target="$1"
+runtime_dir="$(launcher_runtime_dir)"
+socket="$runtime_dir/session.sock"
+state_file="$runtime_dir/session.state"
+exec {lock_fd}>"$runtime_dir/session.lock"
+flock "$lock_fd"
+
+kitty_ready=false
+if launcher_kitty_ready "$socket"; then
+    kitty_ready=true
+fi
+
+if [[ "$kitty_ready" == false ]]; then
+    [[ ! -e "$socket" ]] || rm -f -- "$socket"
+    rm -f -- "$state_file"
+
+    kitty --listen-on "unix:$socket" \
+        --override allow_remote_control=socket-only \
+        --override enabled_layouts=only \
+        --override remember_window_size=no --override window_padding_width=8 \
+        --override background_opacity=0.88 --override hide_window_decorations=yes \
+        --override window_border_width=0 --override close_on_child_death=yes \
+        --class=launcher-session --title="Launcher Apps" \
+        "$LAUNCHER_HOME/bin/launcher" >/dev/null 2>&1 {lock_fd}>&- &
+    kitty_pid=$!
+
+    if ! launcher_wait_for_kitty "$socket" "$kitty_pid"; then
+        kill "$kitty_pid" 2>/dev/null || true
+        [[ ! -S "$socket" ]] || rm -f -- "$socket"
+        launcher_die "managed Kitty session failed to start"
+    fi
+
+    kitten @ --to="unix:$socket" set-tab-title "Launcher Apps"
+    printf 'apps 1\n' >"$state_file"
+    chmod 600 "$state_file"
+    exit 0
+fi
+
+state_view=""
+state_visible=0
+if [[ -r "$state_file" ]]; then
+    read -r state_view state_visible <"$state_file" || true
+fi
+
+if [[ "$state_view" == "$target" && "$state_visible" == 1 ]]; then
+    kitten @ --to="unix:$socket" resize-os-window --action=hide
+    printf '%s 0\n' "$target" >"$state_file"
+    chmod 600 "$state_file"
+    exit 0
+fi
+
+if [[ "$target" == explorer ]]; then
+    kitten @ --to="unix:$socket" launch \
+        --type=tab \
+        --tab-title="Launcher Explorer" \
+        --focus-existing=@title \
+        --cwd=current \
+        "$LAUNCHER_HOME/bin/explorer"
+else
+    kitten @ --to="unix:$socket" focus-tab --match 'title:^Launcher Apps$'
+fi
+
+kitten @ --to="unix:$socket" resize-os-window --action=show
+printf '%s 1\n' "$target" >"$state_file"
+chmod 600 "$state_file"
