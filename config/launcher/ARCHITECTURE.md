@@ -25,10 +25,10 @@ own persistent Kitty tab.
   `Pop Launcher`. It excludes desktop entries marked `Terminal=true`.
 - Enter in Pop Launcher routes every selected desktop ID through
   `integrations/hyprland/open-app-popup.sh`.
-- The popup adapter launches through Hyprland's `dispatch exec`, snapshots
-  existing clients, waits for the new client, then focuses, floats, resizes,
-  and centers that actual window. Zen uses `--private-window`; Nautilus uses
-  `--new-window`; other desktop entries use `gtk-launch`.
+- The popup adapter launches through Hyprland's `dispatch exec` with inline
+  floating, size, centering, and dim-around rules. Zen uses
+  `--new-window --private-window`; Nautilus uses `--new-window`; other desktop
+  entries use `gtk-launch`.
 - The Explorer is created as a separate Kitty tab. Pressing `q` in Yazi ends
   only that tab; the next Explorer toggle recreates it if missing.
 - Toggling the currently visible interface hides the OS window. Toggling
@@ -64,8 +64,8 @@ Yazi owns navigation and uses this project's private configuration:
 - Other files: Yazi defaults.
 
 The Zen file opener and Pop Launcher share the floating popup helper. It
-applies geometry to the newly-created Hyprland client rather than relying on
-the launch process PID, which may be forwarded to an already-running app.
+passes geometry rules directly to Hyprland at launch, without polling for a
+window address afterward.
 
 ## Reliability and security
 
