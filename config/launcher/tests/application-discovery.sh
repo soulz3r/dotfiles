@@ -106,4 +106,21 @@ expected="$(
     printf 'Discovery test failed.\nExpected:\n%s\nActual:\n%s\n' "$expected" "$actual" >&2
     exit 1
 }
-printf 'PASS application discovery, XDG precedence, and locale fallback\n'
+
+gui_actual="$(
+    HOME="$temporary_dir" \
+    XDG_DATA_HOME="$data_home" \
+    XDG_DATA_DIRS="$data_system" \
+    XDG_CURRENT_DESKTOP=Hyprland:GNOME \
+    LC_MESSAGES=en_US.UTF-8 \
+    LANG=en_US.UTF-8 \
+    bash "$LAUNCHER_HOME/lib/applications.sh" --gui
+)"
+if grep -Fq 
+Terminal App\tterminal' <<<"$gui_actual"; then
+    printf 'GUI discovery incorrectly included a Terminal=true application.\n' >&2
+    exit 1
+fi
+grep -Fq 
+User Editor\teditor' <<<"$gui_actual"
+printf 'PASS application discovery, XDG precedence, locale fallback, and GUI filtering\n'
