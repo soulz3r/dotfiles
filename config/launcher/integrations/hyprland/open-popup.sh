@@ -6,16 +6,6 @@ set -euo pipefail
     exit 2
 }
 
-cleanup_dir="${POPUP_CLEANUP_DIR:-}"
-cleanup_deferred=0
-
-cleanup_popup_profile() {
-    if [[ -n "$cleanup_dir" && "$cleanup_deferred" != 1 ]]; then
-        rm -rf -- "$cleanup_dir"
-    fi
-}
-trap cleanup_popup_profile EXIT
-
 for dependency in hyprctl jq; do
     command -v "$dependency" >/dev/null 2>&1 || {
         printf 'Floating popup launch requires %s.\n' "$dependency" >&2
@@ -77,21 +67,6 @@ if [[ "$(jq -r '.floating // false' <<<"$new_window")" != true ]]; then
     hyprctl dispatch "hl.dsp.window.resize({ window = '$window', x = 900, y = 600 })" >/dev/null
     hyprctl dispatch "hl.dsp.window.center({ window = '$window' })" >/dev/null
     hyprctl dispatch "hl.dsp.window.set_prop({ window = '$window', prop = 'dim_around', value = '1' })" >/dev/null
-fi
-
-# Keep an isolated browser profile only for the lifetime of its window.
-# The browser PID is the client owner, so its exit is the cleanup boundary.
-if [[ -n "$cleanup_dir" ]]; then
-    new_pid="$(jq -r '.pid // empty' <<<"$new_window")"
-    if [[ "$new_pid" =~ ^[0-9]+$ ]]; then
-        (
-            while kill -0 "$new_pid" 2>/dev/null; do
-                sleep 2
-            done
-            rm -rf -- "$cleanup_dir"
-        ) </dev/null >/dev/null 2>&1 &
-        cleanup_deferred=1
-    fi
 fi
 
 # Focus the exact client after either the first-map path or fallback path.
