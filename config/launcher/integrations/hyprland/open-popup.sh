@@ -13,8 +13,7 @@ for dependency in hyprctl jq; do
     }
 done
 
-# Snapshot clients so apps that forward requests to an existing process can
-# still have their newly-created window identified as a fallback.
+# Snapshot clients so the newly-created window can be focused after mapping.
 declare -A existing_windows=()
 while IFS= read -r address; do
     [[ -n "$address" ]] && existing_windows["$address"]=1
@@ -24,9 +23,8 @@ done < <(hyprctl -j clients | jq -r '.[].address // empty')
 printf -v command_line '%q ' "$@"
 command_line="${command_line% }"
 
-# Hyprland 0.57 can apply window rules as part of exec_cmd. This makes ordinary
-# child-process windows floating and centered on their first map, avoiding the
-# visible tiled -> floating transition.
+# Apply floating geometry through Hyprland's exec dispatcher before the window
+# maps. Do not repair geometry after mapping: that reintroduces tiled -> float.
 lua_level=""
 while [[ "$command_line" == *"]${lua_level}]"* ]]; do
     lua_level+="="
@@ -34,11 +32,9 @@ done
 lua_command="hl.dsp.exec_cmd([${lua_level}[${command_line}]${lua_level}], { float = true, size = { 900, 600 }, center = true, dim_around = true })"
 hyprctl dispatch "$lua_command" >/dev/null
 
-# exec_cmd associates its rules with the spawned PID. Apps that hand off to an
-# already-running process can bypass those rules, so retain a targeted fallback
-# for the newly-created client in that case.
+# Wait for the client created by this launch and focus it. Floating is handled
+# exclusively by the first-map exec rules above.
 new_address=""
-new_window=""
 for ((attempt = 0; attempt < 80; attempt++)); do
     while IFS= read -r address; do
         if [[ -n "$address" && -z "${existing_windows[$address]+x}" ]]; then
@@ -56,18 +52,4 @@ if [[ -z "$new_address" ]]; then
     exit 1
 fi
 
-window="address:$new_address"
-new_window="$(hyprctl -j clients | jq -c --arg address "$new_address" '.[] | select(.address == $address)')"
-
-# Only apply post-map geometry when PID-based launch rules did not catch the
-# client. The normal path arrives already floating at the requested geometry.
-if [[ "$(jq -r '.floating // false' <<<"$new_window")" != true ]]; then
-    hyprctl dispatch "hl.dsp.focus({ window = '$window' })" >/dev/null
-    hyprctl dispatch "hl.dsp.window.float({ window = '$window', action = 'set' })" >/dev/null
-    hyprctl dispatch "hl.dsp.window.resize({ window = '$window', x = 900, y = 600 })" >/dev/null
-    hyprctl dispatch "hl.dsp.window.center({ window = '$window' })" >/dev/null
-    hyprctl dispatch "hl.dsp.window.set_prop({ window = '$window', prop = 'dim_around', value = '1' })" >/dev/null
-fi
-
-# Focus the exact client after either the first-map path or fallback path.
-hyprctl dispatch "hl.dsp.focus({ window = '$window' })" >/dev/null
+hyprctl dispatch "hl.dsp.focus({ window = 'address:$new_address' })" >/dev/null
