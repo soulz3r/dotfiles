@@ -21,11 +21,12 @@ window and one private remote-control Unix socket.
 - The app launcher is a persistent fzf loop.
 - Enter launches the selected desktop-file ID asynchronously through
   `gtk-launch`, hides the launcher window, and returns to fzf.
-- Alt+Enter is handled by fzf's native `--expect=alt-enter` support. fzf
-  reports the accepted key as its first output line and the selected desktop
-  ID as the next line. The launcher dispatches popup launches to the Hyprland
-  adapter and keeps fzf running. This avoids Kitty key interception, marker
-  files, and synthetic Enter input.
+- Shift+Enter is intercepted by a Kitty mapping, not fzf. Kitty runs the
+  popup handoff helper, which creates a one-shot marker and sends an ordinary
+  Enter to the focused fzf window through the managed session socket. The
+  launcher consumes the marker after fzf returns and routes that selection to
+  the Hyprland popup adapter. This avoids depending on terminal support for
+  modified Enter keys in fzf.
 - Zen is launched with `--private-window`; Nautilus is launched with
   `--new-window`. Other desktop entries use `gtk-launch`.
 - The popup adapter snapshots existing Hyprland client addresses, waits for
@@ -57,7 +58,7 @@ visible rather than silently discarding them.
 Core entrypoints do not call `hyprctl` or depend on Hyprland's Lua API. Kitty
 provides the terminal/session lifecycle. The Hyprland adapter owns keybindings,
 floating geometry, focus, dimming, and the Zen private-window opener. The
-application popup helper is used only for the native fzf Alt+Enter path.
+application popup helper is used only for the Kitty Shift+Enter handoff.
 
 ### Responsibility ownership
 
@@ -67,7 +68,7 @@ application popup helper is used only for the native fzf Alt+Enter path.
 | Fuzzy selection and persistent loop | `bin/launcher`, fzf |
 | Normal application launch | `gtk-launch` |
 | Popup application launch | `integrations/hyprland/open-app-popup.sh` |
-| Popup key detection | fzf `--expect=alt-enter` |
+| Popup key detection and handoff | Kitty mapping, `integrations/hyprland/select-popup.sh` |
 | Single terminal OS window and tabs | Kitty |
 | Lifecycle, visibility, active interface | `bin/launcherctl` |
 | File navigation | Yazi |
@@ -83,13 +84,13 @@ a single lock. The state file is not proof that a tab exists: before toggling,
 the controller queries Kitty's remote-control `ls` output and checks the
 requested fixed tab title with `jq`.
 
-If the state says the requested interface is visible and Kitty confirms its
-tab still exists, the controller hides the OS window. Otherwise it focuses the
-existing tab or creates it with `--focus-existing=@title`, shows the OS window,
-and updates the state file.
-
 The application tab is created at session startup and given the fixed tab title
 `Launcher`. The Explorer tab uses the fixed title `Yazi`.
+
+The popup marker is one-shot state under `$XDG_RUNTIME_DIR/launcher`. The
+launcher clears stale state before each fzf invocation, consumes the marker
+after an accepted selection, and removes it after cancellation. Normal Enter
+therefore remains independent of popup behavior.
 
 ## File-opening contract
 
@@ -124,8 +125,8 @@ config/launcher/
 
 - Never evaluate desktop-entry `Exec` values as shell source. Launch normal
   applications by desktop-file ID through `gtk-launch`.
-- Respect XDG application directory precedence. A user Hidden entry masks the
-  same system desktop ID.
+- Respect XDG application directory precedence. A user Hidden entry masks
+  the same system desktop ID.
 - Filter `Type`, `Hidden`, `NoDisplay`, `TryExec`, `OnlyShowIn`, and
   `NotShowIn`.
 - Quote paths and arguments.
@@ -141,7 +142,8 @@ Automated tests cover shell syntax, desktop-entry discovery and locale
 fallback, fzf cancellation, popup command construction, and mocked
 session-controller tab recovery. Popup tests verify Zen's private-window flag,
 Nautilus's new-window flag, and geometry being applied to the newly-created
-client. They do not require a running compositor. Manual validation should
+client. Handoff tests verify marker creation, socket send, and cleanup on
+failure. They do not require a running compositor. Manual validation should
 still verify the actual Kitty OS window, focus, hide/show, popup geometry, and
 Yazi recreation together.
 
