@@ -28,6 +28,7 @@ ARCH_PACKAGES=(
 	fd
 	bat
 	wl-clipboard
+	yazi
 
 	# Fastfetch
 	chafa

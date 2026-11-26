@@ -112,7 +112,12 @@ function M.setup()
 
     vim.cmd.cd(vim.fn.fnameescape(root))
   end, described("Change cwd to Git root"))
-
+  map("n", "<leader>,", "<cmd>nohlsearch<CR>", opts)
+  vim.keymap.set("n", "<leader>cf", function()
+    local path = vim.api.nvim_buf_get_name(0)
+    vim.fn.setreg("+", path)
+    print(path)
+end, { desc = "Show and copy current file path" })
   -- Keep the personal insert/visual escape mapping.
   map({ "i", "x" }, "jj", "<Esc>", opts)
   map("n", "<leader>,", "<cmd>nohlsearch<CR>", opts)
