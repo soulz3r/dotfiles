@@ -5,8 +5,8 @@ LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$LAUNCHER_HOME/lib/common.sh"
 launcher_require kitty kitten flock
 
-[[ $# -eq 1 && ( "$1" == apps || "$1" == explorer ) ]] || {
-    printf 'Usage: launcherctl {apps|explorer}\n' >&2
+[[ $# -eq 1 && ( "$1" == apps || "$1" == explorer || "$1" == hide-apps ) ]] || {
+    printf 'Usage: launcherctl {apps|explorer|hide-apps}\n' >&2
     exit 2
 }
 
@@ -16,6 +16,16 @@ socket="$runtime_dir/session.sock"
 state_file="$runtime_dir/session.state"
 exec {lock_fd}>"$runtime_dir/session.lock"
 flock "$lock_fd"
+
+# Called by the persistent fzf process after an application is launched.
+# Hide the shared OS window without terminating either Kitty tab.
+if [[ "$target" == hide-apps ]]; then
+    launcher_kitty_ready "$socket" || launcher_die "managed Kitty session is not responding"
+    kitten @ --to="unix:$socket" resize-os-window --action=hide
+    printf 'apps 0\\n' >"$state_file"
+    chmod 600 "$state_file"
+    exit 0
+fi
 
 if ! launcher_kitty_ready "$socket"; then
     [[ ! -e "$socket" ]] || rm -f -- "$socket"
