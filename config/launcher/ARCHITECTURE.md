@@ -68,7 +68,7 @@ application popup helper is used only for the Kitty Shift+Enter handoff.
 | Fuzzy selection and persistent loop | `bin/launcher`, fzf |
 | Normal application launch | `gtk-launch` |
 | Popup application launch | `integrations/hyprland/open-app-popup.sh` |
-| Popup key detection and handoff | Kitty mapping, `integrations/hyprland/select-popup.sh` |
+| GUI-only discovery | `lib/applications.sh --gui` |
 | Single terminal OS window and tabs | Kitty |
 | Lifecycle, visibility, active interface | `bin/launcherctl` |
 | File navigation | Yazi |
@@ -84,13 +84,9 @@ a single lock. The state file is not proof that a tab exists: before toggling,
 the controller queries Kitty's remote-control `ls` output and checks the
 requested fixed tab title with `jq`.
 
-The application tab is created at session startup and given the fixed tab title
-`Launcher`. The Explorer tab uses the fixed title `Yazi`.
-
-The popup marker is one-shot state under `$XDG_RUNTIME_DIR/launcher`. The
-launcher clears stale state before each fzf invocation, consumes the marker
-after an accepted selection, and removes it after cancellation. Normal Enter
-therefore remains independent of popup behavior.
+The requested launcher tab is created at session startup. The normal tab is titled
+`Launcher`, the popup tab `Pop Launcher`, and the Explorer tab `Yazi`. Each
+tab is created at most once and is focused on subsequent toggles.
 
 ## File-opening contract
 
@@ -142,8 +138,7 @@ Automated tests cover shell syntax, desktop-entry discovery and locale
 fallback, fzf cancellation, popup command construction, and mocked
 session-controller tab recovery. Popup tests verify Zen's private-window flag,
 Nautilus's new-window flag, and geometry being applied to the newly-created
-client. Handoff tests verify marker creation, socket send, and cleanup on
-failure. They do not require a running compositor. Manual validation should
+client. GUI discovery tests verify that terminal applications are excluded from Pop Launcher. These tests do not require a running compositor. Manual validation should
 still verify the actual Kitty OS window, focus, hide/show, popup geometry, and
 Yazi recreation together.
 
