@@ -72,7 +72,7 @@ default text editor. Kitty's `kitten icat` provides image preview.
 - fzf options: `config/launcher/config/fzf/theme.sh`, loaded only by this launcher.
 - Yazi: `config/launcher/yazi/` through `YAZI_CONFIG_HOME`.
 - Runtime state: `$XDG_RUNTIME_DIR/launcher`.
-- Browser profile: `$XDG_DATA_HOME/launcher/zen-private` (or
+- Browser profile: `$XDG_DATA_HOME/zen-yazi-private` (or
   `~/.local/share`).
 - Logs: `$XDG_STATE_HOME/launcher` (or `~/.local/state`).
 
