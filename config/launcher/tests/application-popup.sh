@@ -25,9 +25,9 @@ mapfile -t args <"$temporary_dir/args"
 [[ "${args[2]}" == "[float; size 900 600; center; dimaround] gtk-launch org.example.App" ]]
 
 # Ensure Shift+Enter maps to a distinct key rather than an Enter sequence.
-grep -Fq 'map shift+enter send_text all \x1b[24~' "$LAUNCHER_HOME/kitty.conf"
-grep -Fq -- '--expect=f12' "$LAUNCHER_HOME/bin/launcher"
-grep -Fq '[[ "$action" == "f12" ]]' "$LAUNCHER_HOME/bin/launcher"
+grep -Fq 'map shift+enter send_text all \x1b\r' "$LAUNCHER_HOME/kitty.conf"
+grep -Fq -- '--expect=alt-enter' "$LAUNCHER_HOME/bin/launcher"
+grep -Fq '[[ "$action" == "alt-enter" ]]' "$LAUNCHER_HOME/bin/launcher"
 grep -Fq 'open-popup.sh' "$LAUNCHER_HOME/integrations/hyprland/open-zen-private.sh"
 grep -Fq 'open-popup.sh' "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh"
 
