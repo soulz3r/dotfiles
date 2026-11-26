@@ -50,10 +50,12 @@ interface tab and keeps it alive.
 - Press `SUPER + E` to switch to the Explorer tab. If it does not exist yet,
   it is created inside the same OS window.
 - Press `SUPER + M` to toggle CLIamp in its own centered floating Kitty
-  window. It is moved to the dedicated `special:cliamp` workspace. Pressing
-  the shortcut again hides that workspace; pressing it again reveals the
-  same running process, so playback continues without restarting. CLIamp is
-  independent of the launcher's session and visibility.
+  window. It owns a private Kitty remote-control socket under
+  `$XDG_RUNTIME_DIR/launcher/cliamp.sock`. Pressing the shortcut again hides
+  that exact Kitty OS window through `kitten @ resize-os-window`; pressing it
+  again shows the same window. The CLIamp process remains alive while hidden,
+  so playback continues without restarting. It is independent of the
+  launcher's session and visibility.
 - Pressing `q` in Yazi ends that Yazi tab only. The next Explorer toggle
   checks Kitty's live tab list and recreates it if it is missing.
 - Closing the managed Kitty window ends the Launcher/Explorer session. The
@@ -64,9 +66,9 @@ The launcher controller serializes requests with `flock`. Kitty remote
 control is enabled only on the managed launcher instance with
 `socket-only`; no global Kitty setting is changed. Kitty's live tab list is
 authoritative for tab existence. The launcher state file records the last
-requested interface and visibility. Runtime state and locks stay outside the
-repository. CLIamp visibility is owned by Hyprland's special workspace, not
-the launcher controller.
+requested interface and visibility. Runtime state, private sockets, locks, and visibility state stay outside the
+repository. CLIamp visibility is owned by its private Kitty control socket,
+not the launcher controller or a Hyprland special workspace.
 
 ## File opening
 
@@ -81,9 +83,8 @@ the launcher controller.
 The Neovim and image openers use the same Hyprland popup helper as Zen. It
 snapshots existing clients, launches the requested command through Hyprland's
 Lua dispatcher, then focuses the newly created client by address and applies
-floating geometry. The helper does not depend on process IDs. CLIamp uses the
-same helper and Kitty configuration, but a distinct window class and
-workspace.
+floating geometry. The helper does not depend on process IDs. CLIamp uses the same helper and Kitty configuration, but a distinct window
+class and private Kitty control socket.
 
 Set `LAUNCHER_BROWSER` to override the Zen executable. The default is
 `/opt/zen-browser-bin/zen-bin` when present, otherwise `zen-browser`.
