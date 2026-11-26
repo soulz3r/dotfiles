@@ -15,4 +15,4 @@ command -v hyprctl >/dev/null 2>&1 || {
 # they are passed through Hyprland's shell-based exec dispatcher.
 printf -v desktop_id '%q' "$1"
 
-exec hyprctl dispatch exec "[float; size 900 600; center] gtk-launch $desktop_id"
+exec hyprctl dispatch exec "[float; size 900 600; center; dimaround] gtk-launch $desktop_id"
