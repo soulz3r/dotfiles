@@ -25,14 +25,15 @@ else
     printf '%s\n' "$*" >>"$HYPRCTL_ACTIONS"
 fi
 MOCK
-chmod +x "$mock_bin/hyprctl"
+chmod +x "$mock_bin"
 
 export PATH="$mock_bin:$PATH"
 export HYPRCTL_COUNT="$temporary_dir/count"
 export HYPRCTL_ACTIONS="$temporary_dir/actions"
 export LAUNCHER_BROWSER=/opt/zen-browser-bin/zen-bin
 
-bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" zen.desktop
+# These are the exact IDs emitted by lib/applications.sh (without .desktop).
+bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" zen
 
 grep -Fq -- '--private-window' "$HYPRCTL_ACTIONS"
 grep -Fq 'focuswindow address:0xnew' "$HYPRCTL_ACTIONS"
@@ -42,14 +43,14 @@ grep -Fq 'centerwindow' "$HYPRCTL_ACTIONS"
 
 : >"$HYPRCTL_ACTIONS"
 rm -f "$HYPRCTL_COUNT"
-bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" org.gnome.Nautilus.desktop
+bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" org.gnome.Nautilus
 grep -Fq -- '--new-window' "$HYPRCTL_ACTIONS"
 
 grep -Fq 'map shift+enter launch --type=background bash -lc' "$LAUNCHER_HOME/kitty.conf"
 grep -Fq 'popup_marker="$runtime_dir/popup-next"' "$LAUNCHER_HOME/bin/launcher"
 grep -Fq '[[ -e "$popup_marker" ]]' "$LAUNCHER_HOME/bin/launcher"
 
-printf 'PASS Zen popup requests a private window\n'
-printf 'PASS Nautilus popup requests a separate window\n'
+printf 'PASS launcher desktop IDs route Zen to a private window\n'
+printf 'PASS launcher desktop IDs route Nautilus to a new window\n'
 printf 'PASS popup geometry targets the newly-created client\n'
 printf 'PASS Shift+Enter marker handoff remains configured\n'
