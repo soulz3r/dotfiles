@@ -43,10 +43,9 @@ interface tab and keeps it alive.
   created client by its address. This also handles apps such as Zen that
   forward a new-window request to an already-running process.
   Zen uses `--new-window --private-window`; Nautilus uses `--new-window`;
-  other apps use `gtk-launch` with their desktop ID.
+  other apps use `gtk-launch` with their desktop IDs.
 - Both launchers remain open and ready for another selection after a popup
-  launches. The two interfaces are separate Kitty tabs in the same managed
-  session.
+  launches. The two interfaces are separate Kitty tabs in the same OS window.
 - Press `SUPER + E` to switch to the Explorer tab. If it does not exist yet,
   it is created inside the same OS window.
 - Press `SUPER + M` to switch to the CLIamp tab. CLIamp runs directly in that
@@ -99,8 +98,11 @@ for the private browser opener. Neovim is the default text editor. Kitty's
   Fonts, palettes, shaders, and other global settings come from the main config
   and are not duplicated. Kitty pane borders are disabled in the color
   palettes.
-- Launcher window geometry and appearance are supplied by `launcherctl`
-  through Kitty command-line `--override` options.
+- The shared launcher Kitty window is centered at **1050 × 700** by the
+  `launcher-session` window rule in
+  `integrations/hyprland/init.lua`. Launcher, Pop Launcher, Yazi, and CLIamp
+  all use this same window geometry because they are tabs in one persistent
+  Kitty session. The terminal font size is unchanged.
 - fzf options and the Hackerman palette:
   `config/launcher/config/fzf/theme.sh`, loaded only by this launcher.
 - Yazi's private configuration, including its Hackerman theme:
