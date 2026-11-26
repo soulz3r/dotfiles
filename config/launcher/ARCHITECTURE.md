@@ -55,10 +55,12 @@ CLIamp is deliberately outside the shared launcher Kitty session.
   same user Kitty configuration and the shared `open-popup.sh` floating
   geometry helper.
 - Its dedicated Kitty class is `launcher-cliamp`.
-- The window is moved silently to Hyprland's `special:cliamp` workspace,
-  which owns its visibility.
-- Repeating Super + M toggles that special workspace. The Kitty process
-  remains alive while hidden, so playback continues without restarting.
+- It has a private Kitty remote-control socket at
+  `$XDG_RUNTIME_DIR/launcher/cliamp.sock`, separate from the shared launcher
+  socket.
+- Repeating Super + M uses `kitten @ resize-os-window` to hide or show that
+  exact Kitty OS window. The Kitty process remains alive while hidden, so
+  playback continues without restarting.
 - Closing the CLIamp window ends the process. The next shortcut creates a
   fresh instance.
 - Launcher visibility, tabs, sockets, and controller state do not control
