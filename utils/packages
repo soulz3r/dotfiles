@@ -111,6 +111,8 @@ TERMUX_PACKAGES=(
 	bat
 	chafa
 	imagemagick
+	lsd
+	lazygit
 
 	# Neovim
 	neovim
