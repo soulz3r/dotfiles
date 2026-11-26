@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-runtime_dir="\${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR is not set}/launcher"
+runtime_dir="${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR is not set}/launcher"
 socket="$runtime_dir/session.sock"
 marker="$runtime_dir/popup-next"
 
