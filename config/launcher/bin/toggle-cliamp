@@ -4,47 +4,61 @@ set -euo pipefail
 LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 POPUP="$LAUNCHER_HOME/integrations/hyprland/open-popup.sh"
 
-for dependency in hyprctl jq kitty flock; do
+for dependency in hyprctl jq kitty kitten flock; do
     command -v "$dependency" >/dev/null 2>&1 || {
         printf 'CLIamp toggle requires %s.\n' "$dependency" >&2
         exit 127
     }
 done
 
-runtime_dir="${XDG_RUNTIME_DIR:-/tmp}"
-lock_dir="$runtime_dir/launcher"
-mkdir -p -- "$lock_dir"
-chmod 700 "$lock_dir"
-exec {lock_fd}>"$lock_dir/cliamp.lock"
-flock "$lock_fd"
-
-# Kitty/Hyprland may report the configured WM class differently across
-# versions. The initial title is stable even if CLIamp changes its live title.
-find_cliamp_address() {
-    hyprctl -j clients | jq -r '
-        .[]
-        | select(
-            (.class // "") == "launcher-cliamp"
-            or (.initialClass // "") == "launcher-cliamp"
-            or (.initialTitle // "") == "CLIamp"
-        )
-        | .address
-    ' | head -n 1
+[[ -n "${XDG_RUNTIME_DIR:-}" && -d "$XDG_RUNTIME_DIR" ]] || {
+    printf 'CLIamp toggle requires a valid XDG_RUNTIME_DIR.\n' >&2
+    exit 1
 }
 
-# The special workspace owns visibility. Keep the same Kitty process alive
-# while hidden so playback is not restarted.
-address="$(find_cliamp_address)"
+runtime_dir="$XDG_RUNTIME_DIR/launcher"
+(umask 077; mkdir -p -- "$runtime_dir")
+chmod 700 "$runtime_dir"
 
-if [[ -n "$address" ]]; then
-    hyprctl dispatch togglespecialworkspace cliamp >/dev/null
+socket="$runtime_dir/cliamp.sock"
+state_file="$runtime_dir/cliamp.visible"
+exec {lock_fd}>"$runtime_dir/cliamp.lock"
+flock "$lock_fd"
+
+kitty_ready() {
+    [[ -S "$socket" ]] && kitten @ --to="unix:$socket" ls >/dev/null 2>&1
+}
+
+set_visibility() {
+    local action="$1" visible="$2"
+    kitten @ --to="unix:$socket" resize-os-window --action="$action"
+    printf '%s\n' "$visible" >"$state_file"
+    chmod 600 "$state_file"
+}
+
+# Manage this exact Kitty OS window through its private control socket.
+# Hiding the OS window leaves CLIamp and its playback running.
+if kitty_ready; then
+    visible=1
+    [[ ! -r "$state_file" ]] || read -r visible <"$state_file"
+
+    if [[ "$visible" == 1 ]]; then
+        set_visibility hide 0
+    else
+        set_visibility show 1
+    fi
     exit 0
 fi
 
-# Reuse the launcher's Kitty configuration, but not its remote-control session.
+# Remove a stale socket left behind after Kitty exits unexpectedly.
+rm -f -- "$socket" "$state_file"
+
+# Reuse the launcher's Kitty configuration without joining its session.
 kitty_config=(
     --config "$HOME/.config/kitty/kitty.conf"
     --config "$LAUNCHER_HOME/kitty.conf"
+    --listen-on "unix:$socket"
+    --override allow_remote_control=socket-only
     --override remember_window_size=no
     --override window_padding_width=8
     --override background_opacity=0.88
@@ -56,18 +70,21 @@ kitty_config=(
 bash "$POPUP" kitty "${kitty_config[@]}" \
     --class launcher-cliamp --title CLIamp cliamp
 
-address=""
-for ((attempt = 0; attempt < 40; attempt++)); do
-    address="$(find_cliamp_address)"
-    [[ -n "$address" ]] && break
+# Wait until this Kitty instance's private socket accepts remote control.
+ready=0
+for ((attempt = 0; attempt < 80; attempt++)); do
+    if kitty_ready; then
+        ready=1
+        break
+    fi
     sleep 0.1
 done
 
-[[ -n "$address" ]] || {
-    printf 'CLIamp window was created but could not be found.\n' >&2
+[[ "$ready" == 1 ]] || {
+    printf 'CLIamp Kitty session did not become ready.\n' >&2
     exit 1
 }
 
-# Move it silently, then reveal its dedicated special workspace.
-hyprctl dispatch "movetoworkspacesilent special:cliamp,address:$address" >/dev/null
-hyprctl dispatch togglespecialworkspace cliamp >/dev/null
+# It is visible immediately after launch. The next shortcut hides it.
+printf '1\n' >"$state_file"
+chmod 600 "$state_file"
