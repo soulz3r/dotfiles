@@ -74,13 +74,14 @@ opener and application popup reuse it. Zen Browser is required only for the
 private browser opener. Neovim is the default text editor. Kitty's `kitten
 icat` provides image preview.
 
-## Configuration isolation
+## Configuration
 
-- Kitty: `config/launcher/kitty.conf` is passed explicitly with Kitty's
-  `--config` option and is independent from `~/.config/kitty/kitty.conf`.
-  It currently defines the launcher tab styling and Shift+Enter mapping.
-  The launcher controller also supplies a few command-line `--override`
-  values for its compact window geometry and appearance.
+- Kitty loads `~/.config/kitty/kitty.conf` first, then layers
+  `config/launcher/kitty.conf` on top for launcher-only tab styling and the
+  Shift+Enter mapping. Fonts, palettes, shaders, and other global settings
+  come from the main Kitty configuration and are not duplicated.
+- Launcher window geometry and appearance are supplied by `launcherctl`
+  through Kitty command-line `--override` options.
 - fzf options: `config/launcher/config/fzf/theme.sh`, loaded only by this
   launcher.
 - Yazi: `config/launcher/yazi/` through `YAZI_CONFIG_HOME`.
