@@ -58,7 +58,7 @@ if [[ "${LAUNCHER_POPUP_POST_MAP:-0}" == 1 ]]; then
     # exec dispatcher cannot associate the new client with its launch PID.
     # Apply the same Hyprland Lua window effects directly to that client.
     [[ "$new_address" =~ ^0x[[:xdigit:]]+$ ]] || {
-        printf 'Invalid Hyprland window address: %s\\n' "$new_address" >&2
+        printf 'Invalid Hyprland window address: %s\n' "$new_address" >&2
         exit 1
     }
 
