@@ -4,12 +4,12 @@
 
 [opener]
 edit = [
-    { run = 'nvim "$@"', desc = "Neovim", block = true, for = "unix" },
+    { run = 'nvim %s', desc = "Neovim", block = true, for = "unix" },
 ]
 
 # Display images directly in the current Kitty window.
 view_image = [
-    { run = 'kitten icat --hold "$@"', desc = "View in Kitty", block = true, for = "unix" },
+    { run = 'kitten icat --hold %s', desc = "View in Kitty", block = true, for = "unix" },
 ]
 
 [open]
