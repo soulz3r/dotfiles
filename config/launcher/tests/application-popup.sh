@@ -25,11 +25,19 @@ else
     printf '%s\n' "$*" >>"$HYPRCTL_ACTIONS"
 fi
 MOCK
-chmod +x "$mock_bin"
+
+cat >"$mock_bin/kitten" <<'MOCK'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"$KITTEN_ACTIONS"
+exit "${KITTEN_EXIT:-0}"
+MOCK
+
+chmod +x "$mock_bin/hyprctl" "$mock_bin/kitten"
 
 export PATH="$mock_bin:$PATH"
 export HYPRCTL_COUNT="$temporary_dir/count"
 export HYPRCTL_ACTIONS="$temporary_dir/actions"
+export KITTEN_ACTIONS="$temporary_dir/kitten-actions"
 export LAUNCHER_BROWSER=/opt/zen-browser-bin/zen-bin
 
 # These are the exact IDs emitted by lib/applications.sh (without .desktop).
@@ -47,20 +55,47 @@ rm -f "$HYPRCTL_COUNT"
 bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" org.gnome.Nautilus
 grep -Fq -- '--new-window' "$HYPRCTL_ACTIONS"
 
-grep -Fq -- '--expect=alt-enter' "$LAUNCHER_HOME/config/fzf/theme.sh"
-grep -Fq 'key="${selection[0]:-}"' "$LAUNCHER_HOME/bin/launcher"
-grep -Fq 'desktop_id="${selection[1]:-}"' "$LAUNCHER_HOME/bin/launcher"
-grep -Fq '[[ "$key" == alt-enter ]]' "$LAUNCHER_HOME/bin/launcher"
-if grep -Fq 'remote_control_script' "$LAUNCHER_HOME/kitty.conf"; then
-    printf 'FAIL obsolete Kitty popup mapping remains\\n' >&2
+# Exercise the Kitty-to-launcher handoff with a real Unix socket and a
+# mocked kitten client. The helper must set the marker before sending Enter.
+runtime_dir="$temporary_dir/runtime"
+mkdir -p "$runtime_dir/launcher"
+export XDG_RUNTIME_DIR="$runtime_dir"
+python3 - "$runtime_dir/launcher/session.sock" <<'PY'
+import socket
+import sys
+
+sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+sock.bind(sys.argv[1])
+sock.close()
+PY
+
+bash "$LAUNCHER_HOME/integrations/hyprland/select-popup.sh"
+[[ -f "$runtime_dir/launcher/popup-next" ]]
+grep -Fq -- 'send-text --match state:focused' "$KITTEN_ACTIONS"
+
+# A failed socket send must remove the marker so a later normal Enter cannot
+# accidentally become a popup launch.
+rm -f "$runtime_dir/launcher/popup-next"
+export KITTEN_EXIT=1
+if bash "$LAUNCHER_HOME/integrations/hyprland/select-popup.sh"; then
+    printf 'Popup handoff unexpectedly succeeded with a failing kitten client.\n' >&2
     exit 1
 fi
-if grep -Fq 'popup-next' "$LAUNCHER_HOME/bin/launcher"; then
-    printf 'FAIL obsolete popup marker handoff remains\\n' >&2
+[[ ! -e "$runtime_dir/launcher/popup-next" ]]
+
+grep -Fq -- 'map shift+enter remote_control_script /usr/bin/bash -c' "$LAUNCHER_HOME/kitty.conf"
+grep -Fq -- 'select-popup.sh' "$LAUNCHER_HOME/kitty.conf"
+grep -Fq -- 'popup_marker="$runtime_dir/popup-next"' "$LAUNCHER_HOME/bin/launcher"
+grep -Fq -- 'if [[ -e "$popup_marker" ]]' "$LAUNCHER_HOME/bin/launcher"
+grep -Fq -- '--accept-nth=2' "$LAUNCHER_HOME/config/fzf/theme.sh"
+
+if grep -Fq -- '--expect=alt-enter' "$LAUNCHER_HOME/config/fzf/theme.sh"; then
+    printf 'FAIL obsolete native Alt+Enter handling remains\n' >&2
     exit 1
 fi
 
 printf 'PASS launcher desktop IDs route Zen to a private window\n'
 printf 'PASS launcher desktop IDs route Nautilus to a new window\n'
 printf 'PASS popup geometry targets the newly-created client\n'
-printf 'PASS native fzf Alt+Enter selects the popup launch path\n'
+printf 'PASS Kitty popup handoff creates and cleans its one-shot marker\n'
+printf 'PASS Shift+Enter mapping routes fzf selection through the socket handoff\n'
