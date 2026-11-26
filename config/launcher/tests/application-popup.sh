@@ -35,6 +35,7 @@ export LAUNCHER_BROWSER=/opt/zen-browser-bin/zen-bin
 # These are the exact IDs emitted by lib/applications.sh (without .desktop).
 bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" zen
 
+grep -Fq -- 'dispatch exec /opt/zen-browser-bin/zen-bin --private-window' "$HYPRCTL_ACTIONS"
 grep -Fq -- '--private-window' "$HYPRCTL_ACTIONS"
 grep -Fq 'focuswindow address:0xnew' "$HYPRCTL_ACTIONS"
 grep -Fq 'setfloating address:0xnew' "$HYPRCTL_ACTIONS"
@@ -46,7 +47,7 @@ rm -f "$HYPRCTL_COUNT"
 bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" org.gnome.Nautilus
 grep -Fq -- '--new-window' "$HYPRCTL_ACTIONS"
 
-grep -Fq 'map shift+enter launch --type=background bash -lc' "$LAUNCHER_HOME/kitty.conf"
+grep -Fq 'map shift+enter remote_control_script' "$LAUNCHER_HOME/kitty.conf"
 grep -Fq 'popup_marker="$runtime_dir/popup-next"' "$LAUNCHER_HOME/bin/launcher"
 grep -Fq '[[ -e "$popup_marker" ]]' "$LAUNCHER_HOME/bin/launcher"
 
