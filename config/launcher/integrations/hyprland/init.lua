@@ -47,11 +47,12 @@ function M.setup()
     -- CLI apps are registered here. Add future terminal tools with one entry.
     launch_cli("cliamp", {}, "SUPER + M", "Toggle CLIamp", "CLIamp")
 
-    -- The launcher uses one centered floating Kitty window.
+    -- One shared floating window serves every launcher tab. Keep the font
+    -- unchanged and give full-screen-style TUIs enough room for their layouts.
     hl.window_rule({
         name = "launcher-session",
         match = { class = "^launcher-session$" },
-        float = true, center = true, size = "560 320",
+        float = true, center = true, size = "1050 700",
         dim_around = true, focus_on_activate = true,
     })
 end
