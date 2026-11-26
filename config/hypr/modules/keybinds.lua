@@ -5,14 +5,14 @@ local programs = require("modules.programs")
 local mainMod = "SUPER"
 
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(programs.terminal), { description = "Open terminal" })
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("kitty herdr"), { description = "Open Herdr" })
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("kitty nvim"), { description = "Open Neovim" })
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("zen-browser"), { description = "Open Zen Browser" })
 
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close active window" })
 -- Gracefully exit Hyprland when hyprshutdown is available, with a dispatcher fallback.
 local exit_hyprland = "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(exit_hyprland), { description = "Exit Hyprland" })
--- Toggle Spotify in its own special workspace.
-local spotify_toggle = 'bash "$HOME/.config/hypr/scripts/spotify-toggle.sh"'
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(spotify_toggle), { description = "Toggle Spotify" })
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating" })
 
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Toggle pseudo-tile" })

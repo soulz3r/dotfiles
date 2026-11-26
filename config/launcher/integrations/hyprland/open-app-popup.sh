@@ -26,6 +26,11 @@ if [[ "$desktop_id" == "zen" ]]; then
         "$browser" --no-remote --profile "$profile" --private-window "$@"
 fi
 
+# Nautilus accepts --new-window directly and avoids desktop-entry forwarding.
+if [[ "$desktop_id" == "org.gnome.Nautilus" || "$desktop_id" == "nautilus" ]]; then
+    exec bash "$script_dir/open-popup.sh" nautilus --new-window "$@"
+fi
+
 # Launch every other GUI application through the same desktop-entry route.
 # Extra arguments are forwarded so Yazi can open files with that application.
 exec bash "$script_dir/open-popup.sh" gtk-launch "$desktop_id" "$@"

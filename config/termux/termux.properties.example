@@ -1,7 +1,7 @@
 # Merge these values into ~/.termux/termux.properties.
 # Do not replace your existing file: it may contain your extra-key layout.
 
-# Use Android immersive fullscreen (hide status/navigation bars where supported).
+# Use Android immersive fullscreen (hide system bars where supported).
 fullscreen = true
 
 # Remove the terminal's internal edge padding.

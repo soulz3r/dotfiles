@@ -6,7 +6,8 @@ link_dot() {
 
 	[[ -e "$source_path" || -L "$source_path" ]] || return 1
 	mkdir -p -- "$(dirname -- "$dest_path")" || return 1
-	ln -sfn -- "$source_path" "$dest_path"
+	ln -sfn -- "$source_path" "$dest_path" || return 1
+	ui_success "Linked: $dest_path"
 }
 
 check_existing() {
@@ -15,15 +16,15 @@ check_existing() {
 
 	if [[ -L "$dest_path" ]] &&
 		[[ "$(readlink -- "$dest_path")" == "$source_path" ]]; then
-		printf 'Already linked: %s\n' "$dest_path"
+		ui_success "Already linked: $dest_path"
 		return 0
 	fi
 
 	if [[ -e "$dest_path" || -L "$dest_path" ]]; then
-		printf 'Destination already exists: %s\n' "$dest_path"
+		ui_warn "Destination already exists: $dest_path"
 
 		if ! ask_yes_no; then
-			printf 'Skipped: %s\n' "$dest_path"
+			ui_info "Skipped: $dest_path"
 			return 2
 		fi
 
@@ -94,17 +95,34 @@ link_array() {
 				result=$?
 
 				if ((result != 2)); then
-					printf 'Failed to link: %s\n' "$dot"
+					ui_error "Failed to link: $dot"
 					status=1
 				fi
 			fi
 		else
-			printf 'Warning: Source not found: %s\n' "$dot"
+			ui_warn "Source not found: $dot"
 			status=1
 		fi
 	done
 
 	return "$status"
+}
+
+link_cliamp() {
+	local source_path="$CONFIG_DIR/cliamp/config.toml"
+	local dest_dir="$HOME/.config/cliamp"
+	local dest_path="$dest_dir/config.toml"
+	local status
+
+	mkdir -p -- "$dest_dir" || return 1
+
+	if check_existing "$source_path" "$dest_path"; then
+		return 0
+	else
+		status=$?
+		((status == 2)) && return 0
+		return 1
+	fi
 }
 
 link_fastfetch() {
@@ -122,17 +140,17 @@ link_fastfetch() {
 		if [[ "$(readlink -- "$dest_dir")" == "$source_dir" ]]; then
 			rm -- "$dest_dir" || return 1
 		else
-			printf 'Destination already exists: %s\n' "$dest_dir"
+			ui_warn "Destination already exists: $dest_dir"
 			if ! ask_yes_no; then
-				printf 'Skipped: %s\n' "$dest_dir"
+				ui_info "Skipped: $dest_dir"
 				return 0
 			fi
 			rm -f -- "$dest_dir" || return 1
 		fi
 	elif [[ -e "$dest_dir" && ! -d "$dest_dir" ]]; then
-		printf 'Destination already exists: %s\n' "$dest_dir"
+		ui_warn "Destination already exists: $dest_dir"
 		if ! ask_yes_no; then
-			printf 'Skipped: %s\n' "$dest_dir"
+			ui_info "Skipped: $dest_dir"
 			return 0
 		fi
 		rm -f -- "$dest_dir" || return 1
@@ -152,6 +170,26 @@ link_fastfetch() {
 	else
 		status=$?
 		((status == 2)) || return 1
+	fi
+}
+
+link_termux_colors() {
+	local source_path="$CONFIG_DIR/termux/colors.properties"
+	local dest_path="$HOME/.termux/colors.properties"
+	local status
+
+	mkdir -p -- "$(dirname -- "$dest_path")" || return 1
+
+	if check_existing "$source_path" "$dest_path"; then
+		:
+	else
+		status=$?
+		((status == 2)) && return 0
+		return 1
+	fi
+
+	if command -v termux-reload-settings >/dev/null 2>&1; then
+		termux-reload-settings || ui_warn "Could not reload Termux settings; run termux-reload-settings manually"
 	fi
 }
 
@@ -177,17 +215,19 @@ remove_legacy_yazi_link() {
 	if [[ -L "$legacy_link" ]] &&
 		[[ "$(readlink -- "$legacy_link")" == "$old_source" ]]; then
 		rm -- "$legacy_link" || return 1
-		printf 'Removed legacy Yazi config link: %s\n' "$legacy_link"
+		ui_info "Removed legacy Yazi config link: $legacy_link"
 	fi
 }
 
 link() {
 	detect_platform
+	ui_heading "Linking configuration"
 
 	case "$PLATFORM" in
 	arch)
 		remove_legacy_yazi_link || return 1
 		link_array ARCH_DOTS || return 1
+		link_cliamp || return 1
 		link_fastfetch || return 1
 		link_fontconfig || return 1
 		link_bash
@@ -195,10 +235,11 @@ link() {
 	termux)
 		link_array TERMUX_DOTS || return 1
 		link_fastfetch || return 1
+		link_termux_colors || return 1
 		link_bash
 		;;
 	*)
-		printf 'Symlink installation is not configured for platform: %s\n' "$PLATFORM"
+		ui_error "Symlink installation is not configured for platform: $PLATFORM"
 		return 1
 		;;
 	esac

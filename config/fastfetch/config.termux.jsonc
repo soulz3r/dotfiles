@@ -6,7 +6,7 @@
   // ==========================================================
 
   "logo": {
-    "type": "kitty",
+    "type": "chafa",
     "source": "~/.config/fastfetch/logo-ez.gif",
     "width": 20,
     "height": 10,
@@ -59,32 +59,32 @@
   "modules": [
     {
       "type": "custom",
-      "format": "{#bold_light_blue}󰆍 termux{#} {#dim_light_black}·{#} {#italic_light_magenta}material you{#}"
+      "format": "{#bold_light_green}󰆍 termux{#} {#dim_light_black}·{#} {#italic_light_green}hackerman{#}"
     },
     {
       "type": "custom",
-      "format": "{#light_blue}──────────{#light_magenta}──────────{#light_cyan}──────────{#}"
+      "format": "{#light_green}──────────{#light_cyan}──────────{#light_green}──────────{#}"
     },
     {
       "type": "os",
-      "key": "{#dim_light_blue}󰀲{#}",
-      "format": "{#light_white}{name} {#bold_light_white}{version}{#} {#dim_light_black}->{#} {#italic_light_blue}{arch}{#}"
+      "key": "{#dim_light_green}󰀲{#}",
+      "format": "{#light_white}{name} {#bold_light_white}{version}{#} {#dim_light_black}->{#} {#italic_light_green}{arch}{#}"
     },
     {
       "type": "host",
-      "key": "{#dim_light_blue}󰄜{#}",
+      "key": "{#dim_light_green}󰄜{#}",
       "outputColor": "light_white"
     },
     {
       "type": "command",
-      "key": "{#dim_light_blue}󰌽{#}",
+      "key": "{#dim_light_green}󰌽{#}",
       "outputColor": "light_white",
       "text": "uname -r | cut -d- -f1-2",
       "format": "{}"
     },
     {
       "type": "uptime",
-      "key": "{#dim_light_blue}󰥔{#}",
+      "key": "{#dim_light_green}󰥔{#}",
       "format": "{#light_white}{days}{#}{#dim_light_black}d{#} {#light_white}{hours}{#}{#dim_light_black}h{#} {#light_white}{minutes}{#}{#dim_light_black}m{#}"
     },
     {
@@ -116,4 +116,3 @@
     }
   ]
 }
-

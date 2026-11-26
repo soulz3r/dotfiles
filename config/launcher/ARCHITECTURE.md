@@ -9,7 +9,7 @@ Kitty, Yazi, and optional desktop integrations.
 
 ## Architectural decisions
 
-### One persistent Kitty session
+### Shared launcher session
 
 The normal Launcher, Pop Launcher, and Explorer share one managed Kitty OS
 window and one private remote-control Unix socket. Each interface lives in its
@@ -27,21 +27,47 @@ own persistent Kitty tab.
   `integrations/hyprland/open-app-popup.sh`.
 - The popup adapter launches through Hyprland's Lua `hl.dsp.exec_cmd`
   dispatcher. It snapshots existing client addresses, waits for the new
-  client, then focuses, floats, resizes, centers, and dims around that exact
-  client. This is necessary for apps such as Zen that forward new-window
-  requests to an already-running process. Zen uses
+  client, then focuses it by address. This handles apps such as Zen that
+  forward new-window requests to an already-running process. Zen uses
   `--new-window --private-window`; Nautilus uses `--new-window`; other
   desktop entries use `gtk-launch`.
 - The Explorer is created as a separate Kitty tab. Pressing `q` in Yazi ends
   only that tab; the next Explorer toggle recreates it if missing.
-- Toggling the currently visible interface hides the OS window. Toggling
-  another interface focuses its tab and shows the window.
+- Toggling the currently visible launcher interface hides the shared OS
+  window. Toggling another interface focuses its tab and shows the window.
+
+The managed Kitty window is centered at 610 × 310 by the
+`launcher-session` rule in `integrations/hyprland/init.lua`. All tabs share
+this geometry; Kitty does not create a separate OS window for each interface.
 
 The controller serializes requests with `flock`. Kitty remote control is
 enabled only on the managed instance with `allow_remote_control=socket-only`.
 The state file under `$XDG_RUNTIME_DIR/launcher/session.state` records the
 last requested interface and visibility. Kitty's live tab list remains
 authoritative for tab existence.
+
+### Independent CLIamp window
+
+CLIamp is deliberately outside the shared launcher Kitty session.
+
+- Super + M runs `bin/toggle-cliamp`.
+- On first use, it launches CLIamp in a separate Kitty OS window using the
+  same user Kitty configuration and the shared `open-popup.sh` floating
+  geometry helper.
+- Its dedicated Kitty class is `launcher-cliamp`.
+- It has a private Kitty remote-control socket at
+  `$XDG_RUNTIME_DIR/launcher/cliamp.sock`, separate from the shared launcher
+  socket.
+- Repeating Super + M uses `kitten @ resize-os-window` to hide or show that
+  exact Kitty OS window. The Kitty process remains alive while hidden, so
+  playback continues without restarting.
+- Closing the CLIamp window ends the process. The next shortcut creates a
+  fresh instance.
+- Launcher visibility, tabs, sockets, and controller state do not control
+  CLIamp.
+
+This uses the same Kitty configuration and floating-window behavior without
+sharing the same Kitty process or lifecycle.
 
 ### Responsibility ownership
 
@@ -52,7 +78,8 @@ authoritative for tab existence.
 | Normal application launch | `gtk-launch` |
 | Popup application launch and geometry | `integrations/hyprland/open-app-popup.sh`, `open-popup.sh` |
 | Keybindings and launcher window rule | `integrations/hyprland/init.lua` |
-| Session lifecycle and tab visibility | `bin/launcherctl` |
+| Shared launcher session lifecycle | `bin/launcherctl` |
+| Independent CLIamp lifecycle | `bin/toggle-cliamp` |
 | File navigation and file opener policy | Yazi, `yazi/` |
 | Runtime sockets, locks, and state | `$XDG_RUNTIME_DIR/launcher` |
 
@@ -61,15 +88,18 @@ authoritative for tab existence.
 Yazi owns navigation and uses this project's private configuration:
 
 - Directories: Yazi navigation.
-- Text and source: Neovim in the same Kitty terminal.
-- PDF, HTML, and SVG: optional Zen private-window opener.
-- Images: Kitty `icat`.
+- Text and source: Neovim in a dedicated floating Kitty window.
+- PDF: Zen in a floating private window.
+- Images: Kitty `icat` in a dedicated floating Kitty window.
 - Other files: Yazi defaults.
 
-The Zen file opener and Pop Launcher share the floating popup helper. It uses
-Hyprland's Lua dispatcher to launch the command, then identifies the new
-client by address and applies the geometry to that client. It does not rely
-on the launch process PID, which may belong to an already-running app.
+The Neovim and image openers, Zen file opener, and CLIamp share
+`integrations/hyprland/open-popup.sh` for floating geometry. The helper uses
+Hyprland's Lua dispatcher to launch the command, snapshots existing client
+addresses, waits for the newly created client, and focuses it by address. It
+does not rely on the launch process PID, which may belong to an already-running
+app. The image viewer runs `kitten icat` inside its own Kitty window and exits
+when a key is pressed.
 
 ## Reliability and security
 
@@ -81,7 +111,9 @@ on the launch process PID, which may belong to an already-running app.
 - Quote paths and arguments.
 - Keep sockets, locks, state, and logs outside the repo.
 - Use a private runtime directory and socket-only Kitty remote control.
-- Serialize interface toggles through one controller and one lock.
+- Serialize shared launcher interface toggles through one controller and one
+  lock. CLIamp visibility is independently owned by Hyprland's special
+  workspace.
 - Never kill processes by broad name or match unrelated Kitty windows.
 
 ## Tests and manual validation
@@ -90,8 +122,8 @@ Automated tests cover shell syntax, desktop-entry discovery and locale
 fallback, GUI-only filtering, fzf cancellation, popup command construction,
 mocked new-client detection and geometry dispatch, and session-controller tab
 recovery. They do not require a running compositor. Manual validation should
-verify the actual Kitty tabs, focus, hide/show behavior, popup geometry, and
-Yazi recreation.
+verify the actual Kitty tabs, focus, hide/show behavior, popup geometry,
+CLIamp playback persistence, and Yazi recreation.
 
 ## Non-goals
 

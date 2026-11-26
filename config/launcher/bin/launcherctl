@@ -5,12 +5,23 @@ LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$LAUNCHER_HOME/lib/common.sh"
 launcher_require kitty kitten flock jq
 
-[[ $# -eq 1 && ( "$1" == apps || "$1" == popup || "$1" == explorer || "$1" == hide-apps ) ]] || {
+[[ $# -ge 1 ]] || {
     printf 'Usage: launcherctl {apps|popup|explorer|hide-apps}\n' >&2
     exit 2
 }
 
 target="$1"
+shift
+view_key="$target"
+
+if [[ "$target" != apps && "$target" != popup && "$target" != explorer && "$target" != hide-apps ]]; then
+    printf 'Usage: launcherctl {apps|popup|explorer|hide-apps}\n' >&2
+    exit 2
+elif [[ "$target" == hide-apps && $# -ne 0 ]]; then
+    printf 'Usage: launcherctl hide-apps\n' >&2
+    exit 2
+fi
+
 runtime_dir="$(launcher_runtime_dir)"
 socket="$runtime_dir/session.sock"
 state_file="$runtime_dir/session.state"
@@ -22,7 +33,7 @@ exec {lock_fd}>"$runtime_dir/session.lock"
 flock "$lock_fd"
 
 # Called by the persistent fzf process after a normal application launch.
-# Hide the shared OS window without terminating either Kitty tab.
+# Hide the shared OS window without terminating any Kitty tab.
 if [[ "$target" == hide-apps ]]; then
     launcher_kitty_ready "$socket" || launcher_die "managed Kitty session is not responding"
     kitten @ --to="unix:$socket" resize-os-window --match env:LAUNCHER_SESSION=1 --action=hide
@@ -69,7 +80,7 @@ if ! launcher_kitty_ready "$socket"; then
     fi
 
     kitten @ --to="unix:$socket" set-tab-title "$initial_title"
-    printf '%s 1\n' "$target" >"$state_file"
+    printf '%s 1\n' "$view_key" >"$state_file"
     chmod 600 "$state_file"
     [[ "$target" == explorer ]] || exit 0
 fi
@@ -84,6 +95,7 @@ fi
 # the main Launcher instead of hiding the shared Kitty window.
 if [[ "$target" == popup && "$state_view" == popup && "$state_visible" == 1 ]]; then
     target=apps
+    view_key=apps
 fi
 
 case "$target" in
@@ -101,17 +113,16 @@ case "$target" in
         ;;
 esac
 
-# Kitty is authoritative for tab existence. The state file only records the
-# last requested interface and visibility, so a closed Yazi tab cannot leave
-# behind a false "visible" state.
+# Kitty is authoritative for tab existence. State only tracks the last
+# requested interface and visibility.
 tab_exists=0
 if launcher_kitty_has_tab "$socket" "$tab_title"; then
     tab_exists=1
 fi
 
-if [[ "$state_view" == "$target" && "$state_visible" == 1 && "$tab_exists" == 1 ]]; then
+if [[ "$state_view" == "$view_key" && "$state_visible" == 1 && "$tab_exists" == 1 ]]; then
     kitten @ --to="unix:$socket" resize-os-window --match env:LAUNCHER_SESSION=1 --action=hide
-    printf '%s 0\n' "$target" >"$state_file"
+    printf '%s 0\n' "$view_key" >"$state_file"
     chmod 600 "$state_file"
     exit 0
 fi
@@ -124,5 +135,5 @@ kitten @ --to="unix:$socket" launch \
     "${launch_command[@]}"
 
 kitten @ --to="unix:$socket" resize-os-window --match env:LAUNCHER_SESSION=1 --action=show
-printf '%s 1\n' "$target" >"$state_file"
+printf '%s 1\n' "$view_key" >"$state_file"
 chmod 600 "$state_file"

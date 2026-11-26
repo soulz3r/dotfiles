@@ -1,4 +1,5 @@
 -- General appearance, layout behavior, and layer settings.
+-- Hackerman palette: https://github.com/omacom/omarchy/tree/quattro/themes/hackerman
 -- https://wiki.hypr.land/configuring/core/config-options/
 
 hl.config({
@@ -9,9 +10,9 @@ hl.config({
         border_size = 1,
 
         col = {
-            -- minmax.nvim · Phosphor palette.
-            active_border   = { colors = {"rgba(79a85bff)", "rgba(c4e6a0ff)"}, angle = 45 },
-            inactive_border = "rgba(344b32cc)",
+            -- Official Omarchy Hackerman active-border gradient.
+            active_border   = { colors = {"rgba(26a269ee)", "rgba(2ec27eee)"}, angle = 45 },
+            inactive_border = "rgba(2d3450cc)",
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps.
@@ -34,7 +35,7 @@ hl.config({
             enabled      = true,
             range        = 4,
             render_power = 3,
-            color        = 0xee1a1a1a,
+            color        = 0xee080910,
         },
 
         blur = {

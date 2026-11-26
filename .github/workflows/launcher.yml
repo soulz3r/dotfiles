@@ -1,17 +1,23 @@
-name: Launcher checks
+name: Dotfiles checks
 
 on:
   push:
     paths:
-      - "config/launcher/**"
-      - "config/hypr/hyprland.lua"
-      - "utils/packages"
+      - "config/**"
+      - "install"
+      - "debug"
+      - "utils/**"
+      - "tests/**"
+      - "README.md"
       - ".github/workflows/launcher.yml"
   pull_request:
     paths:
-      - "config/launcher/**"
-      - "config/hypr/hyprland.lua"
-      - "utils/packages"
+      - "config/**"
+      - "install"
+      - "debug"
+      - "utils/**"
+      - "tests/**"
+      - "README.md"
       - ".github/workflows/launcher.yml"
   workflow_dispatch:
 
@@ -20,11 +26,17 @@ permissions:
 
 jobs:
   launcher-tests:
-    name: Launcher tests
+    name: Repository checks
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Install Fish for syntax checks
+        run: sudo apt-get update && sudo apt-get install --yes fish
+
+      - name: Run cross-platform repository checks
+        run: bash tests/check.sh
 
       - name: Run launcher tests
         run: bash config/launcher/tests/run.sh

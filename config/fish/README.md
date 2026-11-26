@@ -1,6 +1,6 @@
 # Fish
 
-A modular Fish shell configuration tuned for Termux on Android, while remaining usable on desktop Fish.
+A modular Fish shell configuration shared by Arch Linux and Termux on Android.
 
 ## Structure
 
@@ -8,7 +8,9 @@ A modular Fish shell configuration tuned for Termux on Android, while remaining 
 - `conf.d/`: startup configuration, loaded automatically by Fish.
 - `tools/`: tool-specific abbreviations, functions, and optional integrations.
 - `zen.toml`: Oh My Posh prompt theme.
-- `termux/termux.properties.example`: optional Termux cursor and display settings.
+- `config/termux/termux.properties.example`: optional Termux cursor and display settings.
+
+Git's actual user-level configuration lives separately in `config/git/` and is linked to `~/.config/git`. The Fish Git modules only provide shell abbreviations and interactive workflows.
 
 ## Everyday workflow
 
@@ -54,7 +56,7 @@ Brightness and vibration values are validated before calling Termux:API. The fla
 
 A best-effort notification is launched in the background after a foreground command runs for at least 15 seconds. It reports only duration and exit status, never the command line or its arguments, and never delays the shell prompt if Android's notification service is slow or unavailable.
 
-Install the optional Android companion and package with:
+The Termux package installer includes the `termux-api` command-line package. Install the Android companion app separately from the same distribution source as Termux. For a manual package install:
 
 ```sh
 pkg install termux-api
@@ -64,20 +66,29 @@ The Termux:API Android app must also be installed from the same distribution sou
 
 ### Fullscreen, margins, and cursor
 
-Termux controls its display independently of Fish. To use immersive fullscreen (hiding Android's status and navigation bars where the Android version permits it), remove the terminal's internal edge padding, and use a consistent block cursor, merge the settings in `termux/termux.properties.example` into `~/.termux/termux.properties`, then run:
+Termux controls its display independently of Fish. To use immersive fullscreen (hiding Android's status and navigation bars where the Android version permits it), remove the terminal's internal edge padding, and use a consistent block cursor, merge the settings in `config/termux/termux.properties.example` into `~/.termux/termux.properties`, then run:
 
 ```sh
 termux-reload-settings
 ```
 
-The example enables `fullscreen = true`, sets both terminal margins to `0`, and configures a subtle cursor blink. Merge these values rather than replacing your existing properties file, so any extra-key or keyboard settings are preserved. Android may still reserve system UI space depending on the device and OS version.
+The dotfiles installer links the Hackerman terminal palette to `~/.termux/colors.properties` and reloads Termux settings. The example enables `fullscreen = true`, sets both terminal margins to `0`, and configures a subtle cursor blink. Merge these values rather than replacing your existing `~/.termux/termux.properties`, so extra-key and keyboard settings are preserved. Android may still reserve system UI space depending on the device and OS version.
 
 ## Install
 
-Copy the repository contents into `~/.config/fish`. Fish automatically loads `conf.d/*.fish`; the tool loader then sources `tools/*.fish`.
+Run `./install l` from the repository root. The installer links Fish, Bash, Git, and Neovim on both supported platforms. Fish automatically loads `conf.d/*.fish`; the tool loader then sources `tools/*.fish`.
 
 The configuration does not install packages, request Android permissions, or run device APIs during startup. Android actions are explicit except the long-command completion notification.
 
 ## Checks
 
-GitHub Actions checks every Fish file for syntax, verifies that interactive commands remain defined when optional tools are absent, and executes the actual generated cheatsheet preview command through a test FZF shim.
+From the repository root, run:
+
+```sh
+bash tests/check.sh
+bash config/launcher/tests/run.sh
+```
+
+The repository check validates Bash and Fish syntax, platform package and
+dotfile manifests, the Termux palette against the canonical Hackerman TOML,
+and the Termux Fastfetch logo backend. GitHub Actions runs both check suites.

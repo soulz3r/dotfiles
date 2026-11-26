@@ -11,10 +11,12 @@ ARCH_PACKAGES=(
 	unzip
 	zip
 	jq
+	less
 	openssh
 	base-devel
 
 	# Shell
+	bash
 	fish
 	zsh
 	zoxide
@@ -29,6 +31,7 @@ ARCH_PACKAGES=(
 	bat
 	wl-clipboard
 	yazi
+	lazygit
 	gtk3
 
 	# Fastfetch
@@ -43,6 +46,7 @@ ARCH_PACKAGES=(
 	hyprland
 	hyprlauncher
 	dolphin
+	xdg-utils
 	xdg-desktop-portal
 	xdg-desktop-portal-hyprland
 	pipewire
@@ -67,15 +71,20 @@ ARCH_PACKAGES=(
 	docker
 	docker-compose
 
+	# Media
+	ffmpeg
+	yt-dlp
+	mpv
+
 	# Shits
 	kdeconnect
 	pass
 	pavucontrol
-	mpv
 )
 
 AUR_PACKAGES=(
 	spotify
+	cliamp
 	zen-browser
 	# Prompt
 	oh-my-posh
@@ -95,10 +104,16 @@ TERMUX_PACKAGES=(
 	jq
 
 	# Shell
+	bash
 	fish
 	zsh
 	zoxide
 	shfmt
+	oh-my-posh
+	less
+
+	# Android integration
+	termux-api
 
 	# Terminal
 	fastfetch
@@ -108,6 +123,8 @@ TERMUX_PACKAGES=(
 	bat
 	chafa
 	imagemagick
+	lsd
+	lazygit
 
 	# Neovim
 	neovim
@@ -160,8 +177,11 @@ WINDOWS_PACKAGES=(
 
 # For now a hold on windows one this is more complicated than for me
 
+# Herdr is installed separately from its official release installer.
 ARCH_DOTS=(
+	"$CONFIG_DIR/bash"
 	"$CONFIG_DIR/fish"
+	"$CONFIG_DIR/git"
 	# "$CONFIG_DIR/zsh"
 	"$CONFIG_DIR/herdr"
 	"$CONFIG_DIR/nvim"
@@ -171,7 +191,9 @@ ARCH_DOTS=(
 )
 
 TERMUX_DOTS=(
+	"$CONFIG_DIR/bash"
 	"$CONFIG_DIR/fish"
+	"$CONFIG_DIR/git"
 	# "$CONFIG_DIR/zsh"
 	"$CONFIG_DIR/nvim"
 )
