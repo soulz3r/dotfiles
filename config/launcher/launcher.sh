@@ -1,18 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
-LAUNCHER_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=theme.sh
+LAUNCHER_DIR="$(cd -- "$(dirname -- "$0")" && pwd)"
 source "$LAUNCHER_DIR/theme.sh"
-
-application_dirs=("${XDG_DATA_HOME:-$HOME/.local/share}/applications")
-IFS=: read -r -a data_dirs <<< "${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
-for data_dir in "${data_dirs[@]}"; do
-    application_dirs+=("$data_dir/applications")
-done
-
+application_dirs=("\${XDG_DATA_HOME:-$HOME/.local/share}/applications")
+IFS=: read -r -a data_dirs <<< "\${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+for data_dir in "\${data_dirs[@]}"; do application_dirs+=("$data_dir/applications"); done
 entries="$(
-    find "${application_dirs[@]}" -type f -name '*.desktop' -print0 2>/dev/null |
+    find "\${application_dirs[@]}" -type f -name '*.desktop' -print0 2>/dev/null |
     while IFS= read -r -d '' desktop_file; do
         name="$(awk '
             /^\[Desktop Entry\]$/ { in_entry = 1; next }
@@ -25,38 +19,22 @@ entries="$(
             in_entry && /^Exec=/ { has_exec = 1 }
             END { if (name != "" && !hidden && !terminal && !wrong_type && has_exec) print name }
         ' "$desktop_file")"
-        if [[ -n "$name" ]]; then
-            printf '%s\t%s\n' "$name" "$desktop_file"
-        fi
+        [[ -n "$name" ]] && printf '%s\t%s\n' "$name" "$desktop_file"
     done | sort -fu -t "$(printf '\t')" -k1,1
 )" || true
-
 [[ -n "$entries" ]] || exit 0
-
-selected="$(
-    printf '%s\n' "$entries" |
-        fzf "${FZF_LAUNCHER_OPTS[@]}"
-)" || exit 0
-
+selected="$(printf '%s\n' "$entries" | fzf "\${FZF_LAUNCHER_OPTS[@]}")" || exit 0
 [[ -n "$selected" ]] || exit 0
-
 desktop_id=""
-for applications_dir in "${application_dirs[@]}"; do
+for applications_dir in "\${application_dirs[@]}"; do
     if [[ "$selected" == "$applications_dir/"* ]]; then
-        desktop_id="${selected#"$applications_dir/"}"
-        desktop_id="${desktop_id//\//-}"
-        desktop_id="${desktop_id%.desktop}"
+        desktop_id="\${selected#"$applications_dir/"}"
+        desktop_id="\${desktop_id//\//-}"
+        desktop_id="\${desktop_id%.desktop}"
         break
     fi
 done
-
-if [[ -z "$desktop_id" ]]; then
-    printf 'Could not resolve desktop entry ID: %s\n' "$selected" >&2
-    exit 1
-fi
-
-# Detach the selected application from Kitty. Its lifetime is independent
-# from the launcher window.
-state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/app-launcher"
+[[ -n "$desktop_id" ]] || { printf 'Could not resolve desktop entry ID: %s\n' "$selected" >&2; exit 1; }
+state_dir="\${XDG_STATE_HOME:-$HOME/.local/state}/app-launcher"
 mkdir -p "$state_dir"
 setsid -f gtk-launch "$desktop_id" >>"$state_dir/launcher.log" 2>&1

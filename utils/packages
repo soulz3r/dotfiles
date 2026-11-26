@@ -157,7 +157,7 @@ WINDOWS_PACKAGES=(
 	Zen-Team.Zen-Browser
 )
 
-# For now a hold on windows one this is more complicated than linux for me
+# For now a hold on windows one this is more complicated than for me
 
 ARCH_DOTS=(
 	"$CONFIG_DIR/fish"
@@ -167,7 +167,6 @@ ARCH_DOTS=(
 	"$CONFIG_DIR/hypr"
 	"$CONFIG_DIR/launcher"
 	"$CONFIG_DIR/kitty"
-	"$CONFIG_DIR/yazi"
 )
 
 TERMUX_DOTS=(

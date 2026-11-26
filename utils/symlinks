@@ -169,11 +169,24 @@ link_fontconfig() {
 	fi
 }
 
+remove_legacy_yazi_link() {
+	local legacy_link="$HOME/.config/yazi"
+	local old_source="$CONFIG_DIR/yazi"
+
+	# Remove only the old installer-created symlink, never a real user config.
+	if [[ -L "$legacy_link" ]] &&
+		[[ "$(readlink -- "$legacy_link")" == "$old_source" ]]; then
+		rm -- "$legacy_link" || return 1
+		printf 'Removed legacy Yazi config link: %s\n' "$legacy_link"
+	fi
+}
+
 link() {
 	detect_platform
 
 	case "$PLATFORM" in
 	arch)
+		remove_legacy_yazi_link || return 1
 		link_array ARCH_DOTS || return 1
 		link_fastfetch || return 1
 		link_fontconfig || return 1

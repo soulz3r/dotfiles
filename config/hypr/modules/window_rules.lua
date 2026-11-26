@@ -26,7 +26,7 @@ hl.window_rule({
 -- Example layer rule:
 -- local overlayLayerRule = hl.layer_rule({
 --     name = "no-anim-overlay",
---     match = { namespace = "^my-overlay$" },
+--     match = { namespace = "^no-anim-overlay$" },
 --     no_anim = true,
 -- })
 -- overlayLayerRule:set_enabled(false)
@@ -39,14 +39,7 @@ hl.window_rule({
     float = true,
 })
 
--- Keep the fzf application launcher as a floating terminal window.
-hl.window_rule({
-    name = "float-fzf-app-launcher",
-    match = { class = "^fzf-app-launcher$" },
-    float = true,
-})
-
--- Keep Spotify as a centered, toggleable popup on its own special workspace.
+-- Spotify remains a separate special-workspace popup.
 hl.window_rule({
     name = "spotify-popup",
     match = { class = "^(Spotify|spotify)$" },
@@ -58,12 +51,5 @@ hl.window_rule({
     focus_on_activate = true,
 })
 
--- Keep the Yazi Explorer as a floating terminal window.
-hl.window_rule({
-    name = "float-explorer",
-    match = { class = "^explorer$" },
-    float = true,
-})
-
--- Zen popup sizing is applied only by the Yazi opener script.
+-- Zen popup sizing is applied only by the launcher's Yazi opener.
 -- Normal Zen windows launched from the app launcher remain untouched.

@@ -10,15 +10,7 @@ hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close active 
 -- Toggle Spotify in its own special workspace.
 local spotify_toggle = 'bash "$HOME/.config/hypr/scripts/spotify-toggle.sh"'
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(spotify_toggle), { description = "Toggle Spotify" })
-
--- Toggle the dedicated Yazi Explorer window.
-local explorer_toggle = 'bash "$HOME/.config/hypr/scripts/explorer-toggle.sh"'
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(explorer_toggle), { description = "Toggle Explorer" })
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating" })
-
--- Toggle the dedicated application launcher.
-local launcher_toggle = 'bash "$HOME/.config/launcher/toggle.sh"'
-hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(launcher_toggle), { description = "Toggle application launcher" })
 
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Toggle pseudo-tile" })
 hl.bind(mainMod .. " + Z", hl.dsp.layout("togglesplit"), { description = "Toggle dwindle split" })

@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -ne 1 || ! -f "$1" ]]; then
-    exit 1
-fi
-
+[[ $# -eq 1 && -f "$1" ]] || exit 1
 clear
 tput cup 0 0
 
@@ -15,6 +12,5 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-# Display the image, then wait silently for one key.
 kitten icat --fit both --scale-up --align center --loop -1 "$1"
 IFS= read -rsn1

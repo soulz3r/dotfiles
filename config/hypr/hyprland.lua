@@ -13,4 +13,9 @@ require("modules.devices")
 require("modules.workspace_rules")
 require("modules.window_rules")
 require("modules.keybinds")
+
+-- Launcher-owned keybinds, popup rules, scripts, and Yazi configuration.
+local launcher = dofile(os.getenv("HOME") .. "/.config/launcher/hyprland.lua")
+launcher.setup()
+
 require("modules.autostart")
