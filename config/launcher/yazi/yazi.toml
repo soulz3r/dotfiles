@@ -4,7 +4,7 @@ edit = [
     { run = 'nvim %s', desc = "Neovim", block = true, for = "unix" },
 ]
 browser = [
-    { run = 'bash "$LAUNCHER_HOME/integrations/hyprland/open-zen-private.sh" %s', desc = "Open in Zen Private", block = true, for = "unix" },
+    { run = 'bash "$LAUNCHER_HOME/integrations/hyprland/open-zen-private.sh" %s', desc = "Open in Zen Private", orphan = true, for = "unix" },
 ]
 view_image = [
     { run = 'bash "$LAUNCHER_HOME/yazi/scripts/view-image.sh" %s', desc = "View in Kitty", block = true, for = "unix" },
