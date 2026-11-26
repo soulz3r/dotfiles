@@ -27,8 +27,8 @@ focuses the requested tab without starting another Kitty process.
 
 ## Lifecycle
 
-The first invocation starts one managed Kitty instance with the application
-launcher tab and keeps that tab alive.
+The first invocation starts one managed Kitty instance with the requested
+interface tab and keeps it alive.
 
 - Tap `SUPER` to toggle the normal Launcher. It lists visible desktop
   applications and launches selections through `gtk-launch`.
