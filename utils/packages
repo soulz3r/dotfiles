@@ -90,7 +90,6 @@ AUR_PACKAGES=(
 	oh-my-posh
 	maplemono-nf
 	mpvpaper-rs
-	dawn-writer-bin
 )
 
 # Termux
