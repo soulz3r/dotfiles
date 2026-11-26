@@ -21,7 +21,7 @@ flock "$lock_fd"
 # Hide the shared OS window without terminating either Kitty tab.
 if [[ "$target" == hide-apps ]]; then
     launcher_kitty_ready "$socket" || launcher_die "managed Kitty session is not responding"
-    kitten @ --to="unix:$socket" resize-os-window --action=hide
+    kitten @ --to="unix:$socket" resize-os-window --match env:LAUNCHER_SESSION=1 --action=hide
     printf 'apps 0\n' >"$state_file"
     chmod 600 "$state_file"
     exit 0
@@ -31,7 +31,7 @@ if ! launcher_kitty_ready "$socket"; then
     [[ ! -e "$socket" ]] || rm -f -- "$socket"
     rm -f -- "$state_file"
 
-    kitty --listen-on "unix:$socket" \
+    env LAUNCHER_SESSION=1 kitty --listen-on "unix:$socket" \
         --override allow_remote_control=socket-only \
         --override remember_window_size=no --override window_padding_width=8 \
         --override background_opacity=0.88 --override hide_window_decorations=yes \
@@ -59,7 +59,7 @@ if [[ -r "$state_file" ]]; then
 fi
 
 if [[ "$state_view" == "$target" && "$state_visible" == 1 ]]; then
-    kitten @ --to="unix:$socket" resize-os-window --action=hide
+    kitten @ --to="unix:$socket" resize-os-window --match env:LAUNCHER_SESSION=1 --action=hide
     printf '%s 0\n' "$target" >"$state_file"
     chmod 600 "$state_file"
     exit 0
@@ -81,6 +81,6 @@ else
         "$LAUNCHER_HOME/bin/launcher"
 fi
 
-kitten @ --to="unix:$socket" resize-os-window --action=show
+kitten @ --to="unix:$socket" resize-os-window --match env:LAUNCHER_SESSION=1 --action=show
 printf '%s 1\n' "$target" >"$state_file"
 chmod 600 "$state_file"
