@@ -16,8 +16,8 @@ local explorer_toggle = 'bash "$HOME/.config/hypr/scripts/explorer-toggle.sh"'
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(explorer_toggle), { description = "Toggle Explorer" })
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating" })
 
--- Toggle the dedicated fzf launcher window.
-local launcher_toggle = 'bash "$HOME/.config/hypr/scripts/app-launcher-toggle.sh"'
+-- Toggle the dedicated application launcher.
+local launcher_toggle = 'bash "$HOME/.config/launcher/toggle.sh"'
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(launcher_toggle), { description = "Toggle application launcher" })
 
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Toggle pseudo-tile" })
