@@ -25,9 +25,11 @@ mapfile -t args <"$temporary_dir/args"
 [[ "${args[2]}" == "[float; size 900 600; center; dimaround] gtk-launch org.example.App" ]]
 
 # Ensure Shift+Enter maps to a distinct key rather than an Enter sequence.
-grep -Fq 'shift+enter send_key ctrl+o' "$LAUNCHER_HOME/kitty.conf"
+grep -Fq 'map shift+enter send_key ctrl+o' "$LAUNCHER_HOME/kitty.conf"
 grep -Fq -- '--expect=ctrl-o' "$LAUNCHER_HOME/bin/launcher"
 grep -Fq '[[ "$action" == "ctrl-o" ]]' "$LAUNCHER_HOME/bin/launcher"
+grep -Fq 'open-popup.sh' "$LAUNCHER_HOME/integrations/hyprland/open-zen-private.sh"
+grep -Fq 'open-popup.sh' "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh"
 
 printf 'PASS popup launch uses centered, dimmed 900x600 Hyprland exec rules\n'
 printf 'PASS Shift+Enter maps to a distinct fzf control key\n'
