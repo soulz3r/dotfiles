@@ -36,10 +36,12 @@ interface tab and keeps it alive.
   layout, but its Kitty tab is titled `Pop Launcher` and it filters out
   desktop entries marked `Terminal=true`.
 - Pop Launcher sends every selected desktop ID through the Hyprland popup
-  adapter. The adapter uses Hyprland's `dispatch exec` with inline float, size,
-  center, and dim-around rules.
-  Zen uses `--private-window`; Nautilus uses `--new-window`; other apps use
-  `gtk-launch` with their desktop ID.
+  adapter. The adapter uses Hyprland's Lua `hl.dsp.exec_cmd` dispatcher,
+  snapshots existing clients, and applies floating geometry to the newly
+  created client by its address. This also handles apps such as Zen that
+  forward a new-window request to an already-running process.
+  Zen uses `--new-window --private-window`; Nautilus uses `--new-window`;
+  other apps use `gtk-launch` with their desktop ID.
 - Both launchers remain open and ready for another selection after a popup
   launches. The two interfaces are separate Kitty tabs in the same managed
   session.
@@ -62,8 +64,9 @@ state and locks stay outside the repository.
 
 - Directories: Yazi navigation.
 - Text and source: Neovim in the same Kitty tab; Yazi resumes on exit.
-- PDF, HTML, and SVG: optional Zen private-window opener, with popup geometry
-  applied to the newly created Hyprland client.
+- PDF, HTML, and SVG: optional Zen private-window opener. The shared popup
+  helper waits for the new Hyprland client and applies floating geometry to
+  that client, even when Zen forwards the request to an existing process.
 - Images: Kitty `icat` in the same terminal; any key returns to Yazi.
 - Other files: Yazi's normal opener behavior.
 
@@ -76,8 +79,8 @@ Core: Bash 5, Kitty/ `kitten`, fzf, Yazi, `flock` (util-linux), `jq`,
 and `gtk-launch` (GTK 3).
 
 The optional Hyprland adapter requires Hyprland and the dotfiles' `hl` Lua
-API. The shared floating popup helper requires `hyprctl`; both the Zen file
-opener and application popup reuse it. Zen Browser is required only
+API. The shared floating popup helper requires `hyprctl` and `jq`; both the
+Zen file opener and application popup reuse it. Zen Browser is required only
 for the private browser opener. Neovim is the default text editor. Kitty's
 `kitten icat` provides image preview.
 
