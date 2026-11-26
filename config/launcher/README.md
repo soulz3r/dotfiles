@@ -37,13 +37,12 @@ launcher tab and keeps that tab alive.
   window. Press either shortcut while hidden to show the requested tab.
 - `Enter` launches the selected desktop entry through `gtk-launch`, hides the
   shared Kitty window, and returns to fzf in the background.
-- Kitty translates `Shift + Enter` into `Alt + Enter` with its `send_key`
-  action. fzf's `--expect=alt-enter` reports which key accepted the selection;
-  the launcher routes that selection through the Hyprland popup adapter.
-  Ordinary `Enter` remains the normal `gtk-launch` path. No marker file,
-  synthetic Enter, or remote-control socket handoff is involved.
-- Zen uses its `--private-window` option; Nautilus uses `--new-window`.
-  Other applications use their normal desktop entry.
+- `Shift + Enter` is intercepted by Kitty. The helper creates a one-shot
+  popup marker and sends ordinary Enter to fzf through the private Kitty
+  session socket. The launcher consumes the marker and routes the selected
+  desktop entry through the Hyprland popup adapter. Zen uses its
+  `--private-window` option; Nautilus uses `--new-window`. Other applications
+  use their normal desktop entry.
 - The popup adapter snapshots existing Hyprland clients, waits for the newly
   created client, then explicitly focuses, floats, resizes, and centers that
   client. This also handles applications that forward launch requests to an
@@ -88,8 +87,8 @@ for the private browser opener. Neovim is the default text editor. Kitty's
 
 - Kitty loads `~/.config/kitty/kitty.conf` first, then layers
   `config/launcher/kitty.conf` on top for launcher-only tab styling and the
-  Shift+Enter translation. Fonts, palettes, shaders, and other global settings
-  come from the main config and are not duplicated.
+  Shift+Enter remote-control mapping. Fonts, palettes, shaders, and other
+  global settings come from the main config and are not duplicated.
 - Launcher window geometry and appearance are supplied by `launcherctl`
   through Kitty command-line `--override` options.
 - fzf options: `config/launcher/config/fzf/theme.sh`, loaded only by this
