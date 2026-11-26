@@ -11,9 +11,9 @@ Kitty, Yazi, and optional desktop integrations.
 
 ### One persistent Kitty session
 
-The normal Launcher, Pop Launcher, Explorer, and CLIamp share one managed Kitty OS
-window and one private remote-control Unix socket. Each interface lives in its
-own persistent Kitty tab.
+The normal Launcher, Pop Launcher, Explorer, and registered CLI apps share one
+managed Kitty OS window and one private remote-control Unix socket. Each
+interface lives in its own persistent Kitty tab.
 
 - Tap Super toggles the normal Launcher.
 - Super + Space toggles Pop Launcher.
@@ -35,9 +35,9 @@ own persistent Kitty tab.
   desktop entries use `gtk-launch`.
 - The Explorer is created as a separate Kitty tab. Pressing `q` in Yazi ends
   only that tab; the next Explorer toggle recreates it if missing.
-- CLIamp runs directly in its own Kitty tab. Hiding the managed window does
-  not stop playback; closing CLIamp ends only its tab, which is recreated by
-  the next Super + M toggle.
+- Registered CLI programs run directly in their own Kitty tabs. Hiding the
+  managed window does not stop them; closing a CLI tab only closes that app,
+  and its next keybinding recreates the tab.
 - Toggling the currently visible interface hides the OS window. Toggling
   another interface focuses its tab and shows the window.
 
