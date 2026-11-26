@@ -108,10 +108,10 @@ link_array() {
 	return "$status"
 }
 
-link_lazyspotify() {
-	local source_path="$CONFIG_DIR/lazyspotify/config.yml"
-	local dest_dir="$HOME/.config/lazyspotify"
-	local dest_path="$dest_dir/config.yml"
+link_cliamp() {
+	local source_path="$CONFIG_DIR/cliamp/config.toml"
+	local dest_dir="$HOME/.config/cliamp"
+	local dest_path="$dest_dir/config.toml"
 	local status
 
 	mkdir -p -- "$dest_dir" || return 1
@@ -207,7 +207,7 @@ link() {
 	arch)
 		remove_legacy_yazi_link || return 1
 		link_array ARCH_DOTS || return 1
-		link_lazyspotify || return 1
+		link_cliamp || return 1
 		link_fastfetch || return 1
 		link_fontconfig || return 1
 		link_bash

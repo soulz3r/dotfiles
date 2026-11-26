@@ -1,0 +1,27 @@
+# CLIamp configuration
+# Keep provider credentials and generated runtime data outside this repository.
+
+# Start at the local music browser.
+initial_directory = "~/Music"
+
+# Playback defaults.
+volume = 0
+repeat = "off"
+shuffle = false
+mono = false
+seek_large_step_sec = 30
+
+# Flat EQ and the built-in Everforest theme.
+eq_preset = "Flat"
+eq = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+theme = "everforest"
+visualizer = "Bars"
+
+# Keep the full interface and settings pane visible.
+simplified = false
+hide_help_bar = false
+hide_settings_pane = false
+expanded = false
+
+# CLIamp's built-in radio and local files work without account credentials.
+# Configure optional providers separately with: cliamp setup

@@ -70,16 +70,20 @@ ARCH_PACKAGES=(
 	docker
 	docker-compose
 
+	# Media
+	ffmpeg
+	yt-dlp
+	mpv
+
 	# Shits
 	kdeconnect
 	pass
 	pavucontrol
-	mpv
 )
 
 AUR_PACKAGES=(
 	spotify
-	lazyspotify-bin
+	cliamp
 	zen-browser
 	# Prompt
 	oh-my-posh

@@ -1,6 +1,0 @@
-# LazySpotify configuration
-# Replace the placeholder with your Spotify Developer App Client ID.
-# Keep OAuth tokens and generated librespot data outside this repository.
-
-auth:
-  client_id: "YOUR_SPOTIFY_CLIENT_ID"
