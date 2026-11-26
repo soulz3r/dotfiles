@@ -11,10 +11,10 @@ shuffle = false
 mono = false
 seek_large_step_sec = 30
 
-# Flat EQ and the built-in Everforest theme.
+# Flat EQ and the built-in Hackerman theme.
 eq_preset = "Flat"
 eq = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-theme = "everforest"
+theme = "hackerman"
 visualizer = "Bars"
 
 # Keep the full interface and settings pane visible.
