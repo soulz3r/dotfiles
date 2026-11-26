@@ -1,4 +1,4 @@
-name: Launcher checks
+name: Dotfiles checks
 
 on:
   push:
@@ -15,7 +15,11 @@ on:
     paths:
       - "config/launcher/**"
       - "config/hypr/hyprland.lua"
+      - "install"
+      - "utils/common"
+      - "utils/installs"
       - "utils/packages"
+      - "utils/symlinks"
       - ".github/workflows/launcher.yml"
   workflow_dispatch:
 
@@ -34,7 +38,7 @@ jobs:
         run: |
           for script in install utils/common utils/packages utils/installs utils/symlinks; do
             bash -n "$script"
-            printf 'PASS bash syntax: %s\\n' "$script"
+            printf 'PASS bash syntax: %s\n' "$script"
           done
 
       - name: Run launcher tests
