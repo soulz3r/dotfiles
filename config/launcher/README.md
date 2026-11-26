@@ -1,14 +1,13 @@
 # Launcher
 
 A terminal-first application launcher and file Explorer integrated into this
-dotfiles repository. The implementation lives in `config/launcher/`; it is
-not a separate repository or installer project at this stage.
+dotfiles repository. The implementation lives in `config/launcher/`.
 
 It composes existing tools:
 
-- **fzf**: application selection.
-- **Kitty**: dedicated terminal windows and persistent Explorer visibility.
-- **Yazi**: file navigation and previews.
+- **Kitty**: one persistent managed OS window and private remote-control socket.
+- **fzf**: persistent application selection interface.
+- **Yazi**: persistent file navigation interface in its own Kitty tab.
 - **Hyprland**: optional keybindings, floating geometry, focus, and Zen private
   browser opener.
 
@@ -16,37 +15,40 @@ It composes existing tools:
 
 | Key | Action |
 | --- | --- |
-| `SUPER + SPACE` | Toggle application launcher |
-| `SUPER + E` | Hide or restore Explorer |
+| `SUPER + SPACE` | Show/hide the application launcher |
+| `SUPER + E` | Show/hide the file Explorer |
 
-The Hyprland adapter is loaded from the main Hyprland Lua configuration.
-Without it, the command-line entrypoints can be run directly from a terminal.
+Both keybindings control the same Kitty OS window. Switching interfaces changes
+the active Kitty tab; it does not create another Kitty process or destroy the
+other interface.
 
 ## Lifecycle
 
-### Application launcher
+The first invocation starts one managed Kitty instance with a private Unix
+socket at `$XDG_RUNTIME_DIR/launcher/session.sock`. It starts the application
+launcher tab and keeps that tab alive.
 
-Each invocation starts a dedicated Kitty process and a fresh fzf session.
-Escape closes it; Enter launches the selected desktop entry through
-`gtk-launch` and the launcher exits. Toggling it while open closes only its
-own Kitty instance.
+- Press `SUPER + SPACE` while the app launcher is visible to hide the entire
+  Kitty window. Press it again to restore it.
+- Press `SUPER + E` to switch to the Explorer tab. If it does not exist yet,
+  it is created inside the same Kitty OS window.
+- Press the shortcut for the currently visible interface again to hide the
+  window. Press either shortcut while hidden to show the requested interface.
+- Selecting an application launches it through `gtk-launch` and returns to
+  fzf. The launcher tab remains alive.
+- Pressing `q` in Yazi ends that Yazi tab only. The next Explorer toggle
+  recreates it; the application launcher tab and Kitty window remain alive.
+- Closing the managed Kitty window ends the whole session. The next keybinding
+  starts a clean one.
 
-### Explorer
-
-Explorer is persistent. The first invocation starts one Kitty process running
-Yazi with the project-owned configuration. Subsequent invocations hide or show
-that exact Kitty OS window through a private Kitty remote-control socket.
-Hiding does not terminate Kitty or Yazi, preserving the current directory,
-tabs, and selection. Press `q` inside Yazi to end the session.
-
-Sockets and locks live under `$XDG_RUNTIME_DIR/launcher`, outside the
-repository. Remote control is enabled only for the managed Kitty instance with
-`socket-only`.
+The controller serializes requests with `flock`. Kitty remote control is
+enabled only on the managed instance with `socket-only`; no global Kitty
+setting is changed. Runtime state and locks stay outside the repository.
 
 ## File opening
 
 - Directories: Yazi navigation.
-- Text and source: Neovim in the same Kitty window; Yazi resumes on exit.
+- Text and source: Neovim in the same Kitty tab; Yazi resumes on exit.
 - PDF, HTML, and SVG: optional Hyprland Zen private-window opener.
 - Images: Kitty `icat` in the same terminal; any key returns to Yazi.
 - Other files: Yazi's normal opener behavior.
@@ -83,6 +85,6 @@ Run checks with:
 bash config/launcher/tests/run.sh
 ```
 
-The tests do not require a running compositor. Persistent hide/show still
-requires a manual integration test in the user's Kitty/Wayland session.
-See [ARCHITECTURE.md](ARCHITECTURE.md) for design boundaries and lifecycle.
+The tests do not require a running compositor. Manually verify that switching
+between tabs and hiding/showing the OS window preserves both interfaces.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for design boundaries.
