@@ -5,7 +5,7 @@ install_paru() {
 	local status
 
 	if command -v paru >/dev/null 2>&1; then
-		printf 'Paru already installed\n'
+		ui_success 'Paru already installed'
 		return 0
 	fi
 
@@ -61,7 +61,7 @@ install_herdr() {
 
 install_aur_packages() {
 	if ! command -v paru >/dev/null 2>&1; then
-		printf 'Paru is not installed\n'
+		ui_error 'Paru is not installed'
 		return 1
 	fi
 
@@ -89,7 +89,7 @@ install_aur_packages() {
 	done
 
 	if (("${#not_installed[@]}" == 0)); then
-		printf 'All AUR packages are already installed\n'
+		ui_success 'All AUR packages are already installed'
 		return 0
 	fi
 
@@ -114,11 +114,11 @@ install_tools() {
 		pkg install "${TERMUX_PACKAGES[@]}"
 		;;
 	windows)
-		printf 'Windows package installation is not implemented yet.\n'
+		ui_warn 'Windows package installation is not implemented yet.'
 		return 1
 		;;
 	*)
-		printf 'Unsupported platform: %s\n' "$PLATFORM"
+		ui_error "Unsupported platform: $PLATFORM"
 		return 1
 		;;
 	esac

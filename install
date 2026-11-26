@@ -11,10 +11,12 @@ source "$PROJECT_ROOT/utils/symlinks"
 detect_platform
 
 do_stuff() {
-	echo -e "Platform detected: $PLATFORM\n"
+	ui_heading "dotfiles installer"
+	ui_info "Platform detected: $PLATFORM"
+	ui_rule
 
 	if (($# == 0)); then
-		echo -e "Installing TOOLS and Linking DOTS\n"
+		ui_step "Installing tools and linking dotfiles"
 		install_tools
 		link
 		return
@@ -25,15 +27,15 @@ do_stuff() {
 	for action in "$@"; do
 		case "$action" in
 		i)
-			echo -e "Installing TOOLS Only\n"
+			ui_step "Installing tools only"
 			install_tools
 			;;
 		l)
-			echo -e "Setting LINKS Only\n"
+			ui_step "Linking dotfiles only"
 			link
 			;;
 		*)
-			printf 'Unknown option: %s\n' "$action" >&2
+			ui_error "Unknown option: $action"
 			return 1
 			;;
 		esac

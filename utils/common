@@ -30,13 +30,13 @@ detect_platform() {
 # Minmax Phosphor output palette.
 # Keep installer output readable in terminals and plain in logs/pipes.
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
-	MINMAX_RESET=$'\\033[0m'
-	MINMAX_BRIGHT=$'\\033[38;2;196;230;160m'
-	MINMAX_MID=$'\\033[38;2;121;168;91m'
-	MINMAX_FG=$'\\033[38;2;154;203;120m'
-	MINMAX_DIM=$'\\033[38;2;88;115;74m'
-	MINMAX_AMBER=$'\\033[38;2;214;164;93m'
-	MINMAX_RED=$'\\033[38;2;217;121;104m'
+	MINMAX_RESET=$'\033[0m'
+	MINMAX_BRIGHT=$'\033[38;2;196;230;160m'
+	MINMAX_MID=$'\033[38;2;121;168;91m'
+	MINMAX_FG=$'\033[38;2;154;203;120m'
+	MINMAX_DIM=$'\033[38;2;88;115;74m'
+	MINMAX_AMBER=$'\033[38;2;214;164;93m'
+	MINMAX_RED=$'\033[38;2;217;121;104m'
 else
 	MINMAX_RESET=''
 	MINMAX_BRIGHT=''
@@ -48,29 +48,29 @@ else
 fi
 
 ui_heading() {
-	printf '\\n%b%s%b\\n' "$MINMAX_BRIGHT" "$*" "$MINMAX_RESET"
+	printf '\n%b%s%b\n' "$MINMAX_BRIGHT" "$*" "$MINMAX_RESET"
 }
 
 ui_rule() {
-	printf '%b%s%b\\n' "$MINMAX_DIM" '────────────────────────────────────────' "$MINMAX_RESET"
+	printf '%b%s%b\n' "$MINMAX_DIM" '────────────────────────────────────────' "$MINMAX_RESET"
 }
 
 ui_step() {
-	printf '%b›%b %s\\n' "$MINMAX_MID" "$MINMAX_RESET" "$*"
+	printf '%b›%b %s\n' "$MINMAX_MID" "$MINMAX_RESET" "$*"
 }
 
 ui_success() {
-	printf '%b✓%b %s\\n' "$MINMAX_FG" "$MINMAX_RESET" "$*"
+	printf '%b✓%b %s\n' "$MINMAX_FG" "$MINMAX_RESET" "$*"
 }
 
 ui_info() {
-	printf '%b·%b %s\\n' "$MINMAX_DIM" "$MINMAX_RESET" "$*"
+	printf '%b·%b %s\n' "$MINMAX_DIM" "$MINMAX_RESET" "$*"
 }
 
 ui_warn() {
-	printf '%b!%b %s\\n' "$MINMAX_AMBER" "$MINMAX_RESET" "$*" >&2
+	printf '%b!%b %s\n' "$MINMAX_AMBER" "$MINMAX_RESET" "$*" >&2
 }
 
 ui_error() {
-	printf '%b✗%b %s\\n' "$MINMAX_RED" "$MINMAX_RESET" "$*" >&2
+	printf '%b✗%b %s\n' "$MINMAX_RED" "$MINMAX_RESET" "$*" >&2
 }
