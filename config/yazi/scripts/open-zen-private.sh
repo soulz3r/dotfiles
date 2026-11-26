@@ -62,6 +62,12 @@ if [[ -z "$zen_address" ]]; then
     exit 1
 fi
 
+# Apply popup geometry only to the window opened by this Yazi script.
+# Other Zen windows, including those launched from the app launcher, are untouched.
+hyprctl dispatch setfloating "address:$zen_address" >/dev/null
+hyprctl dispatch resizewindowpixel "exact 900 600,address:$zen_address" >/dev/null
+hyprctl dispatch centerwindow "address:$zen_address" >/dev/null
+
 # Keep the Yazi opener alive until this exact Zen window is closed.
 while hyprctl clients -j |
     jq -e --arg address "$zen_address" 'any(.[]; .address == $address)' >/dev/null
