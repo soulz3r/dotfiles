@@ -66,7 +66,7 @@ hl.window_rule({
     match = { class = ".*[Zz]en.*" },
     float = true,
     center = true,
-    size = "82% 84%",
+    size = "900 600",
     dim_around = true,
     focus_on_activate = true,
 })
