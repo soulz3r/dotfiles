@@ -9,7 +9,7 @@ edit = [
 
 # Open browser-friendly documents in a private Zen window.
 browser = [
-    { run = 'zen-browser --private-window %s', desc = "Open in Zen (Private)", orphan = true, for = "unix" },
+    { run = 'bash "$HOME/.config/yazi/scripts/open-zen-private.sh" %s', desc = "Open in Zen (Private)", orphan = true, for = "unix" },
 ]
 
 # Display images directly in the current Kitty window.
