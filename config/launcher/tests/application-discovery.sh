@@ -82,15 +82,15 @@ Name=Base Language Name
 Name[en]=English Translation
 DESKTOP
 
-actual="$(
-    HOME="$temporary_dir" \
-    XDG_DATA_HOME="$data_home" \
-    XDG_DATA_DIRS="$data_system" \
-    XDG_CURRENT_DESKTOP=Hyprland:GNOME \
-    LC_MESSAGES=en_US.UTF-8 \
-    LANG=en_US.UTF-8 \
-    bash "$LAUNCHER_HOME/lib/applications.sh"
-)"
+common_env=(
+    "HOME=$temporary_dir"
+    "XDG_DATA_HOME=$data_home"
+    "XDG_DATA_DIRS=$data_system"
+    "XDG_CURRENT_DESKTOP=Hyprland:GNOME"
+    "LC_MESSAGES=en_US.UTF-8"
+    "LANG=en_US.UTF-8"
+)
+actual="$(env "${common_env[@]}" bash "$LAUNCHER_HOME/lib/applications.sh")"
 expected="$(
     printf '%s\n' \
         $'English Regional\tlocale-exact' \
@@ -101,26 +101,15 @@ expected="$(
         $'User Editor\teditor' |
         LC_ALL=C sort -f -t $'\t' -k1,1 -k2,2
 )"
-
 [[ "$actual" == "$expected" ]] || {
     printf 'Discovery test failed.\nExpected:\n%s\nActual:\n%s\n' "$expected" "$actual" >&2
     exit 1
 }
 
-gui_actual="$(
-    HOME="$temporary_dir" \
-    XDG_DATA_HOME="$data_home" \
-    XDG_DATA_DIRS="$data_system" \
-    XDG_CURRENT_DESKTOP=Hyprland:GNOME \
-    LC_MESSAGES=en_US.UTF-8 \
-    LANG=en_US.UTF-8 \
-    bash "$LAUNCHER_HOME/lib/applications.sh" --gui
-)"
-if grep -Fq 
-Terminal App\tterminal' <<<"$gui_actual"; then
+gui_actual="$(env "${common_env[@]}" bash "$LAUNCHER_HOME/lib/applications.sh" --gui)"
+if grep -Fq 'Terminal App' <<<"$gui_actual"; then
     printf 'GUI discovery incorrectly included a Terminal=true application.\n' >&2
     exit 1
 fi
-grep -Fq 
-User Editor\teditor' <<<"$gui_actual"
+grep -Fq 'User Editor' <<<"$gui_actual"
 printf 'PASS application discovery, XDG precedence, locale fallback, and GUI filtering\n'
