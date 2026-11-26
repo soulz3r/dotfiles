@@ -10,6 +10,8 @@ state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/launcher"
 mkdir -p -- "$state_dir"
 chmod 700 -- "$state_dir"
 log_file="$state_dir/applications.log"
+runtime_dir="$(launcher_runtime_dir)"
+popup_marker="$runtime_dir/popup-next"
 
 while :; do
     entries="$("$LAUNCHER_HOME/lib/applications.sh")"
@@ -21,20 +23,23 @@ while :; do
 
     if selected="$(printf '%s\n' "$entries" | fzf "${FZF_LAUNCHER_OPTS[@]}")"; then
         mapfile -t selection <<< "$selected"
-        accept_key="${selection[0]:-}"
-        desktop_id="${selection[1]:-}"
+        desktop_id="${selection[0]:-}"
 
         if [[ -n "$desktop_id" ]]; then
-            if [[ "$accept_key" == alt-enter ]]; then
+            if [[ -e "$popup_marker" ]]; then
+                rm -f -- "$popup_marker"
                 bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" "$desktop_id" >>"$log_file" 2>&1
             else
                 # Never evaluate desktop-entry Exec values as shell source.
                 setsid -f gtk-launch "$desktop_id" >>"$log_file" 2>&1
                 bash "$LAUNCHER_HOME/bin/launcherctl" hide-apps
             fi
+        else
+            rm -f -- "$popup_marker"
         fi
     else
         status=$?
+        rm -f -- "$popup_marker"
         case "$status" in
             1|130) continue ;;
             *) exit "$status" ;;
