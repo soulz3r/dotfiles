@@ -16,6 +16,11 @@ cat >"$mock_bin/kitty" <<'MOCK'
 exit 0
 MOCK
 
+cat >"$mock_bin/cliamp" <<'MOCK'
+#!/usr/bin/env bash
+exit 0
+MOCK
+
 cat >"$mock_bin/kitten" <<'MOCK'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >>"$KITTY_TEST_LOG"
@@ -23,7 +28,7 @@ if [[ "${*: -1}" == ls ]]; then
     cat "$KITTY_TEST_TABS"
 fi
 MOCK
-chmod +x "$mock_bin/kitty" "$mock_bin/kitten"
+chmod +x "$mock_bin/kitty" "$mock_bin/kitten" "$mock_bin/cliamp"
 
 socket="$runtime_dir/launcher/session.sock"
 mkdir -p "$(dirname -- "$socket")"

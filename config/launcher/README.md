@@ -7,8 +7,8 @@ It composes existing tools:
 
 - **Kitty**: one persistent managed OS window and private remote-control socket.
 - **fzf**: persistent application selection interface.
-- **Yazi**: persistent file navigation interface in its own Kitty tab.\n- **CLI apps**: registered through one helper and launched in dedicated Kitty tabs.
-- **CLIamp**: persistent terminal music player in its own Kitty tab.
+- **Yazi**: persistent file navigation interface in its own Kitty tab.
+- **CLI apps**: registered through one helper and launched in dedicated Kitty tabs.
 - **Hyprland**: optional keybindings, floating geometry, focus, and popup launch
   integration.
 
@@ -18,12 +18,12 @@ It composes existing tools:
 | --- | --- |
 | Tap `SUPER` | Show/hide the normal application launcher |
 | `SUPER + SPACE` | Show/hide Pop Launcher |
-| `SUPER + E` | Show/hide the file Explorer |\n| `SUPER + M` | Show/hide CLIamp |
+| `SUPER + E` | Show/hide the file Explorer |
 | `SUPER + M` | Show/hide CLIamp |
 | `Enter` in Launcher | Launch normally and hide the Kitty window |
 | `Enter` in Pop Launcher | Launch the selected GUI app in a centered floating window |
 
-All three interfaces share one managed Kitty OS window and remote-control
+All launcher interfaces share one managed Kitty OS window and remote-control
 socket. Each interface has its own persistent Kitty tab. Switching interfaces
 focuses the requested tab without starting another Kitty process.
 
@@ -52,6 +52,9 @@ interface tab and keeps it alive.
 - Press `SUPER + M` to switch to the CLIamp tab. CLIamp runs directly in that
   tab; toggling the shortcut again hides the shared window without terminating
   playback. If the tab was closed, the next toggle recreates it.
+- Register additional terminal programs in `integrations/hyprland/init.lua`
+  with `launch_cli(name, flags, keybind, description, title)`. Each gets an
+  independent tab and visibility state.
 - Press the shortcut for the currently visible interface again to hide the
   window. Press another interface shortcut while hidden to show that tab.
 - Pressing `q` in Yazi ends that Yazi tab only. The next Explorer toggle
