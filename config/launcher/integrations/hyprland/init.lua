@@ -4,14 +4,16 @@ function M.setup()
     local home = assert(os.getenv("HOME"), "HOME is not set")
     local launcher = home .. "/.config/launcher"
 
-    hl.bind("SUPER + SPACE", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-launcher"'), {
+    -- Tap Super by itself to toggle the application launcher.
+    hl.bind("Super_L", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-launcher"'), {
+        release = true,
         description = "Toggle application launcher",
     })
     hl.bind("SUPER + E", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-explorer"'), {
         description = "Toggle file Explorer",
     })
 
-    -- Both interfaces share one managed Kitty OS window.
+    -- The launcher uses one centered floating Kitty window.
     hl.window_rule({
         name = "launcher-session",
         match = { class = "^launcher-session$" },
