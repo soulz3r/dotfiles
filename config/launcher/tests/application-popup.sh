@@ -47,17 +47,12 @@ rm -f "$HYPRCTL_COUNT"
 bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" org.gnome.Nautilus
 grep -Fq -- '--new-window' "$HYPRCTL_ACTIONS"
 
-grep -Fq 'map shift+enter send_key alt+enter' "$LAUNCHER_HOME/kitty.conf"
-grep -Fq -- '--expect=alt-enter' "$LAUNCHER_HOME/config/fzf/theme.sh"
-grep -Fq 'accept_key="${selection[0]:-}"' "$LAUNCHER_HOME/bin/launcher"
-grep -Fq 'desktop_id="${selection[1]:-}"' "$LAUNCHER_HOME/bin/launcher"
-grep -Fq '[[ "$accept_key" == alt-enter ]]' "$LAUNCHER_HOME/bin/launcher"
-if grep -Fq 'popup_marker' "$LAUNCHER_HOME/bin/launcher"; then
-    printf 'Obsolete popup marker handoff is still present.\n' >&2
-    exit 1
-fi
+grep -Fq 'map shift+enter remote_control_script' "$LAUNCHER_HOME/kitty.conf"
+grep -Fq 'popup_marker="$runtime_dir/popup-next"' "$LAUNCHER_HOME/bin/launcher"
+grep -Fq '[[ -e "$popup_marker" ]]' "$LAUNCHER_HOME/bin/launcher"
+grep -Fq 'send-text --match state:focused' "$LAUNCHER_HOME/integrations/hyprland/select-popup.sh"
 
 printf 'PASS launcher desktop IDs route Zen to a private window\n'
 printf 'PASS launcher desktop IDs route Nautilus to a new window\n'
 printf 'PASS popup geometry targets the newly-created client\n'
-printf 'PASS Shift+Enter maps directly to fzf Alt+Enter\n'
+printf 'PASS Shift+Enter marker handoff uses the managed Kitty socket\n'
