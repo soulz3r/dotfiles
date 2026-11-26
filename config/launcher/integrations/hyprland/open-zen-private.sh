@@ -31,5 +31,7 @@ done
 [[ -n "$browser_address" ]] || { printf 'The browser window could not be identified.\n' >&2; exit 1; }
 hyprctl dispatch setfloating "address:$browser_address" >/dev/null
 hyprctl dispatch resizewindowpixel "exact 900 600,address:$browser_address" >/dev/null
-hyprctl dispatch centerwindow "address:$browser_address" >/dev/null
+# centerwindow operates on the active window, so focus the identified browser first.
+hyprctl dispatch focuswindow "address:$browser_address" >/dev/null
+hyprctl dispatch centerwindow >/dev/null
 while hyprctl clients -j | jq -e --arg address "$browser_address" 'any(.[]; .address == $address)' >/dev/null; do sleep 0.5; done
