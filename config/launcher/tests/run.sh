@@ -28,5 +28,6 @@ printf 'PASS shell syntax (%d files)\n' "${#shell_files[@]}"
 bash "$TEST_DIR/application-discovery.sh"
 bash "$TEST_DIR/fzf-lifecycle.sh"
 bash "$TEST_DIR/application-popup.sh"
+bash "$TEST_DIR/cliamp-toggle.sh"
 bash "$TEST_DIR/session-controller.sh"
 printf 'All launcher tests passed.\n'
