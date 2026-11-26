@@ -11,7 +11,7 @@ mkdir -p "$mock_bin"
 
 cat >"$mock_bin/hyprctl" <<'MOCK'
 #!/usr/bin/env bash
-printf '%s\\n' "$*" >>"$HYPRCTL_ACTIONS"
+printf '%s\n' "$*" >>"$HYPRCTL_ACTIONS"
 MOCK
 
 cat >"$mock_bin/nautilus" <<'MOCK'
@@ -39,5 +39,5 @@ grep -Fq -- "dispatch exec [float; size 900 600; center; dimaround] $LAUNCHER_BR
 bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" org.gnome.Nautilus
 grep -Fq -- 'dispatch exec [float; size 900 600; center; dimaround] nautilus --new-window' "$HYPRCTL_ACTIONS"
 
-printf 'PASS launcher desktop IDs route Zen to a private floating window\\n'
-printf 'PASS launcher desktop IDs route Nautilus to a new floating window\\n'
+printf 'PASS launcher desktop IDs route Zen to a private floating window\n'
+printf 'PASS launcher desktop IDs route Nautilus to a new floating window\n'
