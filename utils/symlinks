@@ -173,6 +173,26 @@ link_fastfetch() {
 	fi
 }
 
+link_termux_colors() {
+	local source_path="$CONFIG_DIR/termux/colors.properties"
+	local dest_path="$HOME/.termux/colors.properties"
+	local status
+
+	mkdir -p -- "$(dirname -- "$dest_path")" || return 1
+
+	if check_existing "$source_path" "$dest_path"; then
+		:
+	else
+		status=$?
+		((status == 2)) && return 0
+		return 1
+	fi
+
+	if command -v termux-reload-settings >/dev/null 2>&1; then
+		termux-reload-settings || ui_warn "Could not reload Termux settings; run termux-reload-settings manually"
+	fi
+}
+
 link_fontconfig() {
 	local source_path="$CONFIG_DIR/fontconfig/60-maple-mono.conf"
 	local dest_path="$HOME/.config/fontconfig/conf.d/60-maple-mono.conf"
@@ -215,6 +235,7 @@ link() {
 	termux)
 		link_array TERMUX_DOTS || return 1
 		link_fastfetch || return 1
+		link_termux_colors || return 1
 		link_bash
 		;;
 	*)

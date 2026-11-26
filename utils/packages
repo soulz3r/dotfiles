@@ -16,6 +16,7 @@ ARCH_PACKAGES=(
 	base-devel
 
 	# Shell
+	bash
 	fish
 	zsh
 	zoxide
@@ -103,10 +104,14 @@ TERMUX_PACKAGES=(
 	jq
 
 	# Shell
+	bash
 	fish
 	zsh
 	zoxide
 	shfmt
+
+	# Android integration
+	termux-api
 
 	# Terminal
 	fastfetch
@@ -172,6 +177,7 @@ WINDOWS_PACKAGES=(
 
 # Herdr is installed separately from its official release installer.
 ARCH_DOTS=(
+	"$CONFIG_DIR/bash"
 	"$CONFIG_DIR/fish"
 	"$CONFIG_DIR/git"
 	# "$CONFIG_DIR/zsh"
@@ -183,6 +189,7 @@ ARCH_DOTS=(
 )
 
 TERMUX_DOTS=(
+	"$CONFIG_DIR/bash"
 	"$CONFIG_DIR/fish"
 	"$CONFIG_DIR/git"
 	# "$CONFIG_DIR/zsh"

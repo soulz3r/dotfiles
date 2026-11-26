@@ -11,7 +11,7 @@ final_space = true
   [[blocks.segments]]
     type = 'path'
     style = 'plain'
-    foreground = 'blue'
+    foreground = '#82FB9C'
     template = '{{ .Path }}'
 
     [blocks.segments.properties]
@@ -20,7 +20,7 @@ final_space = true
   [[blocks.segments]]
     type = 'git'
     style = 'plain'
-    foreground = 'p:grey'
+    foreground = '#6a6e95'
     template = ' {{ .HEAD }}{{ if or (.Working.Changed) (.Staging.Changed) }}*{{ end }}'
 
     [blocks.segments.properties]
@@ -37,6 +37,6 @@ final_space = true
     style = 'plain'
     foreground_templates = [
       "{{if gt .Code 0}}red{{end}}",
-      "{{if eq .Code 0}}magenta{{end}}",
+      "{{if eq .Code 0}}#82FB9C{{end}}",
     ]
     template = '❯'

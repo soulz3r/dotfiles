@@ -3,23 +3,21 @@ name: Dotfiles checks
 on:
   push:
     paths:
-      - "config/launcher/**"
-      - "config/hypr/hyprland.lua"
+      - "config/**"
       - "install"
-      - "utils/common"
-      - "utils/installs"
-      - "utils/packages"
-      - "utils/symlinks"
+      - "debug"
+      - "utils/**"
+      - "tests/**"
+      - "README.md"
       - ".github/workflows/launcher.yml"
   pull_request:
     paths:
-      - "config/launcher/**"
-      - "config/hypr/hyprland.lua"
+      - "config/**"
       - "install"
-      - "utils/common"
-      - "utils/installs"
-      - "utils/packages"
-      - "utils/symlinks"
+      - "debug"
+      - "utils/**"
+      - "tests/**"
+      - "README.md"
       - ".github/workflows/launcher.yml"
   workflow_dispatch:
 
@@ -34,12 +32,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Check installer shell syntax
-        run: |
-          for script in install utils/common utils/packages utils/installs utils/symlinks; do
-            bash -n "$script"
-            echo "PASS bash syntax: $script"
-          done
+      - name: Install Fish for syntax checks
+        run: sudo apt-get update && sudo apt-get install --yes fish
+
+      - name: Run cross-platform repository checks
+        run: bash tests/check.sh
 
       - name: Run launcher tests
         run: bash config/launcher/tests/run.sh
