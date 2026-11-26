@@ -11,4 +11,4 @@ command -v "$browser" >/dev/null 2>&1 || {
     exit 2
 }
 
-exec "$(dirname -- "$0")/open-popup.sh" "$browser" --new-window --private-window "$@"
+exec bash "$(dirname -- "$0")/open-popup.sh" "$browser" --new-window --private-window "$@"
