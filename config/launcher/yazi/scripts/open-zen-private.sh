@@ -4,7 +4,7 @@ for dependency in zen-browser hyprctl jq; do
     command -v "$dependency" >/dev/null 2>&1 || { printf 'Required command not found: %s\n' "$dependency" >&2; exit 127; }
 done
 [[ $# -gt 0 ]] || { printf 'No file was passed to Zen Browser\n' >&2; exit 2; }
-profile_dir="\${XDG_DATA_HOME:-$HOME/.local/share}/zen-yazi-private"
+profile_dir="${XDG_DATA_HOME:-$HOME/.local/share}/zen-yazi-private"
 mkdir -p "$profile_dir"
 cat > "$profile_dir/user.js" <<'PREFS'
 user_pref("browser.privatebrowsing.autostart", true);
@@ -16,7 +16,7 @@ for _ in {1..60}; do
     while IFS= read -r address; do
         [[ -n "$address" ]] || continue
         already_open=false
-        for existing in "\${existing_windows[@]}"; do
+        for existing in "${existing_windows[@]}"; do
             if [[ "$address" == "$existing" ]]; then already_open=true; break; fi
         done
         if [[ "$already_open" == false ]]; then zen_address="$address"; break; fi

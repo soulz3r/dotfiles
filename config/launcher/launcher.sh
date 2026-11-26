@@ -2,11 +2,11 @@
 set -euo pipefail
 LAUNCHER_DIR="$(cd -- "$(dirname -- "$0")" && pwd)"
 source "$LAUNCHER_DIR/theme.sh"
-application_dirs=("\${XDG_DATA_HOME:-$HOME/.local/share}/applications")
-IFS=: read -r -a data_dirs <<< "\${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
-for data_dir in "\${data_dirs[@]}"; do application_dirs+=("$data_dir/applications"); done
+application_dirs=("${XDG_DATA_HOME:-$HOME/.local/share}/applications")
+IFS=: read -r -a data_dirs <<< "${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+for data_dir in "${data_dirs[@]}"; do application_dirs+=("$data_dir/applications"); done
 entries="$(
-    find "\${application_dirs[@]}" -type f -name '*.desktop' -print0 2>/dev/null |
+    find "${application_dirs[@]}" -type f -name '*.desktop' -print0 2>/dev/null |
     while IFS= read -r -d '' desktop_file; do
         name="$(awk '
             /^\[Desktop Entry\]$/ { in_entry = 1; next }
@@ -23,18 +23,18 @@ entries="$(
     done | sort -fu -t "$(printf '\t')" -k1,1
 )" || true
 [[ -n "$entries" ]] || exit 0
-selected="$(printf '%s\n' "$entries" | fzf "\${FZF_LAUNCHER_OPTS[@]}")" || exit 0
+selected="$(printf '%s\n' "$entries" | fzf "${FZF_LAUNCHER_OPTS[@]}")" || exit 0
 [[ -n "$selected" ]] || exit 0
 desktop_id=""
-for applications_dir in "\${application_dirs[@]}"; do
+for applications_dir in "${application_dirs[@]}"; do
     if [[ "$selected" == "$applications_dir/"* ]]; then
-        desktop_id="\${selected#"$applications_dir/"}"
-        desktop_id="\${desktop_id//\//-}"
-        desktop_id="\${desktop_id%.desktop}"
+        desktop_id="${selected#"$applications_dir/"}"
+        desktop_id="${desktop_id//\//-}"
+        desktop_id="${desktop_id%.desktop}"
         break
     fi
 done
 [[ -n "$desktop_id" ]] || { printf 'Could not resolve desktop entry ID: %s\n' "$selected" >&2; exit 1; }
-state_dir="\${XDG_STATE_HOME:-$HOME/.local/state}/app-launcher"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/app-launcher"
 mkdir -p "$state_dir"
 setsid -f gtk-launch "$desktop_id" >>"$state_dir/launcher.log" 2>&1
