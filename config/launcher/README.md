@@ -76,10 +76,11 @@ icat` provides image preview.
 
 ## Configuration isolation
 
-- Kitty: `config/launcher/kitty.conf` now includes
-  `~/.config/kitty/kitty.conf` first, then applies launcher-only tab styling
-  and the Shift+Enter key mapping. The main font, color, shader, and other
-  Kitty settings are therefore inherited by the managed launcher session.
+- Kitty: `config/launcher/kitty.conf` is passed explicitly with Kitty's
+  `--config` option and is independent from `~/.config/kitty/kitty.conf`.
+  It currently defines the launcher tab styling and Shift+Enter mapping.
+  The launcher controller also supplies a few command-line `--override`
+  values for its compact window geometry and appearance.
 - fzf options: `config/launcher/config/fzf/theme.sh`, loaded only by this
   launcher.
 - Yazi: `config/launcher/yazi/` through `YAZI_CONFIG_HOME`.
