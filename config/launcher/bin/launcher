@@ -11,8 +11,8 @@ mkdir -p -- "$state_dir"
 chmod 700 -- "$state_dir"
 log_file="$state_dir/applications.log"
 
-# Keep this tab alive after every selection. fzf cancellation returns to the
-# prompt; selecting an application launches it asynchronously and reopens fzf.
+# Keep this tab alive after every selection. Selecting an application launches
+# it asynchronously and returns to the persistent fzf interface.
 while :; do
     entries="$("$LAUNCHER_HOME/lib/applications.sh")"
     if [[ -z "$entries" ]]; then
@@ -29,6 +29,9 @@ while :; do
         fi
     else
         status=$?
-        [[ "$status" -eq 130 ]] || exit "$status"
+        case "$status" in
+            1|130) continue ;;
+            *) exit "$status" ;;
+        esac
     fi
 done
