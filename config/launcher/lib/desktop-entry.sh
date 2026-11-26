@@ -33,27 +33,39 @@ desktop_entry_metadata() {
 }
 desktop_entry_is_visible() {
     local hidden="$1" no_display="$2" try_exec="$3" only_show_in="$4" not_show_in="$5"
-    local desktop current matched
+    local desktop current_desktop matched
+    local -a desktops=() current_desktops=()
+
     [[ "$hidden" != true && "$no_display" != true ]] || return 1
     if [[ -n "$try_exec" ]]; then
         if [[ "$try_exec" == */* ]]; then [[ -x "$try_exec" ]] || return 1
         else command -v "$try_exec" >/dev/null 2>&1 || return 1
         fi
     fi
-    current="${XDG_CURRENT_DESKTOP:-}"
+
+    # XDG_CURRENT_DESKTOP is colon-separated; OnlyShowIn/NotShowIn are
+    # semicolon-separated desktop lists.
+    IFS=: read -r -a current_desktops <<< "${XDG_CURRENT_DESKTOP:-}"
+
     if [[ -n "$only_show_in" ]]; then
         matched=false
         IFS=';' read -r -a desktops <<< "$only_show_in"
         for desktop in "${desktops[@]}"; do
-            [[ -n "$desktop" && ";$current;" == *";$desktop;"* ]] && matched=true
+            for current_desktop in "${current_desktops[@]}"; do
+                [[ -n "$desktop" && "$desktop" == "$current_desktop" ]] && matched=true
+            done
         done
         [[ "$matched" == true ]] || return 1
     fi
+
     if [[ -n "$not_show_in" ]]; then
         IFS=';' read -r -a desktops <<< "$not_show_in"
         for desktop in "${desktops[@]}"; do
-            [[ -n "$desktop" && ";$current;" == *";$desktop;"* ]] && return 1
+            for current_desktop in "${current_desktops[@]}"; do
+                [[ -n "$desktop" && "$desktop" == "$current_desktop" ]] && return 1
+            done
         done
     fi
+
     return 0
 }
