@@ -21,6 +21,44 @@ install_paru() {
 	return "$status"
 }
 
+install_herdr() {
+	if command -v herdr >/dev/null 2>&1; then
+		ui_success "Herdr is already installed"
+		return 0
+	fi
+
+	local installer
+	installer="$(mktemp "${TMPDIR:-/tmp}/herdr-install.XXXXXX")" || {
+		ui_error "Could not create a temporary Herdr installer"
+		return 1
+	}
+
+	ui_step "Downloading the official Herdr installer"
+	if ! curl -fsSL https://herdr.dev/install.sh -o "$installer"; then
+		rm -f -- "$installer"
+		ui_error "Could not download the Herdr installer"
+		return 1
+	fi
+
+	ui_step "Installing Herdr"
+	if ! sh "$installer"; then
+		rm -f -- "$installer"
+		ui_error "Herdr installation failed"
+		return 1
+	fi
+	rm -f -- "$installer"
+
+	if command -v herdr >/dev/null 2>&1; then
+		ui_success "Herdr installed"
+	elif [[ -x "$HOME/.local/bin/herdr" ]]; then
+		ui_success "Herdr installed to ~/.local/bin/herdr"
+		ui_warn "Open a new shell or add ~/.local/bin to PATH"
+	else
+		ui_error "Herdr installer finished, but its executable was not found"
+		return 1
+	fi
+}
+
 install_aur_packages() {
 	if ! command -v paru >/dev/null 2>&1; then
 		printf 'Paru is not installed\n'
@@ -65,11 +103,14 @@ install_tools() {
 	arch)
 		sudo pacman -Syu --needed "${ARCH_PACKAGES[@]}"
 		install_paru || return 1
-		install_aur_packages
+		install_aur_packages || return 1
+		install_herdr
 		;;
 	termux)
-		pkg update
-		pkg upgrade -y
+		ui_step 'Updating Termux packages'
+		pkg update || return 1
+		pkg upgrade -y || return 1
+		ui_step 'Installing Termux packages'
 		pkg install "${TERMUX_PACKAGES[@]}"
 		;;
 	windows)

@@ -11,6 +11,7 @@ ARCH_PACKAGES=(
 	unzip
 	zip
 	jq
+	less
 	openssh
 	base-devel
 
@@ -29,6 +30,7 @@ ARCH_PACKAGES=(
 	bat
 	wl-clipboard
 	yazi
+	lazygit
 	gtk3
 
 	# Fastfetch
@@ -43,6 +45,7 @@ ARCH_PACKAGES=(
 	hyprland
 	hyprlauncher
 	dolphin
+	xdg-utils
 	xdg-desktop-portal
 	xdg-desktop-portal-hyprland
 	pipewire
