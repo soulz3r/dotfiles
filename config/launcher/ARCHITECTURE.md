@@ -23,21 +23,19 @@ window and one private remote-control Unix socket.
 - The Explorer is created as a separate Kitty tab in that same OS window.
 - Kitty's `--focus-existing=@title` prevents duplicate Explorer tabs.
 - Switching interfaces focuses the requested tab without closing the other.
-- Toggling the currently visible interface hides the OS window.
+- Toggling the currently visible interface hides the OS window only if its
+  requested tab still exists.
 - Toggling either interface while hidden shows the OS window and focuses the
   requested tab.
-- Pressing `q` in Yazi closes only its tab. The next Explorer toggle creates
-  a new Yazi tab while preserving the app launcher tab.
+- Pressing `q` in Yazi closes only its tab. The next Explorer toggle checks
+  Kitty's live tab inventory and recreates the tab if needed.
 - Closing the managed Kitty OS window ends the session.
 
-The controller owns visibility and active-interface state. Requests are
-serialized with `flock`; state is stored under
-`$XDG_RUNTIME_DIR/launcher/session.state`. A socket is live only when Kitty
-remote control responds. Stale socket paths are removed only after that probe
-fails.
-
-Remote control is enabled only for the managed Kitty process with
-`allow_remote_control=socket-only`. No global Kitty configuration is changed.
+The controller serializes requests with `flock`. Kitty remote control is
+enabled only on the managed instance with `allow_remote_control=socket-only`.
+The state file under `$XDG_RUNTIME_DIR/launcher/session.state` records the
+last requested interface and visibility; Kitty's live tab list is authoritative
+for whether the requested tab exists.
 
 ### Optional desktop integrations
 
@@ -58,19 +56,22 @@ floating geometry, focus, dimming, and the Zen private-window opener.
 | File opener policy | Project-owned Yazi config |
 | Geometry, keybindings, focus | Hyprland adapter |
 | Runtime sockets, locks, state | `$XDG_RUNTIME_DIR/launcher` |
-| User data and logs | XDG data/state directories |
 
 ## Runtime state model
 
-The controller tracks the last selected interface (`apps` or `explorer`) and
-whether the shared OS window is visible. Toggle requests are serialized by a
-single lock. Kitty's remote-control response is authoritative for whether the
-session exists; the state file only records the controller's last visibility
-and interface choice.
+The controller tracks the last requested interface (`apps` or `explorer`)
+and whether the shared OS window is visible. Toggle requests are serialized by
+a single lock. The state file is not proof that a tab exists: before toggling,
+the controller queries Kitty's remote-control `ls` output and checks the
+requested fixed tab title with `jq`.
 
-The Explorer tab is addressed by its fixed tab title. Kitty's
-`--focus-existing=@title` focuses it if present and creates it if absent.
-The application tab is created at session startup and given a fixed title.
+If the state says the requested interface is visible and Kitty confirms its
+tab still exists, the controller hides the OS window. Otherwise it focuses the
+existing tab or creates it with `--focus-existing=@title`, shows the OS window,
+and updates the state file.
+
+The application tab is created at session startup and given the fixed title
+`Launcher`. The Explorer tab uses the fixed title `Yazi`.
 
 ## File-opening contract
 
@@ -78,11 +79,12 @@ Yazi owns navigation and uses this project's private configuration:
 
 - directories: Yazi navigation;
 - text/source: Neovim in the same Kitty terminal, blocking until exit;
-- PDF/HTML/SVG: optional Hyprland Zen private-window opener;
+- PDF/HTML/SVG: optional Zen private-window opener;
 - images: Kitty `icat` in the same terminal;
 - other files: Yazi defaults.
 
-The Zen-specific popup is an integration, not a core requirement.
+The Zen-specific popup is an integration, not a core requirement. Its floating
+geometry and focus behavior are configured by the Hyprland window rule.
 
 ## Repository layout
 
@@ -108,7 +110,7 @@ config/launcher/
 - Filter `Type`, `Hidden`, `NoDisplay`, `TryExec`, `OnlyShowIn`, and
   `NotShowIn`.
 - Quote paths and arguments.
-- Keep sockets, locks, state, logs, and browser profile data outside the repo.
+- Keep sockets, locks, state, and logs outside the repo.
 - Use a private runtime directory and socket-only Kitty remote control.
 - Serialize all interface toggles through one controller and one lock.
 - Never kill processes by broad name or match unrelated Kitty windows.
@@ -116,10 +118,10 @@ config/launcher/
 
 ## Tests and manual validation
 
-Automated tests cover shell syntax and desktop-entry discovery/filtering
-without requiring a compositor. Manual tests must verify that the same Kitty
-OS window and socket survive app selection, tab switching, hide/show, and
-Yazi exit/recreation.
+Automated tests cover shell syntax, desktop-entry discovery and locale
+fallback, fzf cancellation, and mocked session-controller tab recovery. They
+do not require a live compositor. Manual validation should still verify that
+the actual Kitty OS window, focus, hide/show, and Yazi recreation work together.
 
 ## Non-goals
 
