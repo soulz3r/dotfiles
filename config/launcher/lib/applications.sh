@@ -2,7 +2,7 @@
 set -euo pipefail
 
 LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-[[ $# -le 1 && ( $# -eq 0 || "$1" == --gui ) ]] || exit 2
+[[ $# -le 1 && ( $# -eq 0 || "${1:-}" == --gui ) ]] || exit 2
 gui_only=0
 [[ "${1:-}" != --gui ]] || gui_only=1
 
