@@ -32,15 +32,20 @@ kitty_ready() {
 restore_float_geometry() {
     local address=""
 
-    # Wait for Hyprland to expose the restored window before applying the
-    # same 900x600 centered geometry used by every launcher popup.
+    # Kitty's OS window can still be hidden immediately after the show request.
+    # Wait until Hyprland reports the client as mapped and visible before
+    # applying the same 900x600 centered geometry used by every launcher popup.
     for ((attempt = 0; attempt < 30; attempt++)); do
         address="$(hyprctl -j clients | jq -r '
             .[]
             | select(
-                (.initialTitle // "") == "CLIamp"
-                or (.class // "") == "launcher-cliamp"
-                or (.initialClass // "") == "launcher-cliamp"
+                (
+                    (.initialTitle // "") == "CLIamp"
+                    or (.class // "") == "launcher-cliamp"
+                    or (.initialClass // "") == "launcher-cliamp"
+                )
+                and (.mapped // true) == true
+                and (.hidden // false) == false
             )
             | .address
         ' | head -n 1)"
@@ -50,7 +55,7 @@ restore_float_geometry() {
     done
 
     [[ -n "$address" ]] || {
-        printf 'CLIamp is visible, but Hyprland could not find its window.\n' >&2
+        printf 'CLIamp is visible, but Hyprland could not find its mapped window.\n' >&2
         return 1
     }
 
