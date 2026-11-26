@@ -17,7 +17,7 @@ its Hyprland popup integration is not part of the Termux setup.
 
 Termux receives:
 
-- Bash and Fish shell configuration.
+- Bash and Fish shell configuration with the shared Oh My Posh prompt.
 - Git global configuration and ignore rules.
 - Neovim configuration.
 - Fastfetch with a Chafa-rendered logo for terminal compatibility.

@@ -46,7 +46,7 @@ for required in bash fish git nvim; do
 	((found == 1)) || fail "Termux is missing shared config: $required"
 done
 
-for required in bash fish termux-api fastfetch fzf chafa imagemagick neovim; do
+for required in bash fish oh-my-posh less termux-api fastfetch fzf chafa imagemagick neovim; do
 	found=0
 	for package in "${TERMUX_PACKAGES[@]}"; do
 		[[ "$package" == "$required" ]] && found=1

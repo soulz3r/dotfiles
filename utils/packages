@@ -109,6 +109,8 @@ TERMUX_PACKAGES=(
 	zsh
 	zoxide
 	shfmt
+	oh-my-posh
+	less
 
 	# Android integration
 	termux-api
