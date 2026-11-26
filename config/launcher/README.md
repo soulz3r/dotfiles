@@ -18,7 +18,7 @@ It composes existing tools:
 | `SUPER + SPACE` | Show/hide the application launcher |
 | `SUPER + E` | Show/hide the file Explorer |
 | `Enter` | Launch selected application normally and hide the launcher |
-| `Shift + Enter` | Launch selected application in a centered 900×600 floating popup |
+| `Alt + Enter` | Launch selected application in a centered 900×600 floating popup |
 
 Both keybindings control the same Kitty OS window. Switching interfaces changes
 the active Kitty tab; it does not create another Kitty process or destroy the
@@ -37,12 +37,12 @@ launcher tab and keeps that tab alive.
   window. Press either shortcut while hidden to show the requested tab.
 - `Enter` launches the selected desktop entry through `gtk-launch`, hides the
   shared Kitty window, and returns to fzf in the background.
-- `Shift + Enter` is intercepted by Kitty. The helper creates a one-shot
-  popup marker and sends ordinary Enter to fzf through the private Kitty
-  session socket. The launcher consumes the marker and routes the selected
-  desktop entry through the Hyprland popup adapter. Zen uses its
-  `--private-window` option; Nautilus uses `--new-window`. Other applications
-  use their normal desktop entry.
+- `Alt + Enter` is handled natively by fzf's `--expect=alt-enter`. The
+  launcher reads the reported key and routes the selected desktop entry through
+  the Hyprland popup adapter. No Kitty key interception, marker file, or
+  synthetic Enter is involved. Zen uses its `--private-window` option;
+  Nautilus uses `--new-window`. Other applications use their normal desktop
+  entry.
 - The popup adapter snapshots existing Hyprland clients, waits for the newly
   created client, then explicitly focuses, floats, resizes, and centers that
   client. This also handles applications that forward launch requests to an
@@ -86,9 +86,9 @@ for the private browser opener. Neovim is the default text editor. Kitty's
 ## Configuration
 
 - Kitty loads `~/.config/kitty/kitty.conf` first, then layers
-  `config/launcher/kitty.conf` on top for launcher-only tab styling and the
-  Shift+Enter remote-control mapping. Fonts, palettes, shaders, and other
-  global settings come from the main config and are not duplicated.
+  `config/launcher/kitty.conf` on top for launcher-only tab styling. Fonts,
+  palettes, shaders, and other global settings come from the main config and
+  are not duplicated.
 - Launcher window geometry and appearance are supplied by `launcherctl`
   through Kitty command-line `--override` options.
 - fzf options: `config/launcher/config/fzf/theme.sh`, loaded only by this
