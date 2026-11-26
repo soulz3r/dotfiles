@@ -9,7 +9,7 @@ edit = [
 
 # Display images directly in the current Kitty window.
 view_image = [
-    { run = 'kitten icat --fit both --hold %s', desc = "View in Kitty", block = true, for = "unix" },
+    { run = 'bash "$HOME/.config/yazi/scripts/view-image.sh" %s', desc = "View in Kitty", block = true, for = "unix" },
 ]
 
 [open]
