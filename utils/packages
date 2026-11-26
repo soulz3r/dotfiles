@@ -166,6 +166,7 @@ ARCH_DOTS=(
 	"$CONFIG_DIR/nvim"
 	"$CONFIG_DIR/hypr"
 	"$CONFIG_DIR/kitty"
+	"$CONFIG_DIR/yazi"
 )
 
 TERMUX_DOTS=(
