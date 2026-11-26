@@ -7,8 +7,16 @@ edit = [
     { run = 'nvim "$@"', desc = "Neovim", block = true, for = "unix" },
 ]
 
+# Display images directly in the current Kitty window.
+view_image = [
+    { run = 'kitten icat --hold "$@"', desc = "View in Kitty", block = true, for = "unix" },
+]
+
 [open]
 prepend_rules = [
+    # Images open inline in Kitty (GIF animations play and loop).
+    { mime = "image/*", use = "view_image" },
+    { url = "*.{jpg,jpeg,png,gif,webp,bmp,tif,tiff,avif,apng}", use = "view_image" },
     # Plain text and source files.
     { mime = "text/*", use = "edit" },
 
