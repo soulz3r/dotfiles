@@ -7,8 +7,7 @@ temporary_dir="$(mktemp -d)"
 trap 'rm -rf -- "$temporary_dir"' EXIT
 
 mock_bin="$temporary_dir/bin"
-mkdir -p "$mock_bin" "$temporary_dir/runtime"
-export XDG_RUNTIME_DIR="$temporary_dir/runtime"
+mkdir -p "$mock_bin"
 
 cat >"$mock_bin/hyprctl" <<'MOCK'
 #!/usr/bin/env bash
@@ -65,7 +64,7 @@ assert_geometry() {
 
 # Pop Launcher must launch Zen through the Lua dispatcher and float the new client.
 bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" zen
-grep -Eq -- "hl.dsp.exec_cmd(\\[\\[$LAUNCHER_BROWSER --no-remote --profile $XDG_RUNTIME_DIR/launcher-zen-popup\\.[^ ]+ --private-window\\]\\], \\{ float = true, size = \\{ 900, 600 \\}, center = true, dim_around = true \\}\\)" "$HYPRCTL_ACTIONS"
+grep -Fq -- "hl.dsp.exec_cmd([[$LAUNCHER_BROWSER --new-window --private-window]], { float = true, size = { 900, 600 }, center = true, dim_around = true })" "$HYPRCTL_ACTIONS"
 assert_geometry
 printf 'PASS Pop Launcher launches Zen and applies floating geometry to its new client\n'
 
@@ -74,7 +73,7 @@ reset_mock
 file="$temporary_dir/a local page.html"
 bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" zen "$file"
 printf -v quoted_file '%q' "$file"
-grep -Eq -- "hl.dsp.exec_cmd(\\[\\[$LAUNCHER_BROWSER --no-remote --profile $XDG_RUNTIME_DIR/launcher-zen-popup\\.[^ ]+ --private-window $quoted_file\\]\\], \\{ float = true, size = \\{ 900, 600 \\}, center = true, dim_around = true \\}\\)" "$HYPRCTL_ACTIONS"
+grep -Fq -- "hl.dsp.exec_cmd([[$LAUNCHER_BROWSER --new-window --private-window $quoted_file]], { float = true, size = { 900, 600 }, center = true, dim_around = true })" "$HYPRCTL_ACTIONS"
 grep -Fq -- 'open-app-popup.sh" zen %s' "$LAUNCHER_HOME/yazi/yazi.toml"
 assert_geometry
 printf 'PASS Yazi uses Pop Launcher route, preserves paths with spaces, and floats the new client\n'
