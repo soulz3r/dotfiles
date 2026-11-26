@@ -36,9 +36,15 @@ case "$desktop_id" in
             }
         fi
 
-        # Use Zen's New Private Window action, including when Zen is already
-        # running. Do not route this through gtk-launch's default Exec entry.
-        exec bash "$script_dir/open-popup.sh" "$browser" --new-window --private-window "$@"
+        # Give each popup its own temporary profile and force a separate
+        # browser process. Hyprland can then apply floating rules on first map,
+        # even while the user's regular Zen instance is already running.
+        runtime_dir="${XDG_RUNTIME_DIR:-/tmp}"
+        profile_dir="$(mktemp -d "$runtime_dir/launcher-zen-popup.XXXXXX")"
+        chmod 700 "$profile_dir"
+        export POPUP_CLEANUP_DIR="$profile_dir"
+
+        exec bash "$script_dir/open-popup.sh" "$browser" --no-remote --profile "$profile_dir" --private-window "$@"
         ;;
     org.gnome.Nautilus|nautilus)
         command -v nautilus >/dev/null 2>&1 || {
