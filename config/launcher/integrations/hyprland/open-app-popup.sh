@@ -6,4 +6,4 @@ set -euo pipefail
     exit 2
 }
 
-exec "$(dirname -- "$0")/open-popup.sh" gtk-launch "$1"
+exec bash "$(dirname -- "$0")/open-popup.sh" gtk-launch "$1"
