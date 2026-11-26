@@ -46,11 +46,16 @@ hl.window_rule({
     float = true,
 })
 
--- Keep Spotify on its own toggleable special workspace.
+-- Keep Spotify as a centered, toggleable popup on its own special workspace.
 hl.window_rule({
-    name = "move-spotify-to-special-workspace",
+    name = "spotify-popup",
     match = { class = "^(Spotify|spotify)$" },
     workspace = "special:spotify",
+    float = true,
+    center = true,
+    size = "900 600",
+    dim_around = true,
+    focus_on_activate = true,
 })
 
 -- Keep the Yazi Explorer as a floating terminal window.
