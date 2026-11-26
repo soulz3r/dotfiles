@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-exec "$LAUNCHER_HOME/bin/launcherctl" apps
+exec bash "$LAUNCHER_HOME/bin/launcherctl" apps
