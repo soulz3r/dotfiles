@@ -17,11 +17,19 @@ eq = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 theme = "hackerman"
 visualizer = "Bars"
 
-# Keep the full interface and settings pane visible.
+# Preserve vertical room for CLIamp's full playback layout.
+vis_rows = 5
+padding_horizontal = 0
+padding_vertical = 0
+
+# Keep the full interface and detailed Settings pane visible.
 simplified = false
 hide_help_bar = false
 hide_settings_pane = false
 expanded = false
+
+# CLIamp shows its detailed two-column Settings pane at 80x24 or larger.
+# Narrower terminals automatically fall back to compact layouts.
 
 # CLIamp's built-in radio and local files work without account credentials.
 # Configure optional providers separately with: cliamp setup
