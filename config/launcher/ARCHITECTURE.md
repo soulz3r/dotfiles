@@ -21,12 +21,11 @@ window and one private remote-control Unix socket.
 - The app launcher is a persistent fzf loop.
 - Enter launches the selected desktop-file ID asynchronously through
   `gtk-launch`, hides the launcher window, and returns to fzf.
-- Shift+Enter is intercepted by a launcher-only Kitty mapping. The
-  `select-popup.sh` helper writes a one-shot marker and sends ordinary Enter
-  to fzf through the managed Kitty session socket. The launcher consumes the
-  marker and routes the selected application through the Hyprland popup
-  adapter. This keeps the distinction between normal and popup launch outside
-  fzf's key parsing.
+- Alt+Enter is handled by fzf's native `--expect=alt-enter` support. fzf
+  reports the accepted key as its first output line and the selected desktop
+  ID as the next line. The launcher dispatches popup launches to the Hyprland
+  adapter and keeps fzf running. This avoids Kitty key interception, marker
+  files, and synthetic Enter input.
 - Zen is launched with `--private-window`; Nautilus is launched with
   `--new-window`. Other desktop entries use `gtk-launch`.
 - The popup adapter snapshots existing Hyprland client addresses, waits for
@@ -58,8 +57,7 @@ visible rather than silently discarding them.
 Core entrypoints do not call `hyprctl` or depend on Hyprland's Lua API. Kitty
 provides the terminal/session lifecycle. The Hyprland adapter owns keybindings,
 floating geometry, focus, dimming, and the Zen private-window opener. The
-application popup helper uses Hyprland's exec dispatcher only for the optional
-Shift+Enter path.
+application popup helper is used only for the native fzf Alt+Enter path.
 
 ### Responsibility ownership
 
@@ -69,7 +67,7 @@ Shift+Enter path.
 | Fuzzy selection and persistent loop | `bin/launcher`, fzf |
 | Normal application launch | `gtk-launch` |
 | Popup application launch | `integrations/hyprland/open-app-popup.sh` |
-| Shift+Enter intent handoff | Kitty mapping + `integrations/hyprland/select-popup.sh` |
+| Popup key detection | fzf `--expect=alt-enter` |
 | Single terminal OS window and tabs | Kitty |
 | Lifecycle, visibility, active interface | `bin/launcherctl` |
 | File navigation | Yazi |
