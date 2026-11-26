@@ -11,6 +11,21 @@ shift
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
-# Launch every GUI application through the same desktop-entry route.
+if [[ "$desktop_id" == "zen" ]]; then
+    browser="${LAUNCHER_BROWSER:-/opt/zen-browser-bin/zen-bin}"
+    profile="${XDG_DATA_HOME:-$HOME/.local/share}/zen-popup-profile"
+
+    [[ -x "$browser" ]] || {
+        printf 'Zen browser executable not found: %s\n' "$browser" >&2
+        exit 127
+    }
+
+    mkdir -p "$profile"
+
+    exec bash "$script_dir/open-popup.sh" \
+        "$browser" --no-remote --profile "$profile" --private-window "$@"
+fi
+
+# Launch every other GUI application through the same desktop-entry route.
 # Extra arguments are forwarded so Yazi can open files with that application.
 exec bash "$script_dir/open-popup.sh" gtk-launch "$desktop_id" "$@"
