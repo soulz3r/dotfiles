@@ -4,7 +4,7 @@ set -euo pipefail
 LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 POPUP="$LAUNCHER_HOME/integrations/hyprland/open-popup.sh"
 
-for dependency in hyprctl jq kitty kitten flock; do
+for dependency in kitty kitten flock; do
     command -v "$dependency" >/dev/null 2>&1 || {
         printf 'CLIamp toggle requires %s.\n' "$dependency" >&2
         exit 127
@@ -29,50 +29,11 @@ kitty_ready() {
     [[ -e "$socket" ]] && kitten @ --to="unix:$socket" ls >/dev/null 2>&1
 }
 
-restore_float_geometry() {
-    local address=""
-
-    # Kitty's OS window can still be hidden immediately after the show request.
-    # Wait until Hyprland reports the client as mapped and visible before
-    # applying the same 900x600 centered geometry used by every launcher popup.
-    for ((attempt = 0; attempt < 30; attempt++)); do
-        address="$(hyprctl -j clients | jq -r '
-            .[]
-            | select(
-                (
-                    (.initialTitle // "") == "CLIamp"
-                    or (.class // "") == "launcher-cliamp"
-                    or (.initialClass // "") == "launcher-cliamp"
-                )
-                and (.mapped // true) == true
-                and (.hidden // false) == false
-            )
-            | .address
-        ' | head -n 1)"
-
-        [[ -n "$address" ]] && break
-        sleep 0.1
-    done
-
-    [[ -n "$address" ]] || {
-        printf 'CLIamp is visible, but Hyprland could not find its mapped window.\n' >&2
-        return 1
-    }
-
-    hyprctl dispatch "focuswindow address:$address" >/dev/null
-    hyprctl dispatch "resizeactive exact 900 600" >/dev/null
-    hyprctl dispatch centerwindow >/dev/null
-}
-
 set_visibility() {
     local action="$1" visible="$2"
     kitten @ --to="unix:$socket" resize-os-window --action="$action"
     printf '%s\n' "$visible" >"$state_file"
     chmod 600 "$state_file"
-
-    if [[ "$action" == show ]]; then
-        restore_float_geometry
-    fi
 }
 
 # Manage this exact Kitty OS window through its private control socket.
@@ -124,6 +85,6 @@ done
     exit 1
 }
 
-# open-popup.sh applies the initial centered 900x600 geometry.
+# Hyprland's launcher-cliamp window rule owns the 900x600 geometry.
 printf '1\n' >"$state_file"
 chmod 600 "$state_file"
