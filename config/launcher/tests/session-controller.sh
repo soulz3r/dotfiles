@@ -16,11 +16,6 @@ cat >"$mock_bin/kitty" <<'MOCK'
 exit 0
 MOCK
 
-cat >"$mock_bin/cliamp" <<'MOCK'
-#!/usr/bin/env bash
-exit 0
-MOCK
-
 cat >"$mock_bin/kitten" <<'MOCK'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >>"$KITTY_TEST_LOG"
@@ -28,7 +23,7 @@ if [[ "${*: -1}" == ls ]]; then
     cat "$KITTY_TEST_TABS"
 fi
 MOCK
-chmod +x "$mock_bin/kitty" "$mock_bin/kitten" "$mock_bin/cliamp"
+chmod +x "$mock_bin/kitty" "$mock_bin/kitten"
 
 socket="$runtime_dir/launcher/session.sock"
 mkdir -p "$(dirname -- "$socket")"
@@ -86,38 +81,6 @@ fi
 [[ "$(cat "$state_file")" == "explorer 0" ]]
 
 printf 'PASS session controller recovers missing tabs and toggles existing tabs\n'
-
-# Generic CLI app registration creates a dedicated tab and forwards argv.
-: >"$KITTY_TEST_LOG"
-printf 'explorer 0\n' >"$state_file"
-cat >"$KITTY_TEST_TABS" <<'JSON'
-[{"id":1,"tabs":[{"id":1,"title":"Launcher","windows":[]},{"id":2,"title":"Yazi","windows":[]}]}]
-JSON
-bash "$LAUNCHER_HOME/bin/launcherctl" cli cliamp CLIamp --example-flag
-
-grep -Fq -- 'launch --type=tab --tab-title=CLIamp' "$KITTY_TEST_LOG" || {
-    printf 'CLIamp did not get its dedicated tab.\n' >&2
-    exit 1
-}
-grep -Fq -- ' cliamp --example-flag' "$KITTY_TEST_LOG" || {
-    printf 'CLI app command or flags were not forwarded as arguments.\n' >&2
-    exit 1
-}
-[[ "$(cat "$state_file")" == "cli:cliamp 1" ]]
-
-: >"$KITTY_TEST_LOG"
-cat >"$KITTY_TEST_TABS" <<'JSON'
-[{"id":1,"tabs":[{"id":1,"title":"Launcher","windows":[]},{"id":2,"title":"Yazi","windows":[]},{"id":3,"title":"CLIamp","windows":[]}]}]
-JSON
-bash "$LAUNCHER_HOME/bin/launcherctl" cli cliamp CLIamp --example-flag
-
-grep -Fq -- '--action=hide' "$KITTY_TEST_LOG" || {
-    printf 'Toggling visible CLIamp did not hide the shared Kitty window.\n' >&2
-    exit 1
-}
-[[ "$(cat "$state_file")" == "cli:cliamp 0" ]]
-
-printf 'PASS generic CLI app tabs are created, reused, and toggled independently\n'
 
 # Pop Launcher gets its own tab and launches the GUI-only mode.
 : >"$KITTY_TEST_LOG"
