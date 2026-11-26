@@ -80,6 +80,12 @@ if [[ -r "$state_file" ]]; then
     read -r state_view state_visible <"$state_file" || true
 fi
 
+# Super+Space is a two-way switch: when Pop Launcher is active, return to
+# the main Launcher instead of hiding the shared Kitty window.
+if [[ "$target" == popup && "$state_view" == popup && "$state_visible" == 1 ]]; then
+    target=apps
+fi
+
 case "$target" in
     apps)
         tab_title="Launcher"
