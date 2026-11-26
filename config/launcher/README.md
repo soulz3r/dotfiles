@@ -34,8 +34,9 @@ launcher tab and keeps that tab alive.
   it is created inside the same Kitty OS window.
 - Press the shortcut for the currently visible interface again to hide the
   window. Press either shortcut while hidden to show the requested interface.
-- Selecting an application launches it through `gtk-launch` and returns to
-  fzf. The launcher tab remains alive.
+- Selecting an application launches it through `gtk-launch`, hides the shared
+  Kitty window, and returns to fzf in the background. The next launcher toggle
+  restores the same fzf session.
 - Pressing `q` in Yazi ends that Yazi tab only. The next Explorer toggle
   recreates it; the application launcher tab and Kitty window remain alive.
 - Closing the managed Kitty window ends the whole session. The next keybinding
