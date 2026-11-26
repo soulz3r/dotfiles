@@ -36,8 +36,8 @@ case "$desktop_id" in
             }
         fi
 
-        # Match Zen's own private-window desktop action.
-        LAUNCHER_POPUP_POST_MAP=1 exec bash "$script_dir/open-popup.sh" "$browser" --private-window "$@"
+        # Match Zen's own private-window desktop action through the direct popup dispatcher.
+        exec bash "$script_dir/open-popup.sh" "$browser" --private-window "$@"
         ;;
     org.gnome.Nautilus|nautilus)
         command -v nautilus >/dev/null 2>&1 || {
