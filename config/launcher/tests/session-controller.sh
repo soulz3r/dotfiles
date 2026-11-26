@@ -81,3 +81,31 @@ fi
 [[ "$(cat "$state_file")" == "explorer 0" ]]
 
 printf 'PASS session controller recovers missing tabs and toggles existing tabs\n'
+
+# Pop Launcher gets its own tab and launches the GUI-only mode.
+: >"$KITTY_TEST_LOG"
+printf 'popup 0\n' >"$state_file"
+cat >"$KITTY_TEST_TABS" <<'JSON'
+[{"id":1,"tabs":[{"id":1,"title":"Launcher","windows":[]},{"id":2,"title":"Pop Launcher","windows":[]},{"id":3,"title":"Yazi","windows":[]}]}]
+JSON
+bash "$LAUNCHER_HOME/bin/launcherctl" popup
+
+grep -Fq -- 'launch --type=tab --tab-title=Pop Launcher' "$KITTY_TEST_LOG" || {
+    printf 'Pop Launcher did not focus its dedicated tab.\n' >&2
+    exit 1
+}
+grep -Fq -- 'env LAUNCHER_MODE=popup' "$KITTY_TEST_LOG" || {
+    printf 'Pop Launcher was not started in popup mode.\n' >&2
+    exit 1
+}
+[[ "$(cat "$state_file")" == "popup 1" ]]
+
+: >"$KITTY_TEST_LOG"
+bash "$LAUNCHER_HOME/bin/launcherctl" popup
+grep -Fq -- '--action=hide' "$KITTY_TEST_LOG" || {
+    printf 'Visible Pop Launcher did not hide when toggled again.\n' >&2
+    exit 1
+}
+[[ "$(cat "$state_file")" == "popup 0" ]]
+
+printf 'PASS Pop Launcher has an independent tab, mode, and visibility toggle\n'
