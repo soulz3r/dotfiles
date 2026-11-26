@@ -2,6 +2,12 @@
 
 My cross-platform dotfiles.
 
+## Theme
+
+**Hackerman** is the default visual palette for the repository, based on Omarchy's official theme.
+
+The canonical palette lives in `config/theme/hackerman/colors.toml`. Kitty, Hyprland window borders, CLIamp, and Fastfetch use the Hackerman colors. The palette source and reference are documented in that file.
+
 ## Launcher
 
 A Kitty-based launcher with a regular mode and a Hyprland floating-popup mode. Yazi can also send files to GUI apps through the popup launcher.
