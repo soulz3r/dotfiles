@@ -11,8 +11,8 @@ mkdir -p -- "$state_dir"
 chmod 700 -- "$state_dir"
 log_file="$state_dir/applications.log"
 
-# Keep this tab alive after every selection. Selecting an application launches
-# it asynchronously and returns to the persistent fzf interface.
+# Keep this tab alive after every selection. Enter launches normally and hides
+# the launcher; Shift+Enter opens a floating popup and leaves fzf underneath.
 while :; do
     entries="$("$LAUNCHER_HOME/lib/applications.sh")"
     if [[ -z "$entries" ]]; then
@@ -21,11 +21,19 @@ while :; do
         continue
     fi
 
-    if selected="$(printf '%s\n' "$entries" | fzf "${FZF_LAUNCHER_OPTS[@]}")"; then
-        if [[ -n "$selected" ]]; then
-            # Never evaluate desktop-entry Exec values as shell source.
-            setsid -f gtk-launch "$selected" >>"$log_file" 2>&1
-            bash "$LAUNCHER_HOME/bin/launcherctl" hide-apps
+    if selected="$(printf '%s\n' "$entries" | fzf --expect=alt-enter "${FZF_LAUNCHER_OPTS[@]}")"; then
+        mapfile -t selection <<< "$selected"
+        action="${selection[0]:-}"
+        desktop_id="${selection[1]:-}"
+
+        if [[ -n "$desktop_id" ]]; then
+            if [[ "$action" == "alt-enter" ]]; then
+                bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" "$desktop_id" >>"$log_file" 2>&1
+            else
+                # Never evaluate desktop-entry Exec values as shell source.
+                setsid -f gtk-launch "$desktop_id" >>"$log_file" 2>&1
+                bash "$LAUNCHER_HOME/bin/launcherctl" hide-apps
+            fi
         fi
     else
         status=$?
