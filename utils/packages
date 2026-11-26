@@ -165,6 +165,7 @@ ARCH_DOTS=(
 	"$CONFIG_DIR/herdr"
 	"$CONFIG_DIR/nvim"
 	"$CONFIG_DIR/hypr"
+	"$CONFIG_DIR/launcher"
 	"$CONFIG_DIR/kitty"
 	"$CONFIG_DIR/yazi"
 )
