@@ -69,7 +69,7 @@ grep -Fq -- "hl.dsp.exec_cmd([[$LAUNCHER_BROWSER --no-remote --profile $XDG_DATA
 assert_first_map_only
 printf 'PASS Pop Launcher launches Zen with first-map floating only\n'
 
-# Yazi's configured route uses the same adapter and preserves file paths.
+# Yazi's configured Zen route preserves file paths.
 reset_mock
 file="$temporary_dir/a local page.html"
 bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" zen "$file"
@@ -77,7 +77,28 @@ printf -v quoted_file '%q' "$file"
 grep -Fq -- "hl.dsp.exec_cmd([[$LAUNCHER_BROWSER --no-remote --profile $XDG_DATA_HOME/zen-popup-profile --private-window $quoted_file]], { float = true, size = { 900, 600 }, center = true, dim_around = true })" "$HYPRCTL_ACTIONS"
 grep -Fq -- 'open-app-popup.sh" zen %s' "$LAUNCHER_HOME/yazi/yazi.toml"
 assert_first_map_only
-printf 'PASS Yazi uses the first-map popup route and preserves paths with spaces\n'
+printf 'PASS Yazi uses the first-map Zen popup route and preserves paths with spaces\n'
+
+# Neovim opens in its own floating Kitty window.
+reset_mock
+bash "$LAUNCHER_HOME/integrations/hyprland/open-popup.sh" \
+    kitty --class launcher-nvim --title Neovim nvim -- "$file"
+grep -Fq -- "hl.dsp.exec_cmd([[kitty --class launcher-nvim --title Neovim nvim -- $quoted_file]], { float = true, size = { 900, 600 }, center = true, dim_around = true })" "$HYPRCTL_ACTIONS"
+grep -Fq -- 'open-popup.sh" kitty --class launcher-nvim --title Neovim nvim -- %s' "$LAUNCHER_HOME/yazi/yazi.toml"
+assert_first_map_only
+printf 'PASS Yazi opens Neovim in a floating Kitty window\n'
+
+# Images use icat in a separate floating Kitty window.
+reset_mock
+image_viewer="$LAUNCHER_HOME/yazi/scripts/view-image.sh"
+bash "$LAUNCHER_HOME/integrations/hyprland/open-popup.sh" \
+    kitty --class launcher-image-viewer --title "Image Viewer" \
+    bash "$image_viewer" "$file"
+printf -v quoted_viewer '%q' "$image_viewer"
+grep -Fq -- "hl.dsp.exec_cmd([[kitty --class launcher-image-viewer --title Image\\ Viewer bash $quoted_viewer $quoted_file]], { float = true, size = { 900, 600 }, center = true, dim_around = true })" "$HYPRCTL_ACTIONS"
+grep -Fq -- 'open-popup.sh" kitty --class launcher-image-viewer --title "Image Viewer" bash "$LAUNCHER_HOME/yazi/scripts/view-image.sh" %s' "$LAUNCHER_HOME/yazi/yazi.toml"
+assert_first_map_only
+printf 'PASS Yazi opens images in a floating Kitty icat window\n'
 
 # Nautilus and generic desktop entries retain their launch commands.
 reset_mock
