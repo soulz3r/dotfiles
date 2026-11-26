@@ -41,7 +41,7 @@ interface lives in its own persistent Kitty tab.
 - Toggling the currently visible interface hides the OS window. Toggling
   another interface focuses its tab and shows the window.
 
-The managed Kitty window is centered at 1050 × 700 by the
+The managed Kitty window is centered at 610 × 310 by the
 `launcher-session` rule in `integrations/hyprland/init.lua`. All tabs share
 this geometry; Kitty does not create a separate OS window for each CLI app.
 The terminal font size remains controlled by the main Kitty configuration.
@@ -71,15 +71,18 @@ authoritative for tab existence.
 Yazi owns navigation and uses this project's private configuration:
 
 - Directories: Yazi navigation.
-- Text and source: Neovim in the same Kitty terminal.
-- PDF, HTML, and SVG: optional Zen private-window opener.
-- Images: Kitty `icat`.
+- Text and source: Neovim in a dedicated floating Kitty window.
+- PDF: Zen in a floating private window.
+- Images: Kitty `icat` in a dedicated floating Kitty window.
 - Other files: Yazi defaults.
 
-The Zen file opener and Pop Launcher share the floating popup helper. It uses
-Hyprland's Lua dispatcher to launch the command, then identifies the new
-client by address and applies the geometry to that client. It does not rely
-on the launch process PID, which may belong to an already-running app.
+The Neovim and image openers, Zen file opener, and Pop Launcher share
+`integrations/hyprland/open-popup.sh` for floating geometry. The helper uses
+Hyprland's Lua dispatcher to launch the command, snapshots existing client
+addresses, waits for the newly created client, and focuses it by address. It
+does not rely on the launch process PID, which may belong to an already-running
+app. The image viewer runs `kitten icat` inside its own Kitty window and exits
+when a key is pressed.
 
 ## Reliability and security
 
