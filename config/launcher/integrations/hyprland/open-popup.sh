@@ -24,7 +24,7 @@ printf -v command_line '%q ' "$@"
 command_line="${command_line% }"
 
 # Apply floating geometry through Hyprland's exec dispatcher before the window
-# maps. Do not repair geometry after mapping: that reintroduces tiled -> float.
+# maps. Zen's remote-process handoff is handled by a targeted Lua window rule below.
 lua_level=""
 while [[ "$command_line" == *"]${lua_level}]"* ]]; do
     lua_level+="="
