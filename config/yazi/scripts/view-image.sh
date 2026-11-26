@@ -16,5 +16,5 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 # Display the image, then wait silently for one key.
-kitten icat --fit both --align center --loop -1 "$1"
+kitten icat --fit both --scale-up --align center --loop -1 "$1"
 IFS= read -rsn1
