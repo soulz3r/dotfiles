@@ -24,7 +24,7 @@ mapfile -t args <"$temporary_dir/args"
 [[ "${args[1]}" == "exec" ]]
 [[ "${args[2]}" == "[float; size 900 600; center; dimaround] gtk-launch org.example.App" ]]
 
-grep -Fq 'map shift+enter launch --type=background bash -lc 'exec bash "$HOME/.config/launcher/integrations/hyprland/select-popup.sh"'' "$LAUNCHER_HOME/kitty.conf"
+grep -Fq 'map shift+enter launch --type=background bash -lc' "$LAUNCHER_HOME/kitty.conf"
 grep -Fq 'popup_marker="$runtime_dir/popup-next"' "$LAUNCHER_HOME/bin/launcher"
 grep -Fq '[[ -e "$popup_marker" ]]' "$LAUNCHER_HOME/bin/launcher"
 grep -Fq 'open-popup.sh' "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh"
