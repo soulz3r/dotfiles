@@ -6,27 +6,21 @@ get_spotify_address() {
         jq -r '[.[] | select((.class // "" | ascii_downcase) == "spotify")][0].address // empty'
 }
 
-get_spotify_workspace() {
-    hyprctl clients -j |
-        jq -r '[.[] | select((.class // "" | ascii_downcase) == "spotify")][0].workspace.name // empty'
-}
+# Hyprland reports the special workspace currently shown on each monitor.
+# Check the focused monitor instead of activeworkspace, which is not a
+# reliable visibility test for an overlay/special workspace.
+visible_special="$(hyprctl monitors -j |
+    jq -r '.[] | select(.focused == true) | .specialWorkspace.name // empty')"
 
-# If the Spotify scratchpad is already visible, hide it without touching
-# the running Spotify process.
-active_workspace="$(hyprctl activeworkspace -j | jq -r '.name // empty')"
-if [[ "$active_workspace" == "special:spotify" ]]; then
-    address="$(get_spotify_address)"
-    if [[ -n "$address" ]]; then
-        hyprctl dispatch togglespecialworkspace spotify
-        exit 0
-    fi
+if [[ "$visible_special" == "special:spotify" ]]; then
+    hyprctl dispatch togglespecialworkspace spotify
+    exit 0
 fi
 
 address="$(get_spotify_address)"
 
 if [[ -z "$address" ]]; then
-    # Launch Spotify only when no existing window/process is available.
-    # Support both native/AUR and Flatpak desktop entries.
+    # Launch Spotify only when no existing window is available.
     (gtk-launch spotify || gtk-launch com.spotify.Client) >/dev/null 2>&1 &
 
     for _ in {1..80}; do
@@ -37,13 +31,15 @@ if [[ -z "$address" ]]; then
 fi
 
 if [[ -z "$address" ]]; then
-    printf 'Spotify window did not appear.\n' >&2
+    printf 'Spotify window did not appear. Check its actual Hyprland class with: hyprctl clients -j\n' >&2
     exit 1
 fi
 
-# Reuse the existing window. Only move it if it is not already on the
-# Spotify scratchpad, then show that workspace.
-spotify_workspace="$(get_spotify_workspace)"
+# Keep and reuse the same Spotify window. Move it only if it is not already
+# stored in the dedicated special workspace, then reveal that workspace.
+spotify_workspace="$(hyprctl clients -j |
+    jq -r --arg address "$address" '.[] | select(.address == $address) | .workspace.name // empty')"
+
 if [[ "$spotify_workspace" != "special:spotify" ]]; then
     hyprctl dispatch movetoworkspace "special:spotify,address:$address" >/dev/null
 fi
