@@ -1,6 +1,6 @@
 -- Programs launched when the Hyprland session starts.
 
-local wallpaper = os.getenv("HOME") .. "/.config/hypr/assets/gif"
+local wallpaper = os.getenv("HOME") .. "/.config/hypr/assets/gif.gif"
 
 hl.on("hyprland.start", function()
     hl.exec_cmd(
