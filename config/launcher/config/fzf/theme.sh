@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Options are private to this fzf instance.
+# Hackerman palette, scoped to this fzf launcher instance.
 FZF_LAUNCHER_OPTS=(
     --no-bold --layout=reverse --height=100% --border=none --padding=0
     --info=hidden --header='Enter open  ·  Esc reload' --prompt='  '
     --pointer='▌' --marker='▌' --delimiter=$'\t' --with-nth=1 --accept-nth=2
-    --color='fg:#9acb78,bg:#090d08,fg+:#c4e6a0,bg+:#24391d,hl:#79a85b,hl+:#c4e6a0,pointer:#c4e6a0,prompt:#d6a45d,info:#58734a,marker:#efc477,header:#58734a'
+    --color='fg:#ddf7ff,bg:#0B0C16,fg+:#ddf7ff,bg+:#1f253a,hl:#4fe88f,hl+:#82FB9C,pointer:#82FB9C,prompt:#82FB9C,info:#6a6e95,marker:#50f872,header:#b5c5db'
 )
