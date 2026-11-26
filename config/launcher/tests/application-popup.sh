@@ -26,6 +26,11 @@ else
 fi
 MOCK
 
+cat >"$mock_bin/nautilus" <<'MOCK'
+#!/usr/bin/env bash
+exit 0
+MOCK
+
 cat >"$mock_bin/kitten" <<'MOCK'
 #!/usr/bin/env bash
 if [[ "${*: -1}" == ls ]]; then
