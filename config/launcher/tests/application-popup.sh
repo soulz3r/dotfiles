@@ -13,7 +13,7 @@ cat >"$mock_bin/hyprctl" <<'MOCK'
 #!/usr/bin/env bash
 printf '%s\n' "$@" >"$HYPRCTL_ARGS"
 MOCK
-chmod +x "$mock_bin/hyprctl"
+chmod +x "$mock_bin"
 
 PATH="$mock_bin:$PATH" \
 HYPRCTL_ARGS="$temporary_dir/args" \
@@ -24,12 +24,10 @@ mapfile -t args <"$temporary_dir/args"
 [[ "${args[1]}" == "exec" ]]
 [[ "${args[2]}" == "[float; size 900 600; center; dimaround] gtk-launch org.example.App" ]]
 
-# Ensure Shift+Enter maps to a distinct key rather than an Enter sequence.
-grep -Fq 'map shift+enter send_text all \x1b\r' "$LAUNCHER_HOME/kitty.conf"
-grep -Fq -- '--expect=alt-enter' "$LAUNCHER_HOME/bin/launcher"
-grep -Fq '[[ "$action" == "alt-enter" ]]' "$LAUNCHER_HOME/bin/launcher"
-grep -Fq 'open-popup.sh' "$LAUNCHER_HOME/integrations/hyprland/open-zen-private.sh"
+grep -Fq 'map shift+enter launch --type=background bash ~/.config/launcher/integrations/hyprland/select-popup.sh' "$LAUNCHER_HOME/kitty.conf"
+grep -Fq 'popup_marker="$runtime_dir/popup-next"' "$LAUNCHER_HOME/bin/launcher"
+grep -Fq '[[ -e "$popup_marker" ]]' "$LAUNCHER_HOME/bin/launcher"
 grep -Fq 'open-popup.sh' "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh"
 
 printf 'PASS popup launch uses centered, dimmed 900x600 Hyprland exec rules\n'
-printf 'PASS Shift+Enter maps to a distinct fzf function key\n'
+printf 'PASS Shift+Enter marks and submits the next fzf selection\n'
