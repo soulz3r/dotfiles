@@ -34,7 +34,7 @@ case "$1" in
 
         # Use Zen's New Private Window action, including when Zen is already
         # running. Do not route this through gtk-launch's default Exec entry.
-        exec bash "$script_dir/open-popup.sh" "$browser" --private-window
+        exec bash "$script_dir/open-popup.sh" "$browser" --new-window --private-window
         ;;
     org.gnome.Nautilus|nautilus)
         command -v nautilus >/dev/null 2>&1 || {
