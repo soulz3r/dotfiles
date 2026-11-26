@@ -83,7 +83,7 @@ Set `LAUNCHER_BROWSER` to override the Zen executable. The default is
 
 ## Dependencies
 
-Core: Bash 5, Kitty/ `kitten`, fzf, Yazi, CLIamp, `flock` (util-linux), `jq`,
+Core: Bash 5, Kitty/ `kitten`, fzf, Yazi, registered CLI programs, `flock` (util-linux), `jq`,
 and `gtk-launch` (GTK 3).
 
 The optional Hyprland adapter requires Hyprland and the dotfiles' `hl` Lua

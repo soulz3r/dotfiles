@@ -17,8 +17,8 @@ interface lives in its own persistent Kitty tab.
 
 - Tap Super toggles the normal Launcher.
 - Super + Space toggles Pop Launcher.
-- Super + E toggles the Explorer.\n- Super + M toggles CLIamp through the generic CLI-app registration helper.
-- Super + M toggles CLIamp.
+- Super + E toggles the Explorer.
+- Super + M toggles CLIamp through the generic CLI-app registration helper.
 - The normal Launcher lists visible desktop applications. Enter launches the
   selected desktop ID asynchronously through `gtk-launch` and hides the Kitty
   window.
@@ -57,8 +57,8 @@ authoritative for tab existence.
 | Popup application launch and geometry | `integrations/hyprland/open-app-popup.sh`, `open-popup.sh` |
 | Keybindings and launcher window rule | `integrations/hyprland/init.lua` |
 | Session lifecycle and tab visibility | `bin/launcherctl` |
-| File navigation and file opener policy | Yazi, `yazi/` |\n| Generic terminal app lifecycle | `launch_cli()`, `bin/toggle-cli`, `launcherctl cli` |
-| Terminal music playback | CLIamp in its own managed Kitty tab |
+| File navigation and file opener policy | Yazi, `yazi/` |
+| Generic terminal app lifecycle | `launch_cli()`, `bin/toggle-cli`, `launcherctl cli` |
 | Runtime sockets, locks, and state | `$XDG_RUNTIME_DIR/launcher` |
 
 ## File-opening contract
