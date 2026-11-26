@@ -25,6 +25,7 @@ while :; do
         if [[ -n "$selected" ]]; then
             # Never evaluate desktop-entry Exec values as shell source.
             setsid -f gtk-launch "$selected" >>"$log_file" 2>&1
+            bash "$LAUNCHER_HOME/bin/launcherctl" hide-apps
         fi
     else
         status=$?
