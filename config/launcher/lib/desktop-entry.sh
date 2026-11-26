@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Output: name, Hidden, NoDisplay, Type, TryExec, OnlyShowIn, NotShowIn.
+# Output: name, Hidden, NoDisplay, Type, TryExec, OnlyShowIn, NotShowIn, Terminal.
 desktop_entry_metadata() {
     local file="$1"
     local locale="${LC_MESSAGES:-${LANG:-C}}"
@@ -23,6 +23,7 @@ desktop_entry_metadata() {
             else if (key=="TryExec") try_exec=value
             else if (key=="OnlyShowIn") only_show_in=value
             else if (key=="NotShowIn") not_show_in=value
+            else if (key=="Terminal") terminal=value
         }
         END {
             if (localized_name!="") name=localized_name
@@ -31,7 +32,7 @@ desktop_entry_metadata() {
             gsub(/\\s/, " ", name)
             gsub(/\\n/, " ", name)
             gsub(/\\t/, " ", name)
-            printf "%s\034%s\034%s\034%s\034%s\034%s\034%s\n", name, hidden, no_display, type, try_exec, only_show_in, not_show_in
+            printf "%s\034%s\034%s\034%s\034%s\034%s\034%s\034%s\n", name, hidden, no_display, type, try_exec, only_show_in, not_show_in, terminal
         }
     ' "$file"
 }
