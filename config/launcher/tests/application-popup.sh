@@ -22,6 +22,6 @@ HYPRCTL_ARGS="$temporary_dir/args" \
 mapfile -t args <"$temporary_dir/args"
 [[ "${args[0]}" == "dispatch" ]]
 [[ "${args[1]}" == "exec" ]]
-[[ "${args[2]}" == "[float; size 900 600; center] gtk-launch org.example.App" ]]
+[[ "${args[2]}" == "[float; size 900 600; center; dimaround] gtk-launch org.example.App" ]]
 
-printf 'PASS popup launch uses centered 900x600 Hyprland exec rules\n'
+printf 'PASS popup launch uses centered, dimmed 900x600 Hyprland exec rules\n'
