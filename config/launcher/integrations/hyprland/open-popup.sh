@@ -21,16 +21,13 @@ while IFS= read -r address; do
     [[ -n "$address" ]] && existing_windows["$address"]=1
 done < <(hyprctl -j clients | jq -r '.[].address // empty')
 
-# Quote every argument for Hyprland's Lua exec dispatcher.
+# Quote arguments for Hyprland's exec dispatcher. Window geometry is
+# applied to the resulting client below; Lua dispatchers cannot be passed to
+# `hyprctl dispatch` as though they were dispatcher names.
 printf -v command_line '%q ' "$@"
 command_line="${command_line% }"
 
-hyprctl dispatch "hl.dsp.exec_cmd([[$command_line]], {
-    float = true,
-    size = { 900, 600 },
-    center = true,
-    dim_around = true
-})" >/dev/null
+hyprctl dispatch exec "$command_line" >/dev/null
 
 # Find the newly-created client even when the app reused an existing process.
 new_address=""
