@@ -5,11 +5,11 @@ if command -v fzf >/dev/null 2>&1; then
 	eval "$(fzf --bash)"
 
 	export FZF_DEFAULT_OPTS="
-  --color=fg:#9acb78,bg:-1,fg+:#c4e6a0,bg+:#344b32
-  --color=hl:#d6a45d,hl+:#efc477
-  --color=info:#a7c080,prompt:#a7c080,pointer:#e67e80
-  --color=marker:#a7c080,spinner:#a7c080,header:#a7c080
-  --color=border:#58734a,label:#a7c080
+  --color=fg:#ddf7ff,bg:#0B0C16,fg+:#ddf7ff,bg+:#1f253a
+  --color=hl:#4fe88f,hl+:#82FB9C
+  --color=info:#6a6e95,prompt:#82FB9C,pointer:#82FB9C
+  --color=marker:#50f872,spinner:#4fe88f,header:#b5c5db
+  --color=border:#2d3450,label:#82FB9C
   "
 
 	if command -v fd >/dev/null 2>&1; then
