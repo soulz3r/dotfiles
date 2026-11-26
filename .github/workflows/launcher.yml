@@ -38,7 +38,7 @@ jobs:
         run: |
           for script in install utils/common utils/packages utils/installs utils/symlinks; do
             bash -n "$script"
-            printf 'PASS bash syntax: %s\n' "$script"
+            echo "PASS bash syntax: $script"
           done
 
       - name: Run launcher tests
