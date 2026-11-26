@@ -36,8 +36,8 @@ case "$desktop_id" in
             }
         fi
 
-        # Open a private window in the user's existing Zen profile.
-        exec bash "$script_dir/open-popup.sh" "$browser" --new-window --private-window "$@"
+        # Match Zen's own private-window desktop action.
+        exec bash "$script_dir/open-popup.sh" "$browser" --private-window "$@"
         ;;
     org.gnome.Nautilus|nautilus)
         command -v nautilus >/dev/null 2>&1 || {
