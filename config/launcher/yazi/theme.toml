@@ -1,0 +1,124 @@
+# Hackerman theme for the launcher's private Yazi instance.
+# Palette source: config/theme/hackerman/colors.toml
+# Surface: #0B0C16 | selection: #1f253a | accent: #82FB9C
+
+[app]
+overall = { bg = "#0B0C16" }
+
+[mgr]
+cwd = { fg = "#82FB9C", bold = true }
+find_keyword = { fg = "#0B0C16", bg = "#50f7d4", bold = true }
+find_position = { fg = "#82FB9C", bg = "#1f253a", bold = true }
+symlink_target = { fg = "#6a6e95", italic = true }
+marker_copied = { fg = "#0B0C16", bg = "#4fe88f" }
+marker_cut = { fg = "#0B0C16", bg = "#50f872" }
+marker_marked = { fg = "#0B0C16", bg = "#7cf8f7" }
+marker_selected = { fg = "#0B0C16", bg = "#82FB9C" }
+count_copied = { fg = "#0B0C16", bg = "#4fe88f", bold = true }
+count_cut = { fg = "#0B0C16", bg = "#50f872", bold = true }
+count_selected = { fg = "#0B0C16", bg = "#82FB9C", bold = true }
+border_symbol = "│"
+border_style = { fg = "#2d3450" }
+
+[tabs]
+active = { fg = "#0B0C16", bg = "#82FB9C", bold = true }
+inactive = { fg = "#6a6e95", bg = "#151828" }
+sep_inner = { open = " ", close = " " }
+sep_outer = { open = "", close = "" }
+
+[mode]
+normal_main = { fg = "#0B0C16", bg = "#82FB9C", bold = true }
+normal_alt = { fg = "#82FB9C", bg = "#1f253a" }
+select_main = { fg = "#0B0C16", bg = "#7cf8f7", bold = true }
+select_alt = { fg = "#7cf8f7", bg = "#1f253a" }
+unset_main = { fg = "#0B0C16", bg = "#50f872", bold = true }
+unset_alt = { fg = "#50f872", bg = "#1f253a" }
+
+[indicator]
+parent = { fg = "#82FB9C", bg = "#1f253a" }
+current = { fg = "#0B0C16", bg = "#82FB9C", bold = true }
+preview = { fg = "#7cf8f7", bg = "#1f253a" }
+padding = { open = "▐", close = "▌" }
+
+[status]
+overall = { fg = "#b5c5db", bg = "#151828" }
+sep_left = { open = "", close = " " }
+sep_right = { open = " ", close = "" }
+perm_type = { fg = "#82FB9C" }
+perm_read = { fg = "#4fe88f" }
+perm_write = { fg = "#50f7d4" }
+perm_exec = { fg = "#7cf8f7" }
+perm_sep = { fg = "#2d3450" }
+progress_label = { fg = "#ddf7ff", bold = true }
+progress_normal = { fg = "#0B0C16", bg = "#4fe88f" }
+progress_error = { fg = "#0B0C16", bg = "#50f872" }
+
+[which]
+border = { fg = "#2d3450" }
+mask = { fg = "#6a6e95" }
+cand = { fg = "#82FB9C", bold = true }
+rest = { fg = "#6a6e95" }
+desc = { fg = "#b5c5db" }
+separator = "  "
+separator_style = { fg = "#2d3450" }
+
+[confirm]
+border = { fg = "#2d3450" }
+title = { fg = "#82FB9C", bold = true }
+body = { fg = "#ddf7ff" }
+list = { fg = "#b5c5db" }
+btn_yes = { fg = "#0B0C16", bg = "#82FB9C", bold = true }
+btn_no = { fg = "#ddf7ff", bg = "#1f253a" }
+btn_labels = [" Yes ", " No "]
+
+[spot]
+border = { fg = "#2d3450" }
+title = { fg = "#82FB9C", bold = true }
+tbl_col = { fg = "#82FB9C", bold = true }
+tbl_cell = { fg = "#ddf7ff", bg = "#1f253a" }
+
+[notify]
+title_info = { fg = "#82FB9C", bold = true }
+title_warn = { fg = "#50f7d4", bold = true }
+title_error = { fg = "#50f872", bold = true }
+
+[pick]
+border = { fg = "#2d3450" }
+active = { fg = "#82FB9C", bold = true }
+inactive = { fg = "#6a6e95" }
+
+[input]
+border = { fg = "#2d3450" }
+title = { fg = "#82FB9C", bold = true }
+value = { fg = "#ddf7ff" }
+selected = { fg = "#0B0C16", bg = "#82FB9C" }
+
+[cmp]
+border = { fg = "#2d3450" }
+active = { fg = "#82FB9C", bold = true }
+inactive = { fg = "#6a6e95" }
+icon_file = "󰈔"
+icon_folder = "󰉋"
+icon_command = "󰆍"
+
+[tasks]
+border = { fg = "#2d3450" }
+title = { fg = "#82FB9C", bold = true }
+hovered = { fg = "#ddf7ff", bg = "#1f253a" }
+
+[help]
+border = { fg = "#2d3450" }
+chord = { fg = "#82FB9C", bold = true }
+action = { fg = "#b5c5db" }
+hovered = { fg = "#0B0C16", bg = "#82FB9C" }
+
+[filetype]
+rules = [
+  { url = "*/", fg = "#82FB9C", bold = true },
+  { mime = "image/*", fg = "#7cf8f7" },
+  { mime = "{audio,video}/*", fg = "#86a7df" },
+  { mime = "application/{zip,gzip,x-tar,x-bzip2,x-7z-compressed,x-rar}", fg = "#50f7d4" },
+  { url = "*", is = "exec", fg = "#4fe88f" },
+  { url = "*", is = "link", fg = "#7cf8f7" },
+  { url = "*", is = "orphan", fg = "#50f872" }
+]
