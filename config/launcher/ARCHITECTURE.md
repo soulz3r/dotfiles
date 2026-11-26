@@ -1,146 +1,92 @@
 # Launcher Architecture
 
-Status: implementation architecture for the dotfiles-hosted project.
-
 The implementation lives at `config/launcher/` in `soulz3r/dotfiles`.
 
 ## Product definition
 
-A terminal-first application launcher and file Explorer assembled from fzf, Kitty,
-Yazi, and optional desktop integrations. The project orchestrates these tools;
-it does not replace them.
+A terminal-first application launcher and file Explorer assembled from fzf,
+Kitty, Yazi, and optional desktop integrations.
 
 ## Architectural decisions
 
 ### One persistent Kitty session
 
-The application launcher and Explorer share exactly one managed Kitty OS
-window and one private remote-control Unix socket.
+The normal Launcher, Pop Launcher, and Explorer share one managed Kitty OS
+window and one private remote-control Unix socket. Each interface lives in its
+own persistent Kitty tab.
 
-- The first toggle starts Kitty with the application launcher tab.
-- The app launcher is a persistent fzf loop.
-- Enter launches the selected desktop-file ID asynchronously through
-  `gtk-launch`, hides the launcher window, and returns to fzf.
-- Shift+Enter is intercepted by a Kitty mapping, not fzf. Kitty runs the
-  popup handoff helper, which creates a one-shot marker and sends an ordinary
-  Enter to the focused fzf window through the managed session socket. The
-  launcher consumes the marker after fzf returns and routes that selection to
-  the Hyprland popup adapter. This avoids depending on terminal support for
-  modified Enter keys in fzf.
-- Zen is launched with `--private-window`; Nautilus is launched with
-  `--new-window`. Other desktop entries use `gtk-launch`.
-- The popup adapter snapshots existing Hyprland client addresses, waits for
-  the newly-created client, and explicitly focuses, floats, resizes, and centers
-  that client. This is necessary for applications that forward launch requests
-  to an already-running process, where process-based exec rules may not match
-  the new window.
-- The Explorer is created as a separate Kitty tab in that same OS window.
-- Kitty's `--focus-existing=@title` prevents duplicate Explorer tabs.
-- Switching interfaces focuses the requested tab without closing the other.
-- Toggling the currently visible interface hides the OS window only if its
-  requested tab still exists.
-- Toggling either interface while hidden shows the OS window and focuses the
-  requested tab.
-- Pressing `q` in Yazi closes only its tab. The next Explorer toggle checks
-  Kitty's live tab inventory and recreates the tab if needed.
-- Closing the managed Kitty OS window ends the session.
+- Tap Super toggles the normal Launcher.
+- Super + Space toggles Pop Launcher.
+- Super + E toggles the Explorer.
+- The normal Launcher lists visible desktop applications. Enter launches the
+  selected desktop ID asynchronously through `gtk-launch` and hides the Kitty
+  window.
+- Pop Launcher uses the same fzf layout and theme, but its tab title is
+  `Pop Launcher`. It excludes desktop entries marked `Terminal=true`.
+- Enter in Pop Launcher routes every selected desktop ID through
+  `integrations/hyprland/open-app-popup.sh`.
+- The popup adapter launches through Hyprland's `dispatch exec`, snapshots
+  existing clients, waits for the new client, then focuses, floats, resizes,
+  and centers that actual window. Zen uses `--private-window`; Nautilus uses
+  `--new-window`; other desktop entries use `gtk-launch`.
+- The Explorer is created as a separate Kitty tab. Pressing `q` in Yazi ends
+  only that tab; the next Explorer toggle recreates it if missing.
+- Toggling the currently visible interface hides the OS window. Toggling
+  another interface focuses its tab and shows the window.
 
 The controller serializes requests with `flock`. Kitty remote control is
 enabled only on the managed instance with `allow_remote_control=socket-only`.
 The state file under `$XDG_RUNTIME_DIR/launcher/session.state` records the
-last requested interface and visibility; Kitty's live tab list is authoritative
-for whether the requested tab exists. Kitty startup output is retained in
-`$XDG_STATE_HOME/launcher/kitty-session.log` to make session startup failures
-visible rather than silently discarding them.
-
-### Optional desktop integrations
-
-Core entrypoints do not call `hyprctl` or depend on Hyprland's Lua API. Kitty
-provides the terminal/session lifecycle. The Hyprland adapter owns keybindings,
-floating geometry, focus, dimming, and the Zen private-window opener. The
-application popup helper is used only for the Kitty Shift+Enter handoff.
+last requested interface and visibility. Kitty's live tab list remains
+authoritative for tab existence.
 
 ### Responsibility ownership
 
 | Responsibility | Owner |
 | --- | --- |
-| Desktop-entry discovery and filtering | `lib/applications.sh`, `lib/desktop-entry.sh` |
-| Fuzzy selection and persistent loop | `bin/launcher`, fzf |
+| Desktop-entry discovery and GUI filtering | `lib/applications.sh`, `lib/desktop-entry.sh` |
+| Fuzzy selection and persistent loops | `bin/launcher`, fzf |
 | Normal application launch | `gtk-launch` |
-| Popup application launch | `integrations/hyprland/open-app-popup.sh` |
-| GUI-only discovery | `lib/applications.sh --gui` |
-| Single terminal OS window and tabs | Kitty |
-| Lifecycle, visibility, active interface | `bin/launcherctl` |
-| File navigation | Yazi |
-| File opener policy | Project-owned Yazi config |
-| Geometry, keybindings, focus | Hyprland adapter |
-| Runtime sockets, locks, state | `$XDG_RUNTIME_DIR/launcher` |
-
-## Runtime state model
-
-The controller tracks the last requested interface (`apps` or `explorer`)
-and whether the shared OS window is visible. Toggle requests are serialized by
-a single lock. The state file is not proof that a tab exists: before toggling,
-the controller queries Kitty's remote-control `ls` output and checks the
-requested fixed tab title with `jq`.
-
-The requested launcher tab is created at session startup. The normal tab is titled
-`Launcher`, the popup tab `Pop Launcher`, and the Explorer tab `Yazi`. Each
-tab is created at most once and is focused on subsequent toggles.
+| Popup application launch and geometry | `integrations/hyprland/open-app-popup.sh`, `open-popup.sh` |
+| Keybindings and launcher window rule | `integrations/hyprland/init.lua` |
+| Session lifecycle and tab visibility | `bin/launcherctl` |
+| File navigation and file opener policy | Yazi, `yazi/` |
+| Runtime sockets, locks, and state | `$XDG_RUNTIME_DIR/launcher` |
 
 ## File-opening contract
 
 Yazi owns navigation and uses this project's private configuration:
 
-- directories: Yazi navigation;
-- text/source: Neovim in the same Kitty terminal, blocking until exit;
-- PDF/HTML/SVG: optional Zen private-window opener;
-- images: Kitty `icat` in the same terminal;
-- other files: Yazi defaults.
+- Directories: Yazi navigation.
+- Text and source: Neovim in the same Kitty terminal.
+- PDF, HTML, and SVG: optional Zen private-window opener.
+- Images: Kitty `icat`.
+- Other files: Yazi defaults.
 
-The Zen-specific popup is an integration, not a core requirement. Its private
-window is requested by Zen's own command-line option; the shared popup helper
-applies geometry to the newly-created Hyprland client.
-
-## Repository layout
-
-```
-config/launcher/
-├── README.md
-├── ARCHITECTURE.md
-├── bin/                 # public entrypoints and session controller
-├── lib/                 # discovery, parsing, shared runtime helpers
-├── config/fzf/          # launcher-only fzf theme
-├── yazi/                # isolated Yazi config
-├── integrations/
-│   └── hyprland/        # compositor-specific behavior
-└── tests/               # core tests, no live compositor required
-```
+The Zen file opener and Pop Launcher share the floating popup helper. It
+applies geometry to the newly-created Hyprland client rather than relying on
+the launch process PID, which may be forwarded to an already-running app.
 
 ## Reliability and security
 
-- Never evaluate desktop-entry `Exec` values as shell source. Launch normal
-  applications by desktop-file ID through `gtk-launch`.
+- Never evaluate desktop-entry `Exec` values as shell source.
 - Respect XDG application directory precedence. A user Hidden entry masks
   the same system desktop ID.
 - Filter `Type`, `Hidden`, `NoDisplay`, `TryExec`, `OnlyShowIn`, and
-  `NotShowIn`.
+  `NotShowIn`; Pop Launcher additionally filters `Terminal=true`.
 - Quote paths and arguments.
 - Keep sockets, locks, state, and logs outside the repo.
 - Use a private runtime directory and socket-only Kitty remote control.
-- Serialize all interface toggles through one controller and one lock.
+- Serialize interface toggles through one controller and one lock.
 - Never kill processes by broad name or match unrelated Kitty windows.
-- Keep compositor-specific commands inside the matching adapter.
 
 ## Tests and manual validation
 
 Automated tests cover shell syntax, desktop-entry discovery and locale
-fallback, fzf cancellation, popup command construction, and mocked
-session-controller tab recovery. Popup tests verify Zen's private-window flag,
-Nautilus's new-window flag, and geometry being applied to the newly-created
-client. GUI discovery tests verify that terminal applications are excluded from Pop Launcher. These tests do not require a running compositor. Manual validation should
-still verify the actual Kitty OS window, focus, hide/show, popup geometry, and
-Yazi recreation together.
+fallback, GUI-only filtering, fzf cancellation, popup command construction,
+and mocked session-controller tab recovery. They do not require a running
+compositor. Manual validation should verify the actual Kitty tabs, focus,
+hide/show behavior, popup geometry, and Yazi recreation.
 
 ## Non-goals
 
