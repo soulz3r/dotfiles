@@ -43,3 +43,4 @@ do_stuff() {
 }
 
 do_stuff "$@"
+ui_success "Installation finished"

@@ -5,7 +5,11 @@ on:
     paths:
       - "config/launcher/**"
       - "config/hypr/hyprland.lua"
+      - "install"
+      - "utils/common"
+      - "utils/installs"
       - "utils/packages"
+      - "utils/symlinks"
       - ".github/workflows/launcher.yml"
   pull_request:
     paths:
@@ -25,6 +29,13 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Check installer shell syntax
+        run: |
+          for script in install utils/common utils/packages utils/installs utils/symlinks; do
+            bash -n "$script"
+            printf 'PASS bash syntax: %s\\n' "$script"
+          done
 
       - name: Run launcher tests
         run: bash config/launcher/tests/run.sh
