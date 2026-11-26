@@ -20,9 +20,21 @@ if [[ -n "$address" ]]; then
     exit 0
 fi
 
-# Create a dedicated Kitty OS window using the same Kitty configuration as
-# the Launcher, but never attach it to the launcher's remote-control session.
-bash "$POPUP" kitty --class launcher-cliamp --title CLIamp cliamp
+# Reuse the launcher's Kitty font, palette, opacity, padding, and decorations,
+# while keeping this window outside the launcher's remote-control session.
+kitty_config=(
+    --config "$HOME/.config/kitty/kitty.conf"
+    --config "$LAUNCHER_HOME/kitty.conf"
+    --override remember_window_size=no
+    --override window_padding_width=8
+    --override background_opacity=0.88
+    --override hide_window_decorations=yes
+    --override window_border_width=0
+    --override close_on_child_death=yes
+)
+
+bash "$POPUP" kitty "${kitty_config[@]}" \
+    --class launcher-cliamp --title CLIamp cliamp
 
 address=""
 for ((attempt = 0; attempt < 40; attempt++)); do
