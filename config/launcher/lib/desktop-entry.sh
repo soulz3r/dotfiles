@@ -55,4 +55,5 @@ desktop_entry_is_visible() {
             [[ -n "$desktop" && ";$current;" == *";$desktop;"* ]] && return 1
         done
     fi
+    return 0
 }
