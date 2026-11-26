@@ -108,6 +108,23 @@ link_array() {
 	return "$status"
 }
 
+link_lazyspotify() {
+	local source_path="$CONFIG_DIR/lazyspotify/config.yml"
+	local dest_dir="$HOME/.config/lazyspotify"
+	local dest_path="$dest_dir/config.yml"
+	local status
+
+	mkdir -p -- "$dest_dir" || return 1
+
+	if check_existing "$source_path" "$dest_path"; then
+		return 0
+	else
+		status=$?
+		((status == 2)) && return 0
+		return 1
+	fi
+}
+
 link_fastfetch() {
 	local source_dir="$CONFIG_DIR/fastfetch"
 	local dest_dir="$HOME/.config/fastfetch"
@@ -190,6 +207,7 @@ link() {
 	arch)
 		remove_legacy_yazi_link || return 1
 		link_array ARCH_DOTS || return 1
+		link_lazyspotify || return 1
 		link_fastfetch || return 1
 		link_fontconfig || return 1
 		link_bash
