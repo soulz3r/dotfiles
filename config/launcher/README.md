@@ -34,12 +34,20 @@ launcher tab and keeps that tab alive.
 - Press `SUPER + E` to switch to the Explorer tab. If it does not exist yet,
   it is created inside the same OS window.
 - Press the shortcut for the currently visible interface again to hide the
-  window. Press either shortcut while hidden to show the requested interface.
+  window. Press either shortcut while hidden to show the requested tab.
 - `Enter` launches the selected desktop entry through `gtk-launch`, hides the
   shared Kitty window, and returns to fzf in the background.
-- `Shift + Enter` is intercepted by Kitty. A helper sets a one-shot marker and sends ordinary Enter to fzf through the private Kitty socket. The launcher consumes the marker and launches through the Hyprland exec dispatcher with floating
-  geometry. The launcher remains visible behind the popup, like the Zen file
-  popup, and fzf stays ready for another selection.
+- `Shift + Enter` is intercepted by Kitty. A helper sets a one-shot marker and
+  sends ordinary Enter to fzf through the private Kitty socket. The launcher
+  consumes the marker and routes the selected desktop entry through the
+  Hyprland popup adapter. Zen uses its `--private-window` option; Nautilus uses
+  `--new-window`. Other applications use their normal desktop entry.
+- The popup adapter snapshots existing Hyprland clients, waits for the newly
+  created client, then explicitly focuses, floats, resizes, and centers that
+  client. This also handles applications that forward launch requests to an
+  already-running process, where exec-time PID rules alone are unreliable.
+- The launcher remains visible behind the popup, and fzf stays ready for
+  another selection.
 - Pressing `q` in Yazi ends that Yazi tab only. The next Explorer toggle
   checks Kitty's live tab list and recreates the tab if it is missing.
 - Closing the managed Kitty window ends the whole session. The next keybinding
@@ -55,13 +63,13 @@ state and locks stay outside the repository.
 
 - Directories: Yazi navigation.
 - Text and source: Neovim in the same Kitty tab; Yazi resumes on exit.
-- PDF, HTML, and SVG: optional Zen private-window opener, with window geometry
-  and focus handled by the Hyprland window rule.
+- PDF, HTML, and SVG: optional Zen private-window opener, with popup geometry
+  applied to the newly created Hyprland client.
 - Images: Kitty `icat` in the same terminal; any key returns to Yazi.
 - Other files: Yazi's normal opener behavior.
 
 Set `LAUNCHER_BROWSER` to override the Zen executable. The default is
-`zen-browser`.
+`/opt/zen-browser-bin/zen-bin` when present, otherwise `zen-browser`.
 
 ## Dependencies
 
@@ -69,10 +77,10 @@ Core: Bash 5, Kitty/`kitten`, fzf, Yazi, `flock` (util-linux), `jq`,
 and `gtk-launch` (GTK 3).
 
 The optional Hyprland adapter requires Hyprland and the dotfiles' `hl` Lua
-API. The shared floating popup helper requires `hyprctl`; both the Zen file
-opener and application popup reuse it. Zen Browser is required only for the
-private browser opener. Neovim is the default text editor. Kitty's `kitten
-icat` provides image preview.
+API. The shared floating popup helper requires `hyprctl` and `jq`; both the
+Zen file opener and application popup reuse it. Zen Browser is required only
+for the private browser opener. Neovim is the default text editor. Kitty's
+`kitten icat` provides image preview.
 
 ## Configuration
 
