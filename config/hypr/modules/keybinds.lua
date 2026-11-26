@@ -11,7 +11,9 @@ hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close active 
 local spotify_toggle = 'bash "$HOME/.config/hypr/scripts/spotify-toggle.sh"'
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(spotify_toggle), { description = "Toggle Spotify" })
 
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(programs.fileManager), { description = "Open file manager" })
+-- Toggle the dedicated Yazi Explorer window.
+local explorer_toggle = 'bash "$HOME/.config/hypr/scripts/explorer-toggle.sh"'
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(explorer_toggle), { description = "Toggle Explorer" })
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating" })
 
 -- Toggle the dedicated fzf launcher window.
