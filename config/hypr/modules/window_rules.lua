@@ -65,13 +65,5 @@ hl.window_rule({
     float = true,
 })
 
--- Show Zen Browser as a centered popup above the Yazi Explorer.
-hl.window_rule({
-    name = "float-zen-browser",
-    match = { class = ".*[Zz]en.*" },
-    float = true,
-    center = true,
-    size = "900 600",
-    dim_around = true,
-    focus_on_activate = true,
-})
+-- Zen popup sizing is applied only by the Yazi opener script.
+-- Normal Zen windows launched from the app launcher remain untouched.
