@@ -69,14 +69,14 @@ Core: Bash 5, Kitty/`kitten`, fzf, Yazi, `flock` (util-linux), `jq`,
 and `gtk-launch` (GTK 3).
 
 The optional Hyprland adapter requires Hyprland and the dotfiles' `hl` Lua
-API. The Shift+Enter popup action also requires `hyprctl`. Zen Browser is
+API. The shared floating popup helper requires `hyprctl`; both the Zen file opener and application popup reuse it. Zen Browser is
 required only for the private browser opener. Neovim is the default text
 editor. Kitty's `kitten icat` provides image preview.
 
 ## Configuration isolation
 
 - Kitty: `config/launcher/kitty.conf` layers launcher-only settings over the
-  normal Kitty config and maps Shift+Enter to a dedicated Ctrl+O key only while fzf is focused, avoiding the ambiguous ESC+Enter sequence.
+  normal Kitty config and maps Shift+Enter to Ctrl+O for the managed launcher Kitty session.
 - fzf options: `config/launcher/config/fzf/theme.sh`, loaded only by this launcher.
 - Yazi: `config/launcher/yazi/` through `YAZI_CONFIG_HOME`.
 - Runtime state: `$XDG_RUNTIME_DIR/launcher`.
