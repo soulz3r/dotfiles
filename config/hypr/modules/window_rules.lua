@@ -51,5 +51,14 @@ hl.window_rule({
     focus_on_activate = true,
 })
 
--- Zen popup sizing is applied only by the launcher's Yazi opener.
--- Normal Zen windows launched from the app launcher remain untouched.
+-- Zen windows use the same floating dimensions as the launcher session.
+-- The Yazi opener creates a separate private Zen window for the selected file.
+hl.window_rule({
+    name = "zen-file-popup",
+    match = { class = "^(zen|Zen)$" },
+    float = true,
+    center = true,
+    size = "900 600",
+    dim_around = true,
+    focus_on_activate = true,
+})
