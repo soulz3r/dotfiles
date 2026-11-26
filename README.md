@@ -57,6 +57,11 @@ FZF deliberately uses the separate **Minmax phosphor** interface palette:
 green hierarchy, amber matches, and transparent terminal backgrounds. Bash
 and Fish share the same FZF colors on both platforms.
 
+Dawn has an optional Hackerman dark-theme source patch in `config/dawn/`.
+Because Dawn compiles its dark palette into the binary, build the customized
+version with `bash config/dawn/build-hackerman.sh`; it installs to
+`~/.local/bin/dawn` without replacing the AUR-managed binary.
+
 ## Structure
 
 - `config/`: application and shell configurations.
