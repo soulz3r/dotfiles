@@ -4,7 +4,10 @@ set -euo pipefail
 LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$LAUNCHER_HOME/lib/common.sh"
 source "$LAUNCHER_HOME/config/fzf/theme.sh"
-launcher_require fzf gtk-launch setsid
+launcher_require fzf gtk-launch setsid kitten
+
+runtime_dir="$(launcher_runtime_dir)"
+popup_marker="$runtime_dir/popup-next"
 
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/launcher"
 mkdir -p -- "$state_dir"
@@ -12,6 +15,10 @@ chmod 700 -- "$state_dir"
 log_file="$state_dir/applications.log"
 
 while :; do
+    # A marker belongs to exactly one fzf invocation. Discard stale state
+    # before starting the next selection cycle.
+    rm -f -- "$popup_marker"
+
     entries="$("$LAUNCHER_HOME/lib/applications.sh")"
     if [[ -z "$entries" ]]; then
         printf 'No visible desktop applications were found. Retrying...\n' >&2
@@ -20,14 +27,14 @@ while :; do
     fi
 
     if selected="$(printf '%s\n' "$entries" | fzf "${FZF_LAUNCHER_OPTS[@]}")"; then
-        mapfile -t selection <<< "$selected"
-        key="${selection[0]:-}"
-        desktop_id="${selection[1]:-}"
-
+        desktop_id="$selected"
         [[ -n "$desktop_id" ]] || continue
 
-        if [[ "$key" == alt-enter ]]; then
-            bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" "$desktop_id" >>"$log_file" 2>&1
+        if [[ -e "$popup_marker" ]]; then
+            rm -f -- "$popup_marker"
+            if ! bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" "$desktop_id" >>"$log_file" 2>&1; then
+                printf 'Popup launch failed for desktop ID: %s\n' "$desktop_id" >>"$log_file"
+            fi
         else
             # Never evaluate desktop-entry Exec values as shell source.
             setsid -f gtk-launch "$desktop_id" >>"$log_file" 2>&1
@@ -35,6 +42,7 @@ while :; do
         fi
     else
         status=$?
+        rm -f -- "$popup_marker"
         case "$status" in
             1|130) continue ;;
             *) exit "$status" ;;
