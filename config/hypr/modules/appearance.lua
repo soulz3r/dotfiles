@@ -10,7 +10,8 @@ hl.config({
         border_size = 1,
 
         col = {
-            active_border   = { colors = {"rgba(82fb9cff)", "rgba(4fe88fff)"}, angle = 45 },
+            -- Official Omarchy Hackerman active-border gradient.
+            active_border   = { colors = {"rgba(26a269ee)", "rgba(2ec27eee)"}, angle = 45 },
             inactive_border = "rgba(2d3450cc)",
         },
 
@@ -34,7 +35,7 @@ hl.config({
             enabled      = true,
             range        = 4,
             render_power = 3,
-            color        = 0xee1a1a1a,
+            color        = 0xee080910,
         },
 
         blur = {
