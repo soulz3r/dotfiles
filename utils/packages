@@ -79,6 +79,7 @@ ARCH_PACKAGES=(
 
 AUR_PACKAGES=(
 	spotify
+	lazyspotify-bin
 	zen-browser
 	# Prompt
 	oh-my-posh
