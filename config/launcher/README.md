@@ -18,7 +18,7 @@ It composes existing tools:
 | `SUPER + SPACE` | Show/hide the application launcher |
 | `SUPER + E` | Show/hide the file Explorer |
 | `Enter` | Launch selected application normally and hide the launcher |
-| `Alt + Enter` | Launch selected application in a centered 900×600 floating popup |
+| `Shift + Enter` | Launch selected application in a centered 900×600 floating popup |
 
 Both keybindings control the same Kitty OS window. Switching interfaces changes
 the active Kitty tab; it does not create another Kitty process or destroy the
@@ -37,18 +37,15 @@ launcher tab and keeps that tab alive.
   window. Press either shortcut while hidden to show the requested tab.
 - `Enter` launches the selected desktop entry through `gtk-launch`, hides the
   shared Kitty window, and returns to fzf in the background.
-- `Alt + Enter` is handled natively by fzf's `--expect=alt-enter`. The
-  launcher reads the reported key and routes the selected desktop entry through
-  the Hyprland popup adapter. No Kitty key interception, marker file, or
-  synthetic Enter is involved. Zen uses its `--private-window` option;
-  Nautilus uses `--new-window`. Other applications use their normal desktop
-  entry.
-- The popup adapter snapshots existing Hyprland clients, waits for the newly
-  created client, then explicitly focuses, floats, resizes, and centers that
-  client. This also handles applications that forward launch requests to an
-  already-running process, where exec-time PID rules alone are unreliable.
-- The launcher remains visible behind the popup, and fzf stays ready for
-  another selection.
+- `Shift + Enter` is intercepted by Kitty's launcher-only key mapping. Kitty
+  runs the popup handoff helper, which marks the next selection and sends an
+  ordinary Enter to fzf through the managed session socket. The launcher
+  consumes that one-shot marker and routes the selected desktop entry through
+  the Hyprland popup adapter. This avoids relying on fzf to decode modified
+  Enter key sequences. Zen uses `--private-window`; Nautilus uses
+  `--new-window`; other applications use their normal desktop entry.
+- The launcher remains visible behind the popup, and fzf returns ready for
+  another selection once popup placement completes.
 - Pressing `q` in Yazi ends that Yazi tab only. The next Explorer toggle
   checks Kitty's live tab list and recreates the tab if it is missing.
 - Closing the managed Kitty window ends the whole session. The next keybinding
@@ -74,7 +71,7 @@ Set `LAUNCHER_BROWSER` to override the Zen executable. The default is
 
 ## Dependencies
 
-Core: Bash 5, Kitty/`kitten`, fzf, Yazi, `flock` (util-linux), `jq`,
+Core: Bash 5, Kitty/ `kitten`, fzf, Yazi, `flock` (util-linux), `jq`,
 and `gtk-launch` (GTK 3).
 
 The optional Hyprland adapter requires Hyprland and the dotfiles' `hl` Lua
@@ -86,9 +83,9 @@ for the private browser opener. Neovim is the default text editor. Kitty's
 ## Configuration
 
 - Kitty loads `~/.config/kitty/kitty.conf` first, then layers
-  `config/launcher/kitty.conf` on top for launcher-only tab styling. Fonts,
-  palettes, shaders, and other global settings come from the main config and
-  are not duplicated.
+  `config/launcher/kitty.conf` on top for launcher-only key and tab styling.
+  Fonts, palettes, shaders, and other global settings come from the main config
+  and are not duplicated.
 - Launcher window geometry and appearance are supplied by `launcherctl`
   through Kitty command-line `--override` options.
 - fzf options: `config/launcher/config/fzf/theme.sh`, loaded only by this
