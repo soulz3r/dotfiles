@@ -16,6 +16,15 @@ function M.setup()
         description = "Toggle file Explorer",
     })
 
+    -- Yazi's Zen private window is tagged after mapping because Zen can
+    -- delegate the request to its already-running browser process.
+    hl.window_rule({
+        name = "launcher-file-popup",
+        match = { tag = "^launcher-file-popup$" },
+        float = true, center = true, size = "900 600",
+        dim_around = true, focus_on_activate = true,
+    })
+
     -- The launcher uses one centered floating Kitty window.
     hl.window_rule({
         name = "launcher-session",

@@ -62,8 +62,7 @@ if [[ "${LAUNCHER_POPUP_POST_MAP:-0}" == 1 ]]; then
         exit 1
     }
 
-    lua_rule="hl.window_rule({ name = 'launcher-popup-$new_address', match = { address = '$new_address' }, float = true, center = true, size = '900 600', dim_around = true, focus_on_activate = true })"
-    hyprctl dispatch "$lua_rule" >/dev/null
+    hyprctl dispatch "hl.dsp.window.tag({ tag = 'launcher-file-popup', window = 'address:$new_address' })" >/dev/null
     hyprctl dispatch "hl.dsp.window.float({ action = 'enable', window = 'address:$new_address' })" >/dev/null
     hyprctl dispatch "hl.dsp.window.center({ window = 'address:$new_address' })" >/dev/null
 fi
