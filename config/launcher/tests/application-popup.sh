@@ -68,14 +68,15 @@ grep -Fq -- "hl.dsp.exec_cmd([[$LAUNCHER_BROWSER --new-window --private-window]]
 assert_geometry
 printf 'PASS Pop Launcher launches Zen and applies floating geometry to its new client\n'
 
-# Yazi's file opener uses the same helper and preserves paths with spaces.
+# Yazi's configured route uses the same adapter as Pop Launcher and preserves file paths.
 reset_mock
 file="$temporary_dir/a local page.html"
-bash "$LAUNCHER_HOME/integrations/hyprland/open-zen-private.sh" "$file"
+bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" zen "$file"
 printf -v quoted_file '%q' "$file"
 grep -Fq -- "hl.dsp.exec_cmd([[$LAUNCHER_BROWSER --new-window --private-window $quoted_file]])" "$HYPRCTL_ACTIONS"
+grep -Fq -- 'open-app-popup.sh" zen %s' "$LAUNCHER_HOME/yazi/yazi.toml"
 assert_geometry
-printf 'PASS Yazi opens HTML paths in Zen, preserving spaces and floating the new client\n'
+printf 'PASS Yazi uses Pop Launcher route, preserves paths with spaces, and floats the new client\n'
 
 # Nautilus and generic desktop entries retain their launch commands.
 reset_mock
