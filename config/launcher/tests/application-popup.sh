@@ -31,6 +31,11 @@ cat >"$mock_bin/nautilus" <<'MOCK'
 exit 0
 MOCK
 
+cat >"$mock_bin/zen-bin" <<'MOCK'
+#!/usr/bin/env bash
+exit 0
+MOCK
+
 cat >"$mock_bin/kitten" <<'MOCK'
 #!/usr/bin/env bash
 if [[ "${*: -1}" == ls ]]; then
@@ -48,12 +53,12 @@ export HYPRCTL_COUNT="$temporary_dir/count"
 export HYPRCTL_ACTIONS="$temporary_dir/actions"
 export KITTEN_ACTIONS="$temporary_dir/kitten-actions"
 export KITTY_LS="$temporary_dir/kitty-ls.json"
-export LAUNCHER_BROWSER=/opt/zen-browser-bin/zen-bin
+export LAUNCHER_BROWSER="$mock_bin/zen-bin"
 
 # These are the exact IDs emitted by lib/applications.sh (without .desktop).
 bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" zen
 
-grep -Fq -- 'dispatch exec /opt/zen-browser-bin/zen-bin --private-window' "$HYPRCTL_ACTIONS"
+grep -Fq -- "dispatch exec $LAUNCHER_BROWSER --private-window" "$HYPRCTL_ACTIONS"
 grep -Fq -- '--private-window' "$HYPRCTL_ACTIONS"
 grep -Fq 'focuswindow address:0xnew' "$HYPRCTL_ACTIONS"
 grep -Fq 'setfloating address:0xnew' "$HYPRCTL_ACTIONS"
