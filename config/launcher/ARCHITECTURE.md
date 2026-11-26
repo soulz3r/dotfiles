@@ -21,10 +21,11 @@ window and one private remote-control Unix socket.
 - The app launcher is a persistent fzf loop.
 - Enter launches the selected desktop-file ID asynchronously through
   `gtk-launch`, hides the launcher window, and returns to fzf.
-- Shift+Enter is intercepted by a launcher-only Kitty mapping. A helper writes
-  a one-shot popup marker and sends ordinary Enter to fzf through the private
-  Kitty socket. The launcher consumes the marker and routes the selected app
-  through the Hyprland popup adapter; fzf remains underneath.
+- Kitty maps `Shift+Enter` to `Alt+Enter` using `send_key`. fzf accepts
+  `Alt+Enter` through `--expect=alt-enter` and prints the accepted key before
+  the selected entry. The launcher uses that key to choose the popup path.
+  Ordinary Enter remains the normal launch path. This avoids marker files,
+  synthetic Enter input, and a remote-control socket handoff.
 - Zen is launched with `--private-window`; Nautilus is launched with
   `--new-window`. Other desktop entries use `gtk-launch`.
 - The popup adapter snapshots existing Hyprland client addresses, waits for
@@ -65,7 +66,7 @@ Shift+Enter path.
 | Fuzzy selection and persistent loop | `bin/launcher`, fzf |
 | Normal application launch | `gtk-launch` |
 | Popup application launch | `integrations/hyprland/open-app-popup.sh` |
-| Shift+Enter intent handoff | Kitty mapping + `integrations/hyprland/select-popup.sh` |
+| Shift+Enter key translation and intent | Kitty mapping + fzf `--expect=alt-enter` |
 | Single terminal OS window and tabs | Kitty |
 | Lifecycle, visibility, active interface | `bin/launcherctl` |
 | File navigation | Yazi |
