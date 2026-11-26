@@ -28,8 +28,12 @@ MOCK
 
 cat >"$mock_bin/kitten" <<'MOCK'
 #!/usr/bin/env bash
-printf '%s\n' "$*" >>"$KITTEN_ACTIONS"
-exit "${KITTEN_EXIT:-0}"
+if [[ "${*: -1}" == ls ]]; then
+    cat "$KITTY_LS"
+else
+    printf '%s\n' "$*" >>"$KITTEN_ACTIONS"
+    exit "${KITTEN_EXIT:-0}"
+fi
 MOCK
 
 chmod +x "$mock_bin/hyprctl" "$mock_bin/kitten"
@@ -38,6 +42,7 @@ export PATH="$mock_bin:$PATH"
 export HYPRCTL_COUNT="$temporary_dir/count"
 export HYPRCTL_ACTIONS="$temporary_dir/actions"
 export KITTEN_ACTIONS="$temporary_dir/kitten-actions"
+export KITTY_LS="$temporary_dir/kitty-ls.json"
 export LAUNCHER_BROWSER=/opt/zen-browser-bin/zen-bin
 
 # These are the exact IDs emitted by lib/applications.sh (without .desktop).
@@ -56,7 +61,7 @@ bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" org.gnome.Nautilus
 grep -Fq -- '--new-window' "$HYPRCTL_ACTIONS"
 
 # Exercise the Kitty-to-launcher handoff with a real Unix socket and a
-# mocked kitten client. The helper must set the marker before sending Enter.
+# mocked kitten client. The helper must only act in the Launcher tab.
 runtime_dir="$temporary_dir/runtime"
 mkdir -p "$runtime_dir/launcher"
 export XDG_RUNTIME_DIR="$runtime_dir"
@@ -69,6 +74,12 @@ sock.bind(sys.argv[1])
 sock.close()
 PY
 
+printf '[{"tabs":[{"title":"Yazi","is_focused":true,"windows":[]}]}]\n' >"$KITTY_LS"
+bash "$LAUNCHER_HOME/integrations/hyprland/select-popup.sh"
+[[ ! -e "$runtime_dir/launcher/popup-next" ]]
+[[ ! -s "$KITTEN_ACTIONS" ]]
+
+printf '[{"tabs":[{"title":"Launcher","is_focused":true,"windows":[]}]}]\n' >"$KITTY_LS"
 bash "$LAUNCHER_HOME/integrations/hyprland/select-popup.sh"
 [[ -f "$runtime_dir/launcher/popup-next" ]]
 grep -Fq -- 'send-text --match state:focused' "$KITTEN_ACTIONS"
@@ -97,5 +108,5 @@ fi
 printf 'PASS launcher desktop IDs route Zen to a private window\n'
 printf 'PASS launcher desktop IDs route Nautilus to a new window\n'
 printf 'PASS popup geometry targets the newly-created client\n'
-printf 'PASS Kitty popup handoff creates and cleans its one-shot marker\n'
+printf 'PASS Kitty handoff only triggers in Launcher and cleans its marker\n'
 printf 'PASS Shift+Enter mapping routes fzf selection through the socket handoff\n'
