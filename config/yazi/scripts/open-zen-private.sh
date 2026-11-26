@@ -11,4 +11,15 @@ if [[ $# -lt 1 ]]; then
     exit 2
 fi
 
-exec zen-browser --private-window "$@"
+# Keep Yazi documents in their own persistent, private Zen profile.
+# Later launches reuse this profile's running browser instance and tabs.
+profile_dir="\${XDG_DATA_HOME:-$HOME/.local/share}/zen-yazi-private"
+mkdir -p "$profile_dir"
+
+cat > "$profile_dir/user.js" <<'PREFS'
+user_pref("browser.privatebrowsing.autostart", true);
+PREFS
+
+# --new-tab reuses this profile's running instance instead of creating a
+# separate private window for every file. The regular Zen profile is untouched.
+exec zen-browser --profile "$profile_dir" --new-tab "$@"
