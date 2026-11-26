@@ -52,3 +52,10 @@ hl.window_rule({
     match = { class = "^(Spotify|spotify)$" },
     workspace = "special:spotify",
 })
+
+-- Keep the Yazi Explorer as a floating terminal window.
+hl.window_rule({
+    name = "float-explorer",
+    match = { class = "^explorer$" },
+    float = true,
+})
