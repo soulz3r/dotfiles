@@ -21,7 +21,7 @@ window and one private remote-control Unix socket.
 - The app launcher is a persistent fzf loop.
 - Enter launches the selected desktop-file ID asynchronously through
   `gtk-launch`, hides the launcher window, and returns to fzf.
-- Shift+Enter routes the same desktop-file ID through the Hyprland exec
+- Shift+Enter (translated to Ctrl+O by Kitty) routes the same desktop-file ID through the Hyprland exec
   dispatcher with floating geometry; the launcher stays visible underneath.
 - The Explorer is created as a separate Kitty tab in that same OS window.
 - Kitty's `--focus-existing=@title` prevents duplicate Explorer tabs.
