@@ -73,10 +73,14 @@ printf 'PASS CLIamp starts with a private Kitty control socket\n'
 bash "$LAUNCHER_HOME/bin/toggle-cliamp"
 grep -Fq -- 'resize-os-window --action=hide' "$KITTEN_ACTIONS"
 [[ "$(cat "$runtime_dir/launcher/cliamp.visible")" == 0 ]]
-! grep -Fq -- 'hl.dsp.exec_cmd(' "$HYPRCTL_ACTIONS"
-printf 'PASS CLIamp hides the existing window without stopping its process\n'
+! grep -Fq -- 'resizeactive exact 900 600' "$HYPRCTL_ACTIONS"
+printf 'PASS CLIamp hides without stopping its process\n'
 
+: >"$HYPRCTL_ACTIONS"
 bash "$LAUNCHER_HOME/bin/toggle-cliamp"
 grep -Fq -- 'resize-os-window --action=show' "$KITTEN_ACTIONS"
+grep -Fq -- 'focuswindow address:0xcliamp' "$HYPRCTL_ACTIONS"
+grep -Fq -- 'resizeactive exact 900 600' "$HYPRCTL_ACTIONS"
+grep -Fq -- 'centerwindow' "$HYPRCTL_ACTIONS"
 [[ "$(cat "$runtime_dir/launcher/cliamp.visible")" == 1 ]]
-printf 'PASS CLIamp reveals the same running window\n'
+printf 'PASS CLIamp restores the centered 900x600 float geometry\n'
