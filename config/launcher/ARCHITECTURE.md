@@ -58,6 +58,7 @@ Shift+Enter path.
 | Fuzzy selection and persistent loop | `bin/launcher`, fzf |
 | Normal application launch | `gtk-launch` |
 | Popup application launch | `integrations/hyprland/open-app-popup.sh` |
+| Shift+Enter intent handoff | Kitty mapping + `integrations/hyprland/select-popup.sh` |
 | Single terminal OS window and tabs | Kitty |
 | Lifecycle, visibility, active interface | `bin/launcherctl` |
 | File navigation | Yazi |
