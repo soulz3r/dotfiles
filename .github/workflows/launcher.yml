@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   launcher-tests:
-    name: Launcher tests
+    name: Repository checks
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
