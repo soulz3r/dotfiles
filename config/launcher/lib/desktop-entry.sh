@@ -5,7 +5,9 @@ desktop_entry_metadata() {
     local locale="${LC_MESSAGES:-${LANG:-C}}"
     locale="${locale%%.*}"
     locale="${locale%%@*}"
-    awk -v locale="$locale" '
+    local language="${locale%%_*}"
+
+    awk -v locale="$locale" -v language="$language" '
         function value_of(line) { return substr(line, index(line, "=") + 1) }
         /^\[Desktop Entry\]$/ { in_entry=1; next }
         /^\[/ { in_entry=0 }
@@ -14,6 +16,7 @@ desktop_entry_metadata() {
             value=value_of($0)
             if (key=="Name") name=value
             else if (key=="Name[" locale "]") localized_name=value
+            else if (key=="Name[" language "]") language_name=value
             else if (key=="Hidden") hidden=value
             else if (key=="NoDisplay") no_display=value
             else if (key=="Type") type=value
@@ -23,6 +26,7 @@ desktop_entry_metadata() {
         }
         END {
             if (localized_name!="") name=localized_name
+            else if (language_name!="") name=language_name
             if (name=="" || type!="Application") exit 1
             gsub(/\\s/, " ", name)
             gsub(/\\n/, " ", name)
@@ -31,6 +35,7 @@ desktop_entry_metadata() {
         }
     ' "$file"
 }
+
 desktop_entry_is_visible() {
     local hidden="$1" no_display="$2" try_exec="$3" only_show_in="$4" not_show_in="$5"
     local desktop current_desktop matched
@@ -38,8 +43,10 @@ desktop_entry_is_visible() {
 
     [[ "$hidden" != true && "$no_display" != true ]] || return 1
     if [[ -n "$try_exec" ]]; then
-        if [[ "$try_exec" == */* ]]; then [[ -x "$try_exec" ]] || return 1
-        else command -v "$try_exec" >/dev/null 2>&1 || return 1
+        if [[ "$try_exec" == */* ]]; then
+            [[ -x "$try_exec" ]] || return 1
+        else
+            command -v "$try_exec" >/dev/null 2>&1 || return 1
         fi
     fi
 
