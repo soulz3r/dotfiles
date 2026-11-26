@@ -12,13 +12,13 @@ view_image = [
 [open]
 prepend_rules = [
     { mime = "application/pdf", use = "browser" },
-    { mime = "text/html", use = "browser" },
-    { mime = "application/xhtml+xml", use = "browser" },
-    { mime = "image/svg+xml", use = "browser" },
-    { url = "*.{pdf,html,htm,xhtml,svg}", use = "browser" },
+    { mime = "application/pdf", use = "browser" },
+    { url = "*.pdf", use = "browser" },
     { mime = "image/*", use = "view_image" },
     { url = "*.{jpg,jpeg,png,gif,webp,bmp,tif,tiff,avif,apng}", use = "view_image" },
     { mime = "text/*", use = "edit" },
+    { mime = "application/xhtml+xml", use = "edit" },
+    { mime = "image/svg+xml", use = "edit" },
     { mime = "application/json", use = "edit" },
     { mime = "application/ndjson", use = "edit" },
     { mime = "*/javascript", use = "edit" },
