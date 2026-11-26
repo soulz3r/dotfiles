@@ -10,6 +10,13 @@ if [[ ! -S "$socket" ]]; then
     exit 1
 fi
 
+# The mapping exists for the whole managed Kitty instance. Ignore it in Yazi
+# so a Yazi Enter cannot leave a stale popup marker for the next fzf selection.
+if ! kitten @ --to="unix:$socket" ls |
+    jq -e 'any(.[]?.tabs[]?; .is_focused == true and .title == "Launcher")' >/dev/null; then
+    exit 0
+fi
+
 # Record popup intent before asking the focused fzf process to accept its row.
 (umask 077; : >"$marker")
 
