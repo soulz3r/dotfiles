@@ -9,6 +9,7 @@ install_paru() {
 		return 0
 	fi
 
+	ui_step "Cloning the Paru build files"
 	git clone https://aur.archlinux.org/paru.git "$build_dir" || {
 		rm -rf -- "$build_dir"
 		return 1
@@ -93,6 +94,7 @@ install_aur_packages() {
 		return 0
 	fi
 
+	ui_step "Installing AUR packages"
 	paru -S --needed "${not_installed[@]}"
 }
 
@@ -101,6 +103,8 @@ install_tools() {
 
 	case "$PLATFORM" in
 	arch)
+		ui_heading "Arch Linux packages"
+		ui_step "Installing official repository packages"
 		sudo pacman -Syu --needed "${ARCH_PACKAGES[@]}"
 		install_paru || return 1
 		install_aur_packages || return 1

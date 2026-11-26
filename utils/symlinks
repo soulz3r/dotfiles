@@ -6,7 +6,8 @@ link_dot() {
 
 	[[ -e "$source_path" || -L "$source_path" ]] || return 1
 	mkdir -p -- "$(dirname -- "$dest_path")" || return 1
-	ln -sfn -- "$source_path" "$dest_path"
+	ln -sfn -- "$source_path" "$dest_path" || return 1
+	ui_success "Linked: $dest_path"
 }
 
 check_existing() {
@@ -183,6 +184,7 @@ remove_legacy_yazi_link() {
 
 link() {
 	detect_platform
+	ui_heading "Linking configuration"
 
 	case "$PLATFORM" in
 	arch)
