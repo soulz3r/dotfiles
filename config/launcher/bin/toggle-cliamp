@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+POPUP="$LAUNCHER_HOME/integrations/hyprland/open-popup.sh"
+
+for dependency in hyprctl jq kitty; do
+    command -v "$dependency" >/dev/null 2>&1 || {
+        printf 'CLIamp toggle requires %s.\n' "$dependency" >&2
+        exit 127
+    }
+done
+
+# The special workspace owns visibility. The Kitty process stays alive while
+# hidden, so playback is never restarted by toggling the shortcut.
+address="$(hyprctl -j clients | jq -r '.[] | select(.class == "launcher-cliamp") | .address' | head -n 1)"
+
+if [[ -n "$address" ]]; then
+    hyprctl dispatch togglespecialworkspace cliamp >/dev/null
+    exit 0
+fi
+
+# Create a dedicated Kitty OS window using the same Kitty configuration as
+# the Launcher, but never attach it to the launcher's remote-control session.
+bash "$POPUP" kitty --class launcher-cliamp --title CLIamp cliamp
+
+address=""
+for ((attempt = 0; attempt < 40; attempt++)); do
+    address="$(hyprctl -j clients | jq -r '.[] | select(.class == "launcher-cliamp") | .address' | head -n 1)"
+    [[ -n "$address" ]] && break
+    sleep 0.1
+done
+
+[[ -n "$address" ]] || {
+    printf 'CLIamp window was created but could not be found.\n' >&2
+    exit 1
+}
+
+# Move it silently, then reveal its dedicated special workspace.
+hyprctl dispatch "movetoworkspacesilent special:cliamp,address:$address" >/dev/null
+hyprctl dispatch togglespecialworkspace cliamp >/dev/null
