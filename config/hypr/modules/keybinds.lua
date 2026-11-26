@@ -5,6 +5,7 @@ local programs = require("modules.programs")
 local mainMod = "SUPER"
 
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(programs.terminal), { description = "Open terminal" })
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("zen-browser"), { description = "Open Zen Browser" })
 
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close active window" })
 -- Gracefully exit Hyprland when hyprshutdown is available, with a dispatcher fallback.
