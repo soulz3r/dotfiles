@@ -57,7 +57,7 @@ interface tab and keeps it alive.
 - Press the shortcut for the currently visible interface again to hide the
   window. Press another interface shortcut while hidden to show that tab.
 - Pressing `q` in Yazi ends that Yazi tab only. The next Explorer toggle
-  checks Kitty's live tab list and recreates the tab if it is missing.
+  checks Kitty's live tab list and recreates it if it is missing.
 - Closing the managed Kitty window ends the whole session. The next keybinding
   starts a clean one.
 
@@ -70,12 +70,17 @@ state and locks stay outside the repository.
 ## File opening
 
 - Directories: Yazi navigation.
-- Text and source: Neovim in the same Kitty tab; Yazi resumes on exit.
-- PDF, HTML, and SVG: optional Zen private-window opener. The shared popup
-  helper waits for the new Hyprland client and applies floating geometry to
-  that client, even when Zen forwards the request to an existing process.
-- Images: Kitty `icat` in the same terminal; any key returns to Yazi.
+- Text and source: Neovim in its own centered floating Kitty window. Yazi
+  remains available in the Explorer tab.
+- PDF: Zen in a centered floating private window.
+- Images: Kitty `icat` in its own centered floating Kitty window. Press any
+  key in the viewer to close it.
 - Other files: Yazi's normal opener behavior.
+
+The Neovim and image openers use the same Hyprland popup helper as Zen. It
+snapshots existing clients, launches the requested command through Hyprland's
+Lua dispatcher, then focuses the newly created client by address and applies
+floating geometry. The helper does not depend on process IDs.
 
 Set `LAUNCHER_BROWSER` to override the Zen executable. The default is
 `/opt/zen-browser-bin/zen-bin` when present, otherwise `zen-browser`.
@@ -86,10 +91,9 @@ Core: Bash 5, Kitty/ `kitten`, fzf, Yazi, registered CLI programs, `flock` (util
 and `gtk-launch` (GTK 3).
 
 The optional Hyprland adapter requires Hyprland and the dotfiles' `hl` Lua
-API. The shared floating popup helper requires `hyprctl` and `jq`; both the
-Zen file opener and application popup reuse it. Zen Browser is required only
-for the private browser opener. Neovim is the default text editor. Kitty's
-`kitten icat` provides image preview.
+API. The shared floating popup helper requires `hyprctl` and `jq`; Zen,
+Neovim, and image openers reuse it. Zen Browser is required only for the
+private browser opener. Kitty's `kitten icat` provides image viewing.
 
 ## Configuration
 
@@ -98,7 +102,7 @@ for the private browser opener. Neovim is the default text editor. Kitty's
   Fonts, palettes, shaders, and other global settings come from the main config
   and are not duplicated. Kitty pane borders are disabled in the color
   palettes.
-- The shared launcher Kitty window is centered at **1050 × 700** by the
+- The shared launcher Kitty window is centered at **610 × 310** by the
   `launcher-session` window rule in
   `integrations/hyprland/init.lua`. Launcher, Pop Launcher, Yazi, and CLIamp
   all use this same window geometry because they are tabs in one persistent
