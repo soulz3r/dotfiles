@@ -36,6 +36,18 @@ Type=Application
 Name=Terminal App
 Terminal=true
 DESKTOP
+cat >"$data_system/applications/not-show.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Not GNOME Only
+NotShowIn=GNOME;
+DESKTOP
+cat >"$data_system/applications/no-display.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=No Display
+NoDisplay=true
+DESKTOP
 cat >"$data_system/applications/not-app.desktop" <<'DESKTOP'
 [Desktop Entry]
 Type=Link
