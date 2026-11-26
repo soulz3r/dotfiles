@@ -8,8 +8,9 @@ set -euo pipefail
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
+# applications.sh deliberately removes the .desktop suffix from desktop IDs.
 case "$1" in
-    zen.desktop|zen-browser.desktop)
+    zen|zen-browser)
         browser="${LAUNCHER_BROWSER:-}"
         if [[ -z "$browser" ]]; then
             if [[ -x /opt/zen-browser-bin/zen-bin ]]; then
@@ -31,16 +32,15 @@ case "$1" in
             }
         fi
 
-        # Use Zen's actual New Private Window action, not gtk-launch's default
-        # desktop entry. This works when the main Zen process is already open.
+        # Use Zen's New Private Window action, including when Zen is already
+        # running. Do not route this through gtk-launch's default Exec entry.
         exec bash "$script_dir/open-popup.sh" "$browser" --private-window
         ;;
-    org.gnome.Nautilus.desktop|nautilus.desktop)
+    org.gnome.Nautilus|nautilus)
         command -v nautilus >/dev/null 2>&1 || {
             printf 'Nautilus executable not found.\n' >&2
             exit 127
         }
-        # Ask Nautilus for a distinct window so the popup helper can target it.
         exec bash "$script_dir/open-popup.sh" nautilus --new-window
         ;;
     *)
