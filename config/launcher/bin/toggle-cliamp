@@ -26,7 +26,7 @@ exec {lock_fd}>"$runtime_dir/cliamp.lock"
 flock "$lock_fd"
 
 kitty_ready() {
-    [[ -S "$socket" ]] && kitten @ --to="unix:$socket" ls >/dev/null 2>&1
+    [[ -e "$socket" ]] && kitten @ --to="unix:$socket" ls >/dev/null 2>&1
 }
 
 set_visibility() {
