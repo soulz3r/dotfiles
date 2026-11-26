@@ -63,7 +63,12 @@ if [[ "$target" == explorer ]]; then
         --cwd=current \
         "$LAUNCHER_HOME/bin/explorer"
 else
-    kitten @ --to="unix:$socket" focus-tab --match 'title:^Launcher Apps$'
+    kitten @ --to="unix:$socket" launch \
+        --type=tab \
+        --tab-title="Launcher Apps" \
+        --focus-existing=@title \
+        --cwd=current \
+        "$LAUNCHER_HOME/bin/launcher"
 fi
 
 kitten @ --to="unix:$socket" resize-os-window --action=show
