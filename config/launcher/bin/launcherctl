@@ -14,10 +14,14 @@ target="$1"
 runtime_dir="$(launcher_runtime_dir)"
 socket="$runtime_dir/session.sock"
 state_file="$runtime_dir/session.state"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/launcher"
+kitty_log="$state_dir/kitty-session.log"
+mkdir -p -- "$state_dir"
+chmod 700 -- "$state_dir"
 exec {lock_fd}>"$runtime_dir/session.lock"
 flock "$lock_fd"
 
-# Called by the persistent fzf process after an application is launched.
+# Called by the persistent fzf process after a normal application launch.
 # Hide the shared OS window without terminating either Kitty tab.
 if [[ "$target" == hide-apps ]]; then
     launcher_kitty_ready "$socket" || launcher_die "managed Kitty session is not responding"
@@ -30,6 +34,7 @@ fi
 if ! launcher_kitty_ready "$socket"; then
     [[ ! -e "$socket" ]] || rm -f -- "$socket"
     rm -f -- "$state_file"
+    printf '\n--- launcher Kitty session start: %s ---\n' "$(date '+%F %T')" >>"$kitty_log"
 
     env LAUNCHER_SESSION=1 kitty \
         --config "$HOME/.config/kitty/kitty.conf" \
@@ -40,13 +45,19 @@ if ! launcher_kitty_ready "$socket"; then
         --override background_opacity=0.88 --override hide_window_decorations=yes \
         --override window_border_width=0 --override close_on_child_death=yes \
         --class=launcher-session --title="Launcher" \
-        "$LAUNCHER_HOME/bin/launcher" >/dev/null 2>&1 {lock_fd}>&- &
+        "$LAUNCHER_HOME/bin/launcher" >>"$kitty_log" 2>&1 {lock_fd}>&- &
     kitty_pid=$!
 
     if ! launcher_wait_for_kitty "$socket" "$kitty_pid"; then
-        kill "$kitty_pid" 2>/dev/null || true
+        if ! kill -0 "$kitty_pid" 2>/dev/null; then
+            wait "$kitty_pid" 2>/dev/null || true
+        else
+            kill "$kitty_pid" 2>/dev/null || true
+        fi
         [[ ! -S "$socket" ]] || rm -f -- "$socket"
-        launcher_die "managed Kitty session failed to start"
+        printf 'Launcher Kitty session failed to start. Last log output:\n' >&2
+        tail -n 40 "$kitty_log" >&2 || true
+        launcher_die "managed Kitty session failed to start; see $kitty_log"
     fi
 
     kitten @ --to="unix:$socket" set-tab-title "Launcher"
