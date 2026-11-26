@@ -6,19 +6,53 @@ set -euo pipefail
     exit 2
 }
 
-command -v hyprctl >/dev/null 2>&1 || {
-    printf 'Floating popup launch requires hyprctl.\n' >&2
-    exit 127
-}
+for dependency in hyprctl jq; do
+    command -v "$dependency" >/dev/null 2>&1 || {
+        printf 'Floating popup launch requires %s.\n' "$dependency" >&2
+        exit 127
+    }
+done
 
-# Quote every argument for Hyprland's exec command.
+# Snapshot existing windows. Some applications hand the launch request to an
+# already-running process, so exec-time PID rules alone cannot float the new
+# window reliably.
+declare -A existing_windows=()
+while IFS= read -r address; do
+    [[ -n "$address" ]] && existing_windows["$address"]=1
+done < <(hyprctl -j clients | jq -r '.[].address // empty')
+
+# Quote every argument for Hyprland's Lua exec dispatcher.
 printf -v command_line '%q ' "$@"
 command_line="${command_line% }"
 
-# Use the current Lua dispatcher API and supported window-rule effects.
-exec hyprctl dispatch "hl.dsp.exec_cmd([[$command_line]], {
+hyprctl dispatch "hl.dsp.exec_cmd([[$command_line]], {
     float = true,
     size = { 900, 600 },
     center = true,
     dim_around = true
-})"
+})" >/dev/null
+
+# Find the newly-created client even when the app reused an existing process.
+new_address=""
+for ((attempt = 0; attempt < 80; attempt++)); do
+    while IFS= read -r address; do
+        if [[ -n "$address" && -z "${existing_windows[$address]+x}" ]]; then
+            new_address="$address"
+            break
+        fi
+    done < <(hyprctl -j clients | jq -r '.[].address // empty')
+
+    [[ -n "$new_address" ]] && break
+    sleep 0.1
+done
+
+if [[ -z "$new_address" ]]; then
+    printf 'Popup launch did not create a new Hyprland window; geometry was not applied.\n' >&2
+    exit 1
+fi
+
+# Apply geometry to the actual client, not the short-lived launcher process.
+hyprctl dispatch focuswindow "address:$new_address" >/dev/null
+hyprctl dispatch setfloating "address:$new_address" >/dev/null
+hyprctl dispatch resizeactive "exact 900 600" >/dev/null
+hyprctl dispatch centerwindow >/dev/null
