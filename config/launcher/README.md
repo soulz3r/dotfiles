@@ -15,37 +15,38 @@ It composes existing tools:
 
 | Key | Action |
 | --- | --- |
-| `SUPER + SPACE` | Show/hide the application launcher |
+| Tap `SUPER` | Show/hide the normal application launcher |
+| `SUPER + SPACE` | Show/hide Pop Launcher |
 | `SUPER + E` | Show/hide the file Explorer |
-| `Enter` | Launch selected application normally and hide the launcher |
-| `Shift + Enter` | Launch selected application in a centered 900×600 floating popup |
+| `Enter` in Launcher | Launch normally and hide the Kitty window |
+| `Enter` in Pop Launcher | Launch the selected GUI app in a centered floating window |
 
-Both keybindings control the same Kitty OS window. Switching interfaces changes
-the active Kitty tab; it does not create another Kitty process or destroy the
-other interface.
+All three interfaces share one managed Kitty OS window and remote-control
+socket. Each interface has its own persistent Kitty tab. Switching interfaces
+focuses the requested tab without starting another Kitty process.
 
 ## Lifecycle
 
 The first invocation starts one managed Kitty instance with the application
 launcher tab and keeps that tab alive.
 
-- Press `SUPER + SPACE` while the app launcher is visible to hide the entire
-  Kitty window. Press it again to restore it.
+- Tap `SUPER` to toggle the normal Launcher. It lists visible desktop
+  applications and launches selections through `gtk-launch`.
+- Press `SUPER + SPACE` to toggle Pop Launcher. It uses the same fzf theme and
+  layout, but its Kitty tab is titled `Pop Launcher` and it filters out
+  desktop entries marked `Terminal=true`.
+- Pop Launcher sends every selected desktop ID through the Hyprland popup
+  adapter. The adapter uses Hyprland's `dispatch exec`, waits for the new
+  client, then focuses, floats, resizes, and centers that actual window.
+  Zen uses `--private-window`; Nautilus uses `--new-window`; other apps use
+  `gtk-launch` with their desktop ID.
+- Both launchers remain open and ready for another selection after a popup
+  launches. The two interfaces are separate Kitty tabs in the same managed
+  session.
 - Press `SUPER + E` to switch to the Explorer tab. If it does not exist yet,
   it is created inside the same OS window.
 - Press the shortcut for the currently visible interface again to hide the
-  window. Press either shortcut while hidden to show the requested tab.
-- `Enter` launches the selected desktop entry through `gtk-launch`, hides the
-  shared Kitty window, and returns to fzf in the background.
-- `Shift + Enter` is intercepted by Kitty's launcher-only key mapping. Kitty
-  runs the popup handoff helper, which marks the next selection and sends an
-  ordinary Enter to fzf through the managed session socket. The launcher
-  consumes that one-shot marker and routes the selected desktop entry through
-  the Hyprland popup adapter. This avoids relying on fzf to decode modified
-  Enter key sequences. Zen uses `--private-window`; Nautilus uses
-  `--new-window`; other applications use their normal desktop entry.
-- The launcher remains visible behind the popup, and fzf returns ready for
-  another selection once popup placement completes.
+  window. Press another interface shortcut while hidden to show that tab.
 - Pressing `q` in Yazi ends that Yazi tab only. The next Explorer toggle
   checks Kitty's live tab list and recreates the tab if it is missing.
 - Closing the managed Kitty window ends the whole session. The next keybinding
