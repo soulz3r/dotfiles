@@ -7,7 +7,7 @@ edit = [
     { run = 'nvim %s', desc = "Neovim", block = true, for = "unix" },
 ]
 
-# Open browser-friendly documents in a private Zen window.
+# Open browser-friendly documents in the persistent Yazi-only private Zen window.
 browser = [
     { run = 'bash "$HOME/.config/yazi/scripts/open-zen-private.sh" %s', desc = "Open in Zen (Private)", orphan = true, for = "unix" },
 ]
