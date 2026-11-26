@@ -26,7 +26,7 @@ It composes existing tools:
 
 Launcher, Pop Launcher, and Yazi share one managed Kitty OS window and
 remote-control socket. CLIamp does not use that session: it has a separate
-Kitty window, process, and Hyprland special workspace.
+Kitty window, process, and private remote-control socket.
 
 ## Lifecycle
 
@@ -53,9 +53,9 @@ interface tab and keeps it alive.
   window. It owns a private Kitty remote-control socket under
   `$XDG_RUNTIME_DIR/launcher/cliamp.sock`. Pressing the shortcut again hides
   that exact Kitty OS window through `kitten @ resize-os-window`; pressing it
-  again shows the same window. The CLIamp process remains alive while hidden,
-  so playback continues without restarting. It is independent of the
-  launcher's session and visibility.
+  again shows the same window. After showing, the script reapplies the popup
+  geometry (**900 × 600**, centered) used by Neovim and Zen. The CLIamp process
+  remains alive while hidden, so playback continues without restarting.
 - Pressing `q` in Yazi ends that Yazi tab only. The next Explorer toggle
   checks Kitty's live tab list and recreates it if it is missing.
 - Closing the managed Kitty window ends the Launcher/Explorer session. The
@@ -66,9 +66,10 @@ The launcher controller serializes requests with `flock`. Kitty remote
 control is enabled only on the managed launcher instance with
 `socket-only`; no global Kitty setting is changed. Kitty's live tab list is
 authoritative for tab existence. The launcher state file records the last
-requested interface and visibility. Runtime state, private sockets, locks, and visibility state stay outside the
-repository. CLIamp visibility is owned by its private Kitty control socket,
-not the launcher controller or a Hyprland special workspace.
+requested interface and visibility. Runtime state, private sockets, locks, and
+visibility state stay outside the repository. CLIamp visibility is owned by
+its private Kitty control socket, not the launcher controller or a Hyprland
+special workspace.
 
 ## File opening
 
@@ -83,8 +84,9 @@ not the launcher controller or a Hyprland special workspace.
 The Neovim and image openers use the same Hyprland popup helper as Zen. It
 snapshots existing clients, launches the requested command through Hyprland's
 Lua dispatcher, then focuses the newly created client by address and applies
-floating geometry. The helper does not depend on process IDs. CLIamp uses the same helper and Kitty configuration, but a distinct window
-class and private Kitty control socket.
+floating geometry. The helper does not depend on process IDs. CLIamp uses the
+same helper and Kitty configuration, but a distinct window class and private
+Kitty control socket.
 
 Set `LAUNCHER_BROWSER` to override the Zen executable. The default is
 `/opt/zen-browser-bin/zen-bin` when present, otherwise `zen-browser`.
