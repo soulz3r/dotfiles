@@ -12,7 +12,6 @@ view_image = [
 [open]
 prepend_rules = [
     { mime = "application/pdf", use = "browser" },
-    { mime = "application/pdf", use = "browser" },
     { url = "*.pdf", use = "browser" },
     { mime = "image/*", use = "view_image" },
     { url = "*.{jpg,jpeg,png,gif,webp,bmp,tif,tiff,avif,apng}", use = "view_image" },
