@@ -22,16 +22,8 @@ while :; do
         entries="$("$LAUNCHER_HOME/lib/applications.sh")"
     fi
 
-    if [[ "$popup_mode" == normal ]]; then
-        # Neovim has one dedicated Kitty launcher action; hide its desktop entry.
-        entries="$(printf '%s\n' "$entries" | awk -F '\t' 'tolower($1) != "neovim"')"
-        entries="$(
-            {
-                printf '%s\n' "$entries"
-                printf 'Neovim\t__launcher_nvim__\n'
-            } | LC_ALL=C sort -f -t $'\t' -k1,1 -k2,2
-        )"
-    fi
+    # Neovim is managed by its own SUPER+N Kitty window, not this app list.
+    entries="$(printf '%s\n' "$entries" | awk -F '\t' 'tolower($1) != "neovim"')"
 
     if [[ -z "$entries" ]]; then
         printf 'No visible desktop applications were found. Retrying...\n' >&2
@@ -43,10 +35,7 @@ while :; do
         desktop_id="$selected"
         [[ -n "$desktop_id" ]] || continue
 
-        if [[ "$desktop_id" == "__launcher_nvim__" ]]; then
-            setsid -f kitty nvim >>"$log_file" 2>&1
-            bash "$LAUNCHER_HOME/bin/launcherctl" hide-apps
-        elif [[ "$popup_mode" == popup ]]; then
+        if [[ "$popup_mode" == popup ]]; then
             if ! bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" "$desktop_id" >>"$log_file" 2>&1; then
                 printf 'Pop Launcher failed for desktop ID: %s\n' "$desktop_id" >>"$log_file"
             fi
