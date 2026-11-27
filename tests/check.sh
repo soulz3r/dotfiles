@@ -21,9 +21,11 @@ while IFS= read -r -d '' script; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done < <(find config/launcher/integrations/hyprland -type f -name '*.sh' -print0)
 
-while IFS= read -r -d '' script; do
-	bash -n "$script" || fail "Bash syntax: $script"
-done < <(find config/herdr/plugins -type f -name '*.sh' -print0)
+if [[ -d config/herdr/plugins ]]; then
+	while IFS= read -r -d '' script; do
+		bash -n "$script" || fail "Bash syntax: $script"
+	done < <(find config/herdr/plugins -type f -name '*.sh' -print0)
+fi
 pass "Bash syntax"
 
 if command -v fish >/dev/null 2>&1; then
@@ -57,12 +59,6 @@ for required in bash fish oh-my-posh less termux-api fastfetch fzf chafa imagema
 	done
 	((found == 1)) || fail "Termux package list is missing: $required"
 done
-found=0
-for package in "${ARCH_PACKAGES[@]}"; do
-	[[ "$package" == "python-rich" ]] && found=1
-done
-((found == 1)) || fail "Arch package list is missing python-rich"
-
 pass "Platform package and dotfile manifests"
 
 python3 - <<'PY'
@@ -87,12 +83,21 @@ if fev_binding.get("type") != "plugin_action":
 if fev_binding.get("command") != "file-editor-viewer.open":
     raise SystemExit("Herdr FEV keybinding targets the wrong action")
 
-if any(command.get("key") == "prefix+shift+m" for command in herdr_commands):
-    raise SystemExit("Obsolete split-pane Codex Markdown shortcut is still configured")
+registry_path = root / "config/herdr/plugins.json"
+if registry_path.is_file():
+    registry = json.loads(registry_path.read_text())
+    if any(plugin.get("plugin_id") == "codex-live-md" for plugin in registry):
+        raise SystemExit("Obsolete codex-live-md plugin remains in the Herdr registry")
 
-codex_frontend = root / "config/herdr/bin/codex-md"
-if not codex_frontend.is_file():
-    raise SystemExit("Codex Markdown terminal frontend is missing")
+legacy_paths = (
+    root / "config/herdr/bin/codex-md",
+    root / "config/herdr/bin/test_codex_md.py",
+    root / "config/herdr/plugins/codex-live-md",
+    root / "config/herdr/plugins/config/codex-live-md",
+)
+for path in legacy_paths:
+    if path.exists():
+        raise SystemExit(f"Obsolete Codex Markdown experiment remains: {path}")
 
 herdr_keys = herdr_config.get("keys", {})
 expected_herdr_keys = {
@@ -203,6 +208,3 @@ PY
 
 pass "Theme and Termux Fastfetch consistency"
 
-python3 -m py_compile config/herdr/bin/codex-md || fail "Codex Markdown frontend syntax"
-python3 -m unittest discover -s config/herdr/bin -p 'test_*.py' || fail "Codex Markdown frontend tests"
-pass "Codex Markdown frontend tests"
