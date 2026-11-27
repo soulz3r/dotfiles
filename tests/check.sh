@@ -52,6 +52,14 @@ for required in bash fish git nvim; do
 	((found == 1)) || fail "Termux is missing shared config: $required"
 done
 
+for required in glow; do
+	found=0
+	for package in "${ARCH_PACKAGES[@]}"; do
+		[[ "$package" == "$required" ]] && found=1
+	done
+	((found == 1)) || fail "Arch package list is missing: $required"
+done
+
 for required in bash fish oh-my-posh less termux-api fastfetch fzf chafa imagemagick neovim; do
 	found=0
 	for package in "${TERMUX_PACKAGES[@]}"; do
@@ -82,6 +90,23 @@ if fev_binding.get("type") != "plugin_action":
     raise SystemExit("Herdr FEV keybinding must invoke a plugin action")
 if fev_binding.get("command") != "file-editor-viewer.open":
     raise SystemExit("Herdr FEV keybinding targets the wrong action")
+
+codex_binding = next(
+    (command for command in herdr_commands if command.get("key") == "prefix+shift+m"),
+    None,
+)
+if codex_binding is None or codex_binding.get("command") != "soulz3r.codex-markdown.open":
+    raise SystemExit("Herdr Codex Markdown keybinding is missing or incorrect")
+
+codex_manifest = tomllib.loads(
+    (root / "config/herdr/plugins/codex-markdown/herdr-plugin.toml").read_text()
+)
+if codex_manifest.get("id") != "soulz3r.codex-markdown":
+    raise SystemExit("Codex Markdown plugin ID mismatch")
+if not any(pane.get("id") == "viewer" for pane in codex_manifest.get("panes", [])):
+    raise SystemExit("Codex Markdown viewer pane is missing")
+if not any(action.get("id") == "open" for action in codex_manifest.get("actions", [])):
+    raise SystemExit("Codex Markdown open action is missing")
 
 registry_path = root / "config/herdr/plugins.json"
 if registry_path.is_file():
@@ -207,4 +232,10 @@ print("PASS Termux Fastfetch JSONC and Chafa logo configuration")
 PY
 
 pass "Theme and Termux Fastfetch consistency"
+
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover \
+	-s config/herdr/plugins/codex-markdown/tests -v || fail "Codex Markdown parser tests"
+python3 -m py_compile config/herdr/plugins/codex-markdown/open.py config/herdr/plugins/codex-markdown/viewer.py || fail "Codex Markdown Python syntax"
+rm -rf config/herdr/plugins/codex-markdown/__pycache__
+pass "Codex Markdown plugin tests"
 
