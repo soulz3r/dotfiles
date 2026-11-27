@@ -29,9 +29,8 @@ It composes existing tools:
 | `Enter` in Pop Launcher | Launch the selected GUI app in a centered floating window |
 
 Launcher, Pop Launcher, and Sessions share one managed Kitty OS window and
-remote-control socket, each in its own persistent tab. Sessions provides
-Lock, Suspend, Exit Hyprland, Reboot, and Shutdown; Reboot and Shutdown
-require a second confirmation. Yazi and CLIamp each have their own Kitty window,
+remote-control socket, each in its own persistent tab. Sessions provides Suspend, Exit Hyprland, Reboot, and Shutdown; Reboot and
+Shutdown require a second confirmation. Yazi and CLIamp each have their own Kitty window,
 process, private socket, lock, and visibility state.
 
 ## Lifecycle
@@ -59,9 +58,9 @@ The first invocation starts the requested interface and keeps it alive.
   current directory, tabs, and navigation state. Pressing `q` exits Yazi and
   closes its Kitty window; the next toggle starts a fresh instance.
 - Press `SUPER + SHIFT + Q` to toggle the **Sessions** tab in the shared
-  launcher window. Lock uses Hyprlock; Suspend locks first, then suspends;
-  Exit Hyprland uses `hyprshutdown` when available and otherwise exits via
-  the Hyprland dispatcher. Reboot and Shutdown require explicit confirmation.
+  launcher window. Suspend locks first, then suspends. Exit Hyprland runs Hyprlock first and
+  waits for it to be dismissed before shutting down through `hyprshutdown`
+  or the Hyprland dispatcher. Reboot and Shutdown require explicit confirmation.
 - Press `SUPER + M` to toggle CLIamp in its own centered **900 × 600**
   floating Kitty window. Its private socket is
   `$XDG_RUNTIME_DIR/launcher/cliamp.sock`. Hiding the window leaves CLIamp
@@ -97,8 +96,8 @@ Set `LAUNCHER_BROWSER` to override the Zen executable. The default is
 ## Dependencies
 
 Core: Bash 5, Kitty/`kitten`, fzf, Yazi, `flock` (util-linux), `jq`,
-and `gtk-launch` (GTK 3). Sessions actions additionally use Hyprlock,
-`systemctl`, and `hyprctl` (or `hyprshutdown` for graceful exit when available).
+and `gtk-launch` (GTK 3). Sessions actions additionally use Hyprlock, `systemctl`, and `hyprctl`
+(or `hyprshutdown` for graceful exit when available).
 
 The optional Hyprland adapter requires Hyprland and the dotfiles' `hl` Lua
 API. The shared floating popup helper requires `hyprctl` and `jq`; Zen,
