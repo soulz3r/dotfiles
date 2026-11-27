@@ -34,6 +34,7 @@ cat >"$mock_bin/hyprlock" <<'MOCK'
 #!/usr/bin/env bash
 printf 'hyprlock\n' >>"$SESSION_LOG"
 : >"$HYPRLOCK_READY"
+printf '%s\\n' "$" >"$HYPRLOCK_PID_FILE"
 sleep 30
 MOCK
 
@@ -63,6 +64,7 @@ export SESSION_LOG="$temporary_dir/actions"
 export FZF_CALL_COUNT="$temporary_dir/fzf-count"
 export FZF_CONFIRM=cancel
 export HYPRLOCK_READY="$temporary_dir/hyprlock-ready"
+export HYPRLOCK_PID_FILE="$temporary_dir/hyprlock.pid"
 : >"$SESSION_LOG"
 
 run_action() {
