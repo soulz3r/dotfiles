@@ -43,7 +43,7 @@ auto_switch = false
 [terminal]
 # Executable used for new interactive panes.
 # Empty means $SHELL, then /bin/sh.
-default_shell = "fish"
+default_shell = "bash"
 
 # Startup mode for new interactive pane shells: "auto", "login", or "non_login".
 # "auto" uses login shells on macOS and keeps the current behavior elsewhere.
@@ -55,7 +55,7 @@ default_shell = "fish"
 # new_cwd = "follow"
 
 # Render pane images in Kitty graphics-compatible outer terminals.
-# kitty_graphics = true
+kitty_graphics = true
 
 [update]
 # Update channel used by background version checks and `herdr update`.
@@ -78,7 +78,7 @@ channel = "stable"
 # Named punctuation such as minus, comma, ampersand, plus, and backtick is also accepted.
 # Most reliable direct bindings are ctrl+letter, function keys, and explicit modified chords.
 # alt+..., cmd/super, and punctuation-with-modifiers may depend on your terminal/tmux setup.
-# prefix = "ctrl+b"
+prefix = "ctrl+space"
 
 # Prefix-mode actions
 # help = "prefix+?"

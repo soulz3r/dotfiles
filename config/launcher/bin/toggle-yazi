@@ -5,19 +5,22 @@ LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 POPUP="$LAUNCHER_HOME/integrations/hyprland/open-popup.sh"
 
 for dependency in kitty kitten yazi flock; do
-    command -v "$dependency" >/dev/null 2>&1 || {
-        printf 'Yazi toggle requires %s.\n' "$dependency" >&2
-        exit 127
-    }
+	command -v "$dependency" >/dev/null 2>&1 || {
+		printf 'Yazi toggle requires %s.\n' "$dependency" >&2
+		exit 127
+	}
 done
 
 [[ -n "${XDG_RUNTIME_DIR:-}" && -d "$XDG_RUNTIME_DIR" ]] || {
-    printf 'Yazi toggle requires a valid XDG_RUNTIME_DIR.\n' >&2
-    exit 1
+	printf 'Yazi toggle requires a valid XDG_RUNTIME_DIR.\n' >&2
+	exit 1
 }
 
 runtime_dir="$XDG_RUNTIME_DIR/launcher"
-(umask 077; mkdir -p -- "$runtime_dir")
+(
+	umask 077
+	mkdir -p -- "$runtime_dir"
+)
 chmod 700 "$runtime_dir"
 
 socket="$runtime_dir/yazi.sock"
@@ -26,63 +29,63 @@ exec {lock_fd}>"$runtime_dir/yazi.lock"
 flock "$lock_fd"
 
 yazi_ready() {
-    [[ -e "$socket" ]] && kitten @ --to="unix:$socket" ls >/dev/null 2>&1
+	[[ -e "$socket" ]] && kitten @ --to="unix:$socket" ls >/dev/null 2>&1
 }
 
 set_visibility() {
-    local action="$1" visible="$2"
-    kitten @ --to="unix:$socket" resize-os-window --action="$action"
-    printf '%s\n' "$visible" >"$state_file"
-    chmod 600 "$state_file"
+	local action="$1" visible="$2"
+	kitten @ --to="unix:$socket" resize-os-window --action="$action"
+	printf '%s\n' "$visible" >"$state_file"
+	chmod 600 "$state_file"
 }
 
 # Hide/show this exact Kitty OS window. Yazi remains alive while hidden.
 if yazi_ready; then
-    visible=1
-    [[ ! -r "$state_file" ]] || read -r visible <"$state_file"
+	visible=1
+	[[ ! -r "$state_file" ]] || read -r visible <"$state_file"
 
-    if [[ "$visible" == 1 ]]; then
-        set_visibility hide 0
-    else
-        set_visibility show 1
-    fi
-    exit 0
+	if [[ "$visible" == 1 ]]; then
+		set_visibility hide 0
+	else
+		set_visibility show 1
+	fi
+	exit 0
 fi
 
 # A closed Yazi window leaves no live session; discard stale runtime state.
 rm -f -- "$socket" "$state_file"
 
 kitty_config=(
-    --config "$HOME/.config/kitty/kitty.conf"
-    --config "$LAUNCHER_HOME/kitty.conf"
-    --listen-on "unix:$socket"
-    --override allow_remote_control=socket-only
-    --override remember_window_size=no
-    --override window_padding_width=8
-    --override background_opacity=0.88
-    --override hide_window_decorations=yes
-    --override window_border_width=0
-    --override close_on_child_death=yes
+	--config "$HOME/.config/kitty/kitty.conf"
+	--config "$LAUNCHER_HOME/kitty.conf"
+	--listen-on "unix:$socket"
+	--override allow_remote_control=socket-only
+	--override remember_window_size=no
+	--override window_padding_width=8
+	--override background_opacity=0.88
+	--override hide_window_decorations=yes
+	--override window_border_width=0
+	--override close_on_child_death=yes
 )
 
 # Use the same floating-window helper and Kitty profile as CLIamp, but keep
 # Yazi in its own process, socket, and lifecycle.
 bash "$POPUP" kitty "${kitty_config[@]}" \
-    --class launcher-yazi --title Yazi \
-    "$LAUNCHER_HOME/bin/explorer" "$HOME"
+	--class launcher-yazi --title Yazi \
+	"$LAUNCHER_HOME/bin/explorer" "$HOME"
 
 ready=0
 for ((attempt = 0; attempt < 80; attempt++)); do
-    if yazi_ready; then
-        ready=1
-        break
-    fi
-    sleep 0.1
+	if yazi_ready; then
+		ready=1
+		break
+	fi
+	sleep 0.1
 done
 
 [[ "$ready" == 1 ]] || {
-    printf 'Yazi Kitty session did not become ready.\n' >&2
-    exit 1
+	printf 'Yazi Kitty session did not become ready.\n' >&2
+	exit 1
 }
 
 # Hyprland's launcher-yazi rule owns the persistent 900x600 geometry.

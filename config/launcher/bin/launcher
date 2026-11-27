@@ -16,35 +16,35 @@ chmod 700 -- "$state_dir"
 log_file="$state_dir/applications.log"
 
 while :; do
-    if [[ "$popup_mode" == popup ]]; then
-        entries="$("$LAUNCHER_HOME/lib/applications.sh" --gui)"
-    else
-        entries="$("$LAUNCHER_HOME/lib/applications.sh")"
-    fi
-    if [[ -z "$entries" ]]; then
-        printf 'No visible desktop applications were found. Retrying...\n' >&2
-        sleep 2
-        continue
-    fi
+	if [[ "$popup_mode" == popup ]]; then
+		entries="$("$LAUNCHER_HOME/lib/applications.sh" --gui)"
+	else
+		entries="$("$LAUNCHER_HOME/lib/applications.sh")"
+	fi
+	if [[ -z "$entries" ]]; then
+		printf 'No visible desktop applications were found. Retrying...\n' >&2
+		sleep 2
+		continue
+	fi
 
-    if selected="$(printf '%s\n' "$entries" | fzf "${FZF_LAUNCHER_OPTS[@]}")"; then
-        desktop_id="$selected"
-        [[ -n "$desktop_id" ]] || continue
+	if selected="$(printf '%s\n' "$entries" | fzf "${FZF_LAUNCHER_OPTS[@]}")"; then
+		desktop_id="$selected"
+		[[ -n "$desktop_id" ]] || continue
 
-        if [[ "$popup_mode" == popup ]]; then
-            if ! bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" "$desktop_id" >>"$log_file" 2>&1; then
-                printf 'Pop Launcher failed for desktop ID: %s\n' "$desktop_id" >>"$log_file"
-            fi
-        else
-            # Never evaluate desktop-entry Exec values as shell source.
-            setsid -f gtk-launch "$desktop_id" >>"$log_file" 2>&1
-            bash "$LAUNCHER_HOME/bin/launcherctl" hide-apps
-        fi
-    else
-        status=$?
-        case "$status" in
-            1|130) continue ;;
-            *) exit "$status" ;;
-        esac
-    fi
+		if [[ "$popup_mode" == popup ]]; then
+			if ! bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" "$desktop_id" >>"$log_file" 2>&1; then
+				printf 'Pop Launcher failed for desktop ID: %s\n' "$desktop_id" >>"$log_file"
+			fi
+		else
+			# Never evaluate desktop-entry Exec values as shell source.
+			setsid -f gtk-launch "$desktop_id" >>"$log_file" 2>&1
+			bash "$LAUNCHER_HOME/bin/launcherctl" hide-apps
+		fi
+	else
+		status=$?
+		case "$status" in
+		1 | 130) continue ;;
+		*) exit "$status" ;;
+		esac
+	fi
 done
