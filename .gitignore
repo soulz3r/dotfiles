@@ -16,6 +16,10 @@ config/hypr/hypr
 
 config/nvim/lazy-lock.json
 
+# Python cache
+__pycache__/
+*.py[cod]
+
 # Temporary files
 *.tmp
 *.bak
