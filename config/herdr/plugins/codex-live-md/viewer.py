@@ -49,7 +49,7 @@ def assistant_text(record: dict[str, Any]) -> str:
 def find_latest_session(root: Path) -> Path | None:
     if not root.is_dir():
         return None
-    candidates = root.glob("*/*/*.jsonl")
+    candidates = root.rglob("*.jsonl")
     return max(candidates, key=lambda path: path.stat().st_mtime_ns, default=None)
 
 
