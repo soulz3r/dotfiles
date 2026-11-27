@@ -16,12 +16,12 @@ function M.setup()
 	vim.opt.title = false
 
 	-- Editor appearance.
-	vim.opt.cursorline = false
+	vim.opt.cursorline = true
 	vim.opt.number = true
 	vim.opt.relativenumber = true
 	vim.opt.numberwidth = 2
-	vim.opt.signcolumn = "no"
-	vim.opt.scrolloff = 4
+	vim.opt.signcolumn = "yes"
+	vim.opt.scrolloff = 8
 	vim.opt.sidescrolloff = 8
 	vim.opt.wrap = false
 
