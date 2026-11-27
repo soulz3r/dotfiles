@@ -22,7 +22,6 @@ def main() -> int:
         "--plugin", PLUGIN_ID,
         "--entrypoint", "viewer",
         "--placement", "overlay",
-        "--target-pane", pane_id,
         "--env", f"CODEX_TARGET_PANE_ID={pane_id}",
         "--focus",
     ]
