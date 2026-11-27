@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-LAUNCHER_HOME="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")/.." && pwd)"
+LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$LAUNCHER_HOME/lib/common.sh"
 source "$LAUNCHER_HOME/config/fzf/theme.sh"
 launcher_require fzf kitten
@@ -23,7 +23,7 @@ confirm_action() {
 	local label="$1" choice
 	choice="$(
 		printf 'Cancel\tcancel\nConfirm %s\tconfirm\n' "$label" |
-			fzf "\${FZF_LAUNCHER_OPTS[@]}" \
+			fzf "${FZF_LAUNCHER_OPTS[@]}" \
 				--header="Confirm $label?  ·  Esc cancel" \
 				--prompt='  '
 	)" || return 1
@@ -33,7 +33,7 @@ confirm_action() {
 entries=$'Suspend\tsuspend\nExit Hyprland\texit\nReboot\treboot\nShutdown\tshutdown'
 selected="$(
 	printf '%s\n' "$entries" |
-		fzf "\${FZF_LAUNCHER_OPTS[@]}" \
+		fzf "${FZF_LAUNCHER_OPTS[@]}" \
 			--with-nth=1 --accept-nth=2 \
 			--header='Session actions  ·  Enter select  ·  Esc close' \
 			--prompt='  '
