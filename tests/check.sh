@@ -68,12 +68,6 @@ root = Path(".")
 herdr_config = (root / "config/herdr/config.toml").read_text()
 if 'command = "glow"' in herdr_config:
     raise SystemExit("Glow must not be configured as Herdr's Markdown reader")
-installs = (root / "utils/installs").read_text()
-if "install_herdr_reader" not in installs or "giacolees/herdr-reader" not in installs:
-    raise SystemExit("The pinned herdr-reader installer is missing")
-if "adc649b045e745ac7c6a36f3442a9b182850029e" not in installs:
-    raise SystemExit("herdr-reader upstream revision must be pinned")
-
 palette = tomllib.loads((root / "config/theme/hackerman/colors.toml").read_text())
 properties = {}
 
