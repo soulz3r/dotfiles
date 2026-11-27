@@ -5,7 +5,7 @@ The implementation lives at `config/launcher/` in `soulz3r/dotfiles`.
 ## Product definition
 
 A terminal-first application launcher with independent floating utilities,
-assembled from fzf, Kitty, Yazi, and optional desktop integrations.
+assembled from fzf, Kitty, Yazi, btop, and optional desktop integrations.
 
 ## Architectural decisions
 
@@ -108,6 +108,24 @@ Yazi and CLIamp.
 - Closing Neovim closes its Kitty window; the next shortcut starts a fresh
   instance.
 
+### Independent btop window
+
+btop is deliberately outside the shared launcher Kitty session, like Yazi,
+CLIamp, and Neovim.
+
+- Super + Escape runs `bin/toggle-btop`.
+- On first use, it launches btop in a separate Kitty OS window through the
+  shared `integrations/hyprland/open-popup.sh` helper.
+- Its dedicated Kitty class is `launcher-btop`, with a centered 900 × 600
+  Hyprland window rule.
+- It has a private Kitty remote-control socket at
+  `$XDG_RUNTIME_DIR/launcher/btop.sock`, separate from every other managed
+  window.
+- Repeating Super + Escape hides or shows that exact Kitty OS window.
+  btop remains running while hidden.
+- Closing btop closes its Kitty window; the next shortcut starts a fresh
+  instance.
+
 ### Responsibility ownership
 
 | Responsibility | Owner |
@@ -122,6 +140,7 @@ Yazi and CLIamp.
 | Independent Yazi lifecycle | `bin/toggle-yazi`, `bin/explorer` |
 | Independent CLIamp lifecycle | `bin/toggle-cliamp` |
 | Independent Neovim lifecycle | `bin/toggle-neovim` |
+| Independent btop lifecycle | `bin/toggle-btop` |
 | File navigation and file opener policy | Yazi, `yazi/` |
 | Runtime sockets, locks, and state | `$XDG_RUNTIME_DIR/launcher` |
 
