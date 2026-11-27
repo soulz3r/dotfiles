@@ -9,8 +9,8 @@ It composes existing tools:
 - **Kitty**: one persistent managed OS window and private remote-control socket
   for Launcher, Pop Launcher, and Sessions; separate Kitty windows for Yazi and CLIamp.
 - **fzf**: persistent application selection interface.
-- **Neovim**: a dedicated terminal entry in the normal Launcher, opened in a
-  regular Kitty window.
+- **Neovim**: one dedicated entry in the normal Launcher, opened in a
+  regular Kitty window. Its desktop entry is hidden there to avoid duplicates.
 - **Yazi**: independent floating file manager with its own toggle lifecycle.
 - **Hyprland**: keybindings, persistent window rules, focus, and popup launch
   integration.
@@ -38,8 +38,8 @@ process, private socket, lock, and visibility state.
 The first invocation starts the requested interface and keeps it alive.
 
 - Tap `SUPER` to toggle the normal Launcher. It lists visible desktop
-  applications and launches selections through `gtk-launch`. Its Neovim entry
-  opens `nvim` in a separate, normal Kitty terminal window.
+  applications, replacing the discovered Neovim desktop entry with one
+  dedicated entry that launches `nvim` in a separate, normal Kitty terminal.
 - Press `SUPER + SPACE` to toggle Pop Launcher. It uses the same fzf theme
   and layout, but its Kitty tab is titled `Pop Launcher` and it filters out
   desktop entries marked `Terminal=true`.
@@ -99,8 +99,8 @@ Core: Bash 5, Kitty/`kitten`, fzf, Yazi, `flock` (util-linux), `jq`,
 and `gtk-launch` (GTK 3). Sessions actions additionally use Hyprlock, `systemctl`, and `hyprctl`
 (or `hyprshutdown` for graceful exit when available).
 
-The optional Hyprland adapter requires Hyprland and the dotfiles' `hl` Lua
-API. The shared floating popup helper requires `hyprctl` and `jq`; Zen,
+The optional Hyprland adapter requires Hyprland and the dotfiles' `hl`
+Lua API. The shared floating popup helper requires `hyprctl` and `jq`; Zen,
 Neovim, image openers, Yazi, and CLIamp reuse it. Zen Browser is required
 only for the private browser opener. Kitty's `kitten icat` provides image
 viewing. CLIamp must be installed separately and available on `PATH`.
