@@ -86,7 +86,7 @@ CLIamp is deliberately outside the shared launcher Kitty session.
 - Closing the CLIamp window ends the process. The next shortcut creates a
   fresh instance.
 
-Yazi, CLIamp, and Neovim use the same window dimensions and popup helper, but each
+Yazi, CLIamp, Neovim, and btop use the same window dimensions and popup helper, but each
 owns its own Kitty process, socket, lock, and visibility state. None is
 controlled by the shared launcher controller.
 
@@ -182,7 +182,7 @@ Automated tests cover shell syntax, desktop-entry discovery and locale
 fallback, GUI-only filtering, fzf cancellation, popup command construction,
 mocked new-client detection and geometry dispatch, shared-session tab
 recovery, Sessions actions and destructive-action confirmation, and
-independent Yazi/CLIamp/Neovim hide-show lifecycles. They do not
+independent Yazi/CLIamp/Neovim/btop hide-show lifecycles. They do not
 require a running compositor. Manual validation should verify actual Kitty
 windows, focus, hide/show behavior, popup geometry, CLIamp playback
 persistence, Yazi navigation persistence, and Yazi recreation after `q`.
