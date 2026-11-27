@@ -23,7 +23,7 @@ while :; do
     fi
 
     # Neovim is managed by its own SUPER+N Kitty window, not this app list.
-    entries="$(printf '%s\n' "$entries" | awk -F '\t' 'tolower($1) != "neovim"')"
+    entries="$(printf '%s\n' "$entries" | awk -F '\t' 'tolower($1) != "neovim" && tolower($2) != "nvim"')"
 
     if [[ -z "$entries" ]]; then
         printf 'No visible desktop applications were found. Retrying...\n' >&2
