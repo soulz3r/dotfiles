@@ -18,6 +18,9 @@ function M.setup()
 	hl.bind("SUPER + M", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-cliamp"'), {
 		description = "Toggle CLIamp",
 	})
+	hl.bind("SUPER + SHIFT + Q", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/launcherctl" sessions'), {
+		description = "Open Sessions menu",
+	})
 
 	-- Keep the shared launcher compact; only Launcher and Pop Launcher use it.
 	hl.window_rule({
