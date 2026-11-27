@@ -31,4 +31,5 @@ bash "$TEST_DIR/application-popup.sh"
 bash "$TEST_DIR/cliamp-toggle.sh"
 bash "$TEST_DIR/yazi-toggle.sh"
 bash "$TEST_DIR/session-controller.sh"
+bash "$TEST_DIR/sessions-menu.sh"
 printf 'All launcher tests passed.\n'
