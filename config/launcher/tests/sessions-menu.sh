@@ -34,7 +34,7 @@ cat >"$mock_bin/hyprlock" <<'MOCK'
 #!/usr/bin/env bash
 printf 'hyprlock\n' >>"$SESSION_LOG"
 : >"$HYPRLOCK_READY"
-printf '%s\\n' "$" >"$HYPRLOCK_PID_FILE"
+printf '%s\n' "$" >"$HYPRLOCK_PID_FILE"
 sleep 30
 MOCK
 
@@ -54,6 +54,10 @@ MOCK
 cat >"$mock_bin/systemctl" <<'MOCK'
 #!/usr/bin/env bash
 printf 'systemctl %s\n' "$*" >>"$SESSION_LOG"
+if [[ "$1" == suspend && -r "$HYPRLOCK_PID_FILE" ]]; then
+	read -r lock_pid <"$HYPRLOCK_PID_FILE"
+	kill "$lock_pid" 2>/dev/null || true
+fi
 MOCK
 
 chmod +x "$mock_bin/"*
