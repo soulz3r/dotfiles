@@ -30,7 +30,54 @@ confirm_action() {
 	[[ "$choice" == confirm ]]
 }
 
-entries=$'Lock\tlock\nSuspend\tsuspend\nExit Hyprland\texit\nReboot\treboot\nShutdown\tshutdown'
+entries=
+selected="$(
+	printf '%s\n' "$entries" |
+		fzf "${FZF_LAUNCHER_OPTS[@]}" \
+			--with-nth=1 --accept-nth=2 \
+			--header='Session actions  ·  Enter select  ·  Esc close' \
+			--prompt='  '
+)" || {
+	hide_sessions
+	exit 0
+}
+
+case "$selected" in
+suspend)
+	launcher_require hyprlock hyprctl systemctl
+	hide_sessions
+	hyprctl dispatch exec hyprlock
+	sleep 1
+	systemctl suspend
+	;;
+exit)
+	launcher_require hyprlock hyprctl
+	hide_sessions
+	# Keep the compositor alive until the lock screen is dismissed.
+	hyprlock
+	if command -v hyprshutdown >/dev/null 2>&1; then
+		exec hyprshutdown
+	fi
+	exec hyprctl dispatch 'hl.dsp.exit()'
+	;;
+reboot)
+	launcher_require systemctl
+	confirm_action reboot || exec "$LAUNCHER_HOME/bin/sessions"
+	hide_sessions
+	exec systemctl reboot
+	;;
+shutdown)
+	launcher_require systemctl
+	confirm_action shutdown || exec "$LAUNCHER_HOME/bin/sessions"
+	hide_sessions
+	exec systemctl poweroff
+	;;
+*)
+	hide_sessions
+	exit 0
+	;;
+esac
+Suspend\tsuspend\nExit Hyprland\texit\nReboot\treboot\nShutdown\tshutdown'
 selected="$(
 	printf '%s\n' "$entries" |
 		fzf "${FZF_LAUNCHER_OPTS[@]}" \
