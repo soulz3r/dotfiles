@@ -45,40 +45,40 @@ export KITTY_TEST_TABS="$temporary_dir/tabs.json"
 
 state_file="$runtime_dir/launcher/session.state"
 
-# A stale "visible" state must not hide the OS window when Yazi's tab is gone.
-printf 'explorer 1\n' >"$state_file"
+# A stale visible state must not hide the OS window when the Launcher tab is gone.
+printf 'apps 1\n' >"$state_file"
 cat >"$KITTY_TEST_TABS" <<'JSON'
-[{"id":1,"tabs":[{"id":1,"title":"Launcher","windows":[]}]}]
+[{"id":1,"tabs":[{"id":1,"title":"Pop Launcher","windows":[]}]}]
 JSON
-bash "$LAUNCHER_HOME/bin/launcherctl" explorer
+bash "$LAUNCHER_HOME/bin/launcherctl" apps
 
-grep -Fq -- 'launch --type=tab --tab-title=Yazi' "$KITTY_TEST_LOG" || {
-    printf 'Missing Yazi tab was not recreated.\n' >&2
+grep -Fq -- 'launch --type=tab --tab-title=Launcher' "$KITTY_TEST_LOG" || {
+    printf 'Missing Launcher tab was not recreated.\n' >&2
     exit 1
 }
 grep -Fq -- '--action=show' "$KITTY_TEST_LOG" || {
-    printf 'OS window was not shown after recreating Yazi.\n' >&2
+    printf 'OS window was not shown after recreating Launcher.\n' >&2
     exit 1
 }
-[[ "$(cat "$state_file")" == "explorer 1" ]]
+[[ "$(cat "$state_file")" == "apps 1" ]]
 
-# If the tab really exists and is marked visible, toggling it hides the window.
+# If the Launcher tab exists and is marked visible, toggling it hides the window.
 : >"$KITTY_TEST_LOG"
-printf 'explorer 1\n' >"$state_file"
+printf 'apps 1\n' >"$state_file"
 cat >"$KITTY_TEST_TABS" <<'JSON'
-[{"id":1,"tabs":[{"id":1,"title":"Launcher","windows":[]},{"id":2,"title":"Yazi","windows":[]}]}]
+[{"id":1,"tabs":[{"id":1,"title":"Launcher","windows":[]}]}]
 JSON
-bash "$LAUNCHER_HOME/bin/launcherctl" explorer
+bash "$LAUNCHER_HOME/bin/launcherctl" apps
 
 grep -Fq -- '--action=hide' "$KITTY_TEST_LOG" || {
-    printf 'Existing visible Yazi tab did not hide the OS window.\n' >&2
+    printf 'Existing visible Launcher tab did not hide the OS window.\n' >&2
     exit 1
 }
 if grep -Fq -- ' launch ' "$KITTY_TEST_LOG"; then
     printf 'Controller launched a duplicate tab instead of hiding.\n' >&2
     exit 1
 fi
-[[ "$(cat "$state_file")" == "explorer 0" ]]
+[[ "$(cat "$state_file")" == "apps 0" ]]
 
 printf 'PASS session controller recovers missing tabs and toggles existing tabs\n'
 
@@ -86,7 +86,7 @@ printf 'PASS session controller recovers missing tabs and toggles existing tabs\
 : >"$KITTY_TEST_LOG"
 printf 'popup 0\n' >"$state_file"
 cat >"$KITTY_TEST_TABS" <<'JSON'
-[{"id":1,"tabs":[{"id":1,"title":"Launcher","windows":[]},{"id":2,"title":"Pop Launcher","windows":[]},{"id":3,"title":"Yazi","windows":[]}]}]
+[{"id":1,"tabs":[{"id":1,"title":"Launcher","windows":[]},{"id":2,"title":"Pop Launcher","windows":[]}]}]
 JSON
 bash "$LAUNCHER_HOME/bin/launcherctl" popup
 
