@@ -35,8 +35,7 @@ its own persistent Kitty tab.
   window. Toggling another interface focuses its tab and shows the window.
 
 The managed Kitty window is centered at 610 × 310 by the
-`launcher-session` rule in `integrations/hyprland/init.lua`. Only Launcher
-and Pop Launcher use this shared geometry.
+`launcher-session` rule in `integrations/hyprland/init.lua`. Launcher, Pop Launcher, and Sessions use this shared geometry.
 
 The controller serializes requests with `flock`. Kitty remote control is
 enabled only on the managed instance with `allow_remote_control=socket-only`.
