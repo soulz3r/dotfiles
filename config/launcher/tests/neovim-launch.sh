@@ -18,9 +18,16 @@ Name=Sample Application
 Exec=not-used
 DESKTOP
 
+cat >"$data_home/applications/nvim.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Neovim
+Exec=nvim
+DESKTOP
+
 cat >"$mock_bin/fzf" <<'MOCK'
 #!/usr/bin/env bash
-cat >/dev/null
+cat >"$FZF_ENTRIES"
 count=0
 [[ ! -f "$FZF_COUNT" ]] || read -r count <"$FZF_COUNT"
 count=$((count + 1))
@@ -72,6 +79,7 @@ export XDG_DATA_DIRS="$temporary_dir/empty"
 export XDG_STATE_HOME="$temporary_dir/state"
 export XDG_CURRENT_DESKTOP=Hyprland
 export FZF_COUNT="$temporary_dir/fzf-count"
+export FZF_ENTRIES="$temporary_dir/fzf-entries"
 export LAUNCH_ACTIONS="$temporary_dir/actions"
 : >"$LAUNCH_ACTIONS"
 
@@ -82,6 +90,15 @@ bash "$LAUNCHER_HOME/bin/launcher" >/dev/null 2>&1 || status=$?
     exit 1
 }
 
+[[ "$(grep -ci '^Neovim[[:space:]]' "$FZF_ENTRIES")" -eq 1 ]] || {
+    printf 'Expected exactly one Neovim entry in the normal launcher.\n' >&2
+    cat "$FZF_ENTRIES" >&2
+    exit 1
+}
+grep -Fq $'Neovim\t__launcher_nvim__' "$FZF_ENTRIES" || {
+    printf 'The remaining Neovim entry is not the Kitty launcher action.\n' >&2
+    exit 1
+}
 grep -Fq -- 'kitty nvim' "$LAUNCH_ACTIONS" || {
     printf 'Neovim was not launched in a Kitty terminal.\n' >&2
     exit 1
@@ -92,4 +109,4 @@ grep -Fq -- 'resize-os-window --match env:LAUNCHER_SESSION=1 --action=hide' "$LA
 }
 ! grep -Fq -- 'gtk-launch __launcher_nvim__' "$LAUNCH_ACTIONS"
 
-printf 'PASS main Launcher opens Neovim in a separate Kitty terminal\n'
+printf 'PASS main Launcher shows one Neovim entry and opens it in a separate Kitty terminal\n'
