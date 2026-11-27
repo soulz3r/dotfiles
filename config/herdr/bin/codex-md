@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+"""A small Rich terminal frontend for Codex App Server."""
+
+from __future__ import annotations
+
+import argparse
+from collections import deque
+import json
+import queue
+import shutil
+import subprocess
+import sys
+import threading
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+
+@dataclass
+class Conversation:
+    thread_id: str
+    messages: list[tuple[str, str]] = field(default_factory=list)
+    response: str = ""
+    status: str = "Ready"
+
+
+def append_delta(current: str, delta: Any) -> str:
+    return current + delta if isinstance(delta, str) else current
+
+
+def event_text(message: dict[str, Any]) -> str:
+    method = message.get("method", "")
+    params = message.get("params") or {}
+    item = params.get("item") or {}
+    kind = item.get("type")
+    if method == "item/started":
+        if kind == "commandExecution":
+            command = item.get("command") or []
+            return "Running: " + (" ".join(command) if isinstance(command, list) else str(command))
+        if kind == "fileChange":
+            return "Preparing file changes"
+        if kind == "mcpToolCall":
+            return f"Using {item.get('server', 'MCP')} · {item.get('tool', 'tool')}"
+    if method == "item/completed":
+        if kind == "commandExecution":
+            return "Command finished"
+        if kind == "fileChange":
+            return "File changes finished"
+    if method == "turn/started":
+        return "Thinking…"
+    if method == "turn/completed":
+        turn = params.get("turn") or {}
+        return f"Turn {turn.get('status', 'finished')}"
+    if method == "warning":
+        return str(params.get("message", "Codex warning"))
+    return ""
+
+
+class AppServer:
+    def __init__(self, executable: str = "codex") -> None:
+        self.process = subprocess.Popen(
+            [executable, "app-server"],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=None,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            bufsize=1,
+        )
+        self.events: queue.Queue[dict[str, Any] | None] = queue.Queue()
+        self.pending: deque[dict[str, Any] | None] = deque()
+        self.write_lock = threading.Lock()
+        self.next_id = 1
+        self.reader = threading.Thread(target=self._read, daemon=True)
+        self.reader.start()
+
+    def _read(self) -> None:
+        assert self.process.stdout is not None
+        try:
+            for line in self.process.stdout:
+                try:
+                    message = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(message, dict):
+                    self.events.put(message)
+        finally:
+            self.events.put(None)
+
+    def send(self, message: dict[str, Any]) -> None:
+        if self.process.poll() is not None or self.process.stdin is None:
+            raise RuntimeError("Codex app-server is no longer running")
+        with self.write_lock:
+            self.process.stdin.write(json.dumps(message, separators=(",", ":")) + "\n")
+            self.process.stdin.flush()
+
+    def request(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
+        request_id = self.next_id
+        self.next_id += 1
+        self.send({"id": request_id, "method": method, "params": params})
+        deferred: list[dict[str, Any] | None] = []
+        try:
+            while True:
+                message = self.events.get()
+                if message is None:
+                    raise RuntimeError("Codex app-server exited before replying")
+                if message.get("id") == request_id:
+                    if "error" in message:
+                        error = message["error"]
+                        raise RuntimeError(error.get("message", str(error)))
+                    return message.get("result") or {}
+                deferred.append(message)
+        finally:
+            self.pending.extendleft(reversed(deferred))
+
+    def next_event(self, timeout: float | None = None):
+        if self.pending:
+            return self.pending.popleft()
+        return self.events.get(timeout=timeout)
+
+    def notify(self, method: str, params: dict[str, Any] | None = None) -> None:
+        self.send({"method": method, "params": params or {}})
+
+    def close(self) -> None:
+        if self.process.poll() is None:
+            if self.process.stdin is not None:
+                self.process.stdin.close()
+            try:
+                self.process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                self.process.terminate()
+                try:
+                    self.process.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    self.process.kill()
+        self.reader.join(timeout=1)
+
+
+def render_conversation(conversation: Conversation, cwd: str):
+    from rich.console import Group
+    from rich.markdown import Markdown
+    from rich.panel import Panel
+    from rich.text import Text
+
+    blocks = []
+    for role, content in conversation.messages:
+        if role == "user":
+            blocks.append(Panel(Text(content), title="You", border_style="bright_black"))
+        else:
+            blocks.append(Panel(Markdown(content, code_theme="ansi_dark"), title="Codex", border_style="green"))
+    if conversation.response:
+        blocks.append(
+            Panel(
+                Markdown(conversation.response, code_theme="ansi_dark"),
+                title="Codex · streaming",
+                border_style="bright_green",
+            )
+        )
+    if not blocks:
+        blocks.append(Text("Start a conversation. Codex responses will render here as Markdown.", style="dim"))
+    return Panel(
+        Group(*blocks),
+        title="[bold green]CODEX[/bold green] [dim]· app-server frontend[/dim]",
+        subtitle=f"{cwd}  ·  {conversation.status}",
+        border_style="green",
+        padding=(1, 2),
+    )
+
+
+def answer_server_request(server: AppServer, message: dict[str, Any], live: Any, console: Any) -> None:
+    from rich.prompt import Confirm
+
+    method = message.get("method", "")
+    params = message.get("params") or {}
+    request_id = message.get("id")
+    if method not in {"item/commandExecution/requestApproval", "item/fileChange/requestApproval"}:
+        server.send({"id": request_id, "error": {"code": -32601, "message": "Request is not supported by codex-md"}})
+        return
+
+    command = params.get("command") or []
+    command_text = " ".join(command) if isinstance(command, list) else str(command)
+    live.stop()
+    try:
+        console.print()
+        console.print(f"[yellow]Codex approval required:[/yellow] {method}")
+        if params.get("reason"):
+            console.print(str(params["reason"]))
+        if command_text:
+            console.print(f"[dim]$ {command_text}[/dim]")
+        accepted = Confirm.ask("Allow this operation?", default=False)
+    finally:
+        live.start()
+    server.send({"id": request_id, "result": {"decision": "accept" if accepted else "decline"}})
+
+
+def run_turn(server: AppServer, conversation: Conversation, prompt: str, cwd: str, console: Any) -> bool:
+    from rich.live import Live
+
+    conversation.messages.append(("user", prompt))
+    conversation.response = ""
+    conversation.status = "Working"
+    server.request(
+        "turn/start",
+        {
+            "threadId": conversation.thread_id,
+            "input": [{"type": "text", "text": prompt}],
+            "cwd": cwd,
+        },
+    )
+
+    completed = False
+    failed = False
+    with Live(render_conversation(conversation, cwd), console=console, screen=True, refresh_per_second=12) as live:
+        while not completed:
+            try:
+                message = server.next_event(timeout=0.12)
+            except queue.Empty:
+                live.update(render_conversation(conversation, cwd), refresh=True)
+                continue
+            if message is None:
+                raise RuntimeError("Codex app-server closed the connection")
+
+            if "id" in message and "method" in message:
+                answer_server_request(server, message, live, console)
+                continue
+
+            method = message.get("method", "")
+            params = message.get("params") or {}
+            if method == "item/agentMessage/delta":
+                conversation.response = append_delta(conversation.response, params.get("delta"))
+            elif method == "item/completed":
+                item = params.get("item") or {}
+                if item.get("type") == "agentMessage" and isinstance(item.get("text"), str):
+                    conversation.response = item["text"]
+            elif method == "turn/completed":
+                turn = params.get("turn") or {}
+                completed = True
+                failed = turn.get("status") != "completed"
+                conversation.status = str(turn.get("status", "Finished"))
+                if failed:
+                    error = turn.get("error") or {}
+                    console.print(f"[red]Codex turn failed:[/red] {error.get('message', turn.get('status'))}")
+            else:
+                status = event_text(message)
+                if status:
+                    conversation.status = status
+            live.update(render_conversation(conversation, cwd), refresh=True)
+
+    if conversation.response:
+        conversation.messages.append(("assistant", conversation.response))
+    conversation.response = ""
+    return not failed
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Codex with live Markdown rendering in the current terminal")
+    parser.add_argument("--model", help="Codex model id (defaults to your Codex configuration)")
+    parser.add_argument("--cwd", type=Path, default=Path.cwd(), help="working directory for the Codex thread")
+    return parser.parse_args()
+
+
+def main() -> int:
+    if shutil.which("codex") is None:
+        print("codex-md: the Codex CLI executable was not found in PATH", file=sys.stderr)
+        return 127
+    try:
+        from rich.console import Console
+        from rich.prompt import Prompt
+    except ImportError:
+        print("codex-md: install python-rich first (Arch: sudo pacman -S python-rich)", file=sys.stderr)
+        return 1
+
+    args = parse_args()
+    cwd = str(args.cwd.expanduser().resolve())
+    if not Path(cwd).is_dir():
+        print(f"codex-md: working directory does not exist: {cwd}", file=sys.stderr)
+        return 2
+
+    console = Console()
+    server: AppServer | None = None
+    try:
+        server = AppServer()
+        server.request(
+            "initialize",
+            {"clientInfo": {"name": "herdr_codex_md", "title": "Herdr Codex Markdown", "version": "0.1.0"}},
+        )
+        server.notify("initialized")
+        thread_params: dict[str, Any] = {"cwd": cwd}
+        if args.model:
+            thread_params["model"] = args.model
+        result = server.request("thread/start", thread_params)
+        thread_id = (result.get("thread") or {}).get("id")
+        if not thread_id:
+            raise RuntimeError("Codex app-server did not return a thread id")
+        conversation = Conversation(thread_id=thread_id)
+        console.print(render_conversation(conversation, cwd))
+        console.print("[dim]Enter a prompt · Ctrl+C to exit · /quit to close[/dim]")
+
+        while True:
+            try:
+                prompt = Prompt.ask("[green]You[/green]").strip()
+            except EOFError:
+                break
+            if not prompt:
+                continue
+            if prompt in {"/quit", "/exit"}:
+                break
+            run_turn(server, conversation, prompt, cwd, console)
+    except KeyboardInterrupt:
+        console.print("\n[yellow]Interrupted.[/yellow]")
+    except (OSError, RuntimeError, ValueError) as error:
+        console.print(f"[red]codex-md:[/red] {error}")
+        return 1
+    finally:
+        if server is not None:
+            server.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
