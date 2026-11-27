@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$LAUNCHER_HOME/lib/common.sh"
+source "$LAUNCHER_HOME/config/fzf/theme.sh"
+launcher_require fzf kitten
+
+runtime_dir="$(launcher_runtime_dir)"
+socket="$runtime_dir/session.sock"
+state_file="$runtime_dir/session.state"
+
+hide_sessions() {
+	if [[ -S "$socket" ]]; then
+		kitten @ --to="unix:$socket" resize-os-window \
+			--match env:LAUNCHER_SESSION=1 --action=hide
+	fi
+	printf 'sessions 0\n' >"$state_file"
+	chmod 600 "$state_file"
+}
+
+confirm_action() {
+	local label="$1" choice
+	choice="$(
+		printf 'Cancel\tcancel\nConfirm %s\tconfirm\n' "$label" |
+			fzf "${FZF_LAUNCHER_OPTS[@]}" \
+				--header="Confirm $label?  ·  Esc cancel" \
+				--prompt='  '
+	)" || return 1
+	[[ "$choice" == confirm ]]
+}
+
+entries=$'Lock\tlock\nSuspend\tsuspend\nExit Hyprland\texit\nReboot\treboot\nShutdown\tshutdown'
+selected="$(
+	printf '%s\n' "$entries" |
+		fzf "${FZF_LAUNCHER_OPTS[@]}" \
+			--header='Session actions  ·  Enter select  ·  Esc close' \
+			--prompt='  '
+)" || exit 0
+
+case "$selected" in
+lock)
+	launcher_require hyprlock
+	hide_sessions
+	exec hyprlock
+	;;
+suspend)
+	launcher_require hyprlock systemctl
+	hide_sessions
+	hyprlock &
+	lock_pid=$!
+	sleep 1
+	systemctl suspend
+	wait "$lock_pid"
+	;;
+exit)
+	launcher_require hyprctl
+	hide_sessions
+	if command -v hyprshutdown >/dev/null 2>&1; then
+		exec hyprshutdown
+	fi
+	exec hyprctl dispatch 'hl.dsp.exit()'
+	;;
+reboot)
+	launcher_require systemctl
+	confirm_action reboot || exit 0
+	hide_sessions
+	exec systemctl reboot
+	;;
+shutdown)
+	launcher_require systemctl
+	confirm_action shutdown || exit 0
+	hide_sessions
+	exec systemctl poweroff
+	;;
+*)
+	exit 0
+	;;
+esac
