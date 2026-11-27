@@ -82,31 +82,33 @@ directory, render Markdown with Mermaid, Graphviz and LaTeX, display images
 through Kitty graphics, and preview source/config files. FEV is a document
 viewer, not a live renderer for Codex's terminal responses.
 
-### Live Codex Markdown
+### Codex Markdown terminal frontend
 
-Press `Ctrl+Space`, then `Shift+M` to open the live Codex Markdown pane next
-to the focused Codex terminal. The plugin follows the newest JSONL session under
-`~/.codex/sessions` (or `$CODEX_HOME/sessions`) and renders assistant messages
-with Rich Markdown as new session records arrive. It keeps the Codex terminal
-untouched and ignores prompts, tool output, and reasoning items. Codex's session
-log is the source, so updates follow the assistant-message records Codex writes;
-this is not guaranteed to be token-by-token streaming.
+On Arch, `./install l` links the `codex-md` command into `~/.local/bin`.
+Run `codex-md` inside the Herdr pane where you want the conversation to live.
+It runs in that same pane; it does not create a split or a plugin pane.
 
-This is a companion view of Codex's recorded assistant messages, not a general
-Markdown renderer for every terminal application. It currently follows the
-newest local Codex session, so if several Codex sessions are active at once the
-newest log may not belong to the pane that launched it. The Arch package list
-installs `python-rich`; `./install l` links the local plugin into Herdr.
+The frontend starts Codex's official `app-server` using your existing Codex
+installation, login, and configuration. Assistant text is rendered as Rich
+Markdown while `item/agentMessage/delta` events arrive. Command and file-change
+approval requests are shown in the terminal and default to **deny** unless you
+explicitly approve them.
 
-To run its parser tests independently:
+Use `codex-md --cwd /path/to/project` to select a working directory or
+`codex-md --model MODEL_ID` to choose a model. Enter `/quit` to exit.
+The regular `codex` command is not replaced.
+
+This is an initial frontend prototype: it starts a new app-server conversation
+rather than attaching to an already-running Codex TUI session. It currently
+focuses on text conversations and core command/file approvals; it is not yet a
+feature-for-feature replacement for Codex's built-in TUI. The Arch package list
+already installs `python-rich`.
+
+Run its helper tests with:
 
 ```sh
-python -m unittest discover -s config/herdr/plugins/codex-live-md -p 'test_*.py'
+python -m unittest discover -s config/herdr/bin -p 'test_*.py'
 ```
-
-The plugin is installed and updated by Herdr itself; the dotfiles repository
-only manages the keybinding. To update it manually, run
-`herdr plugin update file-editor-viewer`.
 
 ## Theme
 
