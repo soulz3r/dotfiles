@@ -211,7 +211,7 @@ def run_turn(server: AppServer, conversation: Conversation, prompt: str, cwd: st
 
     completed = False
     failed = False
-    with Live(render_conversation(conversation, cwd), console=console, screen=True, refresh_per_second=12) as live:
+    with Live(render_conversation(conversation, cwd), console=console, screen=False, refresh_per_second=12) as live:
         while not completed:
             try:
                 message = server.next_event(timeout=0.12)
