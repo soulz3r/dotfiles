@@ -152,6 +152,15 @@ prefix = "ctrl+space"
 # width = "80%"
 # height = "80%"
 
+# Browse and render Markdown files from the focused pane's working directory.
+[[keys.command]]
+key = "prefix+m"
+type = "popup"
+command = "glow"
+description = "browse Markdown"
+width = "85%"
+height = "85%"
+
 # Legacy indexed shortcut config is still parsed for compatibility.
 # Prefer switch_tab, switch_workspace, and focus_agent for new configs.
 # [keys.indexed]
