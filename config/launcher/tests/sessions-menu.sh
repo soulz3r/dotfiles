@@ -65,15 +65,14 @@ run_action() {
 		bash "$LAUNCHER_HOME/bin/sessions"
 }
 
-# Lock hides the shared launcher before invoking the configured locker.
-run_action lock
-grep -Fq -- 'hyprctl dispatch exec hyprlock' "$SESSION_LOG"
-[[ "$(cat "$runtime_dir/launcher/session.state")" == 'sessions 0' ]]
-
-# Exit routes through the same Hyprland Lua dispatcher as the existing keybind.
-: >"$SESSION_LOG"
+# Exit locks first, then shuts down the compositor gracefully.
 run_action exit
+grep -Fq -- 'hyprlock' "$SESSION_LOG"
 grep -Fq -- 'hyprshutdown' "$SESSION_LOG"
+lock_line="$(grep -n -m1 -F -- 'hyprlock' "$SESSION_LOG" | cut -d: -f1)"
+exit_line="$(grep -n -m1 -F -- 'hyprshutdown' "$SESSION_LOG" | cut -d: -f1)"
+((lock_line < exit_line))
+[[ "$(cat "$runtime_dir/launcher/session.state")" == 'sessions 0' ]]
 
 # Destructive actions are cancelled unless the second fzf prompt confirms.
 : >"$SESSION_LOG"
