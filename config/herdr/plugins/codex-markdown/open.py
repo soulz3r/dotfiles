@@ -25,9 +25,6 @@ def main() -> int:
         "--env", f"CODEX_TARGET_PANE_ID={pane_id}",
         "--focus",
     ]
-    workspace_id = os.environ.get("HERDR_WORKSPACE_ID")
-    if workspace_id:
-        command.extend(["--workspace", workspace_id])
     return subprocess.run(command, check=False).returncode
 
 
