@@ -22,7 +22,7 @@ function M.setup()
 		description = "Open Sessions menu",
 	})
 
-	-- Keep the shared launcher compact; only Launcher and Pop Launcher use it.
+	-- Keep the shared launcher compact; Launcher, Pop Launcher, and Sessions use it.
 	hl.window_rule({
 		name = "launcher-session",
 		match = { class = "^launcher-session$" },
