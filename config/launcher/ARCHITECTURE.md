@@ -17,10 +17,8 @@ its own persistent Kitty tab.
 
 - Tap Super toggles the normal Launcher.
 - Super + Space toggles Pop Launcher.
-- The normal Launcher lists visible desktop applications, but filters out
-  the Neovim desktop entry and adds one dedicated Kitty launch action instead.
-  Enter launches that action asynchronously as `kitty nvim` and hides the
-  shared Kitty window.
+- The normal Launcher lists visible desktop applications, excluding Neovim.
+  Neovim has its own independent Kitty window controlled by Super + N.
 - Pop Launcher uses the same fzf layout and theme, but its tab title is
   `Pop Launcher`. It excludes desktop entries marked `Terminal=true`.
 - Sessions uses the same fzf layout and theme in a `Sessions` tab. It offers Suspend, Exit Hyprland, Reboot, and Shutdown. Exit Hyprland
@@ -91,19 +89,38 @@ Yazi and CLIamp use the same window dimensions and popup helper, but each
 owns its own Kitty process, socket, lock, and visibility state. Neither is
 controlled by the shared launcher controller.
 
+### Independent Neovim window
+
+Neovim is deliberately outside the shared Launcher Kitty session, just like
+Yazi and CLIamp.
+
+- Super + N runs `bin/toggle-neovim`.
+- On first use, it launches `nvim` in a separate Kitty OS window through the
+  shared `integrations/hyprland/open-popup.sh` helper.
+- Its dedicated Kitty class is `launcher-neovim`, with a centered 900 × 600
+  Hyprland window rule.
+- It has a private Kitty remote-control socket at
+  `$XDG_RUNTIME_DIR/launcher/neovim.sock`, separate from Launcher, Yazi, and
+  CLIamp sockets.
+- Repeating Super + N hides or shows that exact Kitty OS window. Neovim stays
+  alive while hidden, preserving the current editing session.
+- Closing Neovim closes its Kitty window; the next shortcut starts a fresh
+  instance.
+
 ### Responsibility ownership
 
 | Responsibility | Owner |
 | --- | --- |
 | Desktop-entry discovery and GUI filtering | `lib/applications.sh`, `lib/desktop-entry.sh` |
 | Fuzzy selection and persistent loops | `bin/launcher`, fzf |
-| Normal application launch | `gtk-launch`, dedicated `kitty nvim` action |
+| Normal application launch | `gtk-launch` |
 | Popup application launch and geometry | `integrations/hyprland/open-app-popup.sh`, `open-popup.sh` |
 | Keybindings and window rules | `integrations/hyprland/init.lua` |
 | Shared launcher session lifecycle | `bin/launcherctl` |
 | Session actions and confirmation | `bin/sessions` |
 | Independent Yazi lifecycle | `bin/toggle-yazi`, `bin/explorer` |
 | Independent CLIamp lifecycle | `bin/toggle-cliamp` |
+| Independent Neovim lifecycle | `bin/toggle-neovim` |
 | File navigation and file opener policy | Yazi, `yazi/` |
 | Runtime sockets, locks, and state | `$XDG_RUNTIME_DIR/launcher` |
 
@@ -136,7 +153,7 @@ window and exits when a key is pressed.
 - Keep sockets, locks, state, and logs outside the repo.
 - Use private runtime directories and socket-only Kitty remote control.
 - Serialize shared launcher interface toggles through one controller and one
-  lock. Yazi and CLIamp each have separate locks and private sockets.
+  lock. Yazi, CLIamp, and Neovim each have separate locks and private sockets.
 - Never kill processes by broad name or match unrelated Kitty windows.
 
 ## Tests and manual validation
@@ -145,7 +162,7 @@ Automated tests cover shell syntax, desktop-entry discovery and locale
 fallback, GUI-only filtering, fzf cancellation, popup command construction,
 mocked new-client detection and geometry dispatch, shared-session tab
 recovery, Sessions actions and destructive-action confirmation, and
-independent Yazi/CLIamp hide-show lifecycles. They do not
+independent Yazi/CLIamp/Neovim hide-show lifecycles. They do not
 require a running compositor. Manual validation should verify actual Kitty
 windows, focus, hide/show behavior, popup geometry, CLIamp playback
 persistence, Yazi navigation persistence, and Yazi recreation after `q`.
