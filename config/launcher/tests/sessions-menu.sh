@@ -41,7 +41,7 @@ MOCK
 
 cat >"$mock_bin/hyprshutdown" <<'MOCK'
 #!/usr/bin/env bash
-printf 'hyprshutdown\\n' >>"$SESSION_LOG"
+printf 'hyprshutdown\n' >>"$SESSION_LOG"
 MOCK
 
 chmod +x "$mock_bin/"*
