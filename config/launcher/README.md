@@ -100,8 +100,7 @@ Set `LAUNCHER_BROWSER` to override the Zen executable. The default is
 ## Dependencies
 
 Core: Bash 5, Kitty/`kitten`, fzf, Yazi, `flock` (util-linux), `jq`,
-and `gtk-launch` (GTK 3). Sessions actions additionally use Hyprlock, `systemctl`, and `hyprctl`
-(or `hyprshutdown` for graceful exit when available).
+and `gtk-launch` (GTK 3). Sessions actions additionally use Hyprlock, `systemctl`, and `hyprctl`.
 
 The optional Hyprland adapter requires Hyprland and the dotfiles' `hl`
 Lua API. The shared floating popup helper requires `hyprctl` and `jq`; Zen,
