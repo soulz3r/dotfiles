@@ -87,26 +87,12 @@ if fev_binding.get("type") != "plugin_action":
 if fev_binding.get("command") != "file-editor-viewer.open":
     raise SystemExit("Herdr FEV keybinding targets the wrong action")
 
-live_binding = next(
-    (
-        command for command in herdr_commands
-        if command.get("key") == "prefix+shift+m"
-    ),
-    None,
-)
-if live_binding is None or live_binding.get("type") != "plugin_action":
-    raise SystemExit("Herdr live Codex Markdown keybinding is missing")
-if live_binding.get("command") != "codex-live-md.open":
-    raise SystemExit("Herdr live Codex Markdown keybinding targets the wrong action")
+if any(command.get("key") == "prefix+shift+m" for command in herdr_commands):
+    raise SystemExit("Obsolete split-pane Codex Markdown shortcut is still configured")
 
-plugin_root = root / "config/herdr/plugins/codex-live-md"
-plugin_manifest = tomllib.loads((plugin_root / "herdr-plugin.toml").read_text())
-if plugin_manifest.get("id") != "codex-live-md":
-    raise SystemExit("Codex Live Markdown plugin id is incorrect")
-if not (plugin_root / "viewer.py").is_file():
-    raise SystemExit("Codex Live Markdown viewer is missing")
-if not (plugin_root / "open.sh").is_file():
-    raise SystemExit("Codex Live Markdown launcher is missing")
+codex_frontend = root / "config/herdr/bin/codex-md"
+if not codex_frontend.is_file():
+    raise SystemExit("Codex Markdown terminal frontend is missing")
 
 herdr_keys = herdr_config.get("keys", {})
 expected_herdr_keys = {
@@ -217,5 +203,6 @@ PY
 
 pass "Theme and Termux Fastfetch consistency"
 
-python3 -m unittest discover -s config/herdr/plugins/codex-live-md -p 'test_*.py' || fail "Codex Live Markdown tests"
-pass "Codex Live Markdown parser tests"
+python3 -m py_compile config/herdr/bin/codex-md || fail "Codex Markdown frontend syntax"
+python3 -m unittest discover -s config/herdr/bin -p 'test_*.py' || fail "Codex Markdown frontend tests"
+pass "Codex Markdown frontend tests"
