@@ -86,9 +86,11 @@ viewer, not a live renderer for Codex's terminal responses.
 
 Press `Ctrl+Space`, then `Shift+M` to open the live Codex Markdown pane next
 to the focused Codex terminal. The plugin follows the newest JSONL session under
-`~/.codex/sessions` (or `$CODEX_HOME/sessions`) and renders assistant message
-text with Rich Markdown as the session log changes. It keeps the Codex terminal
-untouched and does not read prompts, tool output, or reasoning items.
+`~/.codex/sessions` (or `$CODEX_HOME/sessions`) and renders assistant messages
+with Rich Markdown as new session records arrive. It keeps the Codex terminal
+untouched and ignores prompts, tool output, and reasoning items. Codex's session
+log is the source, so updates follow the assistant-message records Codex writes;
+this is not guaranteed to be token-by-token streaming.
 
 This is a companion view of Codex's recorded assistant messages, not a general
 Markdown renderer for every terminal application. It currently follows the
