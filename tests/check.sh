@@ -75,6 +75,11 @@ import tomllib
 from pathlib import Path
 
 root = Path(".")
+launcher_init = (root / "config/launcher/integrations/hyprland/init.lua").read_text()
+if 'SUPER + SHIFT + Q' not in launcher_init or 'launcherctl" sessions' not in launcher_init:
+    raise SystemExit("Sessions menu keybinding is missing")
+if not (root / "config/launcher/bin/sessions").is_file():
+    raise SystemExit("Sessions menu script is missing")
 herdr_config = tomllib.loads((root / "config/herdr/config.toml").read_text())
 herdr_commands = herdr_config.get("keys", {}).get("command", [])
 if any(command.get("key") == "prefix+m" for command in herdr_commands):
