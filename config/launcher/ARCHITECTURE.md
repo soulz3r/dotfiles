@@ -22,9 +22,9 @@ its own persistent Kitty tab.
   window.
 - Pop Launcher uses the same fzf layout and theme, but its tab title is
   `Pop Launcher`. It excludes desktop entries marked `Terminal=true`.
-- Sessions uses the same fzf layout and theme in a `Sessions` tab. It offers
-  Lock, Suspend, Exit Hyprland, Reboot, and Shutdown. Reboot and Shutdown
-  require a separate confirmation selection.
+- Sessions uses the same fzf layout and theme in a `Sessions` tab. It offers Suspend, Exit Hyprland, Reboot, and Shutdown. Exit Hyprland
+  runs Hyprlock and waits for it to be dismissed before exiting the compositor.
+  Reboot and Shutdown require a separate confirmation selection.
 - Enter in Pop Launcher routes every selected desktop ID through
   `integrations/hyprland/open-app-popup.sh`.
 - The popup adapter launches through Hyprland's Lua `hl.dsp.exec_cmd`
