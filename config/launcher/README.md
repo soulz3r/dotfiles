@@ -10,6 +10,7 @@ It composes existing tools:
   for Launcher, Pop Launcher, and Sessions; separate Kitty windows for Yazi and CLIamp.
 - **fzf**: persistent application selection interface.
 - **Yazi**: independent floating file manager with its own toggle lifecycle.
+- **Neovim**: independent floating editor with its own toggle lifecycle.
 - **Hyprland**: keybindings, persistent window rules, focus, and popup launch
   integration.
 - **CLIamp**: independent floating Kitty window with its own toggle lifecycle.
@@ -37,7 +38,7 @@ process, private socket, lock, and visibility state.
 The first invocation starts the requested interface and keeps it alive.
 
 - Tap `SUPER` to toggle the normal Launcher. It lists visible desktop
-  applications; Neovim is excluded because it has its own `SUPER + N` toggle.
+  applications; Neovim is excluded from both launcher modes because it has its own `SUPER + N` toggle.
 - Press `SUPER + SPACE` to toggle Pop Launcher. It uses the same fzf theme
   and layout, but its Kitty tab is titled `Pop Launcher` and it filters out
   desktop entries marked `Terminal=true`.
@@ -68,7 +69,7 @@ The first invocation starts the requested interface and keeps it alive.
   floating Kitty window. Its private socket is
   `$XDG_RUNTIME_DIR/launcher/cliamp.sock`. Hiding the window leaves CLIamp
   and playback running; showing it restores the same window.
-- Closing Yazi or CLIamp's Kitty window ends that application's process.
+- Closing Yazi, CLIamp, or Neovim's Kitty window ends that application's process.
   The next corresponding keybinding starts a fresh instance.
 
 The shared launcher controller serializes Launcher/Pop Launcher requests
@@ -87,7 +88,7 @@ state, private sockets, locks, and visibility state stay outside the repo.
   key in the viewer to close it.
 - Other files: Yazi's normal opener behavior.
 
-The Neovim and image openers use the same Hyprland popup helper as Zen and
+The independent Neovim window, Neovim and image file openers, and Zen use the same Hyprland popup helper as
 the independent Yazi/CLIamp launchers. It snapshots existing clients,
 launches the requested command through Hyprland's Lua dispatcher, then
 focuses the newly created client by address. The helper does not depend on
