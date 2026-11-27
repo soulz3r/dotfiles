@@ -32,8 +32,8 @@ It composes existing tools:
 
 Launcher, Pop Launcher, and Sessions share one managed Kitty OS window and
 remote-control socket, each in its own persistent tab. Sessions provides Suspend, Exit Hyprland, Reboot, and Shutdown; Reboot and
-Shutdown require a second confirmation. Yazi, CLIamp, and Neovim each have their own Kitty window,
-process, private socket, lock, and visibility state.
+Shutdown require a second confirmation. Yazi, CLIamp, Neovim, and btop each have their own
+Kitty window, process, private socket, lock, and visibility state.
 
 ## Lifecycle
 
@@ -67,16 +67,21 @@ The first invocation starts the requested interface and keeps it alive.
   `$XDG_RUNTIME_DIR/launcher/neovim.sock`. Hiding it preserves the running
   Neovim session; closing Neovim closes the window and the next toggle starts
   a fresh instance.
+- Press `SUPER + ESC` to toggle btop in its own centered **900 × 600**
+  floating Kitty window. Its private socket is
+  `$XDG_RUNTIME_DIR/launcher/btop.sock`. Hiding it preserves the running
+  monitor; closing btop closes the window and the next toggle starts a fresh
+  instance.
 - Press `SUPER + M` to toggle CLIamp in its own centered **900 × 600**
   floating Kitty window. Its private socket is
   `$XDG_RUNTIME_DIR/launcher/cliamp.sock`. Hiding the window leaves CLIamp
   and playback running; showing it restores the same window.
-- Closing Yazi, CLIamp, or Neovim's Kitty window ends that application's process.
+- Closing Yazi, CLIamp, Neovim, or btop's Kitty window ends that application's process.
   The next corresponding keybinding starts a fresh instance.
 
 The shared launcher controller serializes Launcher/Pop Launcher requests
-with `flock`. Yazi and CLIamp each have independent controllers, locks, and
-private Kitty sockets. Kitty remote control is enabled only on each managed
+with `flock`. Yazi, CLIamp, Neovim, and btop each have independent controllers,
+locks, and private Kitty sockets. Kitty remote control is enabled only on each managed
 instance with `socket-only`; no global Kitty setting is changed. Runtime
 state, private sockets, locks, and visibility state stay outside the repo.
 
