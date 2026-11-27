@@ -14,5 +14,6 @@ exec "$herdr_bin" plugin pane open \
 	--entrypoint live \
 	--placement split \
 	--target-pane "$source_pane" \
+	--direction right \
 	--env "CODEX_SOURCE_PANE=$source_pane" \
 	--focus
