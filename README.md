@@ -82,34 +82,6 @@ directory, render Markdown with Mermaid, Graphviz and LaTeX, display images
 through Kitty graphics, and preview source/config files. FEV is a document
 viewer, not a live renderer for Codex's terminal responses.
 
-### Codex Markdown terminal frontend
-
-On Arch, `./install l` links the `codex-md` command into `~/.local/bin`.
-Run `codex-md` inside the Herdr pane where you want the conversation to live.
-It runs in that same pane; it does not create a split or a plugin pane.
-
-The frontend starts Codex's official `app-server` using your existing Codex
-installation, login, and configuration. Assistant text is rendered as Rich
-Markdown while `item/agentMessage/delta` events arrive. Command and file-change
-approval requests are shown in the terminal and default to **deny** unless you
-explicitly approve them.
-
-Use `codex-md --cwd /path/to/project` to select a working directory or
-`codex-md --model MODEL_ID` to choose a model. Enter `/quit` to exit.
-The regular `codex` command is not replaced.
-
-This is an initial frontend prototype: it starts a new app-server conversation
-rather than attaching to an already-running Codex TUI session. It currently
-focuses on text conversations and core command/file approvals; it is not yet a
-feature-for-feature replacement for Codex's built-in TUI. The Arch package list
-already installs `python-rich`.
-
-Run its helper tests with:
-
-```sh
-python -m unittest discover -s config/herdr/bin -p 'test_*.py'
-```
-
 ## Theme
 
 **Hackerman** is the canonical terminal palette, defined in
