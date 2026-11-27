@@ -7,10 +7,11 @@ integrated into this dotfiles repository. The implementation lives in
 It composes existing tools:
 
 - **Kitty**: one persistent managed OS window and private remote-control socket
-  for Launcher, Pop Launcher, and Sessions; separate Kitty windows for Yazi and CLIamp.
+  for Launcher, Pop Launcher, and Sessions; separate Kitty windows for Yazi, CLIamp, Neovim, and btop.
 - **fzf**: persistent application selection interface.
 - **Yazi**: independent floating file manager with its own toggle lifecycle.
 - **Neovim**: independent floating editor with its own toggle lifecycle.
+- **btop**: independent floating system monitor with its own toggle lifecycle.
 - **Hyprland**: keybindings, persistent window rules, focus, and popup launch
   integration.
 - **CLIamp**: independent floating Kitty window with its own toggle lifecycle.
@@ -24,6 +25,7 @@ It composes existing tools:
 | `SUPER + E` | Show/hide independent Yazi |
 | `SUPER + M` | Show/hide CLIamp |
 | `SUPER + N` | Show/hide Neovim |
+| `SUPER + ESC` | Show/hide btop system monitor |
 | `SUPER + SHIFT + Q` | Show/hide Sessions menu |
 | `Enter` in Launcher | Launch normally and hide the Kitty window |
 | `Enter` in Pop Launcher | Launch the selected GUI app in a centered floating window |
@@ -88,7 +90,7 @@ state, private sockets, locks, and visibility state stay outside the repo.
   key in the viewer to close it.
 - Other files: Yazi's normal opener behavior.
 
-The independent Neovim window, Neovim and image file openers, and Zen use the same Hyprland popup helper as
+The independent Neovim and btop windows, Neovim and image file openers, and Zen use the same Hyprland popup helper as
 the independent Yazi/CLIamp launchers. It snapshots existing clients,
 launches the requested command through Hyprland's Lua dispatcher, then
 focuses the newly created client by address. The helper does not depend on
@@ -106,7 +108,7 @@ The optional Hyprland adapter requires Hyprland and the dotfiles' `hl`
 Lua API. The shared floating popup helper requires `hyprctl` and `jq`; Zen,
 Neovim, image openers, Yazi, and CLIamp reuse it. Zen Browser is required
 only for the private browser opener. Kitty's `kitten icat` provides image
-viewing. CLIamp must be installed separately and available on `PATH`.
+viewing. CLIamp and btop must be installed separately and available on `PATH`.
 
 ## Configuration
 
@@ -116,7 +118,7 @@ viewing. CLIamp must be installed separately and available on `PATH`.
   config and are not duplicated.
 - The shared launcher Kitty window is centered at **610 × 310** by the
   `launcher-session` rule in `integrations/hyprland/init.lua`. Launcher,
-  Pop Launcher, and Sessions use this shared window. Yazi, CLIamp, and Neovim each have their
+  Pop Launcher, and Sessions use this shared window. Yazi, CLIamp, Neovim, and btop each have their
   own **900 × 600** centered rules in the same integration.
 - fzf options and the Hackerman palette:
   `config/fzf/theme.sh`, loaded only by this launcher.
