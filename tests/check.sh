@@ -77,19 +77,8 @@ from pathlib import Path
 root = Path(".")
 herdr_config = tomllib.loads((root / "config/herdr/config.toml").read_text())
 herdr_commands = herdr_config.get("keys", {}).get("command", [])
-fev_binding = next(
-    (
-        command for command in herdr_commands
-        if command.get("key") == "prefix+m"
-    ),
-    None,
-)
-if fev_binding is None:
-    raise SystemExit("Herdr FEV keybinding is missing")
-if fev_binding.get("type") != "plugin_action":
-    raise SystemExit("Herdr FEV keybinding must invoke a plugin action")
-if fev_binding.get("command") != "file-editor-viewer.open":
-    raise SystemExit("Herdr FEV keybinding targets the wrong action")
+if any(command.get("key") == "prefix+m" for command in herdr_commands):
+    raise SystemExit("Removed FEV keybinding is still configured")
 
 if any(command.get("key") == "prefix+shift+m" for command in herdr_commands):
     raise SystemExit("Removed Codex Markdown keybinding is still configured")
