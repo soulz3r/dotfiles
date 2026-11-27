@@ -48,7 +48,28 @@ On Termux, the installer links the Hackerman color palette and runs
 contain your keyboard and extra-key layout.
 
 
-## Herdr Markdown viewer
+## Herdr Vim-first workflow
+
+Herdr uses a Vim-first keymap. The configured prefix is `Ctrl+Space`, which
+acts as its leader key. Press `prefix+w` to enter Navigate mode, then move
+between panes with `h/j/k/l`. Press `prefix+[` for Vim-style scrollback copy
+mode: use `h/j/k/l`, `w/b/e`, `v` or `V` to select, `y` to yank, and
+`/` then `n/N` to search. The pane keeps running while copy mode is active.
+
+Herdr's prefix mappings follow the useful parts of the Neovim keymap:
+
+| Neovim action | Herdr action |
+| --- | --- |
+| `<C-h/j/k/l>` window movement | `prefix+w`, then `h/j/k/l` |
+| `<leader>sv` / `<leader>sh` | `prefix+v` / `prefix+minus` |
+| `<leader>sx` close split | `prefix+x` |
+| `<leader>tn` / `<leader>tp` | `prefix+n` / `prefix+p` |
+| `<leader>td` close tab | `prefix+shift+x` |
+| Vim visual yank | `prefix+[`, select with `v`/`V`, then `y` |
+
+Herdr cannot inherit Neovim plugins, LSP, completion, buffer commands, or editor
+options. Those remain Neovim's responsibility; this keymap ports the navigation
+and selection habits that make sense for a multiplexer.
 
 On Arch, `./install i` installs the File Editor & Viewer (FEV) through
 Herdr's plugin manager after Herdr is available. FEV requires Herdr 0.9.0 or
@@ -56,10 +77,10 @@ newer; older versions are left unchanged and the plugin installation is
 skipped with a warning. Herdr's interactive installer preview lets you review
 the plugin source and build command before confirming.
 
-Inside Herdr, press `prefix+m` to open FEV in a split pane. It can browse the
-focused pane's directory, render Markdown with Mermaid, Graphviz and LaTeX,
-display images through Kitty graphics, and preview source/config files. FEV
-is a document viewer, not a live renderer for Codex's terminal responses.
+Press `prefix+m` to open FEV in a split pane. It can browse the focused pane's
+directory, render Markdown with Mermaid, Graphviz and LaTeX, display images
+through Kitty graphics, and preview source/config files. FEV is a document
+viewer, not a live renderer for Codex's terminal responses.
 
 The plugin is installed and updated by Herdr itself; the dotfiles repository
 only manages the keybinding. To update it manually, run
