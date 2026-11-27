@@ -1,5 +1,45 @@
 [
   {
+    "plugin_id": "codex-live-md",
+    "name": "Codex Live Markdown",
+    "version": "0.1.0",
+    "min_herdr_version": "0.9.0",
+    "description": "Follow Codex session output and render assistant messages as live Markdown",
+    "manifest_path": "/home/soulz3r/Projects/dotfiles/config/herdr/plugins/codex-live-md/herdr-plugin.toml",
+    "plugin_root": "/home/soulz3r/Projects/dotfiles/config/herdr/plugins/codex-live-md",
+    "enabled": true,
+    "platforms": [
+      "linux"
+    ],
+    "actions": [
+      {
+        "id": "open",
+        "title": "Open live Codex Markdown",
+        "contexts": [
+          "workspace"
+        ],
+        "command": [
+          "bash",
+          "open.sh"
+        ]
+      }
+    ],
+    "panes": [
+      {
+        "id": "live",
+        "title": "Codex Markdown",
+        "placement": "split",
+        "command": [
+          "python",
+          "viewer.py"
+        ]
+      }
+    ],
+    "source": {
+      "kind": "local"
+    }
+  },
+  {
     "plugin_id": "file-editor-viewer",
     "name": "File Editor & Viewer",
     "version": "0.3.3",

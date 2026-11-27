@@ -114,14 +114,16 @@ link_herdr_plugins() {
 		return 0
 	fi
 
-	local plugin_dir="$HOME/.config/herdr/plugins/codex-live-md"
+	local plugin_dir="$CONFIG_DIR/herdr/plugins/codex-live-md"
 
-	if herdr plugin action list --plugin codex-live-md >/dev/null 2>&1; then
-		ui_success "Codex Live Markdown plugin is already linked"
-		return 0
+	if [[ ! -f "$plugin_dir/herdr-plugin.toml" ]]; then
+		ui_error "Codex Live Markdown manifest not found: $plugin_dir/herdr-plugin.toml"
+		return 1
 	fi
 
-	ui_step "Linking Codex Live Markdown Herdr plugin"
+	ui_step "Registering Codex Live Markdown Herdr plugin"
+	# Always refresh the registration from the dotfiles source. An empty
+	# successful action-list response does not prove that a plugin is linked.
 	herdr plugin link "$plugin_dir"
 }
 
