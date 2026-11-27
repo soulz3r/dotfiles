@@ -21,8 +21,9 @@ its own persistent Kitty tab.
   Neovim has its own independent Kitty window controlled by Super + N.
 - Pop Launcher uses the same fzf layout and theme, but its tab title is
   `Pop Launcher`. It excludes Neovim and desktop entries marked `Terminal=true`.
-- Sessions uses the same fzf layout and theme in a `Sessions` tab. It offers Suspend, Exit Hyprland, Reboot, and Shutdown. Exit Hyprland
-  runs Hyprlock and waits for it to be dismissed before exiting the compositor.
+- Sessions uses the same fzf layout and theme in a `Sessions` tab. It offers Suspend, Exit Hyprland, Reboot, and Shutdown. Exit Hyprland runs Hyprlock and waits for it to be dismissed before calling
+  the native `hyprctl dispatch exit` dispatcher. Suspend waits for Hyprlock's
+  mapped layer before asking systemd to suspend.
   Reboot and Shutdown require a separate confirmation selection.
 - Enter in Pop Launcher routes every selected desktop ID through
   `integrations/hyprland/open-app-popup.sh`.
