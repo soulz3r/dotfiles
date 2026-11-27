@@ -34,7 +34,7 @@ cat >"$mock_bin/hyprlock" <<'MOCK'
 #!/usr/bin/env bash
 printf 'hyprlock\n' >>"$SESSION_LOG"
 : >"$HYPRLOCK_READY"
-printf '%s\n' "$" >"$HYPRLOCK_PID_FILE"
+printf '%s\n' "$$" >"$HYPRLOCK_PID_FILE"
 sleep 30
 MOCK
 
