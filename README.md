@@ -13,6 +13,11 @@ plus desktop-specific Hyprland, Kitty, launcher, Herdr, CLIamp, and fontconfig
 settings. The launcher is a Kitty-based desktop application and file launcher;
 its Hyprland popup integration is not part of the Termux setup.
 
+Herdr includes a Glow-based Markdown browser. Press `Ctrl+Space`, then `m`
+to open it in a popup; Glow browses Markdown files from the focused pane's
+working directory (or the containing Git repository). Press `q` to leave
+the reader. Glow is installed with the Arch package set.
+
 ### Termux on Android
 
 Termux receives:
