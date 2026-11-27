@@ -76,6 +76,27 @@ if fev_binding.get("type") != "plugin_action":
     raise SystemExit("Herdr FEV keybinding must invoke a plugin action")
 if fev_binding.get("command") != "file-editor-viewer.open":
     raise SystemExit("Herdr FEV keybinding targets the wrong action")
+
+herdr_keys = herdr_config.get("keys", {})
+expected_herdr_keys = {
+    "prefix": "ctrl+space",
+    "workspace_picker": "prefix+w",
+    "copy_mode": "prefix+[",
+    "navigate_pane_left": "h",
+    "navigate_pane_down": "j",
+    "navigate_pane_up": "k",
+    "navigate_pane_right": "l",
+    "split_vertical": "prefix+v",
+    "split_horizontal": "prefix+minus",
+    "next_tab": "prefix+n",
+    "previous_tab": "prefix+p",
+}
+for key, expected in expected_herdr_keys.items():
+    actual = herdr_keys.get(key)
+    if actual != expected:
+        raise SystemExit(
+            f"Herdr Vim keymap mismatch: {key}={actual!r}, expected {expected!r}"
+        )
 palette = tomllib.loads((root / "config/theme/hackerman/colors.toml").read_text())
 properties = {}
 
