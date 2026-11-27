@@ -39,6 +39,11 @@ cat >"$mock_bin/systemctl" <<'MOCK'
 printf 'systemctl %s\n' "$*" >>"$SESSION_LOG"
 MOCK
 
+cat >"$mock_bin/hyprshutdown" <<'MOCK'
+#!/usr/bin/env bash
+printf 'hyprshutdown\\n' >>"$SESSION_LOG"
+MOCK
+
 chmod +x "$mock_bin/"*
 
 export PATH="$mock_bin:$PATH"
@@ -60,7 +65,7 @@ grep -Fq -- 'hyprlock' "$SESSION_LOG"
 # Exit routes through the same Hyprland Lua dispatcher as the existing keybind.
 : >"$SESSION_LOG"
 run_action exit
-grep -Fq -- "hyprctl dispatch hl.dsp.exit()" "$SESSION_LOG"
+grep -Fq -- 'hyprshutdown' "$SESSION_LOG"
 
 # Destructive actions are cancelled unless the second fzf prompt confirms.
 : >"$SESSION_LOG"
