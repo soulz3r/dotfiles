@@ -117,3 +117,32 @@ fi
 [[ "$(cat "$state_file")" == "apps 1" ]]
 
 printf 'PASS Pop Launcher switches back to the main Launcher instead of hiding\n'
+
+# Sessions is a third persistent tab in the same managed Kitty window.
+: >"$KITTY_TEST_LOG"
+printf 'sessions 0\\n' >"$state_file"
+cat >"$KITTY_TEST_TABS" <<'JSON'
+[{"id":1,"tabs":[{"id":1,"title":"Launcher","windows":[]},{"id":2,"title":"Pop Launcher","windows":[]},{"id":3,"title":"Sessions","windows":[]}]}]
+JSON
+bash "$LAUNCHER_HOME/bin/launcherctl" sessions
+
+grep -Fq -- 'launch --type=tab --tab-title=Sessions' "$KITTY_TEST_LOG" || {
+    printf 'Sessions did not open its dedicated tab.\\n' >&2
+    exit 1
+}
+grep -Fq -- "$LAUNCHER_HOME/bin/sessions" "$KITTY_TEST_LOG" || {
+    printf 'Sessions tab did not launch the Sessions menu.\\n' >&2
+    exit 1
+}
+[[ "$(cat "$state_file")" == "sessions 1" ]]
+
+: >"$KITTY_TEST_LOG"
+bash "$LAUNCHER_HOME/bin/launcherctl" sessions
+grep -Fq -- '--action=hide' "$KITTY_TEST_LOG" || {
+    printf 'Toggling visible Sessions did not hide the shared window.\\n' >&2
+    exit 1
+}
+[[ "$(cat "$state_file")" == "sessions 0" ]]
+
+printf 'PASS Sessions opens and toggles in the shared Kitty window\\n'
+
