@@ -44,18 +44,17 @@ selected="$(
 
 case "$selected" in
 lock)
-	launcher_require hyprlock
+	launcher_require hyprlock hyprctl
 	hide_sessions
-	exec hyprlock
+	hyprctl dispatch exec hyprlock
+	exit 0
 	;;
 suspend)
-	launcher_require hyprlock systemctl
+	launcher_require hyprlock hyprctl systemctl
 	hide_sessions
-	hyprlock &
-	lock_pid=$!
+	hyprctl dispatch exec hyprlock
 	sleep 1
 	systemctl suspend
-	wait "$lock_pid"
 	;;
 exit)
 	launcher_require hyprctl
