@@ -10,7 +10,7 @@ hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("zen-browser"), { description = "Open
 
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close active window" })
 -- Gracefully exit Hyprland when hyprshutdown is available, with a dispatcher fallback.
-local exit_hyprland = "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"
+local exit_hyprland = "if command -v hyprshutdown >/dev/null 2>&1; then hyprshutdown; else hyprctl dispatch exit; fi"
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(exit_hyprland), { description = "Exit Hyprland" })
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating" })
 
