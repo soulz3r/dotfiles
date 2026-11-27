@@ -60,6 +60,58 @@ install_herdr() {
 	fi
 }
 
+
+install_herdr_reader() {
+	if ! command -v herdr-app >/dev/null 2>&1; then
+		ui_warn "Skipping herdr-reader: herdr-app is not installed"
+		return 0
+	fi
+
+	if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
+		ui_warn "Skipping herdr-reader: Node.js 22+ and npm are required"
+		return 0
+	fi
+
+	local node_major repo_dir status
+	node_major="$(node -p 'Number(process.versions.node.split(".")[0])')"
+	if ((node_major < 22)); then
+		ui_warn "Skipping herdr-reader: Node.js 22+ is required (found $(node --version))"
+		return 0
+	fi
+
+	# Pin the upstream reader revision so dotfiles installs are reproducible.
+	local reader_ref="adc649b045e745ac7c6a36f3442a9b182850029e"
+	repo_dir="$(mktemp -d "${TMPDIR:-/tmp}/herdr-reader.XXXXXX")" || {
+		ui_error "Could not create a temporary herdr-reader directory"
+		return 1
+	}
+
+	ui_step "Fetching herdr-reader"
+	if ! git -C "$repo_dir" init -q ||
+		! git -C "$repo_dir" remote add origin https://github.com/giacolees/herdr-reader.git ||
+		! git -C "$repo_dir" fetch --depth 1 origin "$reader_ref" ||
+		! git -C "$repo_dir" checkout -q --detach FETCH_HEAD; then
+		rm -rf -- "$repo_dir"
+		ui_error "Could not fetch herdr-reader"
+		return 1
+	fi
+
+	ui_step "Installing herdr-reader"
+	if (cd "$repo_dir" && ./scripts/install.sh); then
+		status=0
+	else
+		status=$?
+	fi
+	rm -rf -- "$repo_dir"
+
+	if ((status != 0)); then
+		ui_error "herdr-reader installation failed"
+		return "$status"
+	fi
+
+	ui_success "herdr-reader installed"
+}
+
 install_aur_packages() {
 	if ! command -v paru >/dev/null 2>&1; then
 		ui_error 'Paru is not installed'
@@ -109,6 +161,7 @@ install_tools() {
 		install_paru || return 1
 		install_aur_packages || return 1
 		install_herdr || return 1
+		install_herdr_reader || return 1
 		ui_success "Arch package installation complete"
 		;;
 	termux)
