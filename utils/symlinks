@@ -108,6 +108,23 @@ link_array() {
 	return "$status"
 }
 
+link_herdr_plugins() {
+	if ! command -v herdr >/dev/null 2>&1; then
+		ui_warn "Herdr is unavailable; skipping local plugin linking"
+		return 0
+	fi
+
+	local plugin_dir="$HOME/.config/herdr/plugins/codex-live-md"
+
+	if herdr plugin action list --plugin codex-live-md >/dev/null 2>&1; then
+		ui_success "Codex Live Markdown plugin is already linked"
+		return 0
+	fi
+
+	ui_step "Linking Codex Live Markdown Herdr plugin"
+	herdr plugin link "$plugin_dir"
+}
+
 link_cliamp() {
 	local source_path="$CONFIG_DIR/cliamp/config.toml"
 	local dest_dir="$HOME/.config/cliamp"
@@ -227,6 +244,7 @@ link() {
 	arch)
 		remove_legacy_yazi_link || return 1
 		link_array ARCH_DOTS || return 1
+		link_herdr_plugins || return 1
 		link_cliamp || return 1
 		link_fastfetch || return 1
 		link_fontconfig || return 1
