@@ -67,7 +67,7 @@ run_action() {
 
 # Lock hides the shared launcher before invoking the configured locker.
 run_action lock
-grep -Fq -- 'hyprlock' "$SESSION_LOG"
+grep -Fq -- 'hyprctl dispatch exec hyprlock' "$SESSION_LOG"
 [[ "$(cat "$runtime_dir/launcher/session.state")" == 'sessions 0' ]]
 
 # Exit routes through the same Hyprland Lua dispatcher as the existing keybind.
