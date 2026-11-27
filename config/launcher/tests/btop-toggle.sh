@@ -23,13 +23,13 @@ cat >"$mock_bin/hyprctl" <<'MOCK'
 case "$1" in
     -j)
         if [[ -e "$HYPRCTL_LAUNCHED" ]]; then
-            printf '[{"address":"0xbtop","class":"kitty","initialTitle":"btop"}]\\n'
+            printf '[{"address":"0xbtop","class":"kitty","initialTitle":"btop"}]\n'
         else
-            printf '[]\\n'
+            printf '[]\n'
         fi
         ;;
     dispatch)
-        printf '%s\\n' "$2" >>"$HYPRCTL_ACTIONS"
+        printf '%s\n' "$2" >>"$HYPRCTL_ACTIONS"
         if [[ "$2" == *"hl.dsp.exec_cmd("* ]]; then
             : >"$HYPRCTL_LAUNCHED"
             mkdir -p "$(dirname "$BTOP_SOCKET")"
@@ -37,7 +37,7 @@ case "$1" in
         fi
         ;;
     *)
-        printf 'Unexpected hyprctl arguments: %s\\n' "$*" >&2
+        printf 'Unexpected hyprctl arguments: %s\n' "$*" >&2
         exit 2
         ;;
 esac
@@ -56,7 +56,7 @@ MOCK
 cat >"$mock_bin/kitten" <<'MOCK'
 #!/usr/bin/env bash
 if [[ "$*" == *" resize-os-window "* ]]; then
-    printf '%s\\n' "$*" >>"$KITTEN_ACTIONS"
+    printf '%s\n' "$*" >>"$KITTEN_ACTIONS"
     exit 0
 fi
 if [[ "$*" == *" ls" ]]; then
@@ -72,18 +72,18 @@ bash "$LAUNCHER_HOME/bin/toggle-btop"
 grep -Fq -- '--listen-on unix:' "$HYPRCTL_ACTIONS"
 grep -Fq -- '--class launcher-btop --title btop btop' "$HYPRCTL_ACTIONS"
 [[ "$(cat "$runtime_dir/launcher/btop.visible")" == 1 ]]
-printf 'PASS btop starts in an independent Kitty window with a private socket\\n'
+printf 'PASS btop starts in an independent Kitty window with a private socket\n'
 
 : >"$HYPRCTL_ACTIONS"
 bash "$LAUNCHER_HOME/bin/toggle-btop"
 grep -Fq -- 'resize-os-window --action=hide' "$KITTEN_ACTIONS"
 [[ "$(cat "$runtime_dir/launcher/btop.visible")" == 0 ]]
 [[ ! -s "$HYPRCTL_ACTIONS" ]]
-printf 'PASS btop hides without terminating its process\\n'
+printf 'PASS btop hides without terminating its process\n'
 
 : >"$HYPRCTL_ACTIONS"
 bash "$LAUNCHER_HOME/bin/toggle-btop"
 grep -Fq -- 'resize-os-window --action=show' "$KITTEN_ACTIONS"
 [[ "$(cat "$runtime_dir/launcher/btop.visible")" == 1 ]]
 [[ ! -s "$HYPRCTL_ACTIONS" ]]
-printf 'PASS btop restores the same window without relaunching\\n'
+printf 'PASS btop restores the same window without relaunching\n'
