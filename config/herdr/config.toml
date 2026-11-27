@@ -191,6 +191,12 @@ type = "plugin_action"
 command = "file-editor-viewer.open"
 description = "view or edit files"
 
+[[keys.command]]
+key = "prefix+shift+m"
+type = "plugin_action"
+command = "soulz3r.codex-markdown.open"
+description = "view Codex responses as Markdown"
+
 
 # Legacy indexed shortcut config is still parsed for compatibility.
 # Prefer switch_tab, switch_workspace, and focus_agent for new configs.
