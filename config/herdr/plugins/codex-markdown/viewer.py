@@ -39,7 +39,12 @@ def get_codex_session(pane_id: str) -> str:
         raise RuntimeError("Herdr returned invalid pane JSON") from exc
 
     session = pane.get("agent_session")
-    if pane.get("agent") != "codex" or not isinstance(session, dict):
+    if not isinstance(session, dict) and isinstance(pane.get("pane"), dict):
+        session = pane["pane"].get("agent_session")
+    # Herdr versions may return the session reference itself from pane get.
+    if not isinstance(session, dict) and pane.get("kind") == "id":
+        session = pane
+    if not isinstance(session, dict):
         raise RuntimeError(
             "The selected pane is not a Codex pane with a tracked session. "
             "Start Codex with codex --no-daemon."
