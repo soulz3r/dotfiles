@@ -111,7 +111,8 @@ link_array() {
 link_codex_md() {
 	local source_path="$CONFIG_DIR/herdr/bin/codex-md"
 	local dest_path="$HOME/.local/bin/codex-md"
-	local status
+	local temp_path="$dest_path.tmp.$$"
+	local marker="# managed by dotfiles: codex-md"
 
 	if [[ ! -f "$source_path" ]]; then
 		ui_error "Codex Markdown frontend not found: $source_path"
@@ -119,17 +120,33 @@ link_codex_md() {
 	fi
 
 	mkdir -p -- "$(dirname -- "$dest_path")" || return 1
-	chmod +x "$source_path" || return 1
 
-	if check_existing "$source_path" "$dest_path"; then
-		ui_success "Codex Markdown frontend is available as codex-md"
-	else
-		status=$?
-		if ((status == 2)); then
-			ui_warn "Skipped codex-md launcher; run it from $source_path with python3"
+	if [[ -e "$dest_path" && ! -L "$dest_path" ]] &&
+		! grep -Fqx "$marker" "$dest_path"; then
+		ui_warn "Destination already exists: $dest_path"
+		if ! ask_yes_no; then
+			ui_info "Skipped: $dest_path"
 			return 0
 		fi
+	fi
+
+	{
+		printf '%s\n' '#!/usr/bin/env bash' "$marker"
+		printf 'exec python3 %q "$@"\n' "$source_path"
+	} >"$temp_path" || return 1
+	chmod +x "$temp_path" || {
+		rm -f -- "$temp_path"
 		return 1
+	}
+	mv -f -- "$temp_path" "$dest_path" || {
+		rm -f -- "$temp_path"
+		return 1
+	}
+	ui_success "Codex Markdown frontend is available as codex-md"
+
+	# Remove the abandoned split-pane implementation when it is still linked.
+	if command -v herdr >/dev/null 2>&1; then
+		herdr plugin unlink codex-live-md >/dev/null 2>&1 || true
 	fi
 }
 
