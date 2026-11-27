@@ -12,7 +12,6 @@ ARCH_PACKAGES=(
 	zip
 	jq
 	less
-	glow
 	openssh
 	base-devel
 
