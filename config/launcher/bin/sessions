@@ -34,6 +34,7 @@ entries=$'Lock\tlock\nSuspend\tsuspend\nExit Hyprland\texit\nReboot\treboot\nShu
 selected="$(
 	printf '%s\n' "$entries" |
 		fzf "${FZF_LAUNCHER_OPTS[@]}" \
+			--with-nth=1 --accept-nth=2 \
 			--header='Session actions  ·  Enter select  ·  Esc close' \
 			--prompt='  '
 )" || {
