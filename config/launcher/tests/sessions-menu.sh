@@ -12,8 +12,14 @@ mkdir -p "$mock_bin" "$runtime_dir"
 
 cat >"$mock_bin/fzf" <<'MOCK'
 #!/usr/bin/env bash
+count=0
+[[ ! -f "$FZF_CALL_COUNT" ]] || read -r count <"$FZF_CALL_COUNT"
+count=$((count + 1))
+printf '%s\n' "$count" >"$FZF_CALL_COUNT"
 if [[ "$*" == *"Confirm "* ]]; then
 	printf '%s\n' "$FZF_CONFIRM"
+elif ((count > 2)); then
+	exit 1
 else
 	printf '%s\n' "$FZF_ACTION"
 fi
@@ -49,10 +55,12 @@ chmod +x "$mock_bin/"*
 export PATH="$mock_bin:$PATH"
 export XDG_RUNTIME_DIR="$runtime_dir"
 export SESSION_LOG="$temporary_dir/actions"
+export FZF_CALL_COUNT="$temporary_dir/fzf-count"
 export FZF_CONFIRM=cancel
 : >"$SESSION_LOG"
 
 run_action() {
+	rm -f -- "$FZF_CALL_COUNT"
 	FZF_ACTION="$1" FZF_CONFIRM="${2:-cancel}" \
 		bash "$LAUNCHER_HOME/bin/sessions"
 }
