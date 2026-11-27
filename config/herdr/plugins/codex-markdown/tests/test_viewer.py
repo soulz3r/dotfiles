@@ -1,5 +1,7 @@
 import importlib.util
+import subprocess
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 MODULE_PATH = Path(__file__).resolve().parents[1] / "viewer.py"
@@ -55,6 +57,24 @@ class AssistantFinalTextTests(unittest.TestCase):
     def test_ignores_empty_text(self):
         record = self.record(content=[{"type": "output_text", "text": "  "}])
         self.assertIsNone(viewer.assistant_final_text(record))
+
+    def test_reads_direct_herdr_session_reference(self):
+        response = subprocess.CompletedProcess(
+            args=["herdr"], returncode=0,
+            stdout='{"agent":"codex","kind":"id","source":"herdr:codex","value":"session-123"}',
+            stderr="",
+        )
+        with patch.object(viewer, "run_herdr", return_value=response):
+            self.assertEqual(viewer.get_codex_session("w1:p1"), "session-123")
+
+    def test_reads_nested_herdr_session_reference(self):
+        response = subprocess.CompletedProcess(
+            args=["herdr"], returncode=0,
+            stdout='{"agent":"codex","agent_session":{"agent":"codex","kind":"id","value":"session-456"}}',
+            stderr="",
+        )
+        with patch.object(viewer, "run_herdr", return_value=response):
+            self.assertEqual(viewer.get_codex_session("w1:p1"), "session-456")
 
 
 if __name__ == "__main__":
