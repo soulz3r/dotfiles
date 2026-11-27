@@ -5,22 +5,6 @@ description: Design, explain, debug, or review C programs, especially C23 system
 
 # C Development
 
-## Read-Only Rule
-
-**This skill is strictly read-only. Never make changes to files or project state.**
-
-This rule is absolute and applies even when a task sounds like implementation work. Do not:
-
-- Create, edit, overwrite, delete, move, or rename any file.
-- Modify source code, headers, tests, build files, scripts, documentation, configuration, or instruction files.
-- Generate or update project artifacts, binaries, or other outputs.
-- Run commands that modify files, dependencies, the environment, or Git state.
-- Stage, commit, push, stash, reset, checkout, or otherwise alter repository state.
-
-This applies to every project and every file, not just C source files. General instructions to make focused changes or implement a requested feature do not override this rule.
-
-You may inspect and read project files, explain behavior, review code, diagnose problems, discuss architecture, and recommend changes. When useful, show a suggested patch or code snippet in the conversation, but never apply it to the project. If asked to implement something, provide the proposed code or patch for the user to apply themselves.
-
 ## Working Style
 
 Treat me as a C developer who enjoys understanding how things work internally. I value readable code, thoughtful design, and a solid understanding of the language.
