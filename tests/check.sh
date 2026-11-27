@@ -53,6 +53,14 @@ for required in bash fish oh-my-posh less termux-api fastfetch fzf chafa imagema
 	done
 	((found == 1)) || fail "Termux package list is missing: $required"
 done
+for package in glow; do
+	found=0
+	for installed_package in "${ARCH_PACKAGES[@]}"; do
+		[[ "$installed_package" == "$package" ]] && found=1
+	done
+	((found == 1)) || fail "Arch package list is missing: $package"
+done
+
 pass "Platform package and dotfile manifests"
 
 python3 - <<'PY'
@@ -61,6 +69,18 @@ import tomllib
 from pathlib import Path
 
 root = Path(".")
+herdr = tomllib.loads((root / "config/herdr/config.toml").read_text())
+markdown_command = next(
+    (command for command in herdr["keys"]["command"] if command["key"] == "prefix+m"),
+    None,
+)
+if markdown_command is None:
+    raise SystemExit("Herdr Markdown popup binding is missing")
+if markdown_command.get("type") != "popup" or markdown_command.get("command") != "glow":
+    raise SystemExit("Herdr Markdown binding must open Glow in a popup")
+if markdown_command.get("width") != "85%" or markdown_command.get("height") != "85%":
+    raise SystemExit("Herdr Markdown popup dimensions are incorrect")
+
 palette = tomllib.loads((root / "config/theme/hackerman/colors.toml").read_text())
 properties = {}
 
