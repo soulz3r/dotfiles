@@ -20,7 +20,7 @@ its own persistent Kitty tab.
 - The normal Launcher lists visible desktop applications, excluding Neovim.
   Neovim has its own independent Kitty window controlled by Super + N.
 - Pop Launcher uses the same fzf layout and theme, but its tab title is
-  `Pop Launcher`. It excludes desktop entries marked `Terminal=true`.
+  `Pop Launcher`. It excludes Neovim and desktop entries marked `Terminal=true`.
 - Sessions uses the same fzf layout and theme in a `Sessions` tab. It offers Suspend, Exit Hyprland, Reboot, and Shutdown. Exit Hyprland
   runs Hyprlock and waits for it to be dismissed before exiting the compositor.
   Reboot and Shutdown require a separate confirmation selection.
@@ -85,8 +85,8 @@ CLIamp is deliberately outside the shared launcher Kitty session.
 - Closing the CLIamp window ends the process. The next shortcut creates a
   fresh instance.
 
-Yazi and CLIamp use the same window dimensions and popup helper, but each
-owns its own Kitty process, socket, lock, and visibility state. Neither is
+Yazi, CLIamp, and Neovim use the same window dimensions and popup helper, but each
+owns its own Kitty process, socket, lock, and visibility state. None is
 controlled by the shared launcher controller.
 
 ### Independent Neovim window
