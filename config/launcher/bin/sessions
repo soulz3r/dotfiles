@@ -36,7 +36,10 @@ selected="$(
 		fzf "${FZF_LAUNCHER_OPTS[@]}" \
 			--header='Session actions  ·  Enter select  ·  Esc close' \
 			--prompt='  '
-)" || exit 0
+)" || {
+	hide_sessions
+	exit 0
+}
 
 case "$selected" in
 lock)
@@ -63,13 +66,13 @@ exit)
 	;;
 reboot)
 	launcher_require systemctl
-	confirm_action reboot || exit 0
+	confirm_action reboot || exec "$LAUNCHER_HOME/bin/sessions"
 	hide_sessions
 	exec systemctl reboot
 	;;
 shutdown)
 	launcher_require systemctl
-	confirm_action shutdown || exit 0
+	confirm_action shutdown || exec "$LAUNCHER_HOME/bin/sessions"
 	hide_sessions
 	exec systemctl poweroff
 	;;
