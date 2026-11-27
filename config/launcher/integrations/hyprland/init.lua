@@ -21,6 +21,9 @@ function M.setup()
     hl.bind("SUPER + N", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-neovim"'), {
         description = "Toggle Neovim",
     })
+    hl.bind("SUPER + ESC", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-btop"'), {
+        description = "Toggle btop system monitor",
+    })
     hl.bind("SUPER + SHIFT + Q", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/launcherctl" sessions'), {
         description = "Open Sessions menu",
     })
@@ -42,6 +45,7 @@ function M.setup()
         { name = "launcher-cliamp", class = "^launcher-cliamp$" },
         { name = "launcher-yazi", class = "^launcher-yazi$" },
         { name = "launcher-neovim", class = "^launcher-neovim$" },
+        { name = "launcher-btop", class = "^launcher-btop$" },
     }) do
         hl.window_rule({
             name = app.name,
