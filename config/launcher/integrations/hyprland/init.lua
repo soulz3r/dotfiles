@@ -39,7 +39,7 @@ function M.setup()
         focus_on_activate = true,
     })
 
-    -- CLIamp, Yazi, and Neovim each own a persistent compositor-managed popup.
+    -- CLIamp, Yazi, Neovim, and btop each own a persistent compositor-managed popup.
     -- Kitty owns their processes; Hyprland owns their geometry and placement.
     for _, app in ipairs({
         { name = "launcher-cliamp", class = "^launcher-cliamp$" },
