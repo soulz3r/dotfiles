@@ -25,6 +25,7 @@ ARCH_PACKAGES=(
 	# Terminal
 	kitty
 	fastfetch
+	glow
 	fzf
 	ripgrep
 	fd
