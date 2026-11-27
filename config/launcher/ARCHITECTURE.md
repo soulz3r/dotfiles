@@ -17,9 +17,10 @@ its own persistent Kitty tab.
 
 - Tap Super toggles the normal Launcher.
 - Super + Space toggles Pop Launcher.
-- The normal Launcher lists visible desktop applications. Enter launches the
-  selected desktop ID asynchronously through `gtk-launch` and hides the Kitty
-  window.
+- The normal Launcher lists visible desktop applications, but filters out
+  the Neovim desktop entry and adds one dedicated Kitty launch action instead.
+  Enter launches that action asynchronously as `kitty nvim` and hides the
+  shared Kitty window.
 - Pop Launcher uses the same fzf layout and theme, but its tab title is
   `Pop Launcher`. It excludes desktop entries marked `Terminal=true`.
 - Sessions uses the same fzf layout and theme in a `Sessions` tab. It offers Suspend, Exit Hyprland, Reboot, and Shutdown. Exit Hyprland
@@ -61,7 +62,7 @@ CLIamp.
   `kitten @ resize-os-window`. Yazi remains alive while hidden, preserving
   its current directory, tabs, and navigation state.
 - Pressing `q` exits Yazi. Kitty's `close_on_child_death=yes` closes the
-  dedicated window; the next shortcut starts a fresh Yazi instance.
+  dedicated window; the next shortcut starts a fresh instance.
 - The compatibility command `bin/toggle-explorer` forwards to
   `bin/toggle-yazi`; no Explorer tab is created in the shared session.
 
@@ -75,8 +76,7 @@ CLIamp is deliberately outside the shared launcher Kitty session.
 
 - Super + M runs `bin/toggle-cliamp`.
 - On first use, it launches CLIamp in a separate Kitty OS window using the
-  same user Kitty configuration and the shared `open-popup.sh` geometry
-  helper.
+  same user Kitty configuration and the shared `open-popup.sh` geometry helper.
 - Its dedicated Kitty class is `launcher-cliamp`, with a centered 900 × 600
   Hyprland window rule.
 - It has a private Kitty remote-control socket at
@@ -97,7 +97,7 @@ controlled by the shared launcher controller.
 | --- | --- |
 | Desktop-entry discovery and GUI filtering | `lib/applications.sh`, `lib/desktop-entry.sh` |
 | Fuzzy selection and persistent loops | `bin/launcher`, fzf |
-| Normal application launch | `gtk-launch`, `kitty nvim` |
+| Normal application launch | `gtk-launch`, dedicated `kitty nvim` action |
 | Popup application launch and geometry | `integrations/hyprland/open-app-popup.sh`, `open-popup.sh` |
 | Keybindings and window rules | `integrations/hyprland/init.lua` |
 | Shared launcher session lifecycle | `bin/launcherctl` |
@@ -153,5 +153,4 @@ persistence, Yazi navigation persistence, and Yazi recreation after `q`.
 ## Non-goals
 
 Replacing fzf, Kitty, or Yazi; building a custom GUI/file manager; a plugin
-marketplace; supporting every compositor immediately; managing unrelated
-applications or processes.
+marketplace; supporting every compositor immediately.
