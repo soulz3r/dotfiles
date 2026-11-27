@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TEST_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+LAUNCHER_HOME="$(cd -- "$TEST_DIR/.." && pwd)"
+temporary_dir="$(mktemp -d)"
+trap 'rm -rf -- "$temporary_dir"' EXIT
+
+mock_bin="$temporary_dir/bin"
+runtime_dir="$temporary_dir/runtime"
+mkdir -p "$mock_bin" "$runtime_dir"
+
+cat >"$mock_bin/fzf" <<'MOCK'
+#!/usr/bin/env bash
+if [[ "$*" == *"Confirm "* ]]; then
+	printf '%s\n' "$FZF_CONFIRM"
+else
+	printf '%s\n' "$FZF_ACTION"
+fi
+MOCK
+
+cat >"$mock_bin/kitten" <<'MOCK'
+#!/usr/bin/env bash
+printf 'kitten %s\n' "$*" >>"$SESSION_LOG"
+MOCK
+
+cat >"$mock_bin/hyprlock" <<'MOCK'
+#!/usr/bin/env bash
+printf 'hyprlock\n' >>"$SESSION_LOG"
+MOCK
+
+cat >"$mock_bin/hyprctl" <<'MOCK'
+#!/usr/bin/env bash
+printf 'hyprctl %s\n' "$*" >>"$SESSION_LOG"
+MOCK
+
+cat >"$mock_bin/systemctl" <<'MOCK'
+#!/usr/bin/env bash
+printf 'systemctl %s\n' "$*" >>"$SESSION_LOG"
+MOCK
+
+chmod +x "$mock_bin/"*
+
+export PATH="$mock_bin:$PATH"
+export XDG_RUNTIME_DIR="$runtime_dir"
+export SESSION_LOG="$temporary_dir/actions"
+export FZF_CONFIRM=cancel
+: >"$SESSION_LOG"
+
+run_action() {
+	FZF_ACTION="$1" FZF_CONFIRM="${2:-cancel}" \
+		bash "$LAUNCHER_HOME/bin/sessions"
+}
+
+# Lock hides the shared launcher before invoking the configured locker.
+run_action lock
+grep -Fq -- 'hyprlock' "$SESSION_LOG"
+[[ "$(cat "$runtime_dir/launcher/session.state")" == 'sessions 0' ]]
+
+# Exit routes through the same Hyprland Lua dispatcher as the existing keybind.
+: >"$SESSION_LOG"
+run_action exit
+grep -Fq -- "hyprctl dispatch hl.dsp.exit()" "$SESSION_LOG"
+
+# Destructive actions are cancelled unless the second fzf prompt confirms.
+: >"$SESSION_LOG"
+run_action shutdown cancel
+! grep -Fq -- 'systemctl poweroff' "$SESSION_LOG"
+! grep -Fq -- 'kitten ' "$SESSION_LOG"
+
+: >"$SESSION_LOG"
+run_action reboot confirm
+grep -Fq -- 'systemctl reboot' "$SESSION_LOG"
+
+: >"$SESSION_LOG"
+run_action shutdown confirm
+grep -Fq -- 'systemctl poweroff' "$SESSION_LOG"
+
+printf 'PASS Sessions menu actions and destructive-action confirmation\n'
