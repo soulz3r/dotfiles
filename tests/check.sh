@@ -52,6 +52,14 @@ for required in bash fish git nvim; do
 	((found == 1)) || fail "Termux is missing shared config: $required"
 done
 
+for required in hyprlock; do
+	found=0
+	for package in "${ARCH_PACKAGES[@]}"; do
+		[[ "$package" == "$required" ]] && found=1
+	done
+	((found == 1)) || fail "Arch package list is missing: $required"
+done
+
 for required in bash fish oh-my-posh less termux-api fastfetch fzf chafa imagemagick neovim; do
 	found=0
 	for package in "${TERMUX_PACKAGES[@]}"; do
