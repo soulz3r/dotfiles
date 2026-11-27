@@ -53,6 +53,12 @@ for required in bash fish oh-my-posh less termux-api fastfetch fzf chafa imagema
 	done
 	((found == 1)) || fail "Termux package list is missing: $required"
 done
+found=0
+for package in "${ARCH_PACKAGES[@]}"; do
+	[[ "$package" == "python-rich" ]] && found=1
+done
+((found == 1)) || fail "Arch package list is missing python-rich"
+
 pass "Platform package and dotfile manifests"
 
 python3 - <<'PY'
