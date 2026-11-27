@@ -61,6 +61,47 @@ install_herdr() {
 }
 
 
+install_fev_plugin() {
+	if ! command -v herdr >/dev/null 2>&1; then
+		ui_warn "Herdr is unavailable; skipping FEV plugin installation"
+		return 0
+	fi
+
+	local version
+	version="$(herdr --version 2>/dev/null | grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' | head -n 1)"
+
+	if [[ -z "$version" ]]; then
+		ui_warn "Could not determine the Herdr version; skipping FEV plugin installation"
+		return 0
+	fi
+
+	local major minor
+	IFS=. read -r major minor _ <<<"$version"
+	if ((major == 0 && minor < 9)); then
+		ui_warn "FEV requires Herdr 0.9.0 or newer; update Herdr before installing it"
+		return 0
+	fi
+
+	if herdr plugin action list --plugin file-editor-viewer >/dev/null 2>&1; then
+		ui_success "FEV Herdr plugin is already installed"
+		return 0
+	fi
+
+	ui_step "Installing the File Editor & Viewer Herdr plugin"
+	if ! herdr plugin install Freddy-system/file-editor-viewer; then
+		ui_error "FEV plugin installation failed"
+		return 1
+	fi
+
+	if herdr plugin action list --plugin file-editor-viewer >/dev/null 2>&1; then
+		ui_success "FEV Herdr plugin installed"
+	else
+		ui_error "FEV installation finished, but its actions are unavailable"
+		return 1
+	fi
+}
+
+
 install_aur_packages() {
 	if ! command -v paru >/dev/null 2>&1; then
 		ui_error 'Paru is not installed'
@@ -110,6 +151,7 @@ install_tools() {
 		install_paru || return 1
 		install_aur_packages || return 1
 		install_herdr || return 1
+		install_fev_plugin || return 1
 		ui_success "Arch package installation complete"
 		;;
 	termux)
