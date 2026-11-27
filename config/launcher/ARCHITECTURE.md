@@ -11,9 +11,9 @@ assembled from fzf, Kitty, Yazi, and optional desktop integrations.
 
 ### Shared launcher session
 
-The normal Launcher and Pop Launcher share one managed Kitty OS window and
-one private remote-control Unix socket. Each interface lives in its own
-persistent Kitty tab.
+The normal Launcher, Pop Launcher, and Sessions share one managed Kitty OS
+window and one private remote-control Unix socket. Each interface lives in
+its own persistent Kitty tab.
 
 - Tap Super toggles the normal Launcher.
 - Super + Space toggles Pop Launcher.
@@ -22,6 +22,9 @@ persistent Kitty tab.
   window.
 - Pop Launcher uses the same fzf layout and theme, but its tab title is
   `Pop Launcher`. It excludes desktop entries marked `Terminal=true`.
+- Sessions uses the same fzf layout and theme in a `Sessions` tab. It offers
+  Lock, Suspend, Exit Hyprland, Reboot, and Shutdown. Reboot and Shutdown
+  require a separate confirmation selection.
 - Enter in Pop Launcher routes every selected desktop ID through
   `integrations/hyprland/open-app-popup.sh`.
 - The popup adapter launches through Hyprland's Lua `hl.dsp.exec_cmd`
@@ -99,6 +102,7 @@ controlled by the shared launcher controller.
 | Popup application launch and geometry | `integrations/hyprland/open-app-popup.sh`, `open-popup.sh` |
 | Keybindings and window rules | `integrations/hyprland/init.lua` |
 | Shared launcher session lifecycle | `bin/launcherctl` |
+| Session actions and confirmation | `bin/sessions` |
 | Independent Yazi lifecycle | `bin/toggle-yazi`, `bin/explorer` |
 | Independent CLIamp lifecycle | `bin/toggle-cliamp` |
 | File navigation and file opener policy | Yazi, `yazi/` |
@@ -141,7 +145,8 @@ window and exits when a key is pressed.
 Automated tests cover shell syntax, desktop-entry discovery and locale
 fallback, GUI-only filtering, fzf cancellation, popup command construction,
 mocked new-client detection and geometry dispatch, shared-session tab
-recovery, and independent Yazi/CLIamp hide-show lifecycles. They do not
+recovery, Sessions actions and destructive-action confirmation, and
+independent Yazi/CLIamp hide-show lifecycles. They do not
 require a running compositor. Manual validation should verify actual Kitty
 windows, focus, hide/show behavior, popup geometry, CLIamp playback
 persistence, Yazi navigation persistence, and Yazi recreation after `q`.
