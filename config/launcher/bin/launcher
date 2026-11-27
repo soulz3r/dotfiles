@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+LAUNCHER_HOME="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")/.." && pwd)"
 source "$LAUNCHER_HOME/lib/common.sh"
 source "$LAUNCHER_HOME/config/fzf/theme.sh"
 launcher_require fzf gtk-launch setsid kitty kitten
 
 runtime_dir="$(launcher_runtime_dir)"
-popup_mode="${LAUNCHER_MODE:-normal}"
+popup_mode="\${LAUNCHER_MODE:-normal}"
 [[ "$popup_mode" == normal || "$popup_mode" == popup ]] || exit 2
 
-state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/launcher"
+state_dir="\${XDG_STATE_HOME:-$HOME/.local/state}/launcher"
 mkdir -p -- "$state_dir"
 chmod 700 -- "$state_dir"
 log_file="$state_dir/applications.log"
@@ -21,29 +21,13 @@ while :; do
 	else
 		entries="$("$LAUNCHER_HOME/lib/applications.sh")"
 	fi
+
 	if [[ "$popup_mode" == normal ]]; then
 		entries="$(
 			{
 				printf '%s\n' "$entries"
 				printf 'Neovim\t__launcher_nvim__\n'
-			} | LC_ALL=C sort -f -t 
-			if ! bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" "$desktop_id" >>"$log_file" 2>&1; then
-				printf 'Pop Launcher failed for desktop ID: %s\n' "$desktop_id" >>"$log_file"
-			fi
-		else
-			# Never evaluate desktop-entry Exec values as shell source.
-			setsid -f gtk-launch "$desktop_id" >>"$log_file" 2>&1
-			bash "$LAUNCHER_HOME/bin/launcherctl" hide-apps
-		fi
-	else
-		status=$?
-		case "$status" in
-		1 | 130) continue ;;
-		*) exit "$status" ;;
-		esac
-	fi
-done
-\t' -k1,1 -k2,2
+			} | LC_ALL=C sort -f -t $'\t' -k1,1 -k2,2
 		)"
 	fi
 
@@ -53,7 +37,7 @@ done
 		continue
 	fi
 
-	if selected="$(printf '%s\n' "$entries" | fzf "${FZF_LAUNCHER_OPTS[@]}")"; then
+	if selected="$(printf '%s\n' "$entries" | fzf "\${FZF_LAUNCHER_OPTS[@]}")"; then
 		desktop_id="$selected"
 		[[ -n "$desktop_id" ]] || continue
 
