@@ -9,8 +9,6 @@ It composes existing tools:
 - **Kitty**: one persistent managed OS window and private remote-control socket
   for Launcher, Pop Launcher, and Sessions; separate Kitty windows for Yazi and CLIamp.
 - **fzf**: persistent application selection interface.
-- **Neovim**: one dedicated entry in the normal Launcher, opened in a
-  regular Kitty window. Its desktop entry is hidden there to avoid duplicates.
 - **Yazi**: independent floating file manager with its own toggle lifecycle.
 - **Hyprland**: keybindings, persistent window rules, focus, and popup launch
   integration.
@@ -24,13 +22,14 @@ It composes existing tools:
 | `SUPER + SPACE` | Show/hide Pop Launcher |
 | `SUPER + E` | Show/hide independent Yazi |
 | `SUPER + M` | Show/hide CLIamp |
+| `SUPER + N` | Show/hide Neovim |
 | `SUPER + SHIFT + Q` | Show/hide Sessions menu |
 | `Enter` in Launcher | Launch normally and hide the Kitty window |
 | `Enter` in Pop Launcher | Launch the selected GUI app in a centered floating window |
 
 Launcher, Pop Launcher, and Sessions share one managed Kitty OS window and
 remote-control socket, each in its own persistent tab. Sessions provides Suspend, Exit Hyprland, Reboot, and Shutdown; Reboot and
-Shutdown require a second confirmation. Yazi and CLIamp each have their own Kitty window,
+Shutdown require a second confirmation. Yazi, CLIamp, and Neovim each have their own Kitty window,
 process, private socket, lock, and visibility state.
 
 ## Lifecycle
@@ -38,8 +37,7 @@ process, private socket, lock, and visibility state.
 The first invocation starts the requested interface and keeps it alive.
 
 - Tap `SUPER` to toggle the normal Launcher. It lists visible desktop
-  applications, replacing the discovered Neovim desktop entry with one
-  dedicated entry that launches `nvim` in a separate, normal Kitty terminal.
+  applications; Neovim is excluded because it has its own `SUPER + N` toggle.
 - Press `SUPER + SPACE` to toggle Pop Launcher. It uses the same fzf theme
   and layout, but its Kitty tab is titled `Pop Launcher` and it filters out
   desktop entries marked `Terminal=true`.
@@ -61,6 +59,11 @@ The first invocation starts the requested interface and keeps it alive.
   launcher window. Suspend locks first, then suspends. Exit Hyprland runs Hyprlock first and
   waits for it to be dismissed before shutting down through `hyprshutdown`
   or the Hyprland dispatcher. Reboot and Shutdown require explicit confirmation.
+- Press `SUPER + N` to toggle Neovim in its own centered **900 × 600**
+  floating Kitty window. Its private socket is
+  `$XDG_RUNTIME_DIR/launcher/neovim.sock`. Hiding it preserves the running
+  Neovim session; closing Neovim closes the window and the next toggle starts
+  a fresh instance.
 - Press `SUPER + M` to toggle CLIamp in its own centered **900 × 600**
   floating Kitty window. Its private socket is
   `$XDG_RUNTIME_DIR/launcher/cliamp.sock`. Hiding the window leaves CLIamp
@@ -113,7 +116,7 @@ viewing. CLIamp must be installed separately and available on `PATH`.
   config and are not duplicated.
 - The shared launcher Kitty window is centered at **610 × 310** by the
   `launcher-session` rule in `integrations/hyprland/init.lua`. Launcher,
-  Pop Launcher, and Sessions use this shared window. Yazi and CLIamp each have their
+  Pop Launcher, and Sessions use this shared window. Yazi, CLIamp, and Neovim each have their
   own **900 × 600** centered rules in the same integration.
 - fzf options and the Hackerman palette:
   `config/fzf/theme.sh`, loaded only by this launcher.
