@@ -77,6 +77,7 @@ shutdown)
 	exec systemctl poweroff
 	;;
 *)
+	hide_sessions
 	exit 0
 	;;
 esac
