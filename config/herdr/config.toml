@@ -185,12 +185,6 @@ swap_pane_right = "prefix+shift+l"
 
 
 
-[[keys.command]]
-key = "prefix+m"
-type = "plugin_action"
-command = "file-editor-viewer.open"
-description = "view or edit files"
-
 
 
 # Legacy indexed shortcut config is still parsed for compatibility.
