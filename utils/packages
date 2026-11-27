@@ -66,6 +66,7 @@ ARCH_PACKAGES=(
 	nodejs
 	npm
 	python
+	python-rich
 
 	# Containers
 	docker
