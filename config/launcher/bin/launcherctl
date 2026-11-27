@@ -6,7 +6,7 @@ source "$LAUNCHER_HOME/lib/common.sh"
 launcher_require kitty kitten flock jq
 
 [[ $# -ge 1 ]] || {
-	printf 'Usage: launcherctl {apps|popup|hide-apps}\n' >&2
+	printf 'Usage: launcherctl {apps|popup|sessions|hide-apps}\n' >&2
 	exit 2
 }
 
@@ -14,7 +14,7 @@ target="$1"
 shift
 view_key="$target"
 
-if [[ "$target" != apps && "$target" != popup && "$target" != hide-apps ]]; then
+if [[ "$target" != apps && "$target" != popup && "$target" != sessions && "$target" != hide-apps ]]; then
 	printf 'Usage: launcherctl {apps|popup|hide-apps}\n' >&2
 	exit 2
 elif [[ "$target" == hide-apps && $# -ne 0 ]]; then
@@ -47,13 +47,20 @@ if ! launcher_kitty_ready "$socket"; then
 	rm -f -- "$state_file"
 	printf '\n--- launcher Kitty session start: %s ---\n' "$(date '+%F %T')" >>"$kitty_log"
 
-	if [[ "$target" == popup ]]; then
-		launcher_command=(env LAUNCHER_MODE=popup "$LAUNCHER_HOME/bin/launcher")
-		initial_title="Pop Launcher"
-	else
-		launcher_command=("$LAUNCHER_HOME/bin/launcher")
-		initial_title="Launcher"
-	fi
+	case "$target" in
+		popup)
+			launcher_command=(env LAUNCHER_MODE=popup "$LAUNCHER_HOME/bin/launcher")
+			initial_title="Pop Launcher"
+			;;
+		sessions)
+			launcher_command=("$LAUNCHER_HOME/bin/sessions")
+			initial_title="Sessions"
+			;;
+		*)
+			launcher_command=("$LAUNCHER_HOME/bin/launcher")
+			initial_title="Launcher"
+			;;
+	esac
 
 	env LAUNCHER_SESSION=1 kitty \
 		--config "$HOME/.config/kitty/kitty.conf" \
@@ -106,6 +113,10 @@ apps)
 popup)
 	tab_title="Pop Launcher"
 	launch_command=(env LAUNCHER_MODE=popup "$LAUNCHER_HOME/bin/launcher")
+	;;
+sessions)
+	tab_title="Sessions"
+	launch_command=("$LAUNCHER_HOME/bin/sessions")
 	;;
 esac
 
