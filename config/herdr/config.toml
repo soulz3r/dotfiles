@@ -153,6 +153,13 @@ prefix = "ctrl+space"
 # height = "80%"
 
 
+
+[[keys.command]]
+key = "prefix+m"
+type = "plugin_action"
+command = "file-editor-viewer.open"
+description = "view or edit files"
+
 # Legacy indexed shortcut config is still parsed for compatibility.
 # Prefer switch_tab, switch_workspace, and focus_agent for new configs.
 # [keys.indexed]
