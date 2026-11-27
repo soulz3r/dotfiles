@@ -7,7 +7,7 @@ integrated into this dotfiles repository. The implementation lives in
 It composes existing tools:
 
 - **Kitty**: one persistent managed OS window and private remote-control socket
-  for Launcher and Pop Launcher; separate Kitty windows for Yazi and CLIamp.
+  for Launcher, Pop Launcher, and Sessions; separate Kitty windows for Yazi and CLIamp.
 - **fzf**: persistent application selection interface.
 - **Yazi**: independent floating file manager with its own toggle lifecycle.
 - **Hyprland**: keybindings, persistent window rules, focus, and popup launch
@@ -110,8 +110,8 @@ viewing. CLIamp must be installed separately and available on `PATH`.
   Fonts, palettes, shaders, and other global settings come from the main
   config and are not duplicated.
 - The shared launcher Kitty window is centered at **610 × 310** by the
-  `launcher-session` rule in `integrations/hyprland/init.lua`. Only Launcher
-  and Pop Launcher use this shared window. Yazi and CLIamp each have their
+  `launcher-session` rule in `integrations/hyprland/init.lua`. Launcher,
+  Pop Launcher, and Sessions use this shared window. Yazi and CLIamp each have their
   own **900 × 600** centered rules in the same integration.
 - fzf options and the Hackerman palette:
   `config/fzf/theme.sh`, loaded only by this launcher.
