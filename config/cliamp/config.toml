@@ -33,3 +33,7 @@ expanded = false
 
 # CLIamp's built-in radio and local files work without account credentials.
 # Configure optional providers separately with: cliamp setup
+
+[ytmusic]
+enabled = true
+cookies_from = "chrome"
