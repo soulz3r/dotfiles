@@ -47,6 +47,24 @@ On Termux, the installer links the Hackerman color palette and runs
 `~/.termux/termux.properties`; do not replace that file because it may
 contain your keyboard and extra-key layout.
 
+
+## Herdr Markdown viewer
+
+On Arch, `./install i` installs the File Editor & Viewer (FEV) through
+Herdr's plugin manager after Herdr is available. FEV requires Herdr 0.9.0 or
+newer; older versions are left unchanged and the plugin installation is
+skipped with a warning. Herdr's interactive installer preview lets you review
+the plugin source and build command before confirming.
+
+Inside Herdr, press `prefix+m` to open FEV in a split pane. It can browse the
+focused pane's directory, render Markdown with Mermaid, Graphviz and LaTeX,
+display images through Kitty graphics, and preview source/config files. FEV
+is a document viewer, not a live renderer for Codex's terminal responses.
+
+The plugin is installed and updated by Herdr itself; the dotfiles repository
+only manages the keybinding. To update it manually, run
+`herdr plugin update file-editor-viewer`.
+
 ## Theme
 
 **Hackerman** is the canonical terminal palette, defined in
