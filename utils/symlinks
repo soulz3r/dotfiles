@@ -108,23 +108,29 @@ link_array() {
 	return "$status"
 }
 
-link_herdr_plugins() {
-	if ! command -v herdr >/dev/null 2>&1; then
-		ui_warn "Herdr is unavailable; skipping local plugin linking"
-		return 0
-	fi
+link_codex_md() {
+	local source_path="$CONFIG_DIR/herdr/bin/codex-md"
+	local dest_path="$HOME/.local/bin/codex-md"
+	local status
 
-	local plugin_dir="$CONFIG_DIR/herdr/plugins/codex-live-md"
-
-	if [[ ! -f "$plugin_dir/herdr-plugin.toml" ]]; then
-		ui_error "Codex Live Markdown manifest not found: $plugin_dir/herdr-plugin.toml"
+	if [[ ! -f "$source_path" ]]; then
+		ui_error "Codex Markdown frontend not found: $source_path"
 		return 1
 	fi
 
-	ui_step "Registering Codex Live Markdown Herdr plugin"
-	# Always refresh the registration from the dotfiles source. An empty
-	# successful action-list response does not prove that a plugin is linked.
-	herdr plugin link "$plugin_dir"
+	mkdir -p -- "$(dirname -- "$dest_path")" || return 1
+	chmod +x "$source_path" || return 1
+
+	if check_existing "$source_path" "$dest_path"; then
+		ui_success "Codex Markdown frontend is available as codex-md"
+	else
+		status=$?
+		if ((status == 2)); then
+			ui_warn "Skipped codex-md launcher; run it from $source_path with python3"
+			return 0
+		fi
+		return 1
+	fi
 }
 
 link_cliamp() {
@@ -246,7 +252,7 @@ link() {
 	arch)
 		remove_legacy_yazi_link || return 1
 		link_array ARCH_DOTS || return 1
-		link_herdr_plugins || return 1
+		link_codex_md || return 1
 		link_cliamp || return 1
 		link_fastfetch || return 1
 		link_fontconfig || return 1
