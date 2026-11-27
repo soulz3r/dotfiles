@@ -15,7 +15,7 @@ shift
 view_key="$target"
 
 if [[ "$target" != apps && "$target" != popup && "$target" != sessions && "$target" != hide-apps ]]; then
-	printf 'Usage: launcherctl {apps|popup|hide-apps}\n' >&2
+	printf 'Usage: launcherctl {apps|popup|sessions|hide-apps}\n' >&2
 	exit 2
 elif [[ "$target" == hide-apps && $# -ne 0 ]]; then
 	printf 'Usage: launcherctl hide-apps\n' >&2
