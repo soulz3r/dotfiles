@@ -53,10 +53,6 @@ for required in bash fish oh-my-posh less termux-api fastfetch fzf chafa imagema
 	done
 	((found == 1)) || fail "Termux package list is missing: $required"
 done
-for installed_package in "${ARCH_PACKAGES[@]}"; do
-	[[ "$installed_package" != glow ]] || fail "Glow should not be installed for Herdr Markdown"
-done
-
 pass "Platform package and dotfile manifests"
 
 python3 - <<'PY'
@@ -65,9 +61,21 @@ import tomllib
 from pathlib import Path
 
 root = Path(".")
-herdr_config = (root / "config/herdr/config.toml").read_text()
-if 'command = "glow"' in herdr_config:
-    raise SystemExit("Glow must not be configured as Herdr's Markdown reader")
+herdr_config = tomllib.loads((root / "config/herdr/config.toml").read_text())
+herdr_commands = herdr_config.get("keys", {}).get("command", [])
+fev_binding = next(
+    (
+        command for command in herdr_commands
+        if command.get("key") == "prefix+m"
+    ),
+    None,
+)
+if fev_binding is None:
+    raise SystemExit("Herdr FEV keybinding is missing")
+if fev_binding.get("type") != "plugin_action":
+    raise SystemExit("Herdr FEV keybinding must invoke a plugin action")
+if fev_binding.get("command") != "file-editor-viewer.open":
+    raise SystemExit("Herdr FEV keybinding targets the wrong action")
 palette = tomllib.loads((root / "config/theme/hackerman/colors.toml").read_text())
 properties = {}
 
