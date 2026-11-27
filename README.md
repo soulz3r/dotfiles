@@ -82,6 +82,26 @@ directory, render Markdown with Mermaid, Graphviz and LaTeX, display images
 through Kitty graphics, and preview source/config files. FEV is a document
 viewer, not a live renderer for Codex's terminal responses.
 
+### Live Codex Markdown
+
+Press `Ctrl+Space`, then `Shift+M` to open the live Codex Markdown pane next
+to the focused Codex terminal. The plugin follows the newest JSONL session under
+`~/.codex/sessions` (or `$CODEX_HOME/sessions`) and renders assistant message
+text with Rich Markdown as the session log changes. It keeps the Codex terminal
+untouched and does not read prompts, tool output, or reasoning items.
+
+This is a companion view of Codex's recorded assistant messages, not a general
+Markdown renderer for every terminal application. It currently follows the
+newest local Codex session, so if several Codex sessions are active at once the
+newest log may not belong to the pane that launched it. The Arch package list
+installs `python-rich`; `./install l` links the local plugin into Herdr.
+
+To run its parser tests independently:
+
+```sh
+python -m unittest discover -s config/herdr/plugins/codex-live-md -p 'test_*.py'
+```
+
 The plugin is installed and updated by Herdr itself; the dotfiles repository
 only manages the keybinding. To update it manually, run
 `herdr plugin update file-editor-viewer`.
