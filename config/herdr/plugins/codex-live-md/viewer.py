@@ -145,8 +145,11 @@ def main() -> int:
         return 1
 
     session_root = Path(
-        os.environ.get("CODEX_HOME", str(Path.home() / ".codex"))
-    ) / "sessions"
+        os.environ.get(
+            "CODEX_SESSIONS_DIR",
+            str(Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex"))) / "sessions"),
+        )
+    )
     console = Console()
     selected: Path | None = None
     last_signature: tuple[str, int, int] | None = None
