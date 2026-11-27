@@ -102,7 +102,7 @@ class AppServer:
         deferred: list[dict[str, Any] | None] = []
         try:
             while True:
-                message = self.events.get()
+                message = self.next_event()
                 if message is None:
                     raise RuntimeError("Codex app-server exited before replying")
                 if message.get("id") == request_id:
