@@ -97,7 +97,7 @@ controlled by the shared launcher controller.
 | --- | --- |
 | Desktop-entry discovery and GUI filtering | `lib/applications.sh`, `lib/desktop-entry.sh` |
 | Fuzzy selection and persistent loops | `bin/launcher`, fzf |
-| Normal application launch | `gtk-launch` |
+| Normal application launch | `gtk-launch`, `kitty nvim` |
 | Popup application launch and geometry | `integrations/hyprland/open-app-popup.sh`, `open-popup.sh` |
 | Keybindings and window rules | `integrations/hyprland/init.lua` |
 | Shared launcher session lifecycle | `bin/launcherctl` |
