@@ -9,6 +9,8 @@ It composes existing tools:
 - **Kitty**: one persistent managed OS window and private remote-control socket
   for Launcher, Pop Launcher, and Sessions; separate Kitty windows for Yazi and CLIamp.
 - **fzf**: persistent application selection interface.
+- **Neovim**: a dedicated terminal entry in the normal Launcher, opened in a
+  regular Kitty window.
 - **Yazi**: independent floating file manager with its own toggle lifecycle.
 - **Hyprland**: keybindings, persistent window rules, focus, and popup launch
   integration.
@@ -37,7 +39,8 @@ process, private socket, lock, and visibility state.
 The first invocation starts the requested interface and keeps it alive.
 
 - Tap `SUPER` to toggle the normal Launcher. It lists visible desktop
-  applications and launches selections through `gtk-launch`.
+  applications and launches selections through `gtk-launch`. Its Neovim entry
+  opens `nvim` in a separate, normal Kitty terminal window.
 - Press `SUPER + SPACE` to toggle Pop Launcher. It uses the same fzf theme
   and layout, but its Kitty tab is titled `Pop Launcher` and it filters out
   desktop entries marked `Terminal=true`.
