@@ -12,14 +12,14 @@ function M.setup()
 	hl.bind("SUPER + SPACE", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-popup"'), {
 		description = "Toggle Pop Launcher",
 	})
-	hl.bind("SUPER + E", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-explorer"'), {
-		description = "Toggle file Explorer",
+	hl.bind("SUPER + E", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-yazi"'), {
+		description = "Toggle Yazi",
 	})
 	hl.bind("SUPER + M", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-cliamp"'), {
 		description = "Toggle CLIamp",
 	})
 
-	-- Keep the shared launcher compact; all launcher tabs use this window.
+	-- Keep the shared launcher compact; only Launcher and Pop Launcher use it.
 	hl.window_rule({
 		name = "launcher-session",
 		match = { class = "^launcher-session$" },
@@ -30,11 +30,21 @@ function M.setup()
 		focus_on_activate = true,
 	})
 
-	-- Give CLIamp the same persistent compositor-managed popup geometry.
-	-- Kitty owns its process; Hyprland owns its window size and placement.
+	-- CLIamp and Yazi each own a persistent compositor-managed popup.
+	-- Kitty owns their processes; Hyprland owns their geometry and placement.
 	hl.window_rule({
 		name = "launcher-cliamp",
 		match = { class = "^launcher-cliamp$" },
+		float = true,
+		center = true,
+		size = "900 600",
+		dim_around = true,
+		focus_on_activate = true,
+	})
+
+	hl.window_rule({
+		name = "launcher-yazi",
+		match = { class = "^launcher-yazi$" },
 		float = true,
 		center = true,
 		size = "900 600",
