@@ -30,6 +30,36 @@ confirm_action() {
 	[[ "$choice" == confirm ]]
 }
 
+lock_before_suspend() {
+	launcher_require hyprlock hyprctl jq systemctl
+
+	# Start the locker, then wait for its actual Wayland layer. A fixed sleep
+	# can suspend the machine before Hyprlock has mapped and secured the screen.
+	hyprlock &
+	local lock_pid=$!
+	local attempt
+
+	for ((attempt = 0; attempt < 50; attempt++)); do
+		if ! kill -0 "$lock_pid" 2>/dev/null; then
+			wait "$lock_pid" || true
+			printf 'Hyprlock exited before its lock surface appeared; refusing to suspend.\n' >&2
+			return 1
+		fi
+
+		if hyprctl -j layers 2>/dev/null |
+			jq -e '[.. | objects | select(.namespace? == "hyprlock")] | length > 0' >/dev/null; then
+			systemctl suspend
+			return
+		fi
+		sleep 0.1
+	done
+
+	printf 'Hyprlock did not create its lock surface; refusing to suspend.\n' >&2
+	kill "$lock_pid" 2>/dev/null || true
+	wait "$lock_pid" 2>/dev/null || true
+	return 1
+}
+
 entries=$'Suspend\tsuspend\nExit Hyprland\texit\nReboot\treboot\nShutdown\tshutdown'
 selected="$(
 	printf '%s\n' "$entries" |
@@ -44,21 +74,16 @@ selected="$(
 
 case "$selected" in
 suspend)
-	launcher_require hyprlock hyprctl systemctl
 	hide_sessions
-	hyprctl dispatch exec hyprlock
-	sleep 1
-	systemctl suspend
+	lock_before_suspend
 	;;
 exit)
 	launcher_require hyprlock hyprctl
 	hide_sessions
-	# Keep the compositor alive until the lock screen is dismissed.
+	# Hyprlock stays in the foreground until the user unlocks. Only then
+	# terminate the compositor using Hyprland's native dispatcher.
 	hyprlock
-	if command -v hyprshutdown >/dev/null 2>&1; then
-		exec hyprshutdown
-	fi
-	exec hyprctl dispatch 'hl.dsp.exit()'
+	hyprctl dispatch exit
 	;;
 reboot)
 	launcher_require systemctl
