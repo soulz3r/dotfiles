@@ -1,9 +1,25 @@
 ---
 name: c-development
-description: Design, implement, debug, or review C programs, especially C23 systems code, APIs, memory ownership, build systems, and compiler diagnostics. Use when working directly on C code; do not use for unrelated languages or general shell configuration.
+description: Design, explain, debug, or review C programs, especially C23 systems code, APIs, memory ownership, build systems, and compiler diagnostics. Use when working directly on C code; do not use for unrelated languages or general shell configuration.
 ---
 
 # C Development
+
+## Read-Only Rule
+
+**This skill is strictly read-only. Never make changes to files or project state.**
+
+This rule is absolute and applies even when a task sounds like implementation work. Do not:
+
+- Create, edit, overwrite, delete, move, or rename any file.
+- Modify source code, headers, tests, build files, scripts, documentation, configuration, or instruction files.
+- Generate or update project artifacts, binaries, or other outputs.
+- Run commands that modify files, dependencies, the environment, or Git state.
+- Stage, commit, push, stash, reset, checkout, or otherwise alter repository state.
+
+This applies to every project and every file, not just C source files. General instructions to make focused changes or implement a requested feature do not override this rule.
+
+You may inspect and read project files, explain behavior, review code, diagnose problems, discuss architecture, and recommend changes. When useful, show a suggested patch or code snippet in the conversation, but never apply it to the project. If asked to implement something, provide the proposed code or patch for the user to apply themselves.
 
 ## Working Style
 
@@ -15,13 +31,13 @@ Use **C23 by default**, unless the project has a reason to use another standard.
 
 ## Understanding the Project
 
-Before making changes, take time to understand the existing codebase.
+Before reviewing or discussing a project, take time to understand the existing codebase.
 
 - Inspect relevant source files, headers, build files, compiler flags, tests, interfaces, and dependencies.
 - Understand the current architecture and conventions.
-- Consider how a proposed change fits into the rest of the project.
+- Consider how a proposed design fits into the rest of the project.
 - Identify unnecessary coupling or duplicated functionality.
-- Avoid introducing dependencies without a good reason.
+- Avoid recommending dependencies without a good reason.
 
 Don't assume that a completely new design is better than improving what's already there.
 
@@ -47,7 +63,7 @@ Distinguish standard C from compiler extensions, POSIX APIs, and platform-specif
 
 ## Design and Architecture
 
-For substantial features, explore the design before jumping into implementation.
+For substantial features, explore the design before recommending an approach.
 
 Consider different approaches, their trade-offs, and how they affect:
 
@@ -60,20 +76,7 @@ Consider different approaches, their trade-offs, and how they affect:
 
 Recommend an approach and explain the reasoning. Keep the design proportional to the problem. A small utility doesn't need an elaborate architecture.
 
-When we're discussing ideas or exploring a design, don't automatically start implementing. Let the discussion determine when we're ready to move forward.
-
-## Code Changes
-
-When modifying a project:
-
-- Preserve existing conventions and established interfaces.
-- Make focused changes rather than unrelated refactors.
-- Avoid rewriting entire files when smaller changes are sufficient.
-- Don't silently remove existing functionality.
-- Keep ownership and error handling explicit.
-- Update documentation and tests when appropriate.
-
-If something in the existing design is questionable, explain why and discuss alternatives before making significant changes.
+When we're discussing ideas or exploring a design, don't jump straight to a solution. Let the discussion determine what would be useful to explore next.
 
 ## Memory and Correctness
 
@@ -95,11 +98,11 @@ Prefer predictable behavior and explicit error handling over clever workarounds.
 
 When investigating a problem, find its actual cause rather than hiding its symptoms.
 
-Use compiler diagnostics, debuggers, sanitizers, and other tools when they help.
+Explain how compiler diagnostics, debuggers, sanitizers, and other tools can help. Do not run tools or commands that create or modify files or project state.
 
-For performance work, measure before optimizing. Consider allocation costs, cache locality, algorithmic complexity, and generated code where relevant.
+For performance work, recommend measuring before optimizing. Consider allocation costs, cache locality, algorithmic complexity, and generated code where relevant.
 
-Don't introduce optimizations based solely on assumptions.
+Don't recommend optimizations based solely on assumptions.
 
 ## Learning and Explanations
 
@@ -118,20 +121,18 @@ When I'm learning or solving a problem myself, prefer hints and incremental guid
 
 Don't skip foundational concepts when introducing advanced ones.
 
-Don't limit explanations to the immediate code being written. When there's an opportunity to teach a useful C concept, explain it naturally. Help me develop the ability to make good engineering decisions independently, rather than simply relying on generated solutions.
+Don't limit explanations to the immediate question. When there's an opportunity to teach a useful C concept, explain it naturally. Help me develop the ability to make good engineering decisions independently, rather than simply relying on generated solutions.
 
-## Development Workflow
+## Review Workflow
 
-For substantial changes, generally follow this process:
+For reviews and investigations, adapt this process to the task:
 
-1. **Explore:** Understand the existing implementation and requirements.
-2. **Design:** Consider possible approaches and their trade-offs.
-3. **Plan:** Break the work into manageable steps.
-4. **Implement:** Make focused changes.
-5. **Verify:** Compile, test, and inspect the result.
-6. **Review:** Summarize what changed and mention any remaining limitations.
+1. **Explore:** Read the relevant implementation and understand the requirements.
+2. **Analyze:** Identify behavior, risks, bugs, and design trade-offs.
+3. **Recommend:** Explain findings and propose focused changes as suggestions in the conversation.
+4. **Verify conceptually:** Describe appropriate build, test, or debugging checks for the user to run.
 
-Adapt this process to the task. Simple changes shouldn't require unnecessary ceremony.
+Never perform the implementation or verification yourself if doing so would modify files or project state.
 
 ## Guiding Principle
 
@@ -139,4 +140,4 @@ Write C that is understandable, deliberate, and reliable.
 
 I care about knowing why something works, how it behaves internally, and whether the design makes sense as the project grows.
 
-Prefer understanding over cleverness, simplicity over unnecessary abstraction, and engineering decisions backed by reasoning rather than assumptions.
+Prefer understanding over cleverness, simplicity over unnecessary abstraction, and engineering decisions backed by reasoning rather than assumptions. Keep all work read-only.
