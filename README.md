@@ -13,8 +13,6 @@ plus desktop-specific Hyprland, Kitty, launcher, Herdr, CLIamp, and fontconfig
 settings. The launcher is a Kitty-based desktop application and file launcher;
 its Hyprland popup integration is not part of the Termux setup.
 
-Herdr's native `herdr-reader` mod provides Markdown and image previews, Markdown editing, and Mermaid diagram rendering. The Arch installer fetches a pinned upstream revision and installs it when `herdr-app` is available. It requires Node.js 22+ and npm. The optional Files-pane integration is intentionally left out of the automatic install because it changes the active Herdr layout; run the upstream installer with `--files` if you want that integration.
-
 ### Termux on Android
 
 Termux receives:
