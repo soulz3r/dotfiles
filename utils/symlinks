@@ -123,6 +123,58 @@ remove_legacy_codex_tools() {
 		herdr plugin unlink codex-live-md >/dev/null 2>&1 || true
 	fi
 }
+
+link_codex() {
+	local source_dir="$CONFIG_DIR/codex"
+	local codex_home="${CODEX_HOME:-$HOME/.codex}"
+	local skills_home="$HOME/.agents/skills"
+	local source_file dest_file skill_dir skill_name result
+
+	[[ -d "$source_dir" ]] || {
+		ui_error "Codex config source not found: $source_dir"
+		return 1
+	}
+
+	# CODEX_HOME contains private runtime state. Link only managed config files.
+	mkdir -p -- "$codex_home" "$codex_home/rules" "$skills_home" || return 1
+
+	for source_file in "$source_dir/config.toml" "$source_dir/AGENTS.md"; do
+		dest_file="$codex_home/${source_file##*/}"
+		if check_existing "$source_file" "$dest_file"; then
+			:
+		else
+			result=$?
+			((result == 2)) || return 1
+		fi
+	done
+
+	# Merge managed rule files individually; never replace the user's rules dir.
+	for source_file in "$source_dir/rules/"*.rules; do
+		[[ -f "$source_file" ]] || continue
+		dest_file="$codex_home/rules/${source_file##*/}"
+		if check_existing "$source_file" "$dest_file"; then
+			:
+		else
+			result=$?
+			((result == 2)) || return 1
+		fi
+	done
+
+	# Codex discovers user skills under ~/.agents/skills, not CODEX_HOME.
+	for skill_dir in "$source_dir/skills/"*/; do
+		[[ -d "$skill_dir" ]] || continue
+		skill_name="${skill_dir%/}"
+		skill_name="${skill_name##*/}"
+		dest_file="$skills_home/$skill_name"
+		if check_existing "${skill_dir%/}" "$dest_file"; then
+			:
+		else
+			result=$?
+			((result == 2)) || return 1
+		fi
+	done
+}
+
 link_cliamp() {
 	local source_path="$CONFIG_DIR/cliamp/config.toml"
 	local dest_dir="$HOME/.config/cliamp"
@@ -243,6 +295,7 @@ link() {
 		remove_legacy_yazi_link || return 1
 		link_array ARCH_DOTS || return 1
 		remove_legacy_codex_tools || return 1
+		link_codex || return 1
 		link_cliamp || return 1
 		link_fastfetch || return 1
 		link_fontconfig || return 1
@@ -250,6 +303,7 @@ link() {
 		;;
 	termux)
 		link_array TERMUX_DOTS || return 1
+		link_codex || return 1
 		link_fastfetch || return 1
 		link_termux_colors || return 1
 		link_bash

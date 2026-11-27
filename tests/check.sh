@@ -215,3 +215,32 @@ PY
 
 pass "Theme and Termux Fastfetch consistency"
 
+
+
+python3 - <<'PY'
+import tomllib
+from pathlib import Path
+
+root = Path(".")
+config = tomllib.loads((root / "config/codex/config.toml").read_text())
+if config.get("approval_policy") != "on-request":
+    raise SystemExit("Codex must retain interactive approval")
+if config.get("sandbox_mode") != "workspace-write":
+    raise SystemExit("Codex must use workspace-write sandboxing")
+if config.get("shell_environment_policy", {}).get("ignore_default_excludes") is not False:
+    raise SystemExit("Codex environment secret filtering must remain enabled")
+
+for skill in ("c-development", "terminal-tools", "dotfiles"):
+    source = (root / "config/codex/skills" / skill / "SKILL.md").read_text()
+    if not source.startswith("---\\n") or "\\nname: " not in source or "\\ndescription: " not in source:
+        raise SystemExit(f"Codex skill metadata is incomplete: {skill}")
+
+rules = (root / "config/codex/rules/default.rules").read_text()
+if "prefix_rule(" not in rules or 'decision = "prompt"' not in rules:
+    raise SystemExit("Codex destructive-command rules are missing")
+
+print("PASS Codex TOML, skills, and command rules")
+PY
+
+bash tests/codex-linking.sh || fail "Codex linking and state-preservation tests"
+pass "Codex config and linking"
