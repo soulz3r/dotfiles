@@ -57,9 +57,9 @@ The first invocation starts the requested interface and keeps it alive.
   current directory, tabs, and navigation state. Pressing `q` exits Yazi and
   closes its Kitty window; the next toggle starts a fresh instance.
 - Press `SUPER + SHIFT + Q` to toggle the **Sessions** tab in the shared
-  launcher window. Suspend locks first, then suspends. Exit Hyprland runs Hyprlock first and
-  waits for it to be dismissed before shutting down through `hyprshutdown`
-  or the Hyprland dispatcher. Reboot and Shutdown require explicit confirmation.
+  launcher window. Suspend starts Hyprlock, waits until its lock layer is mapped, then suspends.
+  Exit Hyprland runs Hyprlock and waits for it to be dismissed before using
+  Hyprland's native `hyprctl dispatch exit` command. Reboot and Shutdown require explicit confirmation.
 - Press `SUPER + N` to toggle Neovim in its own centered **900 × 600**
   floating Kitty window. Its private socket is
   `$XDG_RUNTIME_DIR/launcher/neovim.sock`. Hiding it preserves the running
