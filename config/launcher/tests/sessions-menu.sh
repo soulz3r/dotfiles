@@ -33,21 +33,26 @@ MOCK
 cat >"$mock_bin/hyprlock" <<'MOCK'
 #!/usr/bin/env bash
 printf 'hyprlock\n' >>"$SESSION_LOG"
+: >"$HYPRLOCK_READY"
+sleep 30
 MOCK
 
 cat >"$mock_bin/hyprctl" <<'MOCK'
 #!/usr/bin/env bash
+if [[ "$1" == -j && "$2" == layers ]]; then
+	if [[ -e "$HYPRLOCK_READY" ]]; then
+		printf '{"monitors":[{"levels":[[{"namespace":"hyprlock"}]]}]}\n'
+	else
+		printf '{"monitors":[{"levels":[]}]}\n'
+	fi
+	exit 0
+fi
 printf 'hyprctl %s\n' "$*" >>"$SESSION_LOG"
 MOCK
 
 cat >"$mock_bin/systemctl" <<'MOCK'
 #!/usr/bin/env bash
 printf 'systemctl %s\n' "$*" >>"$SESSION_LOG"
-MOCK
-
-cat >"$mock_bin/hyprshutdown" <<'MOCK'
-#!/usr/bin/env bash
-printf 'hyprshutdown\n' >>"$SESSION_LOG"
 MOCK
 
 chmod +x "$mock_bin/"*
@@ -57,21 +62,31 @@ export XDG_RUNTIME_DIR="$runtime_dir"
 export SESSION_LOG="$temporary_dir/actions"
 export FZF_CALL_COUNT="$temporary_dir/fzf-count"
 export FZF_CONFIRM=cancel
+export HYPRLOCK_READY="$temporary_dir/hyprlock-ready"
 : >"$SESSION_LOG"
 
 run_action() {
-	rm -f -- "$FZF_CALL_COUNT"
+	rm -f -- "$FZF_CALL_COUNT" "$HYPRLOCK_READY"
 	FZF_ACTION="$1" FZF_CONFIRM="${2:-cancel}" \
 		bash "$LAUNCHER_HOME/bin/sessions"
 }
 
-# Exit locks first, then shuts down the compositor gracefully.
+# Suspend waits for the actual Hyprlock layer before calling systemctl.
+run_action suspend
+grep -Fq -- 'hyprlock' "$SESSION_LOG"
+grep -Fq -- 'systemctl suspend' "$SESSION_LOG"
+[[ "$(cat "$runtime_dir/launcher/session.state")" == 'sessions 0' ]]
+
+# Exit locks first, waits for unlock (mock exits immediately), then uses
+# Hyprland's native exit dispatcher rather than the obsolete custom call.
+cat >"$mock_bin/hyprlock" <<'MOCK'
+#!/usr/bin/env bash
+printf 'hyprlock\n' >>"$SESSION_LOG"
+MOCK
+: >"$SESSION_LOG"
 run_action exit
 grep -Fq -- 'hyprlock' "$SESSION_LOG"
-grep -Fq -- 'hyprshutdown' "$SESSION_LOG"
-lock_line="$(grep -n -m1 -F -- 'hyprlock' "$SESSION_LOG" | cut -d: -f1)"
-exit_line="$(grep -n -m1 -F -- 'hyprshutdown' "$SESSION_LOG" | cut -d: -f1)"
-((lock_line < exit_line))
+grep -Fq -- 'hyprctl dispatch exit' "$SESSION_LOG"
 [[ "$(cat "$runtime_dir/launcher/session.state")" == 'sessions 0' ]]
 
 # Destructive actions are cancelled unless the second fzf prompt confirms.
