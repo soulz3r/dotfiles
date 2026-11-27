@@ -53,7 +53,7 @@ if ! launcher_kitty_ready "$socket"; then
 			initial_title="Pop Launcher"
 			;;
 		sessions)
-			launcher_command=("$LAUNCHER_HOME/bin/sessions")
+			launcher_command=(bash "$LAUNCHER_HOME/bin/sessions")
 			initial_title="Sessions"
 			;;
 		*)
@@ -116,7 +116,7 @@ popup)
 	;;
 sessions)
 	tab_title="Sessions"
-	launch_command=("$LAUNCHER_HOME/bin/sessions")
+	launch_command=(bash "$LAUNCHER_HOME/bin/sessions")
 	;;
 esac
 
