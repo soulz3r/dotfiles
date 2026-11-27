@@ -11,7 +11,7 @@ for script in install debug; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
-for dir in config/bash utils config/launcher/bin config/launcher/lib config/launcher/tests config/hypr/scripts config/herdr/plugins; do
+for dir in config/bash utils config/launcher/bin config/launcher/lib config/launcher/tests config/hypr/scripts; do
 	while IFS= read -r -d '' script; do
 		bash -n "$script" || fail "Bash syntax: $script"
 	done < <(find "$dir" -type f -print0)
@@ -20,6 +20,10 @@ done
 while IFS= read -r -d '' script; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done < <(find config/launcher/integrations/hyprland -type f -name '*.sh' -print0)
+
+while IFS= read -r -d '' script; do
+	bash -n "$script" || fail "Bash syntax: $script"
+done < <(find config/herdr/plugins -type f -name '*.sh' -print0)
 pass "Bash syntax"
 
 if command -v fish >/dev/null 2>&1; then
