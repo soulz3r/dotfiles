@@ -6,7 +6,7 @@ initial_directory = "~/Music"
 
 # Playback defaults.
 volume = 0
-repeat = "off"
+repeat = "One"
 shuffle = false
 mono = false
 seek_large_step_sec = 30
@@ -36,4 +36,4 @@ expanded = false
 
 [ytmusic]
 enabled = true
-cookies_from = "chrome"
+cookies_from = "firefox:/home/soulz3r/.config/zen"
