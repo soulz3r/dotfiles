@@ -232,7 +232,7 @@ if config.get("shell_environment_policy", {}).get("ignore_default_excludes") is 
 
 for skill in ("c-development", "terminal-tools", "dotfiles"):
     source = (root / "config/codex/skills" / skill / "SKILL.md").read_text()
-    if not source.startswith("---\\n") or "\\nname: " not in source or "\\ndescription: " not in source:
+    if not source.startswith("---\n") or "\nname: " not in source or "\ndescription: " not in source:
         raise SystemExit(f"Codex skill metadata is incomplete: {skill}")
 
 rules = (root / "config/codex/rules/default.rules").read_text()
