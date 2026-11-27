@@ -45,6 +45,7 @@ ARCH_PACKAGES=(
 	# Hyprland desktop
 	hyprland
 	hyprlauncher
+	hyprlock
 	dolphin
 	xdg-utils
 	xdg-desktop-portal
