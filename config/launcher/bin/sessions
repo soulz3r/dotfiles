@@ -83,7 +83,7 @@ wait_for_unlock() {
 			if ((status == 1)); then
 				return 0
 			fi
-			printf 'Could not verify the Hyprland lock state; refusing to exit.\\n' >&2
+			printf 'Could not verify the Hyprland lock state; refusing to exit.\n' >&2
 			return 1
 		fi
 	done
