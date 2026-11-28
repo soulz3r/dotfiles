@@ -30,11 +30,6 @@ confirm_action() {
 	[[ "$choice" == confirm ]]
 }
 
-lock_before_suspend() {
-	launcher_require systemctl
-	exec systemctl suspend
-}
-
 exit_hyprland() {
 	if command -v uwsm >/dev/null 2>&1 && uwsm check is-active hyprland >/dev/null 2>&1; then
 		exec uwsm stop
@@ -63,7 +58,8 @@ selected="$(
 case "$selected" in
 suspend)
 	hide_sessions
-	lock_before_suspend
+	launcher_require systemctl
+	exec systemctl suspend
 	;;
 exit)
 	hide_sessions
