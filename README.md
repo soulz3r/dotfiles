@@ -152,3 +152,8 @@ Run repository checks with:
 bash tests/check.sh
 bash config/launcher/tests/run.sh
 ```
+
+
+## Termux
+
+See [Termux setup and compatibility](config/termux/README.md) for the Android terminal setup and supported subset.

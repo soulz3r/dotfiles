@@ -126,6 +126,13 @@ TERMUX_PACKAGES=(
 	imagemagick
 	lsd
 	lazygit
+	yazi
+
+	# Media and YouTube
+	ffmpeg
+	mpv
+	python-yt-dlp
+	yt-dlp-ejs
 
 	# Neovim
 	neovim
