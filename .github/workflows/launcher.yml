@@ -25,7 +25,7 @@ permissions:
   contents: read
 
 jobs:
-  launcher-tests:
+  repository-checks:
     name: Repository checks
     runs-on: ubuntu-latest
     steps:
