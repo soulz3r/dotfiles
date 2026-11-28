@@ -42,19 +42,23 @@ changing shader files.
 Termux uses its own native color configuration at
 `config/termux/colors.properties`; Kitty is not required or installed there.
 
-
 ## Pixie Dust cursor trail
 
-The active phosphor pipeline includes Kitty's built-in
-`cursor-trail-pixiedust` shader as an optional effect. It is off by default
-and can be toggled per Kitty OS window with:
+Pixie Dust is an optional effect in the active phosphor pipeline. It is
+disabled by default and can be toggled per Kitty OS window with:
 
 - `Ctrl+Shift+Alt+P`: toggle Pixie Dust on or off.
 
+The pipeline uses Kitty's bundled `cursor-trail-particles` shader with
+`MODE 2` (Pixie Dust), alongside the normal cursor trail. The shader name
+`cursor-trail-pixiedust` is a ready-made pipeline name, not the name of the
+underlying shader. The previous configuration incorrectly used it as a
+shader, which caused the entire custom shader pipeline to fail to load.
+
 The existing phosphor motion, text pulse, focus highlight, and cursor motion
-smoothing remain active. Pixie Dust uses the Hackerman cursor-trail color
-(`#82FB9C`). Kitty 0.49.0 or newer is required for custom shaders; this
-configuration targets Kitty 0.51.1.
+smoothing remain active. Particles use Kitty's cursor-trail color from
+`hackerman.conf` (`#82FB9C`). Kitty 0.50.0 or newer is required for the
+bundled particle shader; this configuration targets Kitty 0.51.1.
 
 Reload with `Ctrl+Shift+F12`. The particle effect appears when the cursor
 moves enough to trigger the configured cursor trail.
