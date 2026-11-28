@@ -82,6 +82,10 @@ launcher_init = (root / "config/launcher/integrations/hyprland/init.lua").read_t
 launcher_apps = json.loads((root / "config/launcher/config/apps.json").read_text())["applications"]
 if "boxtube" in launcher_apps:
     raise SystemExit("Removed BoxTube launcher entry is still configured")
+if (root / "config/boxtube").exists():
+    raise SystemExit("Removed BoxTube configuration directory still exists")
+if (root / "config/launcher/bin/toggle-boxtube").exists():
+    raise SystemExit("Removed BoxTube launcher wrapper still exists")
 pipeplay_app = launcher_apps.get("pipeplay")
 if not pipeplay_app or pipeplay_app.get("key") != "SUPER + Y":
     raise SystemExit("PipePlay launcher entry or Super+Y binding is missing")

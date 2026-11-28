@@ -128,9 +128,9 @@ higher-frame-rate source formats; it is not an mpv display-frame limiter.
 Edit that config file to change these values. PipePlay keeps playlists,
 resume points, and cache data under `${XDG_DATA_HOME:-~/.local/share}/yt`.
 
-The installer also removes the previous dotfiles-managed BoxTube checkout,
-command link, settings, and exported browser cookies. Unrecognized existing
-install paths or manually managed command files are left untouched.
+During migration, the installer removes only the previous dotfiles-managed
+YouTube client checkout and its dedicated settings. Unrelated install paths
+and manually managed command files are left untouched.
 
 ## Theme
 
