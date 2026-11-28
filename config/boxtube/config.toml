@@ -5,11 +5,11 @@
 image_backend = "kitty"
 screenshot_format = "png"
 
-# Keep the source quality cap suitable for the floating player window.
-player_height = 720
-player_maxwidth = 1280
-# 30 FPS is a more practical baseline for terminal-rendered playback than 20.
+# Lower the video source cap to reduce per-frame rendering and terminal transfer cost.
+player_height = 480
+player_maxwidth = 854
 player_fps = 30
+
 audio_buffer = "0.6"
 audio_delay = "0.0"
 thumb_cache = 96
