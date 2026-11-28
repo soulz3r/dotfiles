@@ -49,7 +49,10 @@ ZPLAY_PREFETCH_WORKERS=6 bash config/zplay/zplay
 ```
 
 Metadata and thumbnails are cached under
-`$XDG_CACHE_HOME/zplay/` or `~/.cache/zplay/`.
+`$XDG_CACHE_HOME/zplay/` or `~/.cache/zplay/`. When ImageMagick (`magick` or
+`convert`) is installed, preview thumbnails are normalized to a consistent
+16:9 frame (center-cropped when needed). ImageMagick is optional; without it,
+Kitty displays the original thumbnail scaled into the preview area.
 
 ## Current limitations
 
