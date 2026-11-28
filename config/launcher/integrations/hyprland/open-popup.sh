@@ -29,6 +29,7 @@ popup_width=900
 popup_height=600
 monitor_x=0
 monitor_y=0
+CURRENT_MONITOR_RESOLUTION=""
 if [[ -n "${POPUP_SCALE:-}" ]]; then
     [[ "$POPUP_SCALE" =~ ^[0-9]+([.][0-9]+)?$ ]] &&
         jq -en --argjson scale "$POPUP_SCALE" '$scale > 0 and $scale <= 1' >/dev/null || {
@@ -36,13 +37,16 @@ if [[ -n "${POPUP_SCALE:-}" ]]; then
             exit 2
         }
 
-    read -r monitor_x monitor_y popup_width popup_height < <(
+    read -r monitor_x monitor_y CURRENT_MONITOR_WIDTH CURRENT_MONITOR_HEIGHT < <(
         hyprctl -j monitors |
             jq -r --argjson scale "$POPUP_SCALE" '
                 ([.[] | select(.focused == true)][0] // .[0]) |
                 "\(.x) \(.y) \((.width * $scale) | floor) \((.height * $scale) | floor)"
             '
     )
+
+    CURRENT_MONITOR_RESOLUTION="$CURRENT_MONITOR_WIDTH $CURRENT_MONITOR_HEIGHT"
+    read -r popup_width popup_height <<< "$CURRENT_MONITOR_RESOLUTION"
 
     [[ "$monitor_x" =~ ^-?[0-9]+$ && "$monitor_y" =~ ^-?[0-9]+$ &&
         "$popup_width" =~ ^[0-9]+$ && "$popup_height" =~ ^[0-9]+$ ]] || {
@@ -87,8 +91,3 @@ if [[ "${POPUP_FILL:-0}" == 1 ]]; then
     hyprctl dispatch "moveactive exact $monitor_x $monitor_y" >/dev/null
 fi
 
-# Optional true fullscreen mode for popups that should cover the entire monitor.
-# Keep this opt-in so Yazi, CLIamp, and other floating popups retain their geometry.
-if [[ "${POPUP_FULLSCREEN:-0}" == 1 ]]; then
-    hyprctl dispatch fullscreen 1 >/dev/null
-fi
