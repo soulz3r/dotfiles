@@ -28,6 +28,9 @@ if [[ -d config/herdr/plugins ]]; then
 fi
 pass "Bash syntax"
 
+bash config/launcher/tests/application-manager.sh || fail "Launcher application manager tests"
+pass "Launcher application manager"
+
 if command -v fish >/dev/null 2>&1; then
 	while IFS= read -r -d '' script; do
 		fish --no-execute "$script" || fail "Fish syntax: $script"
