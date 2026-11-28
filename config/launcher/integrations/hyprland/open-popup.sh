@@ -80,5 +80,5 @@ hyprctl dispatch "hl.dsp.focus({ window = 'address:$new_address' })" >/dev/null
 # Optional true fullscreen mode for popups that should cover the entire monitor.
 # Keep this opt-in so Yazi, CLIamp, and other floating popups retain their geometry.
 if [[ "${POPUP_FULLSCREEN:-0}" == 1 ]]; then
-    hyprctl dispatch fullscreen 2 >/dev/null
+    hyprctl dispatch fullscreen 0 >/dev/null
 fi
