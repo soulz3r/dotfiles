@@ -58,6 +58,12 @@ MOCK
 
 cat >"$mock_bin/systemctl" <<'MOCK'
 #!/usr/bin/env bash
+if [[ "$1" == --user && "$2" == list-units ]]; then
+	if [[ -e "$UWSM_ACTIVE" ]]; then
+		printf 'wayland-wm@hyprland.service loaded active running Hyprland\n'
+	fi
+	exit 0
+fi
 printf 'systemctl %s\n' "$*" >>"$SESSION_LOG"
 if [[ "$1" == suspend && -r "$HYPRLOCK_PID_FILE" ]]; then
 	read -r lock_pid <"$HYPRLOCK_PID_FILE"
@@ -75,6 +81,7 @@ export FZF_CONFIRM=cancel
 export HYPRLOCK_READY="$temporary_dir/hyprlock-ready"
 export HYPRLOCK_PID_FILE="$temporary_dir/hyprlock.pid"
 export UWSM_ACTIVE="$temporary_dir/uwsm-active"
+export UWSM_ACTIVE="$temporary_dir/uwsm-active"
 : >"$SESSION_LOG"
 
 run_action() {
@@ -89,17 +96,27 @@ grep -Fq -- 'hyprlock' "$SESSION_LOG"
 grep -Fq -- 'systemctl suspend' "$SESSION_LOG"
 [[ "$(cat "$runtime_dir/launcher/session.state")" == 'sessions 0' ]]
 
-# Exit locks first, waits for unlock (mock exits immediately), then uses
-# Hyprland's native exit dispatcher rather than the obsolete custom call.
+# Exit locks first, waits for the lock process to finish after unlock.
 cat >"$mock_bin/hyprlock" <<'MOCK'
 #!/usr/bin/env bash
 printf 'hyprlock\n' >>"$SESSION_LOG"
+: >"$HYPRLOCK_READY"
+sleep 0.3
+rm -f "$HYPRLOCK_READY"
 MOCK
 : >"$SESSION_LOG"
 run_action exit
 grep -Fq -- 'hyprlock' "$SESSION_LOG"
 grep -Fq -- 'hyprctl dispatch exit' "$SESSION_LOG"
 [[ "$(cat "$runtime_dir/launcher/session.state")" == 'sessions 0' ]]
+
+# UWSM-managed sessions use the session manager's graceful shutdown.
+: >"$SESSION_LOG"
+: >"$UWSM_ACTIVE"
+run_action exit
+grep -Fq -- 'uwsm stop' "$SESSION_LOG"
+! grep -Fq -- 'hyprctl dispatch exit' "$SESSION_LOG"
+rm -f "$UWSM_ACTIVE"
 
 # Destructive actions are cancelled unless the second fzf prompt confirms.
 : >"$SESSION_LOG"
