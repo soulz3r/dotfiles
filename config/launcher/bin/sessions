@@ -30,18 +30,21 @@ confirm_action() {
 	[[ "$choice" == confirm ]]
 }
 
-lock_surface_present() {
-	local layers
-	layers="$(hyprctl -j layers 2>/dev/null)" || return 2
-	jq -e '[.. | objects | select(.namespace? == "hyprlock")] | length > 0' \
-		<<<"$layers" >/dev/null
+session_locked() {
+	local state
+	state="$(hyprctl locked 2>/dev/null)" || return 2
+	case "$state" in
+	true) return 0 ;;
+	false) return 1 ;;
+	*) return 2 ;;
+	esac
 }
 
 start_and_wait_for_lock() {
-	launcher_require hyprlock hyprctl jq
+	launcher_require hyprlock hyprctl
 
 	# Do not start a second locker if the session is already locked.
-	if lock_surface_present; then
+	if session_locked; then
 		return 0
 	fi
 
@@ -53,7 +56,7 @@ start_and_wait_for_lock() {
 	local attempt
 
 	for ((attempt = 0; attempt < 100; attempt++)); do
-		if lock_surface_present; then
+		if session_locked; then
 			return 0
 		fi
 
@@ -76,7 +79,7 @@ wait_for_unlock() {
 	# Wait for the compositor's lock surface to disappear, not for hyprlock's
 	# PID to exit. This also handles hyprlock builds that leave a stale process.
 	for ((attempt = 0; attempt < 86400; attempt++)); do
-		if lock_surface_present; then
+		if session_locked; then
 			sleep 0.25
 		else
 			local status=$?
