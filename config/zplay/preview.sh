@@ -30,13 +30,16 @@ duration="${duration:-$result_duration}"
 
 columns="${FZF_PREVIEW_COLUMNS:-60}"
 lines="${FZF_PREVIEW_LINES:-30}"
-# Kitty's placement dimensions are terminal cells, not pixels. A typical
-# terminal cell is roughly twice as tall as it is wide, so a 16:9 image needs
-# about 9/32 as many rows as the preview has columns. Keep the image inside
-# the available preview height while leaving room for metadata and description.
+
+# Keep enough rows below the thumbnail for the title, metadata and description.
+# Kitty's placement size is measured in terminal cells, not pixels. A 16:9
+# image therefore uses roughly 9/32 as many rows as it has columns.
 image_lines=$((columns * 9 / 32))
-(( image_lines > lines - 9 )) && image_lines=$((lines - 9))
+(( image_lines > lines - 8 )) && image_lines=$((lines - 8))
 (( image_lines < 4 )) && image_lines=4
+(( lines < 13 )) && image_lines=$((lines / 2))
+
+image_rendered=false
 
 if [[ -s "$image" ]] &&
   command -v kitten >/dev/null 2>&1 &&
@@ -61,25 +64,39 @@ if [[ -s "$image" ]] &&
     [[ -s "$normalized_image" ]] && display_image="$normalized_image"
   fi
 
-  kitten icat \
+  if kitten icat \
     --clear \
     --transfer-mode=stream \
     --unicode-placeholder \
     --stdin=no \
     --place="${columns}x${image_lines}@0x0" \
-    "$display_image" 2>/dev/null || true
+    "$display_image" 2>/dev/null; then
+    image_rendered=true
+  fi
+fi
+
+if [[ "$image_rendered" == true ]]; then
+  # icat positions the image but does not reliably leave the text cursor below
+  # its placeholder. Move it explicitly so the title cannot be hidden behind
+  # the thumbnail or printed over the image.
+  printf '\033[%d;1H' "$((image_lines + 1))"
 else
-  printf '\033[2mThumbnail is still preloading...\033[0m\n\n'
+  printf '\033[2mThumbnail is still preloading...\033[0m\n'
+  printf '\n'
 fi
 
 printf '\033[1;32m%s\033[0m\n' "$title"
-printf '\033[2m%s  ·  %s\033[0m\n\n' "$duration" "$channel"
+printf '\033[2m%s  ·  %s\033[0m\n' "$duration" "$channel"
+printf '\n'
 printf '\033[1;36mDESCRIPTION\033[0m\n'
 
 if [[ -n "$description" ]]; then
   description_lines=$((lines - image_lines - 5))
-  (( description_lines < 3 )) && description_lines=3
-  printf '%s\n' "$description" | fold -s -w "$((columns > 8 ? columns - 2 : columns))" | head -n "$description_lines"
+  (( image_rendered == false )) && description_lines=$((lines - 5))
+  (( description_lines < 2 )) && description_lines=2
+  printf '%s\n' "$description" |
+    fold -s -w "$((columns > 8 ? columns - 2 : columns))" |
+    head -n "$description_lines"
 else
   printf 'Details are still preloading...\n'
 fi
