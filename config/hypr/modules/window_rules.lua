@@ -39,17 +39,6 @@ hl.window_rule({
 	float = true,
 })
 
--- Spotify remains a separate special-workspace popup.
-hl.window_rule({
-	name = "spotify-popup",
-	match = { class = "^(Spotify|spotify)$" },
-	workspace = "special:spotify",
-	float = true,
-	center = true,
-	size = "900 600",
-	dim_around = true,
-	focus_on_activate = true,
-})
 
 -- Zen is not globally floated. Only the Yazi private-file opener applies
 -- popup geometry to the specific window it launches.
