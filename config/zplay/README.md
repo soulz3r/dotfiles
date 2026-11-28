@@ -1,18 +1,20 @@
 # zplay
 
-A small YouTube TUI prototype built around Bash, fzf, yt-dlp, Kitty, and mpv.
+A small YouTube TUI built around Bash, fzf, yt-dlp, Kitty, and mpv.
 
 ## Current workflow
 
 1. Launch zplay directly into fzf.
 2. Type in the fzf prompt; each query change triggers a debounced YouTube search.
-3. Browse matching videos while the preview pane loads the selected video's
-   thumbnail, title, channel, duration, and description.
-4. Press Enter to play the selected video in mpv.
+3. Search results appear as soon as yt-dlp returns the lightweight result list.
+4. In the background, zplay preloads full metadata and thumbnails for every result.
+5. Moving between preloaded results displays the cached thumbnail, title, duration,
+   channel, and description without making a network request.
+6. Press Enter to play the selected video in mpv.
 
-The preview metadata is fetched on demand and cached locally. Search results are
-refreshed as the query changes, with a short debounce to avoid launching a
-request for every keystroke.
+The preloader uses a small worker pool (4 concurrent downloads by default).
+Set `ZPLAY_PREFETCH_WORKERS` to change the concurrency. Metadata and thumbnails
+are cached locally, so revisiting a result is also immediate.
 
 The TUI never decodes or renders video. mpv owns playback in its own window.
 
@@ -38,6 +40,12 @@ Search result count can be changed with `ZPLAY_RESULT_LIMIT`:
 
 ```sh
 ZPLAY_RESULT_LIMIT=50 bash config/zplay/zplay
+```
+
+Prefetch concurrency can be changed with `ZPLAY_PREFETCH_WORKERS`:
+
+```sh
+ZPLAY_PREFETCH_WORKERS=6 bash config/zplay/zplay
 ```
 
 Metadata and thumbnails are cached under
