@@ -53,7 +53,7 @@ lua_level=""
 while [[ "$command_line" == *"]${lua_level}]"* ]]; do
     lua_level+="="
 done
-lua_command="hl.dsp.exec_cmd([${lua_level}[${command_line}]${lua_level}], { float = true, size = { $popup_width, $popup_height }, center = true, dim_around = true })"
+lua_command="hl.dsp.exec_cmd([${lua_level}[$command_line]${lua_level}], { float = true, size = { $popup_width, $popup_height }, center = true, dim_around = true })"
 hyprctl dispatch "$lua_command" >/dev/null
 
 # Focus the window created by this popup launch.
@@ -76,3 +76,9 @@ if [[ -z "$new_address" ]]; then
 fi
 
 hyprctl dispatch "hl.dsp.focus({ window = 'address:$new_address' })" >/dev/null
+
+# Optional true fullscreen mode for popups that should cover the entire monitor.
+# Keep this opt-in so Yazi, CLIamp, and other floating popups retain their geometry.
+if [[ "${POPUP_FULLSCREEN:-0}" == 1 ]]; then
+    hyprctl dispatch fullscreen 2 >/dev/null
+fi
