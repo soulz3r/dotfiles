@@ -85,7 +85,7 @@
         "$HOME/Projects/dotfiles/config/zplay/zplay"
       ],
       "terminal": true,
-      "toggleable": yes,
+      "toggleable": true,
       "window": {
         "type": "float",
         "width": "100%",
