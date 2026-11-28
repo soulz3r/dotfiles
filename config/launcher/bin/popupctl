@@ -41,7 +41,8 @@ read -r mx my mw mh scale pixel_width pixel_height < <(jq -r '[.x,.y,.width,.hei
 mode="$(get '.geometry.mode')"
 gw="$(get '.geometry.width')"; gh="$(get '.geometry.height')"
 case "$mode" in
-  monitor|percent)
+  monitor) width="$mw"; height="$mh" ;;
+  percent)
     width="$(jq -nr --argjson n "$mw" --argjson p "$gw" '$n * $p / 100 | floor')"
     height="$(jq -nr --argjson n "$mh" --argjson p "$gh" '$n * $p / 100 | floor')" ;;
   fixed) width="$gw"; height="$gh" ;;
