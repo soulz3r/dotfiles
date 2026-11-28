@@ -93,7 +93,7 @@ setup_boxtube() {
 			return 1
 		fi
 
-		mapfile -t profiles < <(find "$zen_config" -type f -name cookies.sqlite -printf '%h\\n' 2>/dev/null | sort -u)
+		mapfile -t profiles < <(find "$zen_config" -type f -name cookies.sqlite -printf '%h\n' 2>/dev/null | sort -u)
 		if (("${#profiles[@]}" == 0)); then
 			ui_error "No Zen cookies.sqlite profile was found"
 			return 1
@@ -103,7 +103,7 @@ setup_boxtube() {
 			ui_info "Multiple Zen profiles found:"
 			local i
 			for i in "${!profiles[@]}"; do
-				printf '  %d) %s\\n' "$((i + 1))" "${profiles[$i]}"
+				printf '  %d) %s\n' "$((i + 1))" "${profiles[$i]}"
 			done
 			read -r -p "Choose the YouTube profile [1-${#profiles[@]}]: " choice
 			if [[ ! "$choice" =~ ^[0-9]+$ ]] || ((choice < 1 || choice > ${#profiles[@]})); then
@@ -150,7 +150,7 @@ setup_boxtube() {
 	}
 
 	temp_env="$(mktemp "$config_dir/.env.XXXXXX")" || return 1
-	printf 'export BOXTUBE_BROWSER=%q\\n' "$browser_spec" >"$temp_env" || {
+	printf 'export BOXTUBE_BROWSER=%q\n' "$browser_spec" >"$temp_env" || {
 		rm -f -- "$temp_env"
 		return 1
 	}
