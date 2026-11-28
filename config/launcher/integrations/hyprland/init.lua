@@ -20,12 +20,6 @@ function M.setup()
     hl.bind("SUPER + N", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-neovim"'), {
         description = "Toggle Neovim",
     })
-    hl.bind("SUPER + A", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-herdr"'), {
-        description = "Toggle Herdr",
-    })
-    hl.bind("SUPER + Y", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-boxtube"'), {
-        description = "Toggle BoxTube",
-    })
     hl.bind("SUPER + Escape", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-btop"'), {
         description = "Toggle btop system monitor",
     })
