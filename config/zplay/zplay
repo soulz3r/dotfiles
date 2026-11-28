@@ -22,7 +22,7 @@ require_command() {
   command -v "$1" >/dev/null 2>&1 || die "missing dependency: $1"
 }
 
-for command in yt-dlp jq fzf mpv; do
+for command in yt-dlp jq fzf mpv curl; do
   require_command "$command"
 done
 
@@ -86,4 +86,4 @@ IFS=$'\t' read -r video_id title channel duration <<<"$selected"
 
 video_url="https://www.youtube.com/watch?v=$video_id"
 printf 'Starting mpv: %s\n' "$title"
-exec mpv -- "$video_url"
+mpv -- "$video_url"
