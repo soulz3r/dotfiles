@@ -92,7 +92,7 @@ printf '\033[1;36mDESCRIPTION\033[0m\n'
 
 if [[ -n "$description" ]]; then
   description_lines=$((lines - image_lines - 5))
-  (( image_rendered == false )) && description_lines=$((lines - 5))
+  [[ "$image_rendered" == false ]] && description_lines=$((lines - 5))
   (( description_lines < 2 )) && description_lines=2
   printf '%s\n' "$description" |
     fold -s -w "$((columns > 8 ? columns - 2 : columns))" |
