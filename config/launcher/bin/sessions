@@ -30,96 +30,13 @@ confirm_action() {
 	[[ "$choice" == confirm ]]
 }
 
-session_locked() {
-	local state
-	state="$(hyprctl repl locked 2>/dev/null)" || return 2
-	case "$state" in
-	true) return 0 ;;
-	false) return 1 ;;
-	*) return 2 ;;
-	esac
-}
-
-start_and_wait_for_lock() {
-	launcher_require hyprlock hyprctl
-
-	# Do not start a second locker if the session is already locked.
-	if session_locked; then
-		return 0
-	fi
-
-	# Keep the locker independent of the menu tab. Its process lifetime is not
-	# used as the lock state because some hyprlock versions can remain alive
-	# after the lock surface has disappeared.
-	hyprlock &
-	LOCK_PID=$!
-	local attempt
-
-	for ((attempt = 0; attempt < 100; attempt++)); do
-		if session_locked; then
-			return 0
-		fi
-
-		if ! kill -0 "$LOCK_PID" 2>/dev/null; then
-			wait "$LOCK_PID" || true
-			printf 'Hyprlock exited before its lock surface appeared; refusing the session action.\n' >&2
-			return 1
-		fi
-		sleep 0.1
-	done
-
-	printf 'Hyprlock did not create its lock surface; refusing the session action.\n' >&2
-	kill "$LOCK_PID" 2>/dev/null || true
-	wait "$LOCK_PID" 2>/dev/null || true
-	return 1
-}
-
-wait_for_unlock() {
-	local attempt
-	# Wait for the compositor's lock surface to disappear, not for hyprlock's
-	# PID to exit. This also handles hyprlock builds that leave a stale process.
-	for ((attempt = 0; attempt < 86400; attempt++)); do
-		if session_locked; then
-			sleep 0.25
-		else
-			local status=$?
-			if ((status == 1)); then
-				return 0
-			fi
-			printf 'Could not verify the Hyprland lock state; refusing to exit.\n' >&2
-			return 1
-		fi
-	done
-	printf 'Timed out waiting for the session to unlock; Hyprland will remain running.\n' >&2
-	return 1
-}
-
 lock_before_suspend() {
 	launcher_require systemctl
-	start_and_wait_for_lock || return 1
-
-	# The lock surface is confirmed before asking logind to suspend.
 	exec systemctl suspend
 }
 
-uwsm_managed_session() {
-	command -v uwsm >/dev/null 2>&1 &&
-		command -v systemctl >/dev/null 2>&1 &&
-		systemctl --user list-units --type=service --state=active --no-legend \
-			'wayland-wm@*.service' 2>/dev/null |
-			grep -qE '^wayland-wm@[^[:space:]]+\.service[[:space:]]'
-}
-
 exit_hyprland() {
-	launcher_require hyprctl
-	start_and_wait_for_lock || return 1
-
-	# Never tear down the compositor until the user has authenticated.
-	wait_for_unlock || return 1
-
-	# Only stop UWSM when its compositor unit is actually active. The generic
-	# uwsm check is-active also matches plain graphical sessions.
-	if uwsm_managed_session; then
+	if command -v uwsm >/dev/null 2>&1 && uwsm check is-active hyprland >/dev/null 2>&1; then
 		exec uwsm stop
 	fi
 
@@ -127,6 +44,7 @@ exit_hyprland() {
 		exec hyprshutdown
 	fi
 
+	launcher_require hyprctl
 	hyprctl dispatch 'hl.dsp.exit()'
 }
 
