@@ -1,5 +1,5 @@
 # BoxTube defaults for the dotfiles Kitty setup.
-# User settings are stored at ~/.config/boxtube/config.toml.
+# User settings are stored at $XDG_CONFIG_HOME/boxtube/config.toml (default: ~/.config/boxtube/config.toml).
 
 # Kitty graphics gives the sharpest thumbnails and video frames.
 image_backend = "kitty"
@@ -14,6 +14,6 @@ audio_buffer = "0.6"
 audio_delay = "0.0"
 thumb_cache = 96
 grid_density = "normal"
-# Feed cookies are read from ~/.config/boxtube/cookies.txt; keep playback cookies off.
+# Feed cookies are read from $XDG_CONFIG_HOME/boxtube/cookies.txt (default: ~/.config/boxtube/cookies.txt).
 # Enabling this can break ordinary YouTube playback.
 playback_cookies = false
