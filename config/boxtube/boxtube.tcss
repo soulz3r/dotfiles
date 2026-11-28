@@ -1,0 +1,516 @@
+/* BoxTube — Everforest dark theme, tuned for the dotfiles Kitty setup. */
+
+Screen {
+    background: #2d353b;
+    color: #d3c6aa;
+}
+
+/* ----- header bar -------------------------------------------------- */
+
+#appbar {
+    height: 3;
+    background: #2d353b;
+    padding: 0 2;
+}
+
+#brand {
+    width: auto;
+    height: 3;
+    content-align: left middle;
+    color: #d3c6aa;
+    padding: 0 2 0 0;
+}
+
+#search-wrap {
+    width: 1fr;
+    height: 3;
+    align: center middle;
+}
+
+#search {
+    width: 70%;
+    max-width: 80;
+    height: 3;
+    background: #343f44;
+    border: round #475258;
+    color: #d3c6aa;
+}
+
+#search:focus {
+    border: round #e67e80;
+}
+
+#auth {
+    width: auto;
+    height: 3;
+    content-align: right middle;
+    color: #9da9a0;
+}
+
+#gear {
+    width: 3;
+    height: 3;
+    content-align: center middle;
+    color: #9da9a0;
+    padding: 0 0 0 1;
+}
+
+#gear:hover {
+    color: #e67e80;
+}
+
+/* ----- filter chips ------------------------------------------------ */
+
+#chips {
+    height: 1;
+    background: #2d353b;
+    padding: 0 2;
+    scrollbar-size: 0 0;
+}
+
+.chip {
+    width: auto;
+    height: 1;
+    margin: 0 1 0 0;
+    padding: 0 2;
+    background: #3d484d;
+    color: #d3c6aa;
+}
+
+.chip:hover {
+    background: #475258;
+}
+
+.chip.-active {
+    background: #d3c6aa;
+    color: #2d353b;
+    text-style: bold;
+}
+
+/* ----- channel Videos / Shorts tabs -------------------------------- */
+
+#channel-tabs {
+    height: 1;
+    background: #2d353b;
+    padding: 0 2;
+    display: none;
+}
+
+.subtab {
+    width: auto;
+    height: 1;
+    margin: 0 2 0 0;
+    padding: 0 1;
+    color: #9da9a0;
+}
+
+.subtab:hover {
+    color: #d3c6aa;
+}
+
+.subtab.-active {
+    color: #e67e80;
+    text-style: bold;
+}
+
+/* ----- body -------------------------------------------------------- */
+
+#body {
+    height: 1fr;
+    background: #2d353b;
+    padding: 1 1 0 1;
+}
+
+/* left sidebar */
+#sidebar {
+    width: 26;
+    height: 1fr;
+    background: #2d353b;
+    padding: 0 1;
+    scrollbar-size-vertical: 1;
+    scrollbar-color: #475258;
+}
+
+.nav-section {
+    height: 1;
+    margin: 1 0 0 1;
+    color: #9da9a0;
+    text-style: bold;
+}
+
+#nav, #subs {
+    height: auto;
+    background: #2d353b;
+}
+
+#subs {
+    margin-bottom: 1;
+}
+
+NavItem, ChannelItem {
+    height: 1;
+    padding: 0 1;
+    color: #d3c6aa;
+    border-left: thick #2d353b;
+}
+
+ListView#nav > NavItem.-highlight,
+ListView#subs > ChannelItem.-highlight {
+    background: #3d484d;
+    border-left: thick #e67e80;
+}
+
+ListView#nav:focus > NavItem.-highlight,
+ListView#subs:focus > ChannelItem.-highlight {
+    background: #475258;
+    color: #d3c6aa;
+}
+
+/* middle: video grid */
+#grid {
+    width: 3fr;
+    height: 1fr;
+    background: #343f44;
+    border: round #e67e80;
+    border-title-color: #d3c6aa;
+    border-title-style: bold;
+    margin: 0 1;
+    padding: 1;
+    scrollbar-color: #475258;
+    scrollbar-color-hover: #e67e80;
+    scrollbar-size-vertical: 1;
+}
+
+#grid-inner {
+    grid-size-columns: 2;
+    grid-rows: auto;
+    grid-gutter: 1 2;
+    height: auto;
+    width: 1fr;
+}
+
+/* Shorts are vertical: narrower cards, tighter gutter. */
+#grid-inner.-shorts {
+    grid-gutter: 1 1;
+}
+
+/* right preview */
+#detail-pane {
+    width: 2fr;
+    height: 1fr;
+    background: #343f44;
+    border: round #e67e80;
+    border-title-color: #d3c6aa;
+    border-title-style: bold;
+    padding: 1 2;
+    scrollbar-size-vertical: 1;
+    scrollbar-color: #475258;
+}
+
+/* ----- grid cards -------------------------------------------------- */
+
+.card {
+    height: auto;
+    padding: 0 0 1 0;
+    background: transparent;
+    border: round #343f44;
+}
+
+.card:hover {
+    border: round #475258;
+    background: #343f44;
+}
+
+.card:focus, .card.-sel {
+    border: round #e67e80;
+    background: #3d484d;
+}
+
+/* Fill the card width; height is derived to keep the 16:9 ratio (no stretch). */
+.card-thumb {
+    width: 1fr;
+    height: auto;
+}
+
+.card-thumb-icon {
+    width: 1fr;
+    height: 8;
+    content-align: center middle;
+    color: #e67e80;
+    background: #3d484d;
+}
+
+.card-title {
+    height: 2;
+    width: 1fr;
+    color: #d3c6aa;
+    text-style: bold;
+    padding: 0 1;
+}
+
+.card-meta {
+    height: 1;
+    width: 1fr;
+    color: #9da9a0;
+    padding: 0 1;
+}
+
+/* ----- skeleton placeholders (while a feed loads) ------------------ */
+
+.card-skel {
+    height: auto;
+    padding: 0 0 1 0;
+    border: round #343f44;
+}
+
+.skel-thumb {
+    width: 1fr;
+    height: 8;
+    background: #343f44;
+}
+
+.skel-line {
+    height: 1;
+    margin: 1 1 0 1;
+    background: #343f44;
+}
+
+.skel-line-2 {
+    width: 55%;
+}
+
+.skel-thumb.-dim, .skel-line.-dim {
+    background: #475258;
+}
+
+/* ----- detail pane contents --------------------------------------- */
+
+#thumb {
+    width: auto;
+    height: 45%;
+    min-height: 7;
+    max-height: 22;
+    margin-bottom: 1;
+}
+
+#meta {
+    width: 1fr;
+    margin-bottom: 1;
+}
+
+#desc {
+    width: 1fr;
+}
+
+/* ----- player screen ----------------------------------------------- */
+
+PlayerScreen {
+    background: #232a2e;
+}
+
+#pl-title {
+    dock: top;
+    height: 1;
+    padding: 0 2;
+    background: #343f44;
+    color: #d3c6aa;
+    content-align: left middle;
+}
+
+#pl-stage {
+    width: 1fr;
+    height: 1fr;
+    background: #232a2e;
+    align: center middle;
+}
+
+#pl-video {
+    width: auto;
+    height: 1fr;
+}
+
+#pl-controls {
+    dock: bottom;
+    height: 3;
+    background: #343f44;
+    padding: 0 1;
+    align: left middle;
+}
+
+#pl-controls Button {
+    min-width: 5;
+    width: 5;
+    height: 3;
+    border: none;
+    background: #343f44;
+    color: #d3c6aa;
+}
+
+#pl-controls Button:hover {
+    background: #e67e80 25%;
+    color: #d3c6aa;
+}
+
+#pl-time {
+    width: auto;
+    height: 3;
+    content-align: center middle;
+    padding: 0 2;
+    color: #9da9a0;
+}
+
+#pl-seek {
+    width: 1fr;
+    height: 1;
+    margin: 1 2;
+}
+
+#pl-volicon {
+    width: 3;
+    height: 3;
+    content-align: center middle;
+}
+
+#pl-vol {
+    width: 10;
+    height: 1;
+    margin: 1 1;
+}
+
+/* ----- settings screen --------------------------------------------- */
+
+SettingsScreen {
+    align: center middle;
+}
+
+#settings-dialog {
+    width: 72;
+    max-width: 90%;
+    height: auto;
+    max-height: 90%;
+    background: #343f44;
+    border: round #e67e80;
+    padding: 1 2;
+}
+
+#settings-title {
+    height: 1;
+    color: #d3c6aa;
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+#settings-body {
+    height: auto;
+    max-height: 24;
+    scrollbar-size-vertical: 1;
+    scrollbar-color: #475258;
+}
+
+.setting-row {
+    height: 3;
+    width: 1fr;
+}
+
+.setting-label {
+    width: 1fr;
+    height: 3;
+    content-align: left middle;
+    color: #d3c6aa;
+}
+
+.setting-control {
+    width: 26;
+}
+
+.setting-help {
+    height: auto;
+    color: #859289;
+    margin: 0 0 1 0;
+}
+
+#settings-buttons {
+    height: 3;
+    align: right middle;
+    margin-top: 1;
+}
+
+#settings-buttons Button {
+    margin: 0 0 0 2;
+}
+
+/* ----- comments ---------------------------------------------------- */
+
+CommentsScreen {
+    align: center middle;
+}
+
+#comments-dialog {
+    width: 84;
+    max-width: 90%;
+    height: auto;
+    max-height: 90%;
+    background: #343f44;
+    border: round #e67e80;
+    padding: 1 2;
+}
+
+#comments-title {
+    height: auto;
+    color: #d3c6aa;
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+#comments-body {
+    height: auto;
+    max-height: 28;
+    scrollbar-size-vertical: 1;
+    scrollbar-color: #475258;
+}
+
+#comments-foot {
+    height: 1;
+    margin-top: 1;
+}
+
+.comment-row {
+    height: auto;
+    width: 1fr;
+    padding: 0 0 1 0;
+    border-bottom: solid #475258;
+    margin-bottom: 1;
+}
+
+.comment-meta {
+    height: 1;
+    width: 1fr;
+}
+
+.comment-text {
+    height: auto;
+    width: 1fr;
+}
+
+.comment-empty {
+    height: auto;
+    color: #9da9a0;
+    padding: 1 0;
+}
+
+/* ----- footer ------------------------------------------------------ */
+
+Footer {
+    background: #2d353b;
+    color: #9da9a0;
+}
+
+Footer > .footer--key {
+    background: #2d353b;
+    color: #f0a0a0;
+    text-style: bold;
+}
+
+Footer > .footer--highlight {
+    background: #e67e80 20%;
+}

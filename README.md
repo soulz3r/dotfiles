@@ -110,11 +110,17 @@ command into `~/.local/bin`. Python dependencies, including yt-dlp, stay
 isolated from system Python. Python 3.10+ and mpv are required; both are
 included in the Arch package list.
 
-Launch it from Kitty or another supported terminal:
+The dotfiles setup applies an Everforest dark theme, enables Kitty graphics for video, and copies initial playback settings into `~/.config/boxtube/config.toml` without replacing an existing config. The in-app Settings screen can change those values later.
+
+Press **Super+Y** to open BoxTube in a centered 900×600 floating Kitty window. Press it again to hide the window without stopping the app; press it once more to restore the same session.
+
+You can also launch it directly from Kitty with:
 
 ```sh
-boxtube
+~/.local/share/boxtube/.venv/bin/boxtube
 ```
+
+If `~/.local/bin/boxtube` already belongs to another installation, the installer leaves it untouched. The Super+Y launcher uses the dedicated virtual environment directly.
 
 
 ## Theme

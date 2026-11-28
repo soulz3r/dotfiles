@@ -162,16 +162,28 @@ install_boxtube() {
 	ui_step "Installing BoxTube and its Python dependencies"
 	"$venv/bin/python" -m pip install --editable "$install_dir" || return 1
 
+	# Keep the upstream checkout editable while applying the dotfiles UI theme.
+	local theme_source="$PROJECT_ROOT/config/boxtube/boxtube.tcss"
+	local config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+	local config_dir="$config_home/boxtube"
+	if [[ -f "$theme_source" && ! -f "$install_dir/boxtube/boxtube.tcss" ]] ||
+		[[ -f "$theme_source" ]] && ! cmp -s "$theme_source" "$install_dir/boxtube/boxtube.tcss"; then
+		cp -- "$theme_source" "$install_dir/boxtube/boxtube.tcss" || return 1
+	fi
+
+	mkdir -p -- "$config_dir" || return 1
+	if [[ ! -e "$config_dir/config.toml" && ! -L "$config_dir/config.toml" ]]; then
+		cp -- "$PROJECT_ROOT/config/boxtube/config.toml" "$config_dir/config.toml" || return 1
+	fi
+
 	mkdir -p -- "$bin_dir" || return 1
 	if [[ -L "$launcher" ]]; then
 		current="$(readlink -f "$launcher" 2>/dev/null || true)"
 		if [[ "$current" != "$executable" ]]; then
-			ui_error "Refusing to replace an unrelated ~/.local/bin/boxtube"
-			return 1
+			ui_warn "Existing ~/.local/bin/boxtube points elsewhere; leaving it untouched"
 		fi
 	elif [[ -e "$launcher" ]]; then
-		ui_error "Refusing to replace an existing ~/.local/bin/boxtube"
-		return 1
+		ui_warn "Existing ~/.local/bin/boxtube is not managed by dotfiles; leaving it untouched"
 	else
 		ln -s "$executable" "$launcher" || return 1
 	fi
@@ -180,7 +192,7 @@ install_boxtube() {
 		ui_warn "~/.local/bin is not in PATH; add it before running boxtube"
 	fi
 
-	ui_success "BoxTube installed; run 'boxtube' to launch it"
+	ui_success "BoxTube installed; use Super+Y to open its floating Kitty window"
 }
 
 install_aur_packages() {
