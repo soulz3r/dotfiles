@@ -90,10 +90,81 @@ toggleable="$(get '.toggleable')"
 window_type="$(get '.window.type')"
 workspace="szlauncher-$app_id"
 
+resolve_geometry() {
+    if [[ "$window_type" == float ]]; then
+        local monitor monitor_width monitor_height
+        monitor="$(hyprctl -j monitors | jq -cer '
+          ([.[] | select(.focused == true)][0] // .[0]) | select(. != null) |
+          {width: (((if (.transform % 2) == 1 then .height else .width end) / .scale) | floor),
+           height: (((if (.transform % 2) == 1 then .width else .height end) / .scale) | floor)}
+        ')"
+        monitor_width="$(jq -r '.width' <<<"$monitor")"
+        monitor_height="$(jq -r '.height' <<<"$monitor")"
+        resolve_dimension() {
+            local value="$1" extent
+            extent="$2"
+            if [[ "$value" == *% ]]; then
+                jq -nr --argjson extent "$extent" --arg value "${value%%%}" '($extent * ($value | tonumber) / 100) | floor'
+            else
+                jq -nr --arg value "$value" '$value | tonumber | floor'
+            fi
+        }
+        width="$(resolve_dimension "$(get '.window.width')" "$monitor_width")"
+        height="$(resolve_dimension "$(get '.window.height')" "$monitor_height")"
+        (( width > 0 && height > 0 && width <= monitor_width && height <= monitor_height )) || {
+            printf 'Application %s has dimensions outside the active monitor.\n' "$app_id" >&2
+            return 2
+        }
+    else
+        width=0
+        height=0
+    fi
+}
+
+apply_window_geometry() {
+    if [[ "$window_type" == float ]]; then
+        hyprctl dispatch "setfloating address:$1" >/dev/null
+        hyprctl dispatch "resizewindowpixel exact $width $height,address:$1" >/dev/null
+        hyprctl dispatch "hl.dsp.focus({ window = 'address:$1' })" >/dev/null
+        hyprctl dispatch centerwindow >/dev/null
+    else
+        hyprctl dispatch "hl.dsp.focus({ window = 'address:$1' })" >/dev/null
+    fi
+}
+
 if [[ "$toggleable" == true ]]; then
     clients="$(hyprctl -j clients)"
     if jq -e --arg ws "special:$workspace" 'any(.[]; .workspace.name == $ws)' <<<"$clients" >/dev/null; then
         hyprctl dispatch togglespecialworkspace "$workspace" >/dev/null
+        exit 0
+    fi
+
+    # One-time migration from the old per-app Kitty socket implementation.
+    # Visible legacy windows are adopted directly; hidden ones are shown once
+    # through their old socket so their running process/state can be preserved.
+    legacy_class="launcher-$app_id"
+    legacy_address="$(jq -r --arg class "$legacy_class" '[.[] | select((.class // "") == $class or (.initialClass // "") == $class)][0].address // empty' <<<"$clients")"
+    legacy_socket="$runtime_dir/$app_id.sock"
+    if [[ -z "$legacy_address" && -S "$legacy_socket" ]] && command -v kitten >/dev/null 2>&1; then
+        if kitten @ --to="unix:$legacy_socket" ls >/dev/null 2>&1; then
+            kitten @ --to="unix:$legacy_socket" resize-os-window --action=show >/dev/null
+            for ((attempt = 0; attempt < 120; attempt++)); do
+                clients="$(hyprctl -j clients)"
+                legacy_address="$(jq -r --arg class "$legacy_class" '[.[] | select((.class // "") == $class or (.initialClass // "") == $class)][0].address // empty' <<<"$clients")"
+                [[ -n "$legacy_address" ]] && break
+                sleep 0.1
+            done
+            [[ -n "$legacy_address" ]] || {
+                printf 'Could not recover the existing %s Kitty window.\n' "$app_id" >&2
+                exit 1
+            }
+        fi
+    fi
+
+    if [[ -n "$legacy_address" ]]; then
+        resolve_geometry
+        hyprctl dispatch "movetoworkspace special:$workspace,address:$legacy_address" >/dev/null
+        apply_window_geometry "$legacy_address"
         exit 0
     fi
 fi
@@ -131,34 +202,7 @@ if [[ "$(get '.terminal')" == true ]]; then
     )
 fi
 
-if [[ "$window_type" == float ]]; then
-    monitor="$(hyprctl -j monitors | jq -cer '
-      ([.[] | select(.focused == true)][0] // .[0]) | select(. != null) |
-      {width: (((if (.transform % 2) == 1 then .height else .width end) / .scale) | floor),
-       height: (((if (.transform % 2) == 1 then .width else .height end) / .scale) | floor)}
-    ')"
-    monitor_width="$(jq -r '.width' <<<"$monitor")"
-    monitor_height="$(jq -r '.height' <<<"$monitor")"
-    resolve_dimension() {
-        local value="$1" extent
-        extent="$2"
-        if [[ "$value" == *% ]]; then
-            jq -nr --argjson extent "$extent" --arg value "${value%%%}" '($extent * ($value | tonumber) / 100) | floor'
-        else
-            jq -nr --arg value "$value" '$value | tonumber | floor'
-        fi
-    }
-    width="$(resolve_dimension "$(get '.window.width')" "$monitor_width")"
-    height="$(resolve_dimension "$(get '.window.height')" "$monitor_height")"
-    (( width > 0 && height > 0 && width <= monitor_width && height <= monitor_height )) || {
-        printf 'Application %s has dimensions outside the active monitor.\n' "$app_id" >&2
-        exit 2
-    }
-else
-    width=0
-    height=0
-fi
-
+resolve_geometry
 export POPUP_FLOAT="$([[ "$window_type" == float ]] && printf true || printf false)"
 export POPUP_WIDTH="$width"
 export POPUP_HEIGHT="$height"

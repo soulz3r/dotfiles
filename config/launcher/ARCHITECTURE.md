@@ -64,7 +64,11 @@ For toggleable applications:
 
 The compositor owns visibility. There is no separate visibility marker,
 per-app Kitty socket, or best-effort geometry restoration on every show.
-This is the replacement for the old popup hide/show race.
+This is the replacement for the old popup hide/show race. During the first
+post-upgrade invocation, `appctl` also adopts a legacy `launcher-ID` Kitty
+window. If it is hidden, its old private socket is used once to reveal it;
+then the existing client is moved into the new special workspace without
+restarting its process.
 
 Non-toggleable applications launch on every invocation without a special
 workspace. `normal` uses Hyprland tiling; `float` applies configured size

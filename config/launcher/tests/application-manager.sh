@@ -37,9 +37,32 @@ case "$1" in
       clients) cat "$CLIENTS" ;;
       *) exit 2 ;;
     esac ;;
-  dispatch) printf '%s %s\n' "$2" "${3:-}" >>"$ACTIONS" ;;
+  dispatch)
+    printf '%s %s\n' "$2" "${3:-}" >>"$ACTIONS"
+    if [[ "$2" == movetoworkspace\ special:* ]]; then
+      workspace="${2#movetoworkspace }"
+      workspace="${workspace%%,address:*}"
+      address="${2##*address:}"
+      jq --arg ws "$workspace" --arg address "$address" \
+        'map(if .address == $address then .workspace.name = $ws else . end)' \
+        "$CLIENTS" >"$CLIENTS.tmp"
+      mv "$CLIENTS.tmp" "$CLIENTS"
+    fi
+    ;;
   *) exit 2 ;;
 esac
+MOCK
+cat >"$tmp/bin/kitten" <<'MOCK'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"$ACTIONS"
+if [[ "$*" == *" ls" ]]; then
+  exit 0
+fi
+if [[ "$*" == *"resize-os-window --action=show"* ]]; then
+  printf '[{"address":"0xlegacy","class":"kitty","initialClass":"launcher-yazi","workspace":{"name":"1"}}]\n' >"$CLIENTS"
+  exit 0
+fi
+exit 2
 MOCK
 cat >"$tmp/open-popup" <<'MOCK'
 #!/usr/bin/env bash
@@ -52,7 +75,7 @@ else
   printf '[{"address":"0xapp","workspace":{"name":"1"}}]\n' >"$CLIENTS"
 fi
 MOCK
-chmod +x "$tmp/bin/herdr" "$tmp/bin/firefox" "$tmp/bin/kitty" "$tmp/bin/hyprctl" "$tmp/open-popup"
+chmod +x "$tmp/bin/herdr" "$tmp/bin/firefox" "$tmp/bin/kitty" "$tmp/bin/kitten" "$tmp/bin/hyprctl" "$tmp/open-popup"
 
 appctl="$LAUNCHER_HOME/bin/appctl"
 
@@ -87,6 +110,26 @@ printf 'PASS percentage geometry resolves against the focused monitor\n'
 bash "$appctl" toggle boxtube
 grep -Fq "<$XDG_DATA_HOME/boxtube/.venv/bin/boxtube>" "$LAUNCHES"
 printf 'PASS supported environment placeholders resolve in argv elements\n'
+
+# Adopt an old hidden Kitty popup once, preserving its running process.
+printf '[]\n' >"$CLIENTS"
+mkdir -p "$XDG_RUNTIME_DIR/launcher"
+python3 - "$XDG_RUNTIME_DIR/launcher/yazi.sock" <<'PYTHON'
+import socket
+import sys
+sock = socket.socket(socket.AF_UNIX)
+sock.bind(sys.argv[1])
+sock.close()
+PYTHON
+before="$(wc -l <"$LAUNCHES")"
+bash "$appctl" toggle yazi
+after="$(wc -l <"$LAUNCHES")"
+[[ "$after" -eq "$before" ]]
+grep -Fq 'resize-os-window --action=show' "$ACTIONS"
+grep -Fq 'movetoworkspace special:szlauncher-yazi,address:0xlegacy' "$ACTIONS"
+bash "$appctl" toggle yazi
+grep -Fq 'togglespecialworkspace szlauncher-yazi' "$ACTIONS"
+printf 'PASS legacy hidden Kitty windows migrate without restarting their process\n'
 
 # Non-toggleable normal windows launch on every invocation and are not moved
 # into a managed special workspace.

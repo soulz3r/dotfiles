@@ -91,6 +91,11 @@ limits managed toggleable profiles to 90 to leave room for other scratchpads.
    recreated, or resized on every toggle.
 4. If the app window is closed, the next invocation starts a fresh instance.
 
+On upgrade, the first invocation also adopts an old `launcher-APP_ID` Kitty
+popup. If it was hidden, the manager briefly shows it through its old private
+socket, then moves the existing window into its special workspace. This keeps
+an already-running Yazi/CLIamp/Neovim session instead of starting a duplicate.
+
 Hyprland owns visibility. The manager does not keep a separate visibility
 marker or use Kitty remote-control hide/show for these apps. Kitty is only the
 terminal host when `terminal: true`.
