@@ -6,7 +6,7 @@ After=systemd-modules-load.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/bash -c 'if grep -Eq "^GPP0[[:space:]]+S4[[:space:]]+\\*enabled" /proc/acpi/wakeup; then printf "GPP0\\n" > /proc/acpi/wakeup; fi'
+ExecStart=/usr/local/libexec/dotfiles-disable-gpp0-wakeup
 RemainAfterExit=yes
 
 [Install]
