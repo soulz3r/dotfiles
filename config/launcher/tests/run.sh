@@ -25,7 +25,10 @@ mapfile -d '' -t shell_files < <(
 bash -n "${shell_files[@]}"
 printf 'PASS shell syntax (%d files)\n' "${#shell_files[@]}"
 
+python3 -c 'import ast, pathlib; ast.parse(pathlib.Path("'"$LAUNCHER_HOME"'/bin/desktop-launch.py").read_text())'
+printf 'PASS Python syntax\n'
 bash "$TEST_DIR/application-discovery.sh"
+bash "$TEST_DIR/desktop-launch.sh"
 bash "$TEST_DIR/fzf-lifecycle.sh"
 bash "$TEST_DIR/application-popup.sh"
 bash "$TEST_DIR/application-manager.sh"
