@@ -86,35 +86,57 @@ setup_boxtube() {
 	fi
 
 	case "$browser" in
-	zen)
-		local zen_config="${XDG_CONFIG_HOME:-$HOME/.config}/zen"
-		if [[ ! -d "$zen_config" ]]; then
-			ui_error "Zen Browser config was not found: $zen_config"
-			return 1
+	zen|firefox)
+		local -a profile_roots=()
+		if [[ "$browser" == zen ]]; then
+			profile_roots+=("${XDG_CONFIG_HOME:-$HOME/.config}/zen")
+		else
+			profile_roots+=(
+				"${XDG_CONFIG_HOME:-$HOME/.config}/mozilla/firefox"
+				"${XDG_CONFIG_HOME:-$HOME/.config}/firefox"
+				"$HOME/.mozilla/firefox"
+				"$HOME/.mozilla/firefox-esr"
+				"$HOME/.config/firefox"
+				"$HOME/.var/app/org.mozilla.firefox/config/mozilla/firefox"
+				"$HOME/.var/app/org.mozilla.firefox/.mozilla/firefox"
+				"$HOME/snap/firefox/common/.mozilla/firefox"
+			)
 		fi
 
-		mapfile -t profiles < <(find "$zen_config" -type f -name cookies.sqlite -printf '%h\n' 2>/dev/null | sort -u)
+		local root
+		for root in "${profile_roots[@]}"; do
+			[[ -d "$root" ]] || continue
+			while IFS= read -r profile; do
+				profiles+=("$profile")
+			done < <(find "$root" -type f -name cookies.sqlite -printf '%h\\n' 2>/dev/null)
+		done
+		mapfile -t profiles < <(printf '%s\\n' "${profiles[@]}" | sort -u)
+
 		if (("${#profiles[@]}" == 0)); then
-			ui_error "No Zen cookies.sqlite profile was found"
-			return 1
+			ui_warn "No Firefox-compatible profile was found in the usual locations"
+			read -r -p "Enter the full profile directory containing cookies.sqlite (or leave blank to cancel): " profile
+			[[ -n "$profile" && -f "$profile/cookies.sqlite" ]] || {
+				ui_error "That directory does not contain cookies.sqlite"
+				return 1
+			}
 		elif (("${#profiles[@]}" == 1)); then
 			profile="${profiles[0]}"
 		else
-			ui_info "Multiple Zen profiles found:"
+			ui_info "Choose the profile containing your YouTube login:"
 			local i
 			for i in "${!profiles[@]}"; do
-				printf '  %d) %s\n' "$((i + 1))" "${profiles[$i]}"
+				printf '  %d) %s\\n' "$((i + 1))" "${profiles[$i]}"
 			done
-			read -r -p "Choose the YouTube profile [1-${#profiles[@]}]: " choice
+			read -r -p "Profile [1-${#profiles[@]}]: " choice
 			if [[ ! "$choice" =~ ^[0-9]+$ ]] || ((choice < 1 || choice > ${#profiles[@]})); then
-				ui_error "Invalid Zen profile selection"
+				ui_error "Invalid profile selection"
 				return 1
 			fi
 			profile="${profiles[$((choice - 1))]}"
 		fi
 		browser_spec="firefox:$profile"
 		;;
-	firefox|chrome|chromium|brave|edge|vivaldi|opera)
+	chrome|chromium|brave|edge|vivaldi|opera)
 		browser_spec="$browser"
 		;;
 	*)
