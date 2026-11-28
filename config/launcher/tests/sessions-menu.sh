@@ -41,6 +41,7 @@ MOCK
 cat >"$mock_bin/hyprctl" <<'MOCK'
 #!/usr/bin/env bash
 if [[ "$1" == repl && "$2" == locked ]]; then
+	printf 'hyprctl repl locked\\n' >>"$SESSION_LOG"
 	if [[ -e "$HYPRLOCK_READY" ]]; then
 		printf 'true\n'
 	else
@@ -93,6 +94,7 @@ run_action() {
 # Suspend waits for Hyprland to report the session locked before calling systemctl.
 run_action suspend
 grep -Fq -- 'hyprlock' "$SESSION_LOG"
+grep -Fq -- 'hyprctl repl locked' "$SESSION_LOG"
 grep -Fq -- 'systemctl suspend' "$SESSION_LOG"
 [[ "$(cat "$runtime_dir/launcher/session.state")" == 'sessions 0' ]]
 
