@@ -110,11 +110,14 @@ setup_boxtube() {
 				profiles+=("$profile")
 			done < <(find "$root" -type f -name cookies.sqlite -printf '%h\\n' 2>/dev/null)
 		done
-		mapfile -t profiles < <(printf '%s\\n' "${profiles[@]}" | sort -u)
+		if (("${#profiles[@]}" > 0)); then
+			mapfile -t profiles < <(printf '%s\\n' "${profiles[@]}" | sort -u)
+		fi
 
 		if (("${#profiles[@]}" == 0)); then
 			ui_warn "No Firefox-compatible profile was found in the usual locations"
 			read -r -p "Enter the full profile directory containing cookies.sqlite (or leave blank to cancel): " profile
+			profile="${profile/#\~/$HOME}"
 			[[ -n "$profile" && -f "$profile/cookies.sqlite" ]] || {
 				ui_error "That directory does not contain cookies.sqlite"
 				return 1
