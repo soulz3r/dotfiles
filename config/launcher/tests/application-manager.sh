@@ -141,7 +141,7 @@ bash "$appctl" toggle yazi
 after="$(wc -l <"$LAUNCHES")"
 [[ "$after" -eq "$before" ]]
 grep -Fq 'resize-os-window --action=show' "$ACTIONS"
-grep -Fq "hl.dsp.window.move({ workspace = 'special:szlauncher-yazi', follow = false })" "$ACTIONS"
+grep -Fq "hl.dsp.window.move({ workspace = 'special:szlauncher-yazi', follow = true })" "$ACTIONS"
 bash "$appctl" toggle yazi
 grep -Fq "hl.dsp.workspace.toggle_special('szlauncher-yazi')" "$ACTIONS"
 printf 'PASS legacy hidden Kitty windows migrate without restarting their process\n'
