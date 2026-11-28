@@ -76,6 +76,19 @@
         "height": "100%",
         "position": "center"
       }
+    },
+    "zplay": {
+      "name": "zplay",
+      "key": "SUPER + Y",
+      "command": [
+        "bash",
+        "$HOME/Projects/dotfiles/config/zplay/zplay"
+      ],
+      "terminal": true,
+      "toggleable": false,
+      "window": {
+        "type": "normal"
+      }
     }
   }
 }
