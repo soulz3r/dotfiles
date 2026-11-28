@@ -37,13 +37,17 @@ if [[ -n "${POPUP_SCALE:-}" ]]; then
             exit 2
         }
 
-    read -r monitor_x monitor_y CURRENT_MONITOR_WIDTH CURRENT_MONITOR_HEIGHT < <(
+    if ! read -r monitor_x monitor_y CURRENT_MONITOR_WIDTH CURRENT_MONITOR_HEIGHT < <(
         hyprctl -j monitors |
-            jq -r --argjson scale "$POPUP_SCALE" '
+            jq -er --argjson scale "$POPUP_SCALE" '
                 ([.[] | select(.focused == true)][0] // .[0]) |
+                select(. != null) |
                 "\(.x) \(.y) \((.width * $scale) | floor) \((.height * $scale) | floor)"
             '
-    )
+    ); then
+        printf 'Could not read the focused monitor geometry.\\n' >&2
+        exit 1
+    fi
 
     CURRENT_MONITOR_RESOLUTION="$CURRENT_MONITOR_WIDTH $CURRENT_MONITOR_HEIGHT"
     read -r popup_width popup_height <<< "$CURRENT_MONITOR_RESOLUTION"
