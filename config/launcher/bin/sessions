@@ -30,34 +30,59 @@ confirm_action() {
 	[[ "$choice" == confirm ]]
 }
 
-lock_before_suspend() {
-	launcher_require hyprlock hyprctl jq systemctl
+start_and_wait_for_lock() {
+	launcher_require hyprlock hyprctl jq
 
-	# Start the locker, then wait for its actual Wayland layer. A fixed sleep
-	# can suspend the machine before Hyprlock has mapped and secured the screen.
+	# Keep Hyprlock attached to this script so Exit can wait until unlock.
 	hyprlock &
-	local lock_pid=$!
+	LOCK_PID=$!
 	local attempt
 
 	for ((attempt = 0; attempt < 50; attempt++)); do
-		if ! kill -0 "$lock_pid" 2>/dev/null; then
-			wait "$lock_pid" || true
-			printf 'Hyprlock exited before its lock surface appeared; refusing to suspend.\n' >&2
+		if ! kill -0 "$LOCK_PID" 2>/dev/null; then
+			wait "$LOCK_PID" || true
+			printf 'Hyprlock exited before its lock surface appeared; refusing the session action.\\n' >&2
 			return 1
 		fi
 
 		if hyprctl -j layers 2>/dev/null |
 			jq -e '[.. | objects | select(.namespace? == "hyprlock")] | length > 0' >/dev/null; then
-			systemctl suspend
-			return
+			return 0
 		fi
 		sleep 0.1
 	done
 
-	printf 'Hyprlock did not create its lock surface; refusing to suspend.\n' >&2
-	kill "$lock_pid" 2>/dev/null || true
-	wait "$lock_pid" 2>/dev/null || true
+	printf 'Hyprlock did not create its lock surface; refusing the session action.\\n' >&2
+	kill "$LOCK_PID" 2>/dev/null || true
+	wait "$LOCK_PID" 2>/dev/null || true
 	return 1
+}
+
+lock_before_suspend() {
+	launcher_require systemctl
+	start_and_wait_for_lock || return 1
+
+	# The lock surface is confirmed before asking logind to suspend.
+	systemctl suspend
+}
+
+exit_hyprland() {
+	launcher_require hyprctl systemctl
+	start_and_wait_for_lock || return 1
+
+	# Do not tear down the compositor until the user has unlocked.
+	wait "$LOCK_PID" || true
+
+	# UWSM owns the compositor lifecycle when its Hyprland unit is active.
+	# Its stop command performs an orderly session shutdown; the native
+	# dispatcher is only correct for sessions not managed by UWSM.
+	if command -v uwsm >/dev/null 2>&1 &&
+		systemctl --user list-units --type=service --state=active --no-legend 'wayland-wm@*.service' |
+			grep -q 'wayland-wm@'; then
+		exec uwsm stop
+	fi
+
+	hyprctl dispatch exit
 }
 
 entries=$'Suspend\tsuspend\nExit Hyprland\texit\nReboot\treboot\nShutdown\tshutdown'
@@ -78,12 +103,8 @@ suspend)
 	lock_before_suspend
 	;;
 exit)
-	launcher_require hyprlock hyprctl
 	hide_sessions
-	# Hyprlock stays in the foreground until the user unlocks. Only then
-	# terminate the compositor using Hyprland's native dispatcher.
-	hyprlock
-	hyprctl dispatch exit
+	exit_hyprland
 	;;
 reboot)
 	launcher_require systemctl
