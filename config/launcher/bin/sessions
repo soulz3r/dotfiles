@@ -30,31 +30,56 @@ confirm_action() {
 	[[ "$choice" == confirm ]]
 }
 
+lock_surface_present() {
+	hyprctl -j layers 2>/dev/null |
+		jq -e '[.. | objects | select(.namespace? == "hyprlock")] | length > 0' >/dev/null
+}
+
 start_and_wait_for_lock() {
 	launcher_require hyprlock hyprctl jq
 
-	# Keep Hyprlock attached to this script so Exit can wait until unlock.
+	# Do not start a second locker if the session is already locked.
+	if lock_surface_present; then
+		return 0
+	fi
+
+	# Keep the locker independent of the menu tab. Its process lifetime is not
+	# used as the lock state because some hyprlock versions can remain alive
+	# after the lock surface has disappeared.
 	hyprlock &
 	LOCK_PID=$!
 	local attempt
 
-	for ((attempt = 0; attempt < 50; attempt++)); do
-		if ! kill -0 "$LOCK_PID" 2>/dev/null; then
-			wait "$LOCK_PID" || true
-			printf 'Hyprlock exited before its lock surface appeared; refusing the session action.\\n' >&2
-			return 1
+	for ((attempt = 0; attempt < 100; attempt++)); do
+		if lock_surface_present; then
+			return 0
 		fi
 
-		if hyprctl -j layers 2>/dev/null |
-			jq -e '[.. | objects | select(.namespace? == "hyprlock")] | length > 0' >/dev/null; then
-			return 0
+		if ! kill -0 "$LOCK_PID" 2>/dev/null; then
+			wait "$LOCK_PID" || true
+			printf 'Hyprlock exited before its lock surface appeared; refusing the session action.\n' >&2
+			return 1
 		fi
 		sleep 0.1
 	done
 
-	printf 'Hyprlock did not create its lock surface; refusing the session action.\\n' >&2
+	printf 'Hyprlock did not create its lock surface; refusing the session action.\n' >&2
 	kill "$LOCK_PID" 2>/dev/null || true
 	wait "$LOCK_PID" 2>/dev/null || true
+	return 1
+}
+
+wait_for_unlock() {
+	local attempt
+	# Wait for the compositor's lock surface to disappear, not for hyprlock's
+	# PID to exit. This also handles hyprlock builds that leave a stale process.
+	for ((attempt = 0; attempt < 86400; attempt++)); do
+		if ! lock_surface_present; then
+			return 0
+		fi
+		sleep 0.25
+	done
+	printf 'Timed out waiting for the session to unlock; Hyprland will remain running.\n' >&2
 	return 1
 }
 
@@ -63,26 +88,27 @@ lock_before_suspend() {
 	start_and_wait_for_lock || return 1
 
 	# The lock surface is confirmed before asking logind to suspend.
-	systemctl suspend
+	exec systemctl suspend
 }
 
 exit_hyprland() {
-	launcher_require hyprctl systemctl
+	launcher_require hyprctl
 	start_and_wait_for_lock || return 1
 
-	# Do not tear down the compositor until the user has unlocked.
-	wait "$LOCK_PID" || true
+	# Never tear down the compositor until the user has authenticated.
+	wait_for_unlock || return 1
 
-	# UWSM owns the compositor lifecycle when its Hyprland unit is active.
-	# Its stop command performs an orderly session shutdown; the native
-	# dispatcher is only correct for sessions not managed by UWSM.
-	if command -v uwsm >/dev/null 2>&1 &&
-		systemctl --user list-units --type=service --state=active --no-legend 'wayland-wm@*.service' |
-			grep -q 'wayland-wm@'; then
+	# UWSM must stop its managed compositor unit gracefully. Otherwise prefer
+	# hyprshutdown, with the Lua dispatcher as a portable fallback.
+	if command -v uwsm >/dev/null 2>&1 && uwsm check is-active >/dev/null 2>&1; then
 		exec uwsm stop
 	fi
 
-	hyprctl dispatch exit
+	if command -v hyprshutdown >/dev/null 2>&1; then
+		exec hyprshutdown
+	fi
+
+	hyprctl dispatch 'hl.dsp.exit()'
 }
 
 entries=$'Suspend\tsuspend\nExit Hyprland\texit\nReboot\treboot\nShutdown\tshutdown'
