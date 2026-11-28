@@ -6,10 +6,10 @@
   // ==========================================================
 
   "logo": {
-    "type": "chafa",
+    "type": "kitty",
     "source": "~/.config/fastfetch/logo-ez.gif",
     "width": 16,
-    "animationFrame": 1,
+    "animationFrame": 0,
     "printRemaining": false,
     "cache": false,
 
