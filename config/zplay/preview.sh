@@ -30,8 +30,11 @@ duration="${duration:-$result_duration}"
 
 columns="${FZF_PREVIEW_COLUMNS:-60}"
 lines="${FZF_PREVIEW_LINES:-30}"
-image_lines=$((columns * 9 / 16))
-(( image_lines > 18 )) && image_lines=18
+# Kitty's placement dimensions are terminal cells, not pixels. A typical
+# terminal cell is roughly twice as tall as it is wide, so a 16:9 image needs
+# about 9/32 as many rows as the preview has columns. Keep the image inside
+# the available preview height while leaving room for metadata and description.
+image_lines=$((columns * 9 / 32))
 (( image_lines > lines - 9 )) && image_lines=$((lines - 9))
 (( image_lines < 4 )) && image_lines=4
 
