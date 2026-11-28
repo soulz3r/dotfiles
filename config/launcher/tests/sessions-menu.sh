@@ -94,13 +94,13 @@ run_action() {
 		bash "$LAUNCHER_HOME/bin/sessions"
 }
 
-# Suspend waits for the actual Hyprlock layer before calling systemctl.
+# Suspend waits for Hyprland to report the session locked before calling systemctl.
 run_action suspend
 grep -Fq -- 'hyprlock' "$SESSION_LOG"
 grep -Fq -- 'systemctl suspend' "$SESSION_LOG"
 [[ "$(cat "$runtime_dir/launcher/session.state")" == 'sessions 0' ]]
 
-# Exit locks first, then waits for the lock surface to disappear after unlock.
+# Exit locks first, then waits for Hyprland to report the session unlocked.
 # It must not depend on the hyprlock process exiting.
 cat >"$mock_bin/hyprlock" <<'MOCK'
 #!/usr/bin/env bash
