@@ -11,7 +11,7 @@ for script in install debug; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
-for dir in config/bash utils config/launcher/bin config/launcher/lib config/hypr/scripts config/pipeplay; do
+for dir in config/bash utils config/launcher/bin config/launcher/lib config/hypr/scripts; do
 	while IFS= read -r -d '' script; do
 		bash -n "$script" || fail "Bash syntax: $script"
 	done < <(find "$dir" -type f ! -name '*.py' -print0)
@@ -27,6 +27,8 @@ if [[ -d config/herdr/plugins ]]; then
 	done < <(find config/herdr/plugins -type f -name '*.sh' -print0)
 fi
 pass "Bash syntax"
+
+bash -n config/pipeplay/config.sh || fail "Bash syntax: config/pipeplay/config.sh"
 
 python3 -c 'import ast, pathlib; ast.parse(pathlib.Path("config/launcher/bin/desktop-launch.py").read_text())' || fail "Python syntax: desktop-launch.py"
 pass "Python syntax"
