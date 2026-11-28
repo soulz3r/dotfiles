@@ -1,15 +1,15 @@
-/* BoxTube — Everforest dark theme, tuned for the dotfiles Kitty setup. */
+/* BoxTube — Hackerman theme, matching the dotfiles palette. */
 
 Screen {
-    background: #2d353b;
-    color: #d3c6aa;
+    background: #0B0C16;
+    color: #ddf7ff;
 }
 
 /* ----- header bar -------------------------------------------------- */
 
 #appbar {
     height: 3;
-    background: #2d353b;
+    background: #0B0C16;
     padding: 0 2;
 }
 
@@ -17,7 +17,7 @@ Screen {
     width: auto;
     height: 3;
     content-align: left middle;
-    color: #d3c6aa;
+    color: #ddf7ff;
     padding: 0 2 0 0;
 }
 
@@ -31,39 +31,39 @@ Screen {
     width: 70%;
     max-width: 80;
     height: 3;
-    background: #343f44;
-    border: round #475258;
-    color: #d3c6aa;
+    background: #151828;
+    border: round #2d3450;
+    color: #ddf7ff;
 }
 
 #search:focus {
-    border: round #e67e80;
+    border: round #82FB9C;
 }
 
 #auth {
     width: auto;
     height: 3;
     content-align: right middle;
-    color: #9da9a0;
+    color: #6a6e95;
 }
 
 #gear {
     width: 3;
     height: 3;
     content-align: center middle;
-    color: #9da9a0;
+    color: #6a6e95;
     padding: 0 0 0 1;
 }
 
 #gear:hover {
-    color: #e67e80;
+    color: #82FB9C;
 }
 
 /* ----- filter chips ------------------------------------------------ */
 
 #chips {
     height: 1;
-    background: #2d353b;
+    background: #0B0C16;
     padding: 0 2;
     scrollbar-size: 0 0;
 }
@@ -73,17 +73,17 @@ Screen {
     height: 1;
     margin: 0 1 0 0;
     padding: 0 2;
-    background: #3d484d;
-    color: #d3c6aa;
+    background: #1f253a;
+    color: #ddf7ff;
 }
 
 .chip:hover {
-    background: #475258;
+    background: #2d3450;
 }
 
 .chip.-active {
-    background: #d3c6aa;
-    color: #2d353b;
+    background: #ddf7ff;
+    color: #0B0C16;
     text-style: bold;
 }
 
@@ -91,7 +91,7 @@ Screen {
 
 #channel-tabs {
     height: 1;
-    background: #2d353b;
+    background: #0B0C16;
     padding: 0 2;
     display: none;
 }
@@ -101,15 +101,15 @@ Screen {
     height: 1;
     margin: 0 2 0 0;
     padding: 0 1;
-    color: #9da9a0;
+    color: #6a6e95;
 }
 
 .subtab:hover {
-    color: #d3c6aa;
+    color: #ddf7ff;
 }
 
 .subtab.-active {
-    color: #e67e80;
+    color: #82FB9C;
     text-style: bold;
 }
 
@@ -117,7 +117,7 @@ Screen {
 
 #body {
     height: 1fr;
-    background: #2d353b;
+    background: #0B0C16;
     padding: 1 1 0 1;
 }
 
@@ -125,22 +125,22 @@ Screen {
 #sidebar {
     width: 26;
     height: 1fr;
-    background: #2d353b;
+    background: #0B0C16;
     padding: 0 1;
     scrollbar-size-vertical: 1;
-    scrollbar-color: #475258;
+    scrollbar-color: #2d3450;
 }
 
 .nav-section {
     height: 1;
     margin: 1 0 0 1;
-    color: #9da9a0;
+    color: #6a6e95;
     text-style: bold;
 }
 
 #nav, #subs {
     height: auto;
-    background: #2d353b;
+    background: #0B0C16;
 }
 
 #subs {
@@ -150,34 +150,34 @@ Screen {
 NavItem, ChannelItem {
     height: 1;
     padding: 0 1;
-    color: #d3c6aa;
-    border-left: thick #2d353b;
+    color: #ddf7ff;
+    border-left: thick #0B0C16;
 }
 
 ListView#nav > NavItem.-highlight,
 ListView#subs > ChannelItem.-highlight {
-    background: #3d484d;
-    border-left: thick #e67e80;
+    background: #1f253a;
+    border-left: thick #82FB9C;
 }
 
 ListView#nav:focus > NavItem.-highlight,
 ListView#subs:focus > ChannelItem.-highlight {
-    background: #475258;
-    color: #d3c6aa;
+    background: #2d3450;
+    color: #ddf7ff;
 }
 
 /* middle: video grid */
 #grid {
     width: 3fr;
     height: 1fr;
-    background: #343f44;
-    border: round #e67e80;
-    border-title-color: #d3c6aa;
+    background: #151828;
+    border: round #82FB9C;
+    border-title-color: #ddf7ff;
     border-title-style: bold;
     margin: 0 1;
     padding: 1;
-    scrollbar-color: #475258;
-    scrollbar-color-hover: #e67e80;
+    scrollbar-color: #2d3450;
+    scrollbar-color-hover: #82FB9C;
     scrollbar-size-vertical: 1;
 }
 
@@ -198,13 +198,13 @@ ListView#subs:focus > ChannelItem.-highlight {
 #detail-pane {
     width: 2fr;
     height: 1fr;
-    background: #343f44;
-    border: round #e67e80;
-    border-title-color: #d3c6aa;
+    background: #151828;
+    border: round #82FB9C;
+    border-title-color: #ddf7ff;
     border-title-style: bold;
     padding: 1 2;
     scrollbar-size-vertical: 1;
-    scrollbar-color: #475258;
+    scrollbar-color: #2d3450;
 }
 
 /* ----- grid cards -------------------------------------------------- */
@@ -213,17 +213,17 @@ ListView#subs:focus > ChannelItem.-highlight {
     height: auto;
     padding: 0 0 1 0;
     background: transparent;
-    border: round #343f44;
+    border: round #151828;
 }
 
 .card:hover {
-    border: round #475258;
-    background: #343f44;
+    border: round #2d3450;
+    background: #151828;
 }
 
 .card:focus, .card.-sel {
-    border: round #e67e80;
-    background: #3d484d;
+    border: round #82FB9C;
+    background: #1f253a;
 }
 
 /* Fill the card width; height is derived to keep the 16:9 ratio (no stretch). */
@@ -236,14 +236,14 @@ ListView#subs:focus > ChannelItem.-highlight {
     width: 1fr;
     height: 8;
     content-align: center middle;
-    color: #e67e80;
-    background: #3d484d;
+    color: #82FB9C;
+    background: #1f253a;
 }
 
 .card-title {
     height: 2;
     width: 1fr;
-    color: #d3c6aa;
+    color: #ddf7ff;
     text-style: bold;
     padding: 0 1;
 }
@@ -251,7 +251,7 @@ ListView#subs:focus > ChannelItem.-highlight {
 .card-meta {
     height: 1;
     width: 1fr;
-    color: #9da9a0;
+    color: #6a6e95;
     padding: 0 1;
 }
 
@@ -260,19 +260,19 @@ ListView#subs:focus > ChannelItem.-highlight {
 .card-skel {
     height: auto;
     padding: 0 0 1 0;
-    border: round #343f44;
+    border: round #151828;
 }
 
 .skel-thumb {
     width: 1fr;
     height: 8;
-    background: #343f44;
+    background: #151828;
 }
 
 .skel-line {
     height: 1;
     margin: 1 1 0 1;
-    background: #343f44;
+    background: #151828;
 }
 
 .skel-line-2 {
@@ -280,7 +280,7 @@ ListView#subs:focus > ChannelItem.-highlight {
 }
 
 .skel-thumb.-dim, .skel-line.-dim {
-    background: #475258;
+    background: #2d3450;
 }
 
 /* ----- detail pane contents --------------------------------------- */
@@ -305,22 +305,22 @@ ListView#subs:focus > ChannelItem.-highlight {
 /* ----- player screen ----------------------------------------------- */
 
 PlayerScreen {
-    background: #232a2e;
+    background: #080910;
 }
 
 #pl-title {
     dock: top;
     height: 1;
     padding: 0 2;
-    background: #343f44;
-    color: #d3c6aa;
+    background: #151828;
+    color: #ddf7ff;
     content-align: left middle;
 }
 
 #pl-stage {
     width: 1fr;
     height: 1fr;
-    background: #232a2e;
+    background: #080910;
     align: center middle;
 }
 
@@ -332,7 +332,7 @@ PlayerScreen {
 #pl-controls {
     dock: bottom;
     height: 3;
-    background: #343f44;
+    background: #151828;
     padding: 0 1;
     align: left middle;
 }
@@ -342,13 +342,13 @@ PlayerScreen {
     width: 5;
     height: 3;
     border: none;
-    background: #343f44;
-    color: #d3c6aa;
+    background: #151828;
+    color: #ddf7ff;
 }
 
 #pl-controls Button:hover {
-    background: #e67e80 25%;
-    color: #d3c6aa;
+    background: #82FB9C 25%;
+    color: #ddf7ff;
 }
 
 #pl-time {
@@ -356,7 +356,7 @@ PlayerScreen {
     height: 3;
     content-align: center middle;
     padding: 0 2;
-    color: #9da9a0;
+    color: #6a6e95;
 }
 
 #pl-seek {
@@ -388,14 +388,14 @@ SettingsScreen {
     max-width: 90%;
     height: auto;
     max-height: 90%;
-    background: #343f44;
-    border: round #e67e80;
+    background: #151828;
+    border: round #82FB9C;
     padding: 1 2;
 }
 
 #settings-title {
     height: 1;
-    color: #d3c6aa;
+    color: #ddf7ff;
     text-style: bold;
     margin-bottom: 1;
 }
@@ -404,7 +404,7 @@ SettingsScreen {
     height: auto;
     max-height: 24;
     scrollbar-size-vertical: 1;
-    scrollbar-color: #475258;
+    scrollbar-color: #2d3450;
 }
 
 .setting-row {
@@ -416,7 +416,7 @@ SettingsScreen {
     width: 1fr;
     height: 3;
     content-align: left middle;
-    color: #d3c6aa;
+    color: #ddf7ff;
 }
 
 .setting-control {
@@ -425,7 +425,7 @@ SettingsScreen {
 
 .setting-help {
     height: auto;
-    color: #859289;
+    color: #6a6e95;
     margin: 0 0 1 0;
 }
 
@@ -450,14 +450,14 @@ CommentsScreen {
     max-width: 90%;
     height: auto;
     max-height: 90%;
-    background: #343f44;
-    border: round #e67e80;
+    background: #151828;
+    border: round #82FB9C;
     padding: 1 2;
 }
 
 #comments-title {
     height: auto;
-    color: #d3c6aa;
+    color: #ddf7ff;
     text-style: bold;
     margin-bottom: 1;
 }
@@ -466,7 +466,7 @@ CommentsScreen {
     height: auto;
     max-height: 28;
     scrollbar-size-vertical: 1;
-    scrollbar-color: #475258;
+    scrollbar-color: #2d3450;
 }
 
 #comments-foot {
@@ -478,7 +478,7 @@ CommentsScreen {
     height: auto;
     width: 1fr;
     padding: 0 0 1 0;
-    border-bottom: solid #475258;
+    border-bottom: solid #2d3450;
     margin-bottom: 1;
 }
 
@@ -494,23 +494,23 @@ CommentsScreen {
 
 .comment-empty {
     height: auto;
-    color: #9da9a0;
+    color: #6a6e95;
     padding: 1 0;
 }
 
 /* ----- footer ------------------------------------------------------ */
 
 Footer {
-    background: #2d353b;
-    color: #9da9a0;
+    background: #0B0C16;
+    color: #6a6e95;
 }
 
 Footer > .footer--key {
-    background: #2d353b;
-    color: #f0a0a0;
+    background: #0B0C16;
+    color: #4fe88f;
     text-style: bold;
 }
 
 Footer > .footer--highlight {
-    background: #e67e80 20%;
+    background: #82FB9C 20%;
 }
