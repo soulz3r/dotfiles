@@ -12,8 +12,11 @@ Run from the dotfiles repository:
 ```
 
 The installer keeps BoxTube in
-`${XDG_DATA_HOME:-~/.local/share}/boxtube` and updates the venv's yt-dlp
-installation with the `default` extra. The manual equivalent is:
+`${XDG_DATA_HOME:-~/.local/share}/boxtube`, updates the venv's yt-dlp
+installation with the `default` extra, and applies the dotfiles-managed Vim
+keybinding patch to the editable upstream checkout. The patch is idempotent and
+fails clearly if upstream changes the expected source structure. The manual
+equivalent for yt-dlp is:
 
 ```bash
 BOXTUBE_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/boxtube"
@@ -94,3 +97,20 @@ BOXTUBE_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/boxtube"
 If the EJS package is missing or yt-dlp is stale, rerun `./install i` or run
 the update command above. Do not enable playback cookies as a workaround for
 JavaScript challenge failures.
+
+
+## Vim-style navigation
+
+The installer applies a small, idempotent patch to the editable BoxTube source:
+
+| Key | Main grid | Video player |
+|---|---|---|
+| `h` / `j` / `k` / `l` | Left / down / up / right | Seek back / volume down / volume up / seek forward |
+| `gg` | Focus the first video | — |
+| `G` | Focus the last video | — |
+| `Ctrl+D` / `Ctrl+U` | Move half a page down / up | — |
+
+Arrow-key navigation and the original BoxTube shortcuts remain available.
+The `gg` sequence is recognized only when the search input is not focused, so
+typing a query containing the letter `g` is unaffected.
+Run `./install i` again after pulling dotfiles updates to reapply the patch.

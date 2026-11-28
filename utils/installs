@@ -175,6 +175,12 @@ install_boxtube() {
 		return 1
 	}
 
+	ui_step "Applying Vim-style BoxTube keybindings"
+	"$venv/bin/python" "$PROJECT_ROOT/config/boxtube/apply-vim-bindings.py" "$install_dir" || {
+		ui_error "Could not apply the BoxTube Vim keybindings"
+		return 1
+	}
+
 	# Keep the upstream checkout editable while applying the dotfiles UI theme.
 	local theme_source="$PROJECT_ROOT/config/boxtube/boxtube.tcss"
 	local config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
