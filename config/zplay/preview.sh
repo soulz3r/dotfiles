@@ -76,10 +76,9 @@ if [[ -s "$image" ]] &&
 fi
 
 if [[ "$image_rendered" == true ]]; then
-  # icat positions the image but does not reliably leave the text cursor below
-  # its placeholder. Move it explicitly so the title cannot be hidden behind
-  # the thumbnail or printed over the image.
-  printf '\033[%d;1H' "$((image_lines + 1))"
+  # Keep output relative to fzf's preview pane. Absolute cursor positioning
+  # targets the whole terminal and can place metadata beside the thumbnail.
+  printf '\n'
 else
   printf '\033[2mThumbnail is still preloading...\033[0m\n'
   printf '\n'

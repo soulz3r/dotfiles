@@ -80,6 +80,7 @@ ARCH_PACKAGES=(
 	kdeconnect
 	pass
 	pavucontrol
+    aria2
 )
 
 AUR_PACKAGES=(
