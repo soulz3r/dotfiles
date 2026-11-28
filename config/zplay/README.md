@@ -1,6 +1,6 @@
 # zplay
 
-A small YouTube TUI built around Bash, fzf, yt-dlp, Kitty, and mpv.
+A small YouTube TUI built around Bash, fzf, Kitty, and mpv.
 
 ## Current workflow
 
@@ -10,7 +10,8 @@ A small YouTube TUI built around Bash, fzf, yt-dlp, Kitty, and mpv.
 4. In the background, zplay preloads full metadata and thumbnails for every result.
 5. Moving between preloaded results displays the cached thumbnail, title, duration,
    channel, and description without making a network request.
-true
+6. Press Enter to play the selected video in mpv.
+
 The preloader uses a small worker pool (4 concurrent downloads by default).
 Set `ZPLAY_PREFETCH_WORKERS` to change the concurrency. Metadata and thumbnails
 are cached locally, so revisiting a result is also immediate.
@@ -20,7 +21,7 @@ The TUI never decodes or renders video. mpv owns playback in its own window.
 ## Dependencies
 
 - Bash 5
-- fzf 0.63.0 or newer (for the native footer)
+- fzf 0.43 or newer
 - yt-dlp
 - jq
 - curl
