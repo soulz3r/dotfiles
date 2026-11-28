@@ -75,8 +75,8 @@ kitty_config=(
 	--override close_on_child_death=yes
 )
 
-# BoxTube is a full video player, so let the floating popup fill the focused monitor.
-POPUP_SCALE=1 bash "$POPUP" kitty "${kitty_config[@]}" \
+# BoxTube opens as a true fullscreen floating popup on the focused monitor.
+POPUP_SCALE=1 POPUP_FULLSCREEN=1 bash "$POPUP" kitty "${kitty_config[@]}" \
 	--class launcher-boxtube --title BoxTube "$executable"
 
 ready=0
