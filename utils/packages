@@ -46,7 +46,6 @@ ARCH_PACKAGES=(
 	hyprland
 	hyprlauncher
 	hyprlock
-	dolphin
 	xdg-utils
 	xdg-desktop-portal
 	xdg-desktop-portal-hyprland
@@ -84,7 +83,6 @@ ARCH_PACKAGES=(
 )
 
 AUR_PACKAGES=(
-	spotify
 	cliamp
 	zen-browser
 	# Prompt
@@ -179,7 +177,6 @@ WINDOWS_PACKAGES=(
 	Python.Python.3.13
 
 	# Applications
-	Spotify.Spotify
 	Zen-Team.Zen-Browser
 )
 
