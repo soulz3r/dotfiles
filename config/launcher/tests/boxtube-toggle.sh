@@ -96,6 +96,7 @@ printf 'PASS BoxTube hides without terminating playback\n'
 : >"$HYPRCTL_ACTIONS"
 bash "$LAUNCHER_HOME/bin/toggle-boxtube"
 grep -Fq -- 'resize-os-window --action=show' "$KITTEN_ACTIONS"
+grep -Fq -- 'resize-os-window --action=resize --unit=pixels --width 1920 --height 1080' "$KITTEN_ACTIONS"
 [[ "$(cat "$runtime_dir/launcher/boxtube.visible")" == 1 ]]
 grep -Fq -- 'resizewindowpixel exact 1920 1080,address:0xboxtube' "$HYPRCTL_ACTIONS"
 grep -Fq -- 'movewindowpixel exact 0 0,address:0xboxtube' "$HYPRCTL_ACTIONS"
