@@ -3,6 +3,8 @@
 local wallpaper = os.getenv("HOME") .. "/.config/hypr/assets/gif.gif"
 
 hl.on("hyprland.start", function()
+	hl.exec_cmd("hypridle")
+
 	hl.exec_cmd(
 		'if command -v mpvpaper-rs >/dev/null 2>&1 && [ -r "'
 			.. wallpaper
