@@ -11,7 +11,8 @@ A small YouTube TUI built around Bash, fzf, yt-dlp, Kitty, and mpv.
 5. Moving between preloaded results displays the cached thumbnail, title, duration,
    channel, and description without making a network request.
 6. Press Enter to suspend the fzf interface and play the selected video inside the
-   same Kitty terminal window using mpv's Kitty graphics output.
+   same Kitty terminal window using mpv's Kitty graphics output. The preview pane
+uses 65% of the terminal width; the result menu uses the remaining 35%.
 7. When mpv exits, fzf resumes with the same query and selection. The search session
    remains alive until you quit fzf.
 
