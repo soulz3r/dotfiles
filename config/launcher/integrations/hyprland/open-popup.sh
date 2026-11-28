@@ -37,6 +37,8 @@ if [[ -n "${POPUP_SCALE:-}" ]]; then
             exit 2
         }
 
+    CURRENT_MONITOR_WIDTH=""
+    CURRENT_MONITOR_HEIGHT=""
     if ! read -r monitor_x monitor_y CURRENT_MONITOR_WIDTH CURRENT_MONITOR_HEIGHT < <(
         hyprctl -j monitors |
             jq -er --argjson scale "$POPUP_SCALE" '
