@@ -59,7 +59,9 @@ case "$selected" in
 suspend)
 	hide_sessions
 	launcher_require systemctl
-	exec systemctl suspend
+	systemctl suspend
+	hide_sessions
+	exit 0
 	;;
 exit)
 	hide_sessions
