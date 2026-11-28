@@ -53,7 +53,11 @@ def main() -> int:
             "    def _request_thumb_scan(self) -> None:\n",
             '''    def on_key(self, event) -> None:
         """Recognize the Vim-style gg sequence without stealing search input."""
-        if event.key != "g" or isinstance(self.focused, Input):
+        if isinstance(self.focused, Input) or self.focused not in self._cards:
+            self._vim_g_pending = False
+            return
+        if event.key != "g":
+            self._vim_g_pending = False
             return
 
         now = time.monotonic()
