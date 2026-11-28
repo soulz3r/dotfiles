@@ -144,7 +144,7 @@ not evaluated as shell source.
 
 The existing XDG desktop-entry discovery remains unchanged: user/system
 precedence, hidden overrides, localized names, `TryExec`, `OnlyShowIn`,
-`NotShowIn`, `NoDisplay`, and GUI-only filtering.
+`NotShowIn`, `NoDisplay`, and desktop-entry visibility filtering.
 
 ## File opening
 
@@ -174,7 +174,7 @@ No global Kitty, fzf, or Yazi configuration is modified.
 
 ## Dependencies
 
-Core: Bash 5, Kitty/Kitten, fzf, `flock` (util-linux), `jq`, and
+Core: Bash 5, Kitty/Kitten, fzf, `flock` (util-linux), `jq`, Python 3, and
 `gtk-launch` (GTK 3). The custom application manager additionally requires
 Hyprland. Sessions actions use Hyprlock, `systemctl`, and `hyprctl`.
 
