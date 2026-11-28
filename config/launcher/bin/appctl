@@ -121,21 +121,23 @@ resolve_geometry() {
     fi
 }
 
+hypr_dispatch() {
+    # Lua-mode dispatch evaluates a Lua dispatcher expression, not a legacy
+    # hyprlang dispatcher string.
+    hyprctl dispatch "$1" >/dev/null
+}
+
 apply_window_geometry() {
     if [[ "$window_type" == float ]]; then
-        hyprctl dispatch "setfloating address:$1" >/dev/null
-        hyprctl dispatch "resizewindowpixel exact $width $height,address:$1" >/dev/null
-        hyprctl dispatch "hl.dsp.focus({ window = 'address:$1' })" >/dev/null
-        hyprctl dispatch centerwindow >/dev/null
-    else
-        hyprctl dispatch "hl.dsp.focus({ window = 'address:$1' })" >/dev/null
+        hypr_dispatch "hl.dsp.window.float({ action = 'set', window = 'address:$1' })"
+        hypr_dispatch "hl.dsp.window.center({ window = 'address:$1' })"
     fi
 }
 
 if [[ "$toggleable" == true ]]; then
     clients="$(hyprctl -j clients)"
     if jq -e --arg ws "special:$workspace" 'any(.[]; .workspace.name == $ws)' <<<"$clients" >/dev/null; then
-        hyprctl dispatch togglespecialworkspace "$workspace" >/dev/null
+        hypr_dispatch "hl.dsp.workspace.toggle_special('$workspace')"
         exit 0
     fi
 
@@ -163,7 +165,13 @@ if [[ "$toggleable" == true ]]; then
 
     if [[ -n "$legacy_address" ]]; then
         resolve_geometry
-        hyprctl dispatch "movetoworkspace special:$workspace,address:$legacy_address" >/dev/null
+        hypr_dispatch "hl.dsp.focus({ window = 'address:$legacy_address' })"
+        hypr_dispatch "hl.dsp.window.move({ workspace = 'special:$workspace', follow = false })"
+        if ! hyprctl -j clients | jq -e --arg address "$legacy_address" --arg ws "special:$workspace" \
+            'any(.[]; .address == $address and .workspace.name == $ws)' >/dev/null; then
+            printf 'Could not move the existing %s window into its managed workspace.\n' "$app_id" >&2
+            exit 1
+        fi
         apply_window_geometry "$legacy_address"
         exit 0
     fi

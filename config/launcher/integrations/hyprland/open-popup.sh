@@ -63,20 +63,17 @@ for ((attempt = 0; attempt < wait_attempts; attempt++)); do
 done
 [[ -n "$new_address" ]] || { printf 'Application launch did not create a new Hyprland window.\n' >&2; exit 1; }
 
-# Move into the managed workspace before optional geometry changes. If a
-# later resize fails, the manager can still find the live window on retry.
+# Lua-mode dispatch requires Lua dispatcher expressions. The exec_cmd call
+# above already applies float, size, center and dim rules to this new window.
 if [[ -n "$workspace" ]]; then
-  hyprctl dispatch "movetoworkspace special:$workspace,address:$new_address" >/dev/null
-fi
-
-if [[ "$floating" == true ]]; then
-  hyprctl dispatch "setfloating address:$new_address" >/dev/null
-  hyprctl dispatch "resizewindowpixel exact $width $height,address:$new_address" >/dev/null
-fi
-
-if [[ "$focus" == true ]]; then
   hyprctl dispatch "hl.dsp.focus({ window = 'address:$new_address' })" >/dev/null
-  if [[ "$floating" == true && "$center" == true ]]; then
-    hyprctl dispatch centerwindow >/dev/null
+  hyprctl dispatch "hl.dsp.window.move({ workspace = 'special:$workspace', follow = false })" >/dev/null
+
+  if ! hyprctl -j clients | jq -e --arg address "$new_address" --arg ws "special:$workspace" \
+      'any(.[]; .address == $address and .workspace.name == $ws)' >/dev/null; then
+    printf 'Application window was created but could not be moved into special:%s.\n' "$workspace" >&2
+    exit 1
   fi
+elif [[ "$focus" == true ]]; then
+  hyprctl dispatch "hl.dsp.focus({ window = 'address:$new_address' })" >/dev/null
 fi
