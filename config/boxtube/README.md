@@ -61,7 +61,7 @@ access to your YouTube session.
 
 ## Playback cookies are not feed cookies
 
-Keep this setting in `${XDG_CONFIG_HOME:-~/.config}/boxtube/config.toml`:
+Keep this setting in `${XDG_CONFIG_HOME:-$HOME/.config}/boxtube/config.toml`:
 
 ```toml
 playback_cookies = false

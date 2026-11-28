@@ -110,11 +110,11 @@ Existing files or links are left untouched. Python dependencies, including yt-dl
 isolated from system Python. Python 3.10+ and mpv are required; both are
 included in the Arch package list.
 
-The dotfiles setup applies an Everforest dark theme, enables Kitty graphics for video, and copies initial app settings into `${XDG_CONFIG_HOME:-~/.config}/boxtube/config.toml` without replacing an existing config. The in-app Settings screen can change those values later.
+The dotfiles setup applies an Everforest dark theme, enables Kitty graphics for video, and copies initial app settings into `${XDG_CONFIG_HOME:-$HOME/.config}/boxtube/config.toml` without replacing an existing config. The in-app Settings screen can change those values later.
 
 The installer also upgrades the virtual environment's yt-dlp with its `default` extra, which includes the matching EJS JavaScript challenge solver. A JavaScript runtime alone is not sufficient for current YouTube playback; the solver scripts must be installed too. The Arch package set includes Node.js, while Deno is also supported and preferred when available.
 
-Personalized tabs use the Netscape-format cookie file at `${XDG_CONFIG_HOME:-~/.config}/boxtube/cookies.txt`. These cookies are separate from playback: keep `playback_cookies = false` for normal videos. Sending account cookies to mpv can force a less reliable authenticated extraction path. See [BoxTube setup and troubleshooting](config/boxtube/README.md) for Zen export, updates, and playback checks.
+Personalized tabs use the Netscape-format cookie file at `${XDG_CONFIG_HOME:-$HOME/.config}/boxtube/cookies.txt`. These cookies are separate from playback: keep `playback_cookies = false` for normal videos. Sending account cookies to mpv can force a less reliable authenticated extraction path. See [BoxTube setup and troubleshooting](config/boxtube/README.md) for Zen export, updates, and playback checks.
 
 Press **Super+Y** to open BoxTube in a centered 900×600 floating Kitty window. Press it again to hide the window without stopping the app; press it once more to restore the same session.
 
