@@ -3,10 +3,6 @@
 
 export PATH="$HOME/.local/bin:$PATH"
 
-# Load user-specific BoxTube settings without writing them into the dotfiles repo.
-_boxtube_env="${XDG_CONFIG_HOME:-$HOME/.config}/boxtube/env"
-[[ -r "$_boxtube_env" ]] && source "$_boxtube_env"
-unset _boxtube_env
 
 # Load the Bash modules.
 _bash_config_dir="${BASH_SOURCE[0]%/*}"

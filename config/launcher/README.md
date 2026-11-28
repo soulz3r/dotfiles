@@ -25,8 +25,8 @@ lifecycle remain independent of user-defined applications.
 
 Custom applications live in `config/apps.json`. The registry controls their
 commands, optional global shortcuts, terminal hosting, window type, size, and
-toggle behavior. The six existing utilities (Herdr, BoxTube, Yazi, CLIamp,
-Neovim, and btop) are now ordinary entries in this registry.
+toggle behavior. The six existing utilities (Herdr, PipePlay, Yazi, CLIamp, Neovim, and
+btop) are ordinary entries in this registry.
 
 Example:
 

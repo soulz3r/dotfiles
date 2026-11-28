@@ -9,7 +9,7 @@ configuration stays out of the Android install.
 ### Arch Linux + Hyprland
 
 The Arch install includes the shared Bash, Fish, Git, and Neovim configuration,
-plus desktop-specific Hyprland, Kitty, launcher, Herdr, CLIamp, and fontconfig
+plus desktop-specific Hyprland, Kitty, launcher, Herdr, PipePlay, CLIamp, and fontconfig
 settings. The launcher is a Kitty-based desktop application and file launcher;
 its Hyprland popup integration is not part of the Termux setup.
 
@@ -103,35 +103,34 @@ through Kitty graphics, and preview source/config files. FEV is a document
 viewer, not a live renderer for Codex's terminal responses.
 
 
-## BoxTube YouTube TUI
+## PipePlay YouTube TUI
 
-Arch installation includes [BoxTube](https://github.com/razeenwasif/boxtube-tui), a
-keyboard-driven YouTube client with inline thumbnails and in-terminal playback
-through mpv.
+Arch installation includes [PipePlay](https://github.com/nvsupr/PipePlay), a
+lightweight terminal YouTube client built around Bash, fzf, yt-dlp, and mpv.
+PipePlay handles search and playlists in Kitty, while mpv opens its own native
+video window. Video frames are not captured and redrawn inside the terminal.
 
-Run `./install i` to install it. The installer keeps the upstream checkout and
-a dedicated Python virtual environment under
-`${XDG_DATA_HOME:-~/.local/share}/boxtube`, then creates a `boxtube` command in `~/.local/bin` when that name is free.
-Existing files or links are left untouched. Python dependencies, including yt-dlp, stay
-isolated from system Python. Python 3.10+ and mpv are required; both are
-included in the Arch package list.
+Run `./install i` to install or update PipePlay. The upstream checkout lives
+under `${XDG_DATA_HOME:-~/.local/share}/pipeplay`; the installer creates
+`pipeplay`, `pplay`, and `ppy` commands in `~/.local/bin` when those names
+are available. It requires Bash, mpv, yt-dlp, jq, and fzf, which are included
+in the Arch package set.
 
-The dotfiles setup applies an Everforest dark theme, enables Kitty graphics for video, and copies initial app settings into `${XDG_CONFIG_HOME:-$HOME/.config}/boxtube/config.toml` without replacing an existing config. The in-app Settings screen can change those values later.
+Press **Super+Y** to open PipePlay in a fullscreen floating Kitty window.
+Search and playlist navigation stay in the terminal; selecting a video starts
+mpv in its own window, using the system's mpv hardware-decoding support.
 
-The installer also upgrades the virtual environment's yt-dlp with its `default` extra, which includes the matching EJS JavaScript challenge solver. A JavaScript runtime alone is not sufficient for current YouTube playback; the solver scripts must be installed too. The Arch package set includes Node.js, while Deno is also supported and preferred when available.
+The installer copies the performance defaults to
+`${XDG_CONFIG_HOME:-~/.config}/yt/config.sh` only when that file does not
+already exist. Defaults use 720p, automatic hardware decoding, four decode
+threads, and a 30 FPS source-selection ceiling. The FPS setting filters out
+higher-frame-rate source formats; it is not an mpv display-frame limiter.
+Edit that config file to change these values. PipePlay keeps playlists,
+resume points, and cache data under `${XDG_DATA_HOME:-~/.local/share}/yt`.
 
-Personalized tabs use the Netscape-format cookie file at `${XDG_CONFIG_HOME:-$HOME/.config}/boxtube/cookies.txt`. These cookies are separate from playback: keep `playback_cookies = false` for normal videos. Sending account cookies to mpv can force a less reliable authenticated extraction path. See [BoxTube setup and troubleshooting](config/boxtube/README.md) for Zen export, updates, and playback checks.
-
-Press **Super+Y** to open BoxTube in a true fullscreen floating Kitty popup on the focused monitor. Press it again to hide the window without stopping the app; press it once more to restore the same fullscreen session.
-
-You can also launch it directly from Kitty with:
-
-```sh
-~/.local/share/boxtube/.venv/bin/boxtube
-```
-
-If `~/.local/bin/boxtube` already belongs to another installation, the installer leaves it untouched. The Super+Y launcher uses the dedicated virtual environment directly.
-
+The installer also removes the previous dotfiles-managed BoxTube checkout,
+command link, settings, and exported browser cookies. Unrecognized existing
+install paths or manually managed command files are left untouched.
 
 ## Theme
 

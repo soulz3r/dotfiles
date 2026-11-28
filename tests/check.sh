@@ -11,7 +11,7 @@ for script in install debug; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
-for dir in config/bash utils config/launcher/bin config/launcher/lib config/hypr/scripts; do
+for dir in config/bash utils config/launcher/bin config/launcher/lib config/hypr/scripts config/pipeplay; do
 	while IFS= read -r -d '' script; do
 		bash -n "$script" || fail "Bash syntax: $script"
 	done < <(find "$dir" -type f ! -name '*.py' -print0)
@@ -79,6 +79,14 @@ from pathlib import Path
 
 root = Path(".")
 launcher_init = (root / "config/launcher/integrations/hyprland/init.lua").read_text()
+launcher_apps = json.loads((root / "config/launcher/config/apps.json").read_text())["applications"]
+if "boxtube" in launcher_apps:
+    raise SystemExit("Removed BoxTube launcher entry is still configured")
+pipeplay_app = launcher_apps.get("pipeplay")
+if not pipeplay_app or pipeplay_app.get("key") != "SUPER + Y":
+    raise SystemExit("PipePlay launcher entry or Super+Y binding is missing")
+if pipeplay_app.get("command") != ["$XDG_DATA_HOME/pipeplay/pipeplay"]:
+    raise SystemExit("PipePlay launcher command does not use the XDG install path")
 if 'SUPER + SHIFT + Q' not in launcher_init or 'launcherctl" sessions' not in launcher_init:
     raise SystemExit("Sessions menu keybinding is missing")
 if not (root / "config/launcher/bin/sessions").is_file():
