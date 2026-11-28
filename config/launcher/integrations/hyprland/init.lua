@@ -21,7 +21,7 @@ function M.setup()
     hl.bind("SUPER + N", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-neovim"'), {
         description = "Toggle Neovim",
     })
-    hl.bind("SUPER + ESC", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-btop"'), {
+    hl.bind("SUPER + Escape", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/toggle-btop"'), {
         description = "Toggle btop system monitor",
     })
     hl.bind("SUPER + SHIFT + Q", hl.dsp.exec_cmd('bash "' .. launcher .. '/bin/launcherctl" sessions'), {

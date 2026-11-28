@@ -1,0 +1,17 @@
+# Portable Codex defaults shared by Arch Linux and Termux.
+# Authentication, providers, device paths, and runtime state stay local.
+
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+model_reasoning_effort = "high"
+
+[shell_environment_policy]
+# Apply Codex's automatic filtering for environment variables containing
+# KEY, SECRET, or TOKEN rather than forwarding them by default.
+ignore_default_excludes = false
+
+[tui]
+screen_reader_detection_done = true
+
+[projects."/data/data/com.termux/files/home/Projects/dotfiles"]
+trust_level = "trusted"

@@ -119,7 +119,7 @@ function M.setup()
 		print(path)
 	end, { desc = "Show and copy current file path" })
 	-- Keep the personal insert/visual escape mapping.
-	map({ "i", "x" }, "jj", "<Esc>", opts)
+	map({ "i" }, "jj", "<Esc>", opts)
 	map("n", "<leader>,", "<cmd>nohlsearch<CR>", opts)
 end
 

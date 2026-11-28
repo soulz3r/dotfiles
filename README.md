@@ -48,6 +48,20 @@ On Termux, the installer links the Hackerman color palette and runs
 contain your keyboard and extra-key layout.
 
 
+
+## Codex CLI
+
+Codex configuration is shared between Arch and Termux through
+`config/codex/`. The linker installs the portable `config.toml`,
+global `AGENTS.md`, command rules, and reusable skills. It links only
+managed files into `CODEX_HOME` (default `~/.codex`) and user skills into
+`~/.agents/skills`; it never replaces the Codex home or skills directories.
+
+Authentication, provider credentials, sessions, history, logs, caches,
+databases, and device-specific overrides remain local and are excluded from
+version control. The Codex CLI itself is installed separately. See
+`config/codex/README.md` for the managed files and privacy boundary.
+
 ## Herdr Vim-first workflow
 
 Herdr uses a Vim-first keymap. The configured prefix is `Ctrl+Space`, which
