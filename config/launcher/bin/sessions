@@ -13,7 +13,7 @@ state_file="$runtime_dir/session.state"
 hide_sessions() {
 	if [[ -S "$socket" ]]; then
 		kitten @ --to="unix:$socket" resize-os-window \
-			--match env:LAUNCHER_SESSION=1 --action=hide
+			--match env:LAUNCHER_SESSION=1 --action=hide || true
 	fi
 	printf 'sessions 0\n' >"$state_file"
 	chmod 600 "$state_file"
@@ -102,6 +102,14 @@ lock_before_suspend() {
 	exec systemctl suspend
 }
 
+uwsm_managed_session() {
+	command -v uwsm >/dev/null 2>&1 &&
+		command -v systemctl >/dev/null 2>&1 &&
+		systemctl --user list-units --type=service --state=active --no-legend \
+			'wayland-wm@*.service' 2>/dev/null |
+			grep -qE '^wayland-wm@[^[:space:]]+\.service[[:space:]]'
+}
+
 exit_hyprland() {
 	launcher_require hyprctl
 	start_and_wait_for_lock || return 1
@@ -109,9 +117,9 @@ exit_hyprland() {
 	# Never tear down the compositor until the user has authenticated.
 	wait_for_unlock || return 1
 
-	# UWSM must stop its managed compositor unit gracefully. Otherwise prefer
-	# hyprshutdown, with the Lua dispatcher as a portable fallback.
-	if command -v uwsm >/dev/null 2>&1 && uwsm check is-active >/dev/null 2>&1; then
+	# Only stop UWSM when its compositor unit is actually active. The generic
+	# uwsm check is-active also matches plain graphical sessions.
+	if uwsm_managed_session; then
 		exec uwsm stop
 	fi
 
