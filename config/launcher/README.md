@@ -178,8 +178,3 @@ Core: Bash 5, Kitty/Kitten, fzf, `flock` (util-linux), `jq`, Python 3, and
 `gtk-launch` (GTK 3). The custom application manager additionally requires
 Hyprland. Sessions actions use Hyprlock, `systemctl`, and `hyprctl`.
 
-Run checks with:
-
-```bash
-bash config/launcher/tests/run.sh
-```
