@@ -162,6 +162,19 @@ install_boxtube() {
 	ui_step "Installing BoxTube and its Python dependencies"
 	"$venv/bin/python" -m pip install --editable "$install_dir" || return 1
 
+	# yt-dlp's default extra installs the matching EJS challenge solver package.
+	# A JS runtime alone is not enough to solve YouTube's current player challenges.
+	ui_step "Updating yt-dlp and installing its EJS challenge solver"
+	"$venv/bin/python" -m pip install --upgrade 'yt-dlp[default]' || return 1
+	"$venv/bin/python" -m pip check || {
+		ui_error "BoxTube Python dependency checks failed"
+		return 1
+	}
+	"$venv/bin/python" -m pip show yt-dlp-ejs >/dev/null 2>&1 || {
+		ui_error "yt-dlp EJS challenge solver was not installed"
+		return 1
+	}
+
 	# Keep the upstream checkout editable while applying the dotfiles UI theme.
 	local theme_source="$PROJECT_ROOT/config/boxtube/boxtube.tcss"
 	local config_home="${XDG_CONFIG_HOME:-$HOME/.config}"

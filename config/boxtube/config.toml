@@ -14,4 +14,6 @@ audio_buffer = "0.6"
 audio_delay = "0.0"
 thumb_cache = 96
 grid_density = "normal"
+# Feed cookies are read from ~/.config/boxtube/cookies.txt; keep playback cookies off.
+# Enabling this can break ordinary YouTube playback.
 playback_cookies = false

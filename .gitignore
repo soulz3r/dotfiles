@@ -63,3 +63,7 @@ config/codex/runtime/
 config/codex/state/
 config/codex/config.local.toml
 config/codex/AGENTS.override.md
+
+# Browser authentication exports (never commit account cookies)
+**/cookies.txt
+**/*cookies*.txt
