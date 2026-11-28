@@ -116,7 +116,7 @@ The installer also upgrades the virtual environment's yt-dlp with its `default` 
 
 Personalized tabs use the Netscape-format cookie file at `${XDG_CONFIG_HOME:-$HOME/.config}/boxtube/cookies.txt`. These cookies are separate from playback: keep `playback_cookies = false` for normal videos. Sending account cookies to mpv can force a less reliable authenticated extraction path. See [BoxTube setup and troubleshooting](config/boxtube/README.md) for Zen export, updates, and playback checks.
 
-Press **Super+Y** to open BoxTube in a centered 900×600 floating Kitty window. Press it again to hide the window without stopping the app; press it once more to restore the same session.
+Press **Super+Y** to open BoxTube in a true fullscreen floating Kitty popup on the focused monitor. Press it again to hide the window without stopping the app; press it once more to restore the same fullscreen session.
 
 You can also launch it directly from Kitty with:
 
