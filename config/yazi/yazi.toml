@@ -19,4 +19,5 @@ prepend_rules = [
   { mime = "application/pdf", use = "open" },
   { mime = "image/*", use = "open" },
   { mime = "{audio,video}/*", use = "open" },
+  { url = "*", use = "open" },
 ]
