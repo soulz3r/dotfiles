@@ -7,7 +7,7 @@ local mainMod = "SUPER"
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(programs.terminal), { description = "Open terminal" })
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("kitty herdr"), { description = "Open Herdr" })
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("zen-browser"), { description = "Open Zen Browser" })
-hl.bind(mainMod .. " + Y", hl.dsp.exec_cmd("bash ~/.config/launcher/bin/toggle-boxtube"), { description = "Toggle BoxTube" })
+hl.bind(mainMod .. " + Y", hl.dsp.exec_cmd("bash ~/.config/launcher/bin/toggle-boxtube"), { description = "Toggle fullscreen BoxTube" })
 
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close active window" })
 -- Gracefully exit Hyprland when hyprshutdown is available, with a dispatcher fallback.
