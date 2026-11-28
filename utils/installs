@@ -162,7 +162,9 @@ setup_boxtube() {
 		rm -f -- "$temp_cookies"
 		return 1
 	}
-	if ! "$yt_dlp" --cookies-from-browser "$browser_spec" --cookies "$temp_cookies" "https://www.youtube.com/"; then
+	# Cookie export does not need a URL. Supplying youtube.com/ makes yt-dlp
+	# extract the account homepage playlist and attempt to download its videos.
+	if ! "$yt_dlp" --cookies-from-browser "$browser_spec" --cookies "$temp_cookies"; then
 		rm -f -- "$temp_cookies"
 		ui_error "Could not export YouTube cookies from $browser"
 		return 1
