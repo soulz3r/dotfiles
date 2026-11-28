@@ -83,7 +83,7 @@ else
 fi
 
 printf '\033[1;32m%s\033[0m\n' "$title"
-printf '\033[2m%s  ·  %s\033[0m\n\n' "$channel" "$duration"
+printf '\033[2m%s  ·  %s\033[0m\n\n' "$duration" "$channel"
 printf '\033[1;36mDESCRIPTION\033[0m\n'
 
 if [[ -n "$description" ]]; then
