@@ -156,6 +156,12 @@ setup_boxtube() {
 	ui_info "Your cookies grant access to your YouTube account and will be stored locally with mode 600"
 
 	temp_cookies="$(mktemp "$config_dir/.cookies.txt.XXXXXX")" || return 1
+	# yt-dlp reads --cookies as an input jar before writing the exported cookies.
+	# Seed the empty temporary file with the required Netscape header so it can be loaded.
+	printf '# Netscape HTTP Cookie File\n' >"$temp_cookies" || {
+		rm -f -- "$temp_cookies"
+		return 1
+	}
 	if ! "$yt_dlp" --cookies-from-browser "$browser_spec" --cookies "$temp_cookies" "https://www.youtube.com/"; then
 		rm -f -- "$temp_cookies"
 		ui_error "Could not export YouTube cookies from $browser"
