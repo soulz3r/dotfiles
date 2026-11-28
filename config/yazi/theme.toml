@@ -122,8 +122,3 @@ rules = [
   { url = "*", is = "link", fg = "cyan" },
   { url = "*", is = "orphan", fg = "lightred" }
 ]
-# >>> launcher-material >>>
-[flavor]
-dark = "launcher-material"
-light = "launcher-material"
-# <<< launcher-material <<<
