@@ -47,7 +47,7 @@
       "command": ["btop"],
       "terminal": true,
       "toggleable": true,
-      "window": { "type": "float", "width": 900, "height": 600, "position": "center" }
+      "window": { "type": "float", "width": "100%", "height": "100%", "position": "center" }
     }
   }
 }

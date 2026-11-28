@@ -14,7 +14,7 @@ done
 for dir in config/bash utils config/launcher/bin config/launcher/lib config/hypr/scripts; do
 	while IFS= read -r -d '' script; do
 		bash -n "$script" || fail "Bash syntax: $script"
-	done < <(find "$dir" -type f -print0)
+	done < <(find "$dir" -type f ! -name '*.py' -print0)
 done
 
 while IFS= read -r -d '' script; do
@@ -27,6 +27,9 @@ if [[ -d config/herdr/plugins ]]; then
 	done < <(find config/herdr/plugins -type f -name '*.sh' -print0)
 fi
 pass "Bash syntax"
+
+python3 -c 'import ast, pathlib; ast.parse(pathlib.Path("config/launcher/bin/desktop-launch.py").read_text())' || fail "Python syntax: desktop-launch.py"
+pass "Python syntax"
 
 if command -v fish >/dev/null 2>&1; then
 	while IFS= read -r -d '' script; do
