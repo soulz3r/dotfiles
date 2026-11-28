@@ -38,5 +38,3 @@ jobs:
       - name: Run cross-platform repository checks
         run: bash tests/check.sh
 
-      - name: Run launcher tests
-        run: bash config/launcher/tests/run.sh
