@@ -40,8 +40,7 @@ case "$1" in
   dispatch)
     printf '%s %s\n' "$2" "${3:-}" >>"$ACTIONS"
     if [[ "$2" == hl.dsp.focus* ]]; then
-      address="${2#*address:}"
-      address="${address%%'*}"
+      address="$(sed -n "s/.*address:\\([^']*\\).*/\\1/p" <<<"$2")"
       printf '%s\n' "$address" >"$FOCUSED"
     elif [[ "$2" == hl.dsp.window.move* ]]; then
       workspace="$(sed -n "s/.*workspace = 'special:\\([^']*\\)'.*/special:\\1/p" <<<"$2")"
@@ -151,7 +150,7 @@ printf 'PASS non-toggleable normal applications launch normally on every invocat
 bash "$appctl" toggle scratch
 grep -Fq 'float=false width=0 height=0 workspace=szlauncher-scratch' "$LAUNCHES"
 bash "$appctl" toggle scratch
-grep -Fq "hl.dsp.workspace.toggle_special('szlauncher-scratch')"
+grep -Fq "hl.dsp.workspace.toggle_special('szlauncher-scratch')" "$ACTIONS"
 printf 'PASS toggleable normal windows use the same process-preserving workspace lifecycle\n'
 
 jq '.applications.firefox.key = "SUPER + A"' "$tmp/apps-with-firefox.json" >"$tmp/invalid-apps.json"
