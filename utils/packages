@@ -204,4 +204,5 @@ TERMUX_DOTS=(
 	"$CONFIG_DIR/git"
 	# "$CONFIG_DIR/zsh"
 	"$CONFIG_DIR/nvim"
+	"$CONFIG_DIR/yazi"
 )

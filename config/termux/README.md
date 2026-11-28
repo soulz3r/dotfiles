@@ -29,6 +29,9 @@ application setup.
 - Bash and Fish configuration, including Termux:API helper functions.
 - Neovim configuration and its terminal-based plugin workflow.
 - Git, lazygit, fzf, ripgrep, fd, bat, lsd, and Yazi.
+- Yazi uses a Termux-specific ANSI theme that follows
+  `config/termux/colors.properties`, plus Android's `termux-open` handler
+  and Neovim for text files.
 - C development with Clang, Make, CMake, and LLDB where supported by the
   installed Termux repository/device architecture.
 - yt-dlp, EJS challenge solving, FFmpeg, and mpv.
@@ -45,8 +48,13 @@ Termux terminal session:
 - Docker Desktop-style workflows and desktop-only applications such as
   Dolphin, Spotify, Zen, and KDE Connect.
 
-Yazi is supported as a terminal file manager, but the Arch Super+E popup
-keybinding is not installed. Launch it with `yazi`.
+Yazi is configured as a normal Termux application, not through the Arch
+Super+E popup. Launch it with `yazi`. Text files open in Neovim; images,
+PDFs, audio, and video are handed to Android through `termux-open`.
+
+Termux's standard terminal does not provide Kitty's graphics protocol, so
+Yazi's inline image preview is not assumed to work. Open image files with
+Android's associated viewer instead.
 
 mpv is available for terminal/audio playback on Android. Its Termux build
 disables desktop video output backends, so do not expect the Arch desktop
@@ -79,6 +87,10 @@ normal Unix permissions or executable files reliably.
 `../theme/hackerman/colors.toml`. The installer links it to
 `~/.termux/colors.properties` and reloads settings when
 `termux-reload-settings` is available.
+
+Yazi's Termux theme uses named ANSI colors rather than fixed RGB values. This
+lets the file manager follow the same palette instead of fighting the
+terminal's configured colors.
 
 ## Display settings
 

@@ -1,0 +1,124 @@
+# Termux theme for Yazi.
+# Uses the ANSI palette from config/termux/colors.properties instead of RGB
+# overrides, so Yazi follows the active Termux color scheme.
+
+[app]
+# Leave the terminal background untouched; Termux owns the background color.
+
+[mgr]
+cwd = { fg = "lightgreen", bold = true }
+find_keyword = { fg = "black", bg = "lightcyan", bold = true }
+find_position = { fg = "lightgreen", bg = "darkgray", bold = true }
+symlink_target = { fg = "gray", italic = true }
+marker_copied = { fg = "black", bg = "green" }
+marker_cut = { fg = "black", bg = "yellow" }
+marker_marked = { fg = "black", bg = "cyan" }
+marker_selected = { fg = "black", bg = "lightgreen" }
+count_copied = { fg = "black", bg = "green", bold = true }
+count_cut = { fg = "black", bg = "yellow", bold = true }
+count_selected = { fg = "black", bg = "lightgreen", bold = true }
+border_symbol = "│"
+border_style = { fg = "darkgray" }
+
+[tabs]
+active = { fg = "black", bg = "lightgreen", bold = true }
+inactive = { fg = "gray", bg = "black" }
+sep_inner = { open = " ", close = " " }
+sep_outer = { open = "", close = "" }
+
+[mode]
+normal_main = { fg = "black", bg = "lightgreen", bold = true }
+normal_alt = { fg = "lightgreen", bg = "darkgray" }
+select_main = { fg = "black", bg = "lightcyan", bold = true }
+select_alt = { fg = "lightcyan", bg = "darkgray" }
+unset_main = { fg = "black", bg = "yellow", bold = true }
+unset_alt = { fg = "yellow", bg = "darkgray" }
+
+[indicator]
+parent = { fg = "lightgreen", bg = "darkgray" }
+current = { fg = "black", bg = "lightgreen", bold = true }
+preview = { fg = "lightcyan", bg = "darkgray" }
+padding = { open = "▐", close = "▌" }
+
+[status]
+overall = { fg = "white", bg = "black" }
+sep_left = { open = "", close = " " }
+sep_right = { open = " ", close = "" }
+perm_type = { fg = "lightgreen" }
+perm_read = { fg = "green" }
+perm_write = { fg = "yellow" }
+perm_exec = { fg = "cyan" }
+perm_sep = { fg = "darkgray" }
+progress_label = { fg = "white", bold = true }
+progress_normal = { fg = "black", bg = "green" }
+progress_error = { fg = "black", bg = "yellow" }
+
+[which]
+border = { fg = "darkgray" }
+mask = { fg = "gray" }
+cand = { fg = "lightgreen", bold = true }
+rest = { fg = "gray" }
+desc = { fg = "white" }
+separator = "  "
+separator_style = { fg = "darkgray" }
+
+[confirm]
+border = { fg = "darkgray" }
+title = { fg = "lightgreen", bold = true }
+body = { fg = "white" }
+list = { fg = "gray" }
+btn_yes = { fg = "black", bg = "lightgreen", bold = true }
+btn_no = { fg = "white", bg = "darkgray" }
+btn_labels = [" Yes ", " No "]
+
+[spot]
+border = { fg = "darkgray" }
+title = { fg = "lightgreen", bold = true }
+tbl_col = { fg = "lightgreen", bold = true }
+tbl_cell = { fg = "white", bg = "darkgray" }
+
+[notify]
+title_info = { fg = "lightgreen", bold = true }
+title_warn = { fg = "yellow", bold = true }
+title_error = { fg = "lightred", bold = true }
+
+[pick]
+border = { fg = "darkgray" }
+active = { fg = "lightgreen", bold = true }
+inactive = { fg = "gray" }
+
+[input]
+border = { fg = "darkgray" }
+title = { fg = "lightgreen", bold = true }
+value = { fg = "white" }
+selected = { fg = "black", bg = "lightgreen" }
+
+[cmp]
+border = { fg = "darkgray" }
+active = { fg = "lightgreen", bold = true }
+inactive = { fg = "gray" }
+icon_file = "f"
+icon_folder = "d"
+icon_command = "$"
+
+[tasks]
+border = { fg = "darkgray" }
+title = { fg = "lightgreen", bold = true }
+hovered = { fg = "white", bg = "darkgray" }
+
+[help]
+border = { fg = "darkgray" }
+chord = { fg = "lightgreen", bold = true }
+action = { fg = "white" }
+hovered = { fg = "black", bg = "lightgreen" }
+
+[filetype]
+rules = [
+  { url = "*/", fg = "lightgreen", bold = true },
+  { mime = "image/*", fg = "lightcyan" },
+  { mime = "{audio,video}/*", fg = "lightblue" },
+  { mime = "application/{zip,gzip,x-tar,x-bzip2,x-7z-compressed,x-rar}", fg = "yellow" },
+  { url = "*", is = "exec", fg = "green" },
+  { url = "*", is = "link", fg = "cyan" },
+  { url = "*", is = "orphan", fg = "lightred" }
+]
