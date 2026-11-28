@@ -11,7 +11,7 @@ for script in install debug; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
-for dir in config/bash utils config/launcher/bin config/launcher/lib config/launcher/tests config/hypr/scripts; do
+for dir in config/bash utils config/launcher/bin config/launcher/lib config/hypr/scripts; do
 	while IFS= read -r -d '' script; do
 		bash -n "$script" || fail "Bash syntax: $script"
 	done < <(find "$dir" -type f -print0)
@@ -28,7 +28,7 @@ if [[ -d config/herdr/plugins ]]; then
 fi
 pass "Bash syntax"
 
-bash config/launcher/tests/application-manager.sh || fail "Launcher application manager tests"
+bash/application-manager.sh || fail "Launcher application manager tests"
 pass "Launcher application manager"
 
 if command -v fish >/dev/null 2>&1; then
