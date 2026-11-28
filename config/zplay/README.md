@@ -1,6 +1,6 @@
 # zplay
 
-A small YouTube TUI built around Bash, fzf, Kitty, and mpv.
+A small YouTube TUI built around Bash, fzf, yt-dlp, Kitty, and mpv.
 
 ## Current workflow
 
