@@ -42,9 +42,11 @@ The installer exports the browser cookies with the BoxTube virtualenv's
 `~/.config/boxtube/env` as the exported `BOXTUBE_BROWSER` variable. Interactive
 Bash loads that file automatically.
 
-Zen uses Firefox-compatible cookie extraction. The installer locates its
-`cookies.sqlite` profile and asks you to choose if multiple profiles exist.
-For other supported browsers, yt-dlp detects the default profile.
+Zen and Firefox use Firefox-compatible cookie extraction. The installer
+searches the usual profile locations and asks you to choose if multiple
+profiles exist. If Firefox is installed with a custom profile location, it
+asks for the full profile directory containing `cookies.sqlite`. For Chromium
+browsers, yt-dlp detects the default profile.
 
 **Close the browser completely before exporting.** The cookie file contains
 active login credentials. It is created with mode `600`; never commit it,
