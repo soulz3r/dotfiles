@@ -75,7 +75,8 @@ kitty_config=(
 	--override close_on_child_death=yes
 )
 
-bash "$POPUP" kitty "${kitty_config[@]}" \
+# BoxTube is a full video player, so give it 92% of the focused monitor.
+POPUP_SCALE=0.92 bash "$POPUP" kitty "${kitty_config[@]}" \
 	--class launcher-boxtube --title BoxTube "$executable"
 
 ready=0
@@ -92,6 +93,5 @@ done
 	exit 1
 }
 
-# The shared popup helper creates a centered 900x600 floating window.
 printf '1\n' >"$state_file"
 chmod 600 "$state_file"
