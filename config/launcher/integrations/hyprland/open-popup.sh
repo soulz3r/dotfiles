@@ -53,6 +53,19 @@ if [[ -n "${POPUP_SCALE:-}" ]]; then
 
     CURRENT_MONITOR_RESOLUTION="$CURRENT_MONITOR_WIDTH $CURRENT_MONITOR_HEIGHT"
     read -r popup_width popup_height <<< "$CURRENT_MONITOR_RESOLUTION"
+fi
+
+# Optional fixed dimensions override monitor-derived sizing for a specific popup.
+if [[ -n "${POPUP_WIDTH:-}" || -n "${POPUP_HEIGHT:-}" ]]; then
+    [[ "${POPUP_WIDTH:-}" =~ ^[0-9]+$ && "${POPUP_HEIGHT:-}" =~ ^[0-9]+$ ]] || {
+        printf 'POPUP_WIDTH and POPUP_HEIGHT must both be positive integers.\\n' >&2
+        exit 2
+    }
+    popup_width="$POPUP_WIDTH"
+    popup_height="$POPUP_HEIGHT"
+fi
+
+if [[ -n "${POPUP_SCALE:-}" ]]; then
 
     [[ "$monitor_x" =~ ^-?[0-9]+$ && "$monitor_y" =~ ^-?[0-9]+$ &&
         "$popup_width" =~ ^[0-9]+$ && "$popup_height" =~ ^[0-9]+$ ]] || {
