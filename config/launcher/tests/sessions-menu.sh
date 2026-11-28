@@ -40,7 +40,7 @@ MOCK
 
 cat >"$mock_bin/hyprctl" <<'MOCK'
 #!/usr/bin/env bash
-if [[ "$1" == locked ]]; then
+if [[ "$1" == repl && "$2" == locked ]]; then
 	if [[ -e "$HYPRLOCK_READY" ]]; then
 		printf 'true\n'
 	else
@@ -53,10 +53,6 @@ MOCK
 
 cat >"$mock_bin/uwsm" <<'MOCK'
 #!/usr/bin/env bash
-if [[ "$1" == check && "$2" == is-active ]]; then
-	[[ -e "$UWSM_ACTIVE" ]]
-	exit $?
-fi
 printf 'uwsm %s\\n' "$*" >>"$SESSION_LOG"
 MOCK
 
@@ -113,6 +109,7 @@ MOCK
 run_action exit
 grep -Fq -- 'hyprlock' "$SESSION_LOG"
 grep -Fq -- "hyprctl dispatch hl.dsp.exit()" "$SESSION_LOG"
+! grep -Fq -- 'uwsm stop' "$SESSION_LOG"
 [[ "$(cat "$runtime_dir/launcher/session.state")" == 'sessions 0' ]]
 
 # UWSM-managed sessions use the session manager's graceful shutdown.
