@@ -13,10 +13,11 @@ Run from the dotfiles repository:
 
 The installer keeps BoxTube in
 `${XDG_DATA_HOME:-~/.local/share}/boxtube` and updates the venv's yt-dlp
-installation with the `default` extra:
+installation with the `default` extra. The manual equivalent is:
 
 ```bash
-~/.local/share/boxtube/.venv/bin/python -m pip install --upgrade 'yt-dlp[default]'
+BOXTUBE_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/boxtube"
+"$BOXTUBE_HOME/.venv/bin/python" -m pip install --upgrade 'yt-dlp[default]'
 ```
 
 That extra includes the matching `yt-dlp-ejs` package. YouTube playback needs
@@ -44,11 +45,14 @@ video playback.
 
    ```bash
    umask 077
-   ~/.local/share/boxtube/.venv/bin/yt-dlp \
+   BOXTUBE_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/boxtube"
+   CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+   mkdir -p "$CONFIG_HOME/boxtube"
+   "$BOXTUBE_HOME/.venv/bin/yt-dlp" \
      --cookies-from-browser "firefox:$HOME/.config/zen/PROFILE_DIRECTORY" \
-     --cookies "$HOME/.config/boxtube/cookies.txt" \
+     --cookies "$CONFIG_HOME/boxtube/cookies.txt" \
      "https://www.youtube.com/"
-   chmod 600 "$HOME/.config/boxtube/cookies.txt"
+   chmod 600 "$CONFIG_HOME/boxtube/cookies.txt"
    ```
 
 The URL is required even when the goal is to export cookies. Never put the
@@ -57,7 +61,7 @@ access to your YouTube session.
 
 ## Playback cookies are not feed cookies
 
-Keep this setting in `~/.config/boxtube/config.toml`:
+Keep this setting in `${XDG_CONFIG_HOME:-~/.config}/boxtube/config.toml`:
 
 ```toml
 playback_cookies = false
@@ -72,15 +76,16 @@ break ordinary playback by forcing authenticated web extraction.
 Check the exact yt-dlp used by BoxTube and verify the EJS package:
 
 ```bash
-~/.local/share/boxtube/.venv/bin/yt-dlp --version
-~/.local/share/boxtube/.venv/bin/python -m pip show yt-dlp-ejs
+BOXTUBE_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/boxtube"
+"$BOXTUBE_HOME/.venv/bin/yt-dlp" --version
+"$BOXTUBE_HOME/.venv/bin/python" -m pip show yt-dlp-ejs
 deno --version
 ```
 
 Then test a single public video without downloading it:
 
 ```bash
-~/.local/share/boxtube/.venv/bin/yt-dlp \
+"$BOXTUBE_HOME/.venv/bin/yt-dlp" \
   --simulate --list-formats \
   "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
