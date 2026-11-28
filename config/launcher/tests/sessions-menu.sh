@@ -40,12 +40,6 @@ MOCK
 
 cat >"$mock_bin/hyprctl" <<'MOCK'
 #!/usr/bin/env bash
-if [[ "$1" == --user && "$2" == list-units ]]; then
-	if [[ -e "$UWSM_ACTIVE" ]]; then
-		printf 'wayland-wm@hyprland.service loaded active running Hyprland\\n'
-	fi
-	exit 0
-fi
 if [[ "$1" == -j && "$2" == layers ]]; then
 	if [[ -e "$HYPRLOCK_READY" ]]; then
 		printf '{"monitors":[{"levels":[[{"namespace":"hyprlock"}]]}]}\n'
