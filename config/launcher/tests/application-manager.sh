@@ -39,7 +39,9 @@ case "$1" in
     esac ;;
   dispatch)
     printf '%s %s\n' "$2" "${3:-}" >>"$ACTIONS"
-    if [[ "$2" == hl.dsp.focus* ]]; then
+    if [[ "$2" == hl.dsp.exec_cmd* ]]; then
+      printf '[{"address":"0xspawned","class":"szlauncher-yazi","initialClass":"szlauncher-yazi","workspace":{"name":"1"}}]\n' >"$CLIENTS"
+    elif [[ "$2" == hl.dsp.focus* ]]; then
       address="$(sed -n "s/.*address:\\([^']*\\).*/\\1/p" <<<"$2")"
       printf '%s\n' "$address" >"$FOCUSED"
     elif [[ "$2" == hl.dsp.window.move* ]]; then
@@ -117,6 +119,16 @@ grep -Fq "hl.dsp.window.move({ workspace = 'special:szlauncher-yazi', follow = t
 bash "$appctl" toggle yazi
 grep -Fq "hl.dsp.workspace.toggle_special('szlauncher-yazi')" "$ACTIONS"
 printf 'PASS stranded launcher windows are adopted and toggled without relaunching\n'
+
+# Exercise the real popup launcher. Its exec_cmd creates a normal-workspace
+# window, then the Lua window.move dispatcher must adopt and show it.
+printf '[]\n' >"$CLIENTS"
+export LAUNCHER_OPEN_POPUP="$LAUNCHER_HOME/integrations/hyprland/open-popup.sh"
+bash "$appctl" toggle yazi
+jq -e '.[] | select(.address == "0xspawned" and .workspace.name == "special:szlauncher-yazi")' "$CLIENTS" >/dev/null
+grep -Fq "hl.dsp.window.move({ workspace = 'special:szlauncher-yazi', follow = true })" "$ACTIONS"
+export LAUNCHER_OPEN_POPUP="$tmp/open-popup"
+printf 'PASS real popup launcher moves and shows the spawned window through Lua dispatch\n'
 
 bash "$appctl" toggle herdr
 grep -Fq 'float=true width=1920 height=1080 workspace=szlauncher-herdr' "$LAUNCHES"
