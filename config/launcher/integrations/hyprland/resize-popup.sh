@@ -32,7 +32,7 @@ monitor_id="$(jq -r '.monitor' <<<"$window")"
 read -r monitor_x monitor_y monitor_width monitor_height < <(
     hyprctl -j monitors | jq -er --argjson id "$monitor_id" '
         .[] | select(.id == $id) |
-        "\(.x) \(.y) \(.width) \(.height)"
+        "\(.x) \(.y) \(((if (.transform % 2) == 1 then .height else .width end) / .scale) | floor) \(((if (.transform % 2) == 1 then .width else .height end) / .scale) | floor)"
 ')
 
 [[ "$monitor_width" =~ ^[0-9]+$ && "$monitor_height" =~ ^[0-9]+$ ]] || {
