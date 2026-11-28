@@ -105,8 +105,8 @@ through mpv.
 
 Run `./install i` to install it. The installer keeps the upstream checkout and
 a dedicated Python virtual environment under
-`${XDG_DATA_HOME:-~/.local/share}/boxtube`, then links the `boxtube`
-command into `~/.local/bin`. Python dependencies, including yt-dlp, stay
+`${XDG_DATA_HOME:-~/.local/share}/boxtube`, then creates a `boxtube` command in `~/.local/bin` when that name is free.
+Existing files or links are left untouched. Python dependencies, including yt-dlp, stay
 isolated from system Python. Python 3.10+ and mpv are required; both are
 included in the Arch package list.
 

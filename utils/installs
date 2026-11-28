@@ -166,8 +166,7 @@ install_boxtube() {
 	local theme_source="$PROJECT_ROOT/config/boxtube/boxtube.tcss"
 	local config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 	local config_dir="$config_home/boxtube"
-	if [[ -f "$theme_source" && ! -f "$install_dir/boxtube/boxtube.tcss" ]] ||
-		[[ -f "$theme_source" ]] && ! cmp -s "$theme_source" "$install_dir/boxtube/boxtube.tcss"; then
+	if [[ -f "$theme_source" ]] && ! cmp -s "$theme_source" "$install_dir/boxtube/boxtube.tcss"; then
 		cp -- "$theme_source" "$install_dir/boxtube/boxtube.tcss" || return 1
 	fi
 
