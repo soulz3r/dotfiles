@@ -96,6 +96,27 @@ directory, render Markdown with Mermaid, Graphviz and LaTeX, display images
 through Kitty graphics, and preview source/config files. FEV is a document
 viewer, not a live renderer for Codex's terminal responses.
 
+
+## BoxTube YouTube TUI
+
+Arch installation includes [BoxTube](https://github.com/razeenwasif/boxtube-tui), a
+keyboard-driven YouTube client with inline thumbnails and in-terminal playback
+through mpv.
+
+Run `./install i` to install it. The installer keeps the upstream checkout and
+a dedicated Python virtual environment under
+`${XDG_DATA_HOME:-~/.local/share}/boxtube`, then links the `boxtube`
+command into `~/.local/bin`. Python dependencies, including yt-dlp, stay
+isolated from system Python. Python 3.10+ and mpv are required; both are
+included in the Arch package list.
+
+Launch it from Kitty or another supported terminal:
+
+```sh
+boxtube
+```
+
+
 ## Theme
 
 **Hackerman** is the canonical terminal palette, defined in
