@@ -27,6 +27,8 @@ command_line="${command_line% }"
 # to scale against the focused monitor without hard-coding a resolution.
 popup_width=900
 popup_height=600
+monitor_x=0
+monitor_y=0
 if [[ -n "${POPUP_SCALE:-}" ]]; then
     [[ "$POPUP_SCALE" =~ ^[0-9]+([.][0-9]+)?$ ]] &&
         jq -en --argjson scale "$POPUP_SCALE" '$scale > 0 and $scale <= 1' >/dev/null || {
@@ -34,16 +36,17 @@ if [[ -n "${POPUP_SCALE:-}" ]]; then
             exit 2
         }
 
-    read -r popup_width popup_height < <(
+    read -r monitor_x monitor_y popup_width popup_height < <(
         hyprctl -j monitors |
             jq -r --argjson scale "$POPUP_SCALE" '
                 ([.[] | select(.focused == true)][0] // .[0]) |
-                "\((.width * $scale) | floor) \((.height * $scale) | floor)"
+                "\(.x) \(.y) \((.width * $scale) | floor) \((.height * $scale) | floor)"
             '
     )
 
-    [[ "$popup_width" =~ ^[0-9]+$ && "$popup_height" =~ ^[0-9]+$ ]] || {
-        printf 'Could not determine popup dimensions from the focused monitor.\n' >&2
+    [[ "$monitor_x" =~ ^-?[0-9]+$ && "$monitor_y" =~ ^-?[0-9]+$ &&
+        "$popup_width" =~ ^[0-9]+$ && "$popup_height" =~ ^[0-9]+$ ]] || {
+        printf 'Could not determine geometry from the focused monitor.\n' >&2
         exit 1
     }
 fi
@@ -81,7 +84,7 @@ hyprctl dispatch "hl.dsp.focus({ window = 'address:$new_address' })" >/dev/null
 # client floating while avoiding size/centering differences in the Lua helper.
 if [[ "${POPUP_FILL:-0}" == 1 ]]; then
     hyprctl dispatch "resizeactive exact $popup_width $popup_height" >/dev/null
-    hyprctl dispatch "moveactive exact 0 0" >/dev/null
+    hyprctl dispatch "moveactive exact $monitor_x $monitor_y" >/dev/null
 fi
 
 # Optional true fullscreen mode for popups that should cover the entire monitor.
