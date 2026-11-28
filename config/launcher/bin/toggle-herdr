@@ -48,6 +48,12 @@ if herdr_ready; then
 		set_visibility hide 0
 	else
 		set_visibility show 1
+		for ((attempt = 0; attempt < 20; attempt++)); do
+			if bash "$LAUNCHER_HOME/integrations/hyprland/resize-popup.sh" launcher-herdr; then
+				break
+			fi
+			sleep 0.05
+		done
 	fi
 	exit 0
 fi
@@ -70,7 +76,7 @@ kitty_config=(
 
 # Use the same floating-window helper and Kitty profile as CLIamp, but keep
 # Herdr in its own process, socket, and lifecycle.
-POPUP_WIDTH=1920 POPUP_HEIGHT=1080 bash "$POPUP" kitty "${kitty_config[@]}" \
+POPUP_SCALE=1 POPUP_FILL=1 bash "$POPUP" kitty "${kitty_config[@]}" \
 	--class launcher-herdr --title Herdr \
 	herdr
 
@@ -88,6 +94,6 @@ done
 	exit 1
 }
 
-# Herdr uses the shared centered, dimmed floating-popup behavior at 1920x1080.
+# Herdr fills the focused monitor while keeping the shared floating-popup behavior.
 printf '1\n' >"$state_file"
 chmod 600 "$state_file"
