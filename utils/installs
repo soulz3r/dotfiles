@@ -108,10 +108,10 @@ setup_boxtube() {
 			[[ -d "$root" ]] || continue
 			while IFS= read -r profile; do
 				profiles+=("$profile")
-			done < <(find "$root" -type f -name cookies.sqlite -printf '%h\\n' 2>/dev/null)
+			done < <(find "$root" -type f -name cookies.sqlite -printf '%h\n' 2>/dev/null)
 		done
 		if (("${#profiles[@]}" > 0)); then
-			mapfile -t profiles < <(printf '%s\\n' "${profiles[@]}" | sort -u)
+			mapfile -t profiles < <(printf '%s\n' "${profiles[@]}" | sort -u)
 		fi
 
 		if (("${#profiles[@]}" == 0)); then
@@ -121,7 +121,7 @@ setup_boxtube() {
 				ui_warn "Skipping BoxTube sign-in setup"
 				return 0
 			}
-			profile="\${profile/#\~/$HOME}"
+			profile="${profile/#\~/$HOME}"
 			[[ -f "$profile/cookies.sqlite" ]] || {
 				ui_error "That directory does not contain cookies.sqlite"
 				return 1
@@ -132,7 +132,7 @@ setup_boxtube() {
 			ui_info "Choose the profile containing your YouTube login:"
 			local i
 			for i in "${!profiles[@]}"; do
-				printf '  %d) %s\\n' "$((i + 1))" "${profiles[$i]}"
+				printf '  %d) %s\n' "$((i + 1))" "${profiles[$i]}"
 			done
 			read -r -p "Profile [1-${#profiles[@]}]: " choice
 			if [[ ! "$choice" =~ ^[0-9]+$ ]] || ((choice < 1 || choice > ${#profiles[@]})); then
