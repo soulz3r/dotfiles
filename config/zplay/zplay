@@ -70,5 +70,5 @@ fzf \
   --bind="change:reload(sleep 0.3; bash \"$SCRIPT_DIR/search.sh\" {q})" \
   --bind="enter:execute(bash \"$SCRIPT_DIR/play.sh\" {1} </dev/tty)" \
   --preview="bash \"$SCRIPT_DIR/preview.sh\" {}" \
-  --preview-window='right,55%,border-left' \
+  --preview-window='right,65%,border-left' \
   </dev/null
