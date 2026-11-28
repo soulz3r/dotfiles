@@ -12,8 +12,9 @@ A small YouTube TUI built around Bash, fzf, yt-dlp, Kitty, and mpv.
    channel, and description without making a network request.
 6. Press Enter to play the selected video in mpv.
 
-The fzf prompt is simply `> `. Navigation and playback hints appear in a
-dedicated footer below the results, rather than as a fake result or header item.
+The fzf interface leaves the final terminal row outside its drawing area. zplay
+prints the navigation and playback hints there in dim, centered text, so the
+hints span the full terminal width instead of stopping at the results pane.
 
 The preloader uses a small worker pool (4 concurrent downloads by default).
 Set `ZPLAY_PREFETCH_WORKERS` to change the concurrency. Metadata and thumbnails
@@ -24,12 +25,13 @@ The TUI never decodes or renders video. mpv owns playback in its own window.
 ## Dependencies
 
 - Bash 5
-- fzf 0.63.0 or newer (for the native footer)
+- fzf
 - yt-dlp
 - jq
 - curl
 - mpv
 - Kitty (for image previews)
+- tput (usually provided by ncurses)
 
 ## Run
 
