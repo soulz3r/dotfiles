@@ -28,10 +28,11 @@ command_line="${command_line% }"
 popup_width=900
 popup_height=600
 if [[ -n "${POPUP_SCALE:-}" ]]; then
-    [[ "$POPUP_SCALE" =~ ^[0-9]+([.][0-9]+)?$ ]] || {
-        printf 'POPUP_SCALE must be a decimal number between 0 and 1.\n' >&2
-        exit 2
-    }
+    [[ "$POPUP_SCALE" =~ ^[0-9]+([.][0-9]+)?$ ]] &&
+        jq -en --argjson scale "$POPUP_SCALE" '$scale > 0 and $scale <= 1' >/dev/null || {
+            printf 'POPUP_SCALE must be greater than 0 and no more than 1.\n' >&2
+            exit 2
+        }
 
     read -r popup_width popup_height < <(
         hyprctl -j monitors |
