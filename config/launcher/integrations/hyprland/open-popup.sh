@@ -44,7 +44,7 @@ if [[ -n "${POPUP_SCALE:-}" ]]; then
             jq -er --argjson scale "$POPUP_SCALE" '
                 ([.[] | select(.focused == true)][0] // .[0]) |
                 select(. != null) |
-                "\(.x) \(.y) \((.width * $scale) | floor) \((.height * $scale) | floor)"
+                "\(.x) \(.y) \(((if (.transform % 2) == 1 then .height else .width end) / .scale * $scale) | floor) \(((if (.transform % 2) == 1 then .width else .height end) / .scale * $scale) | floor)"
             '
     ); then
         printf 'Could not read the focused monitor geometry.\\n' >&2
