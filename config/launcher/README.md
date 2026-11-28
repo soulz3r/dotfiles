@@ -54,7 +54,9 @@ The first invocation starts the requested interface and keeps it alive.
   other apps use `gtk-launch` with their desktop IDs.
 - Both launchers remain open and ready for another selection after a popup
   launches. The two interfaces are separate Kitty tabs in the same OS window.
-- Press `SUPER + A` to toggle Herdr in its own monitor-filling floating Kitty window. Hiding it keeps the same Herdr process alive.\n- Press `SUPER + Y` to toggle BoxTube in its own monitor-filling floating Kitty window. Hiding it keeps the same BoxTube process alive.\n- Press `SUPER + E` to toggle Yazi in its own centered **900 × 600** Kitty
+- Press `SUPER + A` to toggle Herdr in its own monitor-filling floating Kitty window. Hiding it keeps the same Herdr process alive.
+- Press `SUPER + Y` to toggle BoxTube in its own monitor-filling floating Kitty window. Hiding it keeps the same BoxTube process alive.
+- Press `SUPER + E` to toggle Yazi in its own centered **900 × 600** Kitty
   floating window. It uses the launcher's Kitty configuration and private
   Hackerman Yazi configuration. Hiding it preserves the running Yazi process,
   current directory, tabs, and navigation state. Pressing `q` exits Yazi and
@@ -96,8 +98,9 @@ state, private sockets, locks, and visibility state stay outside the repo.
   key in the viewer to close it.
 - Other files: Yazi's normal opener behavior.
 
-The independent Neovim and btop windows, Neovim and image file openers, and Zen use the same Hyprland popup helper as
-the independent Yazi/CLIamp launchers. It snapshots existing clients,
+Herdr, BoxTube, Yazi, CLIamp, Neovim, and btop use the shared popup manager
+and Hyprland popup helper. The manager owns their Kitty sockets, toggle state,
+geometry restoration, and per-app configuration. It snapshots existing clients,
 launches the requested command through Hyprland's Lua dispatcher, then
 focuses the newly created client by address. The helper does not depend on
 process IDs.
