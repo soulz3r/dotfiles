@@ -9,8 +9,7 @@ screenshot_format = "png"
 player_height = 720
 player_maxwidth = 1280
 # 30 FPS is a more practical baseline for terminal-rendered playback than 20.
-player_fps = 30
-
+player_fps = 75
 audio_buffer = "0.6"
 audio_delay = "0.0"
 thumb_cache = 96
