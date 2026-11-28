@@ -29,13 +29,13 @@ cat >"$mock_bin/hyprctl" <<'MOCK'
 case "$1" in
     -j)
         if [[ -e "$HYPRCTL_LAUNCHED" ]]; then
-            printf '[{"address":"0xboxtube","class":"kitty","initialTitle":"BoxTube"}]\\n'
+            printf '[{"address":"0xboxtube","class":"kitty","initialTitle":"BoxTube"}]\n'
         else
-            printf '[]\\n'
+            printf '[]\n'
         fi
         ;;
     dispatch)
-        printf '%s\\n' "$2" >>"$HYPRCTL_ACTIONS"
+        printf '%s\n' "$2" >>"$HYPRCTL_ACTIONS"
         if [[ "$2" == *"--class launcher-boxtube"* ]]; then
             : >"$HYPRCTL_LAUNCHED"
             mkdir -p "$(dirname "$BOXTUBE_SOCKET")"
@@ -43,7 +43,7 @@ case "$1" in
         fi
         ;;
     *)
-        printf 'Unexpected hyprctl arguments: %s\\n' "$*" >&2
+        printf 'Unexpected hyprctl arguments: %s\n' "$*" >&2
         exit 2
         ;;
 esac
@@ -53,7 +53,7 @@ cat >"$mock_bin/jq" <<'MOCK'
 #!/usr/bin/env bash
 input="$(cat)"
 if [[ "$input" == *"0xboxtube"* ]]; then
-    printf '0xboxtube\\n'
+    printf '0xboxtube\n'
 fi
 MOCK
 
@@ -65,7 +65,7 @@ MOCK
 cat >"$mock_bin/kitten" <<'MOCK'
 #!/usr/bin/env bash
 if [[ "$*" == *" resize-os-window "* ]]; then
-    printf '%s\\n' "$*" >>"$KITTEN_ACTIONS"
+    printf '%s\n' "$*" >>"$KITTEN_ACTIONS"
     exit 0
 fi
 if [[ "$*" == *" ls" ]]; then
@@ -82,18 +82,18 @@ grep -Fq -- '--listen-on unix:' "$HYPRCTL_ACTIONS"
 grep -Fq -- '--class launcher-boxtube --title BoxTube' "$HYPRCTL_ACTIONS"
 grep -Fq -- '/boxtube/.venv/bin/boxtube' "$HYPRCTL_ACTIONS"
 [[ "$(cat "$runtime_dir/launcher/boxtube.visible")" == 1 ]]
-printf 'PASS BoxTube starts in an independent Kitty window with a private socket\\n'
+printf 'PASS BoxTube starts in an independent Kitty window with a private socket\n'
 
 : >"$HYPRCTL_ACTIONS"
 bash "$LAUNCHER_HOME/bin/toggle-boxtube"
 grep -Fq -- 'resize-os-window --action=hide' "$KITTEN_ACTIONS"
 [[ "$(cat "$runtime_dir/launcher/boxtube.visible")" == 0 ]]
 [[ ! -s "$HYPRCTL_ACTIONS" ]]
-printf 'PASS BoxTube hides without terminating playback\\n'
+printf 'PASS BoxTube hides without terminating playback\n'
 
 : >"$HYPRCTL_ACTIONS"
 bash "$LAUNCHER_HOME/bin/toggle-boxtube"
 grep -Fq -- 'resize-os-window --action=show' "$KITTEN_ACTIONS"
 [[ "$(cat "$runtime_dir/launcher/boxtube.visible")" == 1 ]]
 [[ ! -s "$HYPRCTL_ACTIONS" ]]
-printf 'PASS BoxTube restores the same window without relaunching\\n'
+printf 'PASS BoxTube restores the same window without relaunching\n'
