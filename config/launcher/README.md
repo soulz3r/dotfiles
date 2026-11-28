@@ -1,6 +1,6 @@
 # Launcher
 
-A terminal-first application launcher with independent floating utilities,
+A terminal-first application launcher with independent configurable floating utilities,
 integrated into this dotfiles repository. The implementation lives in
 `config/launcher/`.
 
@@ -22,7 +22,7 @@ It composes existing tools:
 | --- | --- |
 | Tap `SUPER` | Show/hide the normal application launcher |
 | `SUPER + SPACE` | Show/hide Pop Launcher |
-| `SUPER + E` | Show/hide independent Yazi |
+| `SUPER + A` | Show/hide Herdr |\n| `SUPER + Y` | Show/hide BoxTube |\n| `SUPER + E` | Show/hide independent Yazi |
 | `SUPER + M` | Show/hide CLIamp |
 | `SUPER + N` | Show/hide Neovim |
 | `SUPER + ESC` | Show/hide btop system monitor |
@@ -129,10 +129,23 @@ viewing. CLIamp and btop must be installed separately and available on `PATH`.
   `config/fzf/theme.sh`, loaded only by this launcher.
 - Yazi's private configuration, including its Hackerman theme:
   `config/launcher/yazi/`, selected through `YAZI_CONFIG_HOME`.
-- Runtime state: `$XDG_RUNTIME_DIR/launcher`.
+- Runtime state: `$XDG_RUNTIME_DIR/launcher`.\n- Independent popup profiles: `config/popups.json`, loaded by `bin/popupctl`.
 - Logs: `$XDG_STATE_HOME/launcher` (or `~/.local/state`).
 
 No global fzf or Yazi configuration is modified.
+
+## Popup configuration
+
+Edit `config/popups.json` to customize each independent popup without editing its toggle script:
+
+- **Geometry:** `monitor` fills a monitor, `percent` uses independent width/height percentages, and `fixed` uses logical pixel dimensions.
+- **Position:** `center`, `top-left`, or `custom` with monitor-relative `x`/`y` offsets.
+- **Appearance:** Kitty opacity, padding, decorations, border width, floating behavior, dimming, and focus behavior.
+- **Restore behavior:** bounded retry count and interval. On every show, the manager reapplies Kitty's OS-window pixel size and Hyprland's logical size/position, preventing Kitty's remembered smaller dimensions from winning a race after the window is mapped.
+
+The six app profiles inherit shared defaults and can override any geometry or appearance field. Herdr and BoxTube default to monitor-filling profiles; the other four default to centered 900 × 600 profiles. The monitor's active geometry, scale, and transform are read at runtime, so no display resolution is hardcoded.
+
+All six `toggle-*` scripts are intentionally thin wrappers around `bin/popupctl`. Hiding a popup keeps its Kitty process and application state alive; showing it restores the same window instead of launching a replacement.
 
 ## Development
 
