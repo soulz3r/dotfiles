@@ -7,6 +7,9 @@ local mainMod = "SUPER"
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(programs.terminal), { description = "Open terminal" })
 -- User application shortcuts are registered from config/launcher/config/apps.json.
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("zen-browser"), { description = "Open Zen Browser" })
+hl.bind(mainMod .. " + Y", hl.dsp.exec_cmd('bash "$HOME/Projects/dotfiles/config/zplay/zplay"'), {
+	description = "Open zplay",
+})
 
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close active window" })
 -- Gracefully exit Hyprland when hyprshutdown is available, with a dispatcher fallback.
