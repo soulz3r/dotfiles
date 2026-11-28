@@ -106,18 +106,6 @@ tabs or panes inside its one managed OS window.
 - Use Hyprland client addresses for post-map window operations.
 - Use a per-app `flock` lock to prevent duplicate launches from rapid toggles.
 
-## Tests and manual validation
-
-Automated tests cover shell syntax, desktop-entry discovery, fzf cancellation,
-Pop Launcher command construction, registry validation/exports,
-special-workspace lifecycle with mocked Hyprland clients, percentage geometry,
-normal-window launching, shared-session recovery, and Sessions confirmation.
-
-Manual validation is still required in a live Hyprland session for actual
-special-workspace visibility, geometry on scaled/rotated monitors, focus,
-process preservation, and app-specific window creation. Mock tests cannot
-prove compositor behavior.
-
 ## Non-goals
 
 - Replacing fzf, Kitty, or Yazi.
