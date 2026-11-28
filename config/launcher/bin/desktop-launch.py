@@ -50,7 +50,8 @@ def desktop_command(entry: configparser.SectionProxy, desktop_file: Path) -> lis
         word = word.replace("\0", "%")
         if re.search(r"%(?:[A-Za-z])", word):
             fail(f"unsupported field code in Exec for {desktop_file}: {word}")
-        result.append(word)
+        if word:
+            result.append(word)
     if not result or not result[0]:
         fail(f"empty Exec command in {desktop_file}")
     return result
