@@ -16,21 +16,6 @@
         "position": "center"
       }
     },
-    "pipeplay": {
-      "name": "PipePlay",
-      "key": "SUPER + Y",
-      "command": [
-        "$XDG_DATA_HOME/pipeplay/pipeplay"
-      ],
-      "terminal": true,
-      "toggleable": true,
-      "window": {
-        "type": "float",
-        "width": "100%",
-        "height": "100%",
-        "position": "center"
-      }
-    },
     "yazi": {
       "name": "Yazi",
       "key": "SUPER + E",

@@ -28,7 +28,6 @@ if [[ -d config/herdr/plugins ]]; then
 fi
 pass "Bash syntax"
 
-bash -n config/pipeplay/config.sh || fail "Bash syntax: config/pipeplay/config.sh"
 
 python3 -c 'import ast, pathlib; ast.parse(pathlib.Path("config/launcher/bin/desktop-launch.py").read_text())' || fail "Python syntax: desktop-launch.py"
 pass "Python syntax"
@@ -82,17 +81,6 @@ from pathlib import Path
 root = Path(".")
 launcher_init = (root / "config/launcher/integrations/hyprland/init.lua").read_text()
 launcher_apps = json.loads((root / "config/launcher/config/apps.json").read_text())["applications"]
-if "boxtube" in launcher_apps:
-    raise SystemExit("Removed BoxTube launcher entry is still configured")
-if (root / "config/boxtube").exists():
-    raise SystemExit("Removed BoxTube configuration directory still exists")
-if (root / "config/launcher/bin/toggle-boxtube").exists():
-    raise SystemExit("Removed BoxTube launcher wrapper still exists")
-pipeplay_app = launcher_apps.get("pipeplay")
-if not pipeplay_app or pipeplay_app.get("key") != "SUPER + Y":
-    raise SystemExit("PipePlay launcher entry or Super+Y binding is missing")
-if pipeplay_app.get("command") != ["$XDG_DATA_HOME/pipeplay/pipeplay"]:
-    raise SystemExit("PipePlay launcher command does not use the XDG install path")
 if 'SUPER + SHIFT + Q' not in launcher_init or 'launcherctl" sessions' not in launcher_init:
     raise SystemExit("Sessions menu keybinding is missing")
 if not (root / "config/launcher/bin/sessions").is_file():

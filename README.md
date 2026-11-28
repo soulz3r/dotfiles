@@ -9,7 +9,7 @@ configuration stays out of the Android install.
 ### Arch Linux + Hyprland
 
 The Arch install includes the shared Bash, Fish, Git, and Neovim configuration,
-plus desktop-specific Hyprland, Kitty, launcher, Herdr, PipePlay, CLIamp, and fontconfig
+plus desktop-specific Hyprland, Kitty, launcher, Herdr, CLIamp, and fontconfig
 settings. The launcher is a Kitty-based desktop application and file launcher;
 its Hyprland popup integration is not part of the Termux setup.
 
@@ -103,34 +103,6 @@ through Kitty graphics, and preview source/config files. FEV is a document
 viewer, not a live renderer for Codex's terminal responses.
 
 
-## PipePlay YouTube TUI
-
-Arch installation includes [PipePlay](https://github.com/nvsupr/PipePlay), a
-lightweight terminal YouTube client built around Bash, fzf, yt-dlp, and mpv.
-PipePlay handles search and playlists in Kitty, while mpv opens its own native
-video window. Video frames are not captured and redrawn inside the terminal.
-
-Run `./install i` to install or update PipePlay. The upstream checkout lives
-under `${XDG_DATA_HOME:-~/.local/share}/pipeplay`; the installer creates
-`pipeplay`, `pplay`, and `ppy` commands in `~/.local/bin` when those names
-are available. It requires Bash, mpv, yt-dlp, jq, and fzf, which are included
-in the Arch package set.
-
-Press **Super+Y** to open PipePlay in a fullscreen floating Kitty window.
-Search and playlist navigation stay in the terminal; selecting a video starts
-mpv in its own window, using the system's mpv hardware-decoding support.
-
-The installer copies the performance defaults to
-`${XDG_CONFIG_HOME:-~/.config}/yt/config.sh` only when that file does not
-already exist. Defaults use 720p, automatic hardware decoding, four decode
-threads, and a 30 FPS source-selection ceiling. The FPS setting filters out
-higher-frame-rate source formats; it is not an mpv display-frame limiter.
-Edit that config file to change these values. PipePlay keeps playlists,
-resume points, and cache data under `${XDG_DATA_HOME:-~/.local/share}/yt`.
-
-During migration, the installer removes only the previous dotfiles-managed
-YouTube client checkout and its dedicated settings. Unrelated install paths
-and manually managed command files are left untouched.
 
 ## Theme
 
