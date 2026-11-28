@@ -12,8 +12,7 @@ It composes existing tools:
 - **Yazi**: independent floating file manager with its own toggle lifecycle.
 - **Neovim**: independent floating editor with its own toggle lifecycle.
 - **btop**: independent floating system monitor with its own toggle lifecycle.
-- **Hyprland**: keybindings, persistent window rules, focus, and popup launch
-  integration.
+- **Hyprland**: keybindings, the shared launcher window rule, focus, and popup launch integration.
 - **CLIamp**: independent floating Kitty window with its own toggle lifecycle.
 
 ## Keybindings
@@ -34,8 +33,8 @@ It composes existing tools:
 
 Launcher, Pop Launcher, and Sessions share one managed Kitty OS window and
 remote-control socket, each in its own persistent tab. Sessions provides Suspend, Exit Hyprland, Reboot, and Shutdown; Reboot and
-Shutdown require a second confirmation. Yazi, CLIamp, Neovim, and btop each have their own
-Kitty window, process, private socket, lock, and visibility state.
+Shutdown require a second confirmation. Herdr, BoxTube, Yazi, CLIamp, Neovim, and btop each have their own
+Kitty window, process, private socket, lock, and visibility state, managed by `bin/popupctl`.
 
 ## Lifecycle
 
@@ -82,8 +81,8 @@ The first invocation starts the requested interface and keeps it alive.
   The next corresponding keybinding starts a fresh instance.
 
 The shared launcher controller serializes Launcher/Pop Launcher requests
-with `flock`. Yazi, CLIamp, Neovim, and btop each have independent controllers,
-locks, and private Kitty sockets. Kitty remote control is enabled only on each managed
+with `flock`. All six independent utilities use one popup controller with
+per-app locks and private Kitty sockets. Kitty remote control is enabled only on each managed
 instance with `socket-only`; no global Kitty setting is changed. Runtime
 state, private sockets, locks, and visibility state stay outside the repo.
 
@@ -111,9 +110,10 @@ Set `LAUNCHER_BROWSER` to override the Zen executable. The default is
 Core: Bash 5, Kitty/`kitten`, fzf, Yazi, `flock` (util-linux), `jq`,
 and `gtk-launch` (GTK 3). Sessions actions additionally use Hyprlock, `systemctl`, and `hyprctl`.
 
-The optional Hyprland adapter requires Hyprland and the dotfiles' `hl`
-Lua API. The shared floating popup helper requires `hyprctl` and `jq`; Zen,
-Neovim, image openers, Yazi, and CLIamp reuse it. Zen Browser is required
+The Hyprland adapter requires Hyprland and the dotfiles' `hl` Lua API. The
+popup manager requires Kitty/`kitten`, `hyprctl`, `jq`, and `flock`; Herdr,
+BoxTube, Yazi, CLIamp, Neovim, and btop must be installed for their profiles. Zen,
+Neovim, image openers, Yazi, and CLIamp reuse the shared floating helper. Zen Browser is required
 only for the private browser opener. Kitty's `kitten icat` provides image
 viewing. CLIamp and btop must be installed separately and available on `PATH`.
 
