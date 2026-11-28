@@ -32,7 +32,7 @@ confirm_action() {
 
 session_locked() {
 	local state
-	state="$(hyprctl locked 2>/dev/null)" || return 2
+	state="$(hyprctl repl locked 2>/dev/null)" || return 2
 	case "$state" in
 	true) return 0 ;;
 	false) return 1 ;;
