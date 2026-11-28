@@ -5,7 +5,7 @@ local programs = require("modules.programs")
 local mainMod = "SUPER"
 
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(programs.terminal), { description = "Open terminal" })
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("POPUP_SCALE=0.95 bash ~/.config/launcher/integrations/hyprland/open-popup.sh kitty herdr"), { description = "Open Herdr popup" })
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("POPUP_SCALE=1 bash ~/.config/launcher/integrations/hyprland/open-popup.sh kitty herdr"), { description = "Open fullscreen-sized Herdr popup" })
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("zen-browser"), { description = "Open Zen Browser" })
 hl.bind(mainMod .. " + Y", hl.dsp.exec_cmd("bash ~/.config/launcher/bin/toggle-boxtube"), { description = "Toggle fullscreen BoxTube" })
 
