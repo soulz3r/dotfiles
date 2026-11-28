@@ -302,6 +302,7 @@ install_gpp0_wakeup_fix() {
 
 	ui_step "Installing persistent GPP0 wakeup workaround"
 	sudo install -D -m 644 "$unit_source" "$unit_dest" || return 1
+	sudo install -D -m 755 "$PROJECT_ROOT/config/systemd/disable-gpp0-wakeup" /usr/local/libexec/dotfiles-disable-gpp0-wakeup || return 1
 	sudo systemctl daemon-reload || return 1
 	sudo systemctl enable --now dotfiles-disable-gpp0-wakeup.service || return 1
 	ui_success "GPP0 wakeup workaround enabled at boot"
