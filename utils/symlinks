@@ -286,12 +286,34 @@ remove_legacy_yazi_link() {
 	fi
 }
 
+install_gpp0_wakeup_fix() {
+	local unit_source="$PROJECT_ROOT/config/systemd/dotfiles-disable-gpp0-wakeup.service"
+	local unit_dest="/etc/systemd/system/dotfiles-disable-gpp0-wakeup.service"
+
+	[[ -f "$unit_source" ]] || {
+		ui_error "GPP0 systemd service not found: $unit_source"
+		return 1
+	}
+
+	command -v sudo >/dev/null 2>&1 || {
+		ui_error "sudo is required to install the GPP0 wakeup service"
+		return 1
+	}
+
+	ui_step "Installing persistent GPP0 wakeup workaround"
+	sudo install -D -m 644 "$unit_source" "$unit_dest" || return 1
+	sudo systemctl daemon-reload || return 1
+	sudo systemctl enable --now dotfiles-disable-gpp0-wakeup.service || return 1
+	ui_success "GPP0 wakeup workaround enabled at boot"
+}
+
 link() {
 	detect_platform
 	ui_heading "Linking configuration"
 
 	case "$PLATFORM" in
 	arch)
+		install_gpp0_wakeup_fix || return 1
 		remove_legacy_yazi_link || return 1
 		link_array ARCH_DOTS || return 1
 		remove_legacy_codex_tools || return 1
