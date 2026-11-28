@@ -116,9 +116,13 @@ setup_boxtube() {
 
 		if (("${#profiles[@]}" == 0)); then
 			ui_warn "No Firefox-compatible profile was found in the usual locations"
-			read -r -p "Enter the full profile directory containing cookies.sqlite (or leave blank to cancel): " profile
-			profile="${profile/#\~/$HOME}"
-			[[ -n "$profile" && -f "$profile/cookies.sqlite" ]] || {
+			read -r -p "Enter the full profile directory containing cookies.sqlite (or leave blank to skip sign-in): " profile
+			[[ -n "$profile" ]] || {
+				ui_warn "Skipping BoxTube sign-in setup"
+				return 0
+			}
+			profile="\${profile/#\~/$HOME}"
+			[[ -f "$profile/cookies.sqlite" ]] || {
 				ui_error "That directory does not contain cookies.sqlite"
 				return 1
 			}
@@ -279,7 +283,7 @@ install_boxtube() {
 		cp -- "$PROJECT_ROOT/config/boxtube/config.toml" "$config_dir/config.toml" || return 1
 	fi
 
-	setup_boxtube "$venv/bin/yt-dlp" "$config_dir" || return 1
+	setup_boxtube "$venv/bin/yt-dlp" "$config_dir" || ui_warn "BoxTube sign-in was not configured; continuing installation"
 
 	mkdir -p -- "$bin_dir" || return 1
 	if [[ -L "$launcher" ]]; then
