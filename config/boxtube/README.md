@@ -28,39 +28,28 @@ both a supported JavaScript runtime and the EJS challenge solver scripts. The
 runtime is detected by BoxTube; Deno is preferred, with Node.js as a fallback.
 The installer checks that the EJS package is present and runs `pip check`.
 
-## Zen Browser cookies
+## Browser cookies and sign-in
 
-Cookies are used for personalized tabs (Home/subscriptions, History, Liked,
-Watch Later, and Playlists). They are not required for public search or ordinary
-video playback.
+During `./install i`, the installer asks which browser contains your YouTube
+login. It supports Zen, Firefox, Chrome, Chromium, Brave, Edge, Vivaldi, and
+Opera. Press Enter to skip sign-in setup; public search and ordinary playback
+still work without cookies.
 
-1. Log into YouTube in Zen.
-2. Close Zen completely before exporting, so its SQLite cookie database is not
-   being written while yt-dlp reads it.
-3. Locate the active profile's `cookies.sqlite`:
+The installer exports the browser cookies with the BoxTube virtualenv's
+`yt-dlp` and stores them at
+`$XDG_CONFIG_HOME/boxtube/cookies.txt` (default:
+`~/.config/boxtube/cookies.txt`). It also stores the selected browser spec in
+`~/.config/boxtube/env` as the exported `BOXTUBE_BROWSER` variable. Interactive
+Bash loads that file automatically.
 
-   ```bash
-   find "${XDG_CONFIG_HOME:-$HOME/.config}/zen" -name cookies.sqlite -type f
-   ```
+Zen uses Firefox-compatible cookie extraction. The installer locates its
+`cookies.sqlite` profile and asks you to choose if multiple profiles exist.
+For other supported browsers, yt-dlp detects the default profile.
 
-4. Export to BoxTube's expected Netscape cookie-file path. Replace the profile
-   directory below with the directory that contains `cookies.sqlite`:
-
-   ```bash
-   umask 077
-   BOXTUBE_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/boxtube"
-   CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-   mkdir -p "$CONFIG_HOME/boxtube"
-   "$BOXTUBE_HOME/.venv/bin/yt-dlp" \
-     --cookies-from-browser "firefox:$CONFIG_HOME/zen/PROFILE_DIRECTORY" \
-     --cookies "$CONFIG_HOME/boxtube/cookies.txt" \
-     "https://www.youtube.com/"
-   chmod 600 "$CONFIG_HOME/boxtube/cookies.txt"
-   ```
-
-The URL is required even when the goal is to export cookies. Never put the
-resulting file in this repository, upload it, or share its contents. It grants
-access to your YouTube session.
+**Close the browser completely before exporting.** The cookie file contains
+active login credentials. It is created with mode `600`; never commit it,
+upload it, or share its contents. If you change browsers or profiles, remove
+the existing `cookies.txt` and `env` files, then rerun `./install i`.
 
 ## Playback cookies are not feed cookies
 
