@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-[[ $# -eq 1 && -n "$1" ]] || {
-    printf 'Usage: %s WINDOW_CLASS\n' "$0" >&2
+[[ $# -ge 1 && -n "$1" ]] || {
+    printf 'Usage: %s WINDOW_CLASS [INITIAL_TITLE]\n' "$0" >&2
     exit 2
 }
 
@@ -14,34 +14,50 @@ for dependency in hyprctl jq; do
 done
 
 window_class="$1"
+initial_title="${2:-}"
 
-# Find the popup and use the monitor it actually belongs to, not a
-# hard-coded resolution or whichever monitor happens to be focused.
-window="$(hyprctl -j clients | jq -cer --arg class "$window_class" '
-    [.[] | select(.class == $class)][0] |
-    select(. != null) |
-    {address, monitor}
-')" || {
+# Kitty's Wayland app_id and initial class are not always the same as the
+# requested --class. The initial title is a stable fallback for these apps.
+window=""
+for ((attempt = 0; attempt < 40; attempt++)); do
+    window="$(hyprctl -j clients | jq -cer \
+        --arg class "$window_class" \
+        --arg title "$initial_title" '
+        [
+            .[] |
+            select(
+                (.class // "") == $class or
+                (.initialClass // "") == $class or
+                ($title != "" and (.initialTitle // "") == $title)
+            )
+        ][0] // empty |
+        {address, monitor}
+    ' 2>/dev/null)" && break
+    sleep 0.05
+done
+
+[[ -n "$window" ]] || {
     printf 'Could not find popup window: %s\n' "$window_class" >&2
     exit 1
 }
 
-address="$(jq -r '.address' <<<"$window")"
-monitor_id="$(jq -r '.monitor' <<<"$window")"
+address="$(jq -er '.address' <<<"$window")"
+monitor_id="$(jq -er '.monitor' <<<"$window")"
 
 read -r monitor_x monitor_y monitor_width monitor_height < <(
     hyprctl -j monitors | jq -er --argjson id "$monitor_id" '
         .[] | select(.id == $id) |
         "\(.x) \(.y) \(((if (.transform % 2) == 1 then .height else .width end) / .scale) | floor) \(((if (.transform % 2) == 1 then .width else .height end) / .scale) | floor)"
-')
+    '
+)
 
-[[ "$monitor_width" =~ ^[0-9]+$ && "$monitor_height" =~ ^[0-9]+$ ]] || {
-    printf 'Invalid monitor dimensions for popup.\n' >&2
+[[ "$monitor_x" =~ ^-?[0-9]+$ && "$monitor_y" =~ ^-?[0-9]+$ &&
+    "$monitor_width" =~ ^[0-9]+$ && "$monitor_height" =~ ^[0-9]+$ ]] || {
+    printf 'Invalid monitor geometry for popup: %s\n' "$window_class" >&2
     exit 1
 }
 
-# Showing a Kitty OS window can restore its previous size. Reapply the
-# monitor-sized floating geometry after the window is visible.
-hyprctl dispatch "focuswindow address:$address" >/dev/null
-hyprctl dispatch "resizeactive exact $monitor_width $monitor_height" >/dev/null
-hyprctl dispatch "moveactive exact $monitor_x $monitor_y" >/dev/null
+# Target the window by address. resizeactive/moveactive depend on focus and
+# can silently resize a different window if focus changes between dispatches.
+hyprctl dispatch "resizewindowpixel exact $monitor_width $monitor_height,address:$address" >/dev/null
+hyprctl dispatch "movewindowpixel exact $monitor_x $monitor_y,address:$address" >/dev/null

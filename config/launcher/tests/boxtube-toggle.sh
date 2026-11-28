@@ -28,11 +28,21 @@ cat >"$mock_bin/hyprctl" <<'MOCK'
 #!/usr/bin/env bash
 case "$1" in
     -j)
-        if [[ -e "$HYPRCTL_LAUNCHED" ]]; then
-            printf '[{"address":"0xboxtube","class":"kitty","initialTitle":"BoxTube"}]\n'
-        else
-            printf '[]\n'
-        fi
+        case "$2" in
+            clients)
+                if [[ -e "$HYPRCTL_LAUNCHED" ]]; then
+                    printf '[{"address":"0xboxtube","class":"kitty","initialClass":"kitty","initialTitle":"BoxTube","monitor":0}]\n'
+                else
+                    printf '[]\n'
+                fi
+                ;;
+            monitors)
+                printf '[{"id":0,"x":0,"y":0,"width":1920,"height":1080,"scale":1,"transform":0}]\n'
+                ;;
+            *)
+                exit 2
+                ;;
+        esac
         ;;
     dispatch)
         printf '%s\n' "$2" >>"$HYPRCTL_ACTIONS"
@@ -47,14 +57,6 @@ case "$1" in
         exit 2
         ;;
 esac
-MOCK
-
-cat >"$mock_bin/jq" <<'MOCK'
-#!/usr/bin/env bash
-input="$(cat)"
-if [[ "$input" == *"0xboxtube"* ]]; then
-    printf '0xboxtube\n'
-fi
 MOCK
 
 cat >"$mock_bin/kitty" <<'MOCK'
@@ -95,5 +97,6 @@ printf 'PASS BoxTube hides without terminating playback\n'
 bash "$LAUNCHER_HOME/bin/toggle-boxtube"
 grep -Fq -- 'resize-os-window --action=show' "$KITTEN_ACTIONS"
 [[ "$(cat "$runtime_dir/launcher/boxtube.visible")" == 1 ]]
-[[ ! -s "$HYPRCTL_ACTIONS" ]]
-printf 'PASS BoxTube restores the same window without relaunching\n'
+grep -Fq -- 'resizewindowpixel exact 1920 1080,address:0xboxtube' "$HYPRCTL_ACTIONS"
+grep -Fq -- 'movewindowpixel exact 0 0,address:0xboxtube' "$HYPRCTL_ACTIONS"
+printf 'PASS BoxTube restores the same window and reapplies monitor geometry\n'

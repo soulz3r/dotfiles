@@ -3,23 +3,24 @@ set -euo pipefail
 
 LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 POPUP="$LAUNCHER_HOME/integrations/hyprland/open-popup.sh"
+RESIZE_POPUP="$LAUNCHER_HOME/integrations/hyprland/resize-popup.sh"
 
 for dependency in kitty kitten herdr flock; do
-	command -v "$dependency" >/dev/null 2>&1 || {
-		printf 'Herdr toggle requires %s.\n' "$dependency" >&2
-		exit 127
-	}
+    command -v "$dependency" >/dev/null 2>&1 || {
+        printf 'Herdr toggle requires %s.\n' "$dependency" >&2
+        exit 127
+    }
 done
 
 [[ -n "${XDG_RUNTIME_DIR:-}" && -d "$XDG_RUNTIME_DIR" ]] || {
-	printf 'Herdr toggle requires a valid XDG_RUNTIME_DIR.\n' >&2
-	exit 1
+    printf 'Herdr toggle requires a valid XDG_RUNTIME_DIR.\n' >&2
+    exit 1
 }
 
 runtime_dir="$XDG_RUNTIME_DIR/launcher"
 (
-	umask 077
-	mkdir -p -- "$runtime_dir"
+    umask 077
+    mkdir -p -- "$runtime_dir"
 )
 chmod 700 "$runtime_dir"
 
@@ -29,71 +30,64 @@ exec {lock_fd}>"$runtime_dir/herdr.lock"
 flock "$lock_fd"
 
 herdr_ready() {
-	[[ -e "$socket" ]] && kitten @ --to="unix:$socket" ls >/dev/null 2>&1
+    [[ -S "$socket" ]] && kitten @ --to="unix:$socket" ls >/dev/null 2>&1
 }
 
 set_visibility() {
-	local action="$1" visible="$2"
-	kitten @ --to="unix:$socket" resize-os-window --action="$action"
-	printf '%s\n' "$visible" >"$state_file"
-	chmod 600 "$state_file"
+    local action="$1"
+    kitten @ --to="unix:$socket" resize-os-window --action="$action"
 }
 
-# Hide/show this exact Kitty OS window. Herdr remains alive while hidden.
+# Keep the application alive while its dedicated Kitty OS window is hidden.
 if herdr_ready; then
-	visible=1
-	[[ ! -r "$state_file" ]] || read -r visible <"$state_file"
+    visible=1
+    [[ ! -r "$state_file" ]] || read -r visible <"$state_file"
 
-	if [[ "$visible" == 1 ]]; then
-		set_visibility hide 0
-	else
-		set_visibility show 1
-		for ((attempt = 0; attempt < 20; attempt++)); do
-			if bash "$LAUNCHER_HOME/integrations/hyprland/resize-popup.sh" launcher-herdr; then
-				break
-			fi
-			sleep 0.05
-		done
-	fi
-	exit 0
+    if [[ "$visible" == 1 ]]; then
+        set_visibility hide
+        printf '0\n' >"$state_file"
+    else
+        set_visibility show
+        # Do not mark the window visible until Hyprland has restored its geometry.
+        bash "$RESIZE_POPUP" launcher-herdr Herdr
+        printf '1\n' >"$state_file"
+    fi
+    chmod 600 "$state_file"
+    exit 0
 fi
 
 # A closed Herdr window leaves no live session; discard stale runtime state.
 rm -f -- "$socket" "$state_file"
 
 kitty_config=(
-	--config "$HOME/.config/kitty/kitty.conf"
-	--config "$LAUNCHER_HOME/kitty.conf"
-	--listen-on "unix:$socket"
-	--override allow_remote_control=socket-only
-	--override remember_window_size=no
-	--override window_padding_width=8
-	--override background_opacity=0.88
-	--override hide_window_decorations=yes
-	--override window_border_width=0
-	--override close_on_child_death=yes
+    --config "$HOME/.config/kitty/kitty.conf"
+    --config "$LAUNCHER_HOME/kitty.conf"
+    --listen-on "unix:$socket"
+    --override allow_remote_control=socket-only
+    --override remember_window_size=no
+    --override window_padding_width=8
+    --override background_opacity=0.88
+    --override hide_window_decorations=yes
+    --override window_border_width=0
+    --override close_on_child_death=yes
 )
 
-# Use the same floating-window helper and Kitty profile as CLIamp, but keep
-# Herdr in its own process, socket, and lifecycle.
 POPUP_SCALE=1 POPUP_FILL=1 bash "$POPUP" kitty "${kitty_config[@]}" \
-	--class launcher-herdr --title Herdr \
-	herdr
+    --class launcher-herdr --title Herdr herdr
 
 ready=0
 for ((attempt = 0; attempt < 80; attempt++)); do
-	if herdr_ready; then
-		ready=1
-		break
-	fi
-	sleep 0.1
+    if herdr_ready; then
+        ready=1
+        break
+    fi
+    sleep 0.1
 done
 
 [[ "$ready" == 1 ]] || {
-	printf 'Herdr Kitty session did not become ready.\n' >&2
-	exit 1
+    printf 'Herdr Kitty session did not become ready.\n' >&2
+    exit 1
 }
 
-# Herdr fills the focused monitor while keeping the shared floating-popup behavior.
 printf '1\n' >"$state_file"
 chmod 600 "$state_file"

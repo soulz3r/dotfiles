@@ -23,13 +23,12 @@ done < <(hyprctl -j clients | jq -r '.[].address // empty')
 printf -v command_line '%q ' "$@"
 command_line="${command_line% }"
 
-# Keep the shared launcher popup at its normal size, but allow media popups
-# to scale against the focused monitor without hard-coding a resolution.
+# Keep ordinary application popups at 900x600. Selected utilities can scale
+# against the focused monitor without relying on a fixed display resolution.
 popup_width=900
 popup_height=600
 monitor_x=0
 monitor_y=0
-CURRENT_MONITOR_RESOLUTION=""
 if [[ -n "${POPUP_SCALE:-}" ]]; then
     [[ "$POPUP_SCALE" =~ ^[0-9]+([.][0-9]+)?$ ]] &&
         jq -en --argjson scale "$POPUP_SCALE" '$scale > 0 and $scale <= 1' >/dev/null || {
@@ -37,9 +36,7 @@ if [[ -n "${POPUP_SCALE:-}" ]]; then
             exit 2
         }
 
-    CURRENT_MONITOR_WIDTH=""
-    CURRENT_MONITOR_HEIGHT=""
-    if ! read -r monitor_x monitor_y CURRENT_MONITOR_WIDTH CURRENT_MONITOR_HEIGHT < <(
+    if ! read -r monitor_x monitor_y popup_width popup_height < <(
         hyprctl -j monitors |
             jq -er --argjson scale "$POPUP_SCALE" '
                 ([.[] | select(.focused == true)][0] // .[0]) |
@@ -47,18 +44,15 @@ if [[ -n "${POPUP_SCALE:-}" ]]; then
                 "\(.x) \(.y) \(((if (.transform % 2) == 1 then .height else .width end) / .scale * $scale) | floor) \(((if (.transform % 2) == 1 then .width else .height end) / .scale * $scale) | floor)"
             '
     ); then
-        printf 'Could not read the focused monitor geometry.\\n' >&2
+        printf 'Could not read the focused monitor geometry.\n' >&2
         exit 1
     fi
-
-    CURRENT_MONITOR_RESOLUTION="$CURRENT_MONITOR_WIDTH $CURRENT_MONITOR_HEIGHT"
-    read -r popup_width popup_height <<< "$CURRENT_MONITOR_RESOLUTION"
 fi
 
 # Optional fixed dimensions override monitor-derived sizing for a specific popup.
 if [[ -n "${POPUP_WIDTH:-}" || -n "${POPUP_HEIGHT:-}" ]]; then
     [[ "${POPUP_WIDTH:-}" =~ ^[0-9]+$ && "${POPUP_HEIGHT:-}" =~ ^[0-9]+$ ]] || {
-        printf 'POPUP_WIDTH and POPUP_HEIGHT must both be positive integers.\\n' >&2
+        printf 'POPUP_WIDTH and POPUP_HEIGHT must both be positive integers.\n' >&2
         exit 2
     }
     popup_width="$POPUP_WIDTH"
@@ -66,7 +60,6 @@ if [[ -n "${POPUP_WIDTH:-}" || -n "${POPUP_HEIGHT:-}" ]]; then
 fi
 
 if [[ -n "${POPUP_SCALE:-}" ]]; then
-
     [[ "$monitor_x" =~ ^-?[0-9]+$ && "$monitor_y" =~ ^-?[0-9]+$ &&
         "$popup_width" =~ ^[0-9]+$ && "$popup_height" =~ ^[0-9]+$ ]] || {
         printf 'Could not determine geometry from the focused monitor.\n' >&2
@@ -103,10 +96,9 @@ fi
 
 hyprctl dispatch "hl.dsp.focus({ window = 'address:$new_address' })" >/dev/null
 
-# Apply exact monitor geometry after the window is mapped. This keeps the
-# client floating while avoiding size/centering differences in the Lua helper.
+# Apply monitor-derived geometry to this exact client, not whichever window
+# happens to be active when the asynchronous popup finishes mapping.
 if [[ "${POPUP_FILL:-0}" == 1 ]]; then
-    hyprctl dispatch "resizeactive exact $popup_width $popup_height" >/dev/null
-    hyprctl dispatch "moveactive exact $monitor_x $monitor_y" >/dev/null
+    hyprctl dispatch "resizewindowpixel exact $popup_width $popup_height,address:$new_address" >/dev/null
+    hyprctl dispatch "movewindowpixel exact $monitor_x $monitor_y,address:$new_address" >/dev/null
 fi
-
