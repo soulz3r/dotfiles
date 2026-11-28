@@ -8,7 +8,8 @@ trap 'rm -rf -- "$temporary_dir"' EXIT
 
 mock_bin="$temporary_dir/bin"
 data_home="$temporary_dir/data"
-mkdir -p "$mock_bin" "$data_home/applications"
+runtime_home="$temporary_dir/runtime"
+mkdir -p "$mock_bin" "$data_home/applications" "$runtime_home"
 
 cat >"$data_home/applications/test.desktop" <<'DESKTOP'
 [Desktop Entry]
@@ -35,13 +36,15 @@ cat >"$mock_bin/gtk-launch" <<'MOCK'
 #!/usr/bin/env bash
 exit 0
 MOCK
-
+cat >"$mock_bin/kitty" <<'MOCK'
+#!/usr/bin/env bash
+exit 0
+MOCK
 cat >"$mock_bin/kitten" <<'MOCK'
 #!/usr/bin/env bash
 exit 0
 MOCK
-
-chmod +x "$mock_bin/fzf" "$mock_bin/gtk-launch" "$mock_bin/kitten"
+chmod +x "$mock_bin/"*
 
 run_case() {
     local first_status="$1"
@@ -51,6 +54,7 @@ run_case() {
 
     PATH="$mock_bin:$PATH" \
     HOME="$temporary_dir" \
+    XDG_RUNTIME_DIR="$runtime_home" \
     XDG_DATA_HOME="$data_home" \
     XDG_DATA_DIRS="$temporary_dir/empty" \
     XDG_CURRENT_DESKTOP=Hyprland \

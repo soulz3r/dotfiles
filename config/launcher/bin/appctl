@@ -1,0 +1,173 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+CONFIG="${LAUNCHER_APPS_CONFIG:-$LAUNCHER_HOME/config/apps.json}"
+OPEN_POPUP="${LAUNCHER_OPEN_POPUP:-$LAUNCHER_HOME/integrations/hyprland/open-popup.sh}"
+
+usage() {
+    printf 'Usage: %s {toggle|list|bindings|validate} [APP_ID]\n' "$0" >&2
+    exit 2
+}
+
+[[ -r "$CONFIG" ]] || { printf 'Application configuration not found: %s\n' "$CONFIG" >&2; exit 1; }
+command -v jq >/dev/null 2>&1 || { printf 'appctl requires jq.\n' >&2; exit 127; }
+
+validate_config() {
+    jq -e '
+      .version == 1 and
+      (.applications | type == "object" and length > 0) and
+      ([.applications | to_entries[]] | all(
+        (.key | test("^[a-z0-9][a-z0-9_-]{0,47}$")) and
+        (.value | type == "object") and
+        (.value.name | type == "string" and length > 0 and (test("[\\t\\r\\n]") | not)) and
+        (.value.command | type == "array" and length > 0 and all(.[]; type == "string" and length > 0 and (test("[\\r\\n]") | not))) and
+        (.value.terminal | type == "boolean") and
+        (.value.toggleable | type == "boolean") and
+        ((.value.key // "") | type == "string" and (test("[\\t\\r\\n]") | not)) and
+        (.value.window.type == "float" or .value.window.type == "normal") and
+        (if .value.window.type == "float" then
+          (.value.window.width | if type == "number" then . >= 1 else type == "string" and test("^(100|[1-9]?[0-9])(\\.[0-9]+)?%$") and ((sub("%$"; "") | tonumber) > 0 and (sub("%$"; "") | tonumber) <= 100) end) and
+          (.value.window.height | if type == "number" then . >= 1 else type == "string" and test("^(100|[1-9]?[0-9])(\\.[0-9]+)?%$") and ((sub("%$"; "") | tonumber) > 0 and (sub("%$"; "") | tonumber) <= 100) end) and
+          ((.value.window.position // "center") == "center")
+        else true end)
+      )) and
+      ([.applications | to_entries[] | select((.value.key // "") != "") | .value.key] | length == (unique | length)) and
+      ([.applications | to_entries[] | select((.value.key // "") != "") | .value.key] | all(. as $key | (["Super_L", "SUPER + SPACE", "SUPER + SHIFT + Q", "SUPER + T", "SUPER + B", "SUPER + Q", "SUPER + SHIFT + L", "SUPER + V", "SUPER + P", "SUPER + Z", "SUPER + H", "SUPER + L", "SUPER + K", "SUPER + J", "SUPER + S", "SUPER + SHIFT + S", "SUPER + 1", "SUPER + 2", "SUPER + 3", "SUPER + 4", "SUPER + 5", "SUPER + 6", "SUPER + 7", "SUPER + 8", "SUPER + 9", "SUPER + 0", "SUPER + SHIFT + 1", "SUPER + SHIFT + 2", "SUPER + SHIFT + 3", "SUPER + SHIFT + 4", "SUPER + SHIFT + 5", "SUPER + SHIFT + 6", "SUPER + SHIFT + 7", "SUPER + SHIFT + 8", "SUPER + SHIFT + 9", "SUPER + SHIFT + 0", "SUPER + mouse_down", "SUPER + mouse_up", "SUPER + mouse:272", "SUPER + mouse:273", "XF86AudioRaiseVolume", "XF86AudioLowerVolume", "XF86AudioMute", "XF86AudioMicMute", "XF86MonBrightnessUp", "XF86MonBrightnessDown", "XF86AudioNext", "XF86AudioPause", "XF86AudioPlay", "XF86AudioPrev"] | index($key)) == null)) and
+      ([.applications | to_entries[] | select(.value.toggleable == true)] | length <= 90)
+    ' "$CONFIG" >/dev/null || {
+        printf 'Invalid application configuration: %s\n' "$CONFIG" >&2
+        return 1
+    }
+}
+
+validate_config
+
+case "${1:-}" in
+    validate)
+        [[ $# -eq 1 ]] || usage
+        printf 'Application configuration is valid.\n'
+        exit 0
+        ;;
+    list)
+        [[ $# -eq 1 ]] || usage
+        jq -r '.applications | to_entries[] | [.value.name + " [custom]", "@custom:" + .key] | @tsv' "$CONFIG"
+        exit 0
+        ;;
+    bindings)
+        [[ $# -eq 1 ]] || usage
+        jq -r '.applications | to_entries[] | select((.value.key // "") != "") | [.key, .value.key, .value.name, (.value.toggleable | tostring)] | @tsv' "$CONFIG"
+        exit 0
+        ;;
+    toggle) ;;
+    *) usage ;;
+esac
+
+[[ $# -eq 2 ]] || usage
+app_id="$2"
+[[ "$app_id" =~ ^[a-z0-9][a-z0-9_-]{0,47}$ ]] || usage
+jq -e --arg id "$app_id" '.applications[$id] != null' "$CONFIG" >/dev/null || usage
+
+for dependency in hyprctl flock; do
+    command -v "$dependency" >/dev/null 2>&1 || { printf 'appctl requires %s.\n' "$dependency" >&2; exit 127; }
+done
+runtime_dir="${XDG_RUNTIME_DIR:-}"
+[[ -n "$runtime_dir" && -d "$runtime_dir" && -w "$runtime_dir" ]] || {
+    printf 'appctl requires a writable XDG_RUNTIME_DIR.\n' >&2
+    exit 1
+}
+runtime_dir="$runtime_dir/launcher"
+(umask 077; mkdir -p -- "$runtime_dir")
+[[ -O "$runtime_dir" ]] || { printf 'Runtime directory is not owned by this user.\n' >&2; exit 1; }
+chmod 700 "$runtime_dir"
+umask 077
+exec {lock_fd}>"$runtime_dir/app-$app_id.lock"
+flock "$lock_fd"
+
+profile="$(jq -cer --arg id "$app_id" '.applications[$id]' "$CONFIG")"
+get() { jq -r "$1" <<<"$profile"; }
+toggleable="$(get '.toggleable')"
+window_type="$(get '.window.type')"
+workspace="szlauncher-$app_id"
+
+if [[ "$toggleable" == true ]]; then
+    clients="$(hyprctl -j clients)"
+    if jq -e --arg ws "special:$workspace" 'any(.[]; .workspace.name == $ws)' <<<"$clients" >/dev/null; then
+        hyprctl dispatch togglespecialworkspace "$workspace" >/dev/null
+        exit 0
+    fi
+fi
+
+# Resolve only explicitly supported path placeholders. JSON arrays keep argv
+# boundaries intact; no desktop-entry Exec string or shell source is evaluated.
+command_json="$(jq -c --arg home "$HOME" --arg data "${XDG_DATA_HOME:-$HOME/.local/share}" --arg launcher "$LAUNCHER_HOME" '
+  [.[] | gsub("\\$HOME"; $home) | gsub("\\$XDG_DATA_HOME"; $data) | gsub("\\$LAUNCHER_HOME"; $launcher)]
+' <<<"$(jq -c '.command' <<<"$profile")")"
+mapfile -t app_command < <(jq -r '.[]' <<<"$command_json")
+[[ ${#app_command[@]} -gt 0 ]] || { printf 'Application %s has an empty command.\n' "$app_id" >&2; exit 1; }
+executable="${app_command[0]}"
+if [[ "$executable" == */* ]]; then
+    [[ -x "$executable" ]] || { printf 'Application executable is not available: %s\n' "$executable" >&2; exit 127; }
+else
+    command -v "$executable" >/dev/null 2>&1 || { printf 'Application executable is not available on PATH: %s\n' "$executable" >&2; exit 127; }
+fi
+
+if [[ "$(get '.terminal')" == true ]]; then
+    command -v kitty >/dev/null 2>&1 || { printf 'Application %s requires kitty.\n' "$app_id" >&2; exit 127; }
+    app_name="$(get '.name')"
+    app_command=(
+        kitty
+        --config "$HOME/.config/kitty/kitty.conf"
+        --config "$LAUNCHER_HOME/kitty.conf"
+        --override close_on_child_death=yes
+        --override remember_window_size=no
+        --override window_padding_width=8
+        --override background_opacity=0.88
+        --override hide_window_decorations=yes
+        --override window_border_width=0
+        --class="szlauncher-$app_id"
+        --title="$app_name"
+        "${app_command[@]}"
+    )
+fi
+
+if [[ "$window_type" == float ]]; then
+    monitor="$(hyprctl -j monitors | jq -cer '
+      ([.[] | select(.focused == true)][0] // .[0]) | select(. != null) |
+      {width: (((if (.transform % 2) == 1 then .height else .width end) / .scale) | floor),
+       height: (((if (.transform % 2) == 1 then .width else .height end) / .scale) | floor)}
+    ')"
+    monitor_width="$(jq -r '.width' <<<"$monitor")"
+    monitor_height="$(jq -r '.height' <<<"$monitor")"
+    resolve_dimension() {
+        local value="$1" extent
+        extent="$2"
+        if [[ "$value" == *% ]]; then
+            jq -nr --argjson extent "$extent" --arg value "${value%%%}" '($extent * ($value | tonumber) / 100) | floor'
+        else
+            jq -nr --arg value "$value" '$value | tonumber | floor'
+        fi
+    }
+    width="$(resolve_dimension "$(get '.window.width')" "$monitor_width")"
+    height="$(resolve_dimension "$(get '.window.height')" "$monitor_height")"
+    (( width > 0 && height > 0 && width <= monitor_width && height <= monitor_height )) || {
+        printf 'Application %s has dimensions outside the active monitor.\n' "$app_id" >&2
+        exit 2
+    }
+else
+    width=0
+    height=0
+fi
+
+export POPUP_FLOAT="$([[ "$window_type" == float ]] && printf true || printf false)"
+export POPUP_WIDTH="$width"
+export POPUP_HEIGHT="$height"
+export POPUP_CENTER=true
+export POPUP_DIM_AROUND=true
+if [[ "$toggleable" == true ]]; then
+    export POPUP_WORKSPACE="$workspace"
+else
+    unset POPUP_WORKSPACE
+fi
+
+bash "$OPEN_POPUP" "${app_command[@]}"

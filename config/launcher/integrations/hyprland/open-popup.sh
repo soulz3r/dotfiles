@@ -3,37 +3,80 @@ set -euo pipefail
 
 [[ $# -gt 0 && -n "$1" ]] || { printf 'Usage: %s COMMAND [ARG...]\n' "$0" >&2; exit 2; }
 for dependency in hyprctl jq; do
-  command -v "$dependency" >/dev/null 2>&1 || { printf 'Floating popup launch requires %s.\n' "$dependency" >&2; exit 127; }
+  command -v "$dependency" >/dev/null 2>&1 || { printf 'Application launch requires %s.\n' "$dependency" >&2; exit 127; }
 done
 
 declare -A existing_windows=()
-while IFS= read -r address; do [[ -n "$address" ]] && existing_windows["$address"]=1; done < <(hyprctl -j clients | jq -r '.[].address // empty')
+while IFS= read -r address; do
+  [[ -n "$address" ]] && existing_windows["$address"]=1
+done < <(hyprctl -j clients | jq -r '.[].address // empty')
+
 printf -v command_line '%q ' "$@"
 command_line="${command_line% }"
-width="${POPUP_WIDTH:-900}"; height="${POPUP_HEIGHT:-600}"
-x="${POPUP_X:-0}"; y="${POPUP_Y:-0}"
-center="${POPUP_CENTER:-true}"; focus="${POPUP_FOCUS:-true}"; dim="${POPUP_DIM_AROUND:-true}"; floating="${POPUP_FLOAT:-true}"
-for value in "$width" "$height"; do [[ "$value" =~ ^[1-9][0-9]*$ ]] || { printf 'Popup dimensions must be positive integers.\n' >&2; exit 2; }; done
-[[ "$x" =~ ^-?[0-9]+$ && "$y" =~ ^-?[0-9]+$ ]] || { printf 'Popup coordinates must be integers.\n' >&2; exit 2; }
-[[ "$center" == true || "$center" == false ]] || exit 2
+floating="${POPUP_FLOAT:-true}"
+width="${POPUP_WIDTH:-900}"
+height="${POPUP_HEIGHT:-600}"
+center="${POPUP_CENTER:-true}"
+focus="${POPUP_FOCUS:-true}"
+dim="${POPUP_DIM_AROUND:-true}"
+workspace="${POPUP_WORKSPACE:-}"
+
+[[ "$floating" == true || "$floating" == false ]] || { printf 'POPUP_FLOAT must be true or false.\n' >&2; exit 2; }
 [[ "$focus" == true || "$focus" == false ]] || exit 2
+[[ "$center" == true || "$center" == false ]] || exit 2
 [[ "$dim" == true || "$dim" == false ]] || exit 2
-[[ "$floating" == true || "$floating" == false ]] || exit 2
+if [[ "$floating" == true ]]; then
+  [[ "$width" =~ ^[1-9][0-9]*$ && "$height" =~ ^[1-9][0-9]*$ ]] || {
+    printf 'Floating window dimensions must be positive integers.\n' >&2
+    exit 2
+  }
+fi
+[[ -z "$workspace" || "$workspace" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || {
+  printf 'Invalid special workspace name.\n' >&2
+  exit 2
+}
+
 lua_level=""
 while [[ "$command_line" == *"]${lua_level}]"* ]]; do lua_level+="="; done
-lua_command="hl.dsp.exec_cmd([${lua_level}[$command_line]${lua_level}], { float = $floating, size = { $width, $height }, center = $center, dim_around = $dim })"
+if [[ "$floating" == true ]]; then
+  lua_command="hl.dsp.exec_cmd([${lua_level}[$command_line]${lua_level}], { float = true, size = { $width, $height }, center = $center, dim_around = $dim })"
+else
+  lua_command="hl.dsp.exec_cmd([${lua_level}[$command_line]${lua_level}])"
+fi
 hyprctl dispatch "$lua_command" >/dev/null
+
 new_address=""
-for ((attempt = 0; attempt < 80; attempt++)); do
+wait_attempts="${POPUP_WAIT_ATTEMPTS:-120}"
+[[ "$wait_attempts" =~ ^[1-9][0-9]*$ && "$wait_attempts" -le 300 ]] || {
+  printf 'POPUP_WAIT_ATTEMPTS must be between 1 and 300.\n' >&2
+  exit 2
+}
+for ((attempt = 0; attempt < wait_attempts; attempt++)); do
   while IFS= read -r address; do
-    if [[ -n "$address" && -z "${existing_windows[$address]+x}" ]]; then new_address="$address"; break; fi
+    if [[ -n "$address" && -z "${existing_windows[$address]+x}" ]]; then
+      new_address="$address"
+      break
+    fi
   done < <(hyprctl -j clients | jq -r '.[].address // empty')
   [[ -n "$new_address" ]] && break
   sleep 0.1
 done
-[[ -n "$new_address" ]] || { printf 'Popup launch did not create a new Hyprland window.\n' >&2; exit 1; }
-if [[ "${POPUP_FILL:-0}" == 1 ]]; then
-  hyprctl dispatch "resizewindowpixel exact $width $height,address:$new_address" >/dev/null
-  hyprctl dispatch "movewindowpixel exact $x $y,address:$new_address" >/dev/null
+[[ -n "$new_address" ]] || { printf 'Application launch did not create a new Hyprland window.\n' >&2; exit 1; }
+
+# Move into the managed workspace before optional geometry changes. If a
+# later resize fails, the manager can still find the live window on retry.
+if [[ -n "$workspace" ]]; then
+  hyprctl dispatch "movetoworkspace special:$workspace,address:$new_address" >/dev/null
 fi
-if [[ "$focus" == true ]]; then hyprctl dispatch "hl.dsp.focus({ window = 'address:$new_address' })" >/dev/null; fi
+
+if [[ "$floating" == true ]]; then
+  hyprctl dispatch "setfloating address:$new_address" >/dev/null
+  hyprctl dispatch "resizewindowpixel exact $width $height,address:$new_address" >/dev/null
+fi
+
+if [[ "$focus" == true ]]; then
+  hyprctl dispatch "hl.dsp.focus({ window = 'address:$new_address' })" >/dev/null
+  if [[ "$floating" == true && "$center" == true ]]; then
+    hyprctl dispatch centerwindow >/dev/null
+  fi
+fi

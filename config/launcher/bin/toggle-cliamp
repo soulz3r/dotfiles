@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-exec bash "$LAUNCHER_HOME/bin/popupctl" toggle cliamp
+exec bash "$LAUNCHER_HOME/bin/appctl" toggle cliamp

@@ -4,7 +4,7 @@ set -euo pipefail
 LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$LAUNCHER_HOME/lib/common.sh"
 source "$LAUNCHER_HOME/config/fzf/theme.sh"
-launcher_require fzf gtk-launch setsid kitty kitten
+launcher_require fzf gtk-launch setsid kitty kitten jq
 
 runtime_dir="$(launcher_runtime_dir)"
 popup_mode="${LAUNCHER_MODE:-normal}"
@@ -22,8 +22,16 @@ while :; do
         entries="$("$LAUNCHER_HOME/lib/applications.sh")"
     fi
 
-    # Neovim is managed by its own SUPER+N Kitty window, not this app list.
+    # Neovim is provided as a user-defined managed application below, not as
+    # a duplicate desktop entry.
     entries="$(printf '%s\n' "$entries" | awk -F '\t' 'tolower($1) != "neovim" && tolower($2) != "nvim"')"
+    custom_entries="$(bash "$LAUNCHER_HOME/bin/appctl" list)"
+    if [[ -n "$custom_entries" ]]; then
+        if [[ -n "$entries" ]]; then
+            entries+=$'\n'
+        fi
+        entries+="$custom_entries"
+    fi
 
     if [[ -z "$entries" ]]; then
         printf 'No visible desktop applications were found. Retrying...\n' >&2
@@ -34,6 +42,18 @@ while :; do
     if selected="$(printf '%s\n' "$entries" | fzf "${FZF_LAUNCHER_OPTS[@]}")"; then
         desktop_id="$selected"
         [[ -n "$desktop_id" ]] || continue
+
+        if [[ "$desktop_id" == @custom:* ]]; then
+            app_id="${desktop_id#@custom:}"
+            if bash "$LAUNCHER_HOME/bin/appctl" toggle "$app_id" >>"$log_file" 2>&1; then
+                if [[ "$popup_mode" == normal ]]; then
+                    bash "$LAUNCHER_HOME/bin/launcherctl" hide-apps
+                fi
+            else
+                printf 'Launcher failed to start custom application: %s\n' "$app_id" >>"$log_file"
+            fi
+            continue
+        fi
 
         if [[ "$popup_mode" == popup ]]; then
             if ! bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" "$desktop_id" >>"$log_file" 2>&1; then
@@ -47,8 +67,8 @@ while :; do
     else
         status=$?
         case "$status" in
-        1 | 130) continue ;;
-        *) exit "$status" ;;
+            1 | 130) continue ;;
+            *) exit "$status" ;;
         esac
     fi
 done

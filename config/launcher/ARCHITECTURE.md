@@ -1,193 +1,123 @@
 # Launcher Architecture
 
-The implementation lives at `config/launcher/` in `soulz3r/dotfiles`.
+The implementation lives in `config/launcher/` in
+`soulz3r/dotfiles`. It is a Bash prototype for the standalone `szlaucher` C
+project. This stage proves the product model, registry, and window lifecycle
+before the implementation is ported to C.
 
-## Product definition
+## Product boundaries
 
-A terminal-first application launcher with independent floating utilities,
-assembled from fzf, Kitty, Yazi, btop, and optional desktop integrations.
+The launcher has three permanent interfaces:
 
-## Architectural decisions
+- Main Launcher: desktop application discovery and normal launching.
+- Pop Launcher: GUI desktop application discovery and floating launching.
+- Sessions: power/session actions with confirmation for destructive actions.
 
-### Shared launcher session
+These share one persistent Kitty OS window and private socket, each in its own
+persistent tab. Their fzf UI, theme, and lifecycle remain built-in. They are
+not entries in the user application registry.
 
-The normal Launcher, Pop Launcher, and Sessions share one managed Kitty OS
-window and one private remote-control Unix socket. Each interface lives in
-its own persistent Kitty tab.
+User-defined applications are separate. `config/apps.json` is the single
+source of truth for identity, command arguments, optional key, terminal
+hosting, window type/geometry, and toggle behavior.
 
-- Tap Super toggles the normal Launcher.
-- Super + Space toggles Pop Launcher.
-- The normal Launcher lists visible desktop applications, excluding Neovim.
-  Neovim has its own independent Kitty window controlled by Super + N.
-- Pop Launcher uses the same fzf layout and theme, but its tab title is
-  `Pop Launcher`. It excludes Neovim and desktop entries marked `Terminal=true`.
-- Sessions uses the same fzf layout and theme in a `Sessions` tab. It offers Suspend, Exit Hyprland, Reboot, and Shutdown. Exit Hyprland runs Hyprlock and waits for it to be dismissed before calling
-  the native `hyprctl dispatch exit` dispatcher. Suspend waits for Hyprlock's
-  mapped layer before asking systemd to suspend.
-  Reboot and Shutdown require a separate confirmation selection.
-- Enter in Pop Launcher routes every selected desktop ID through
-  `integrations/hyprland/open-app-popup.sh`.
-- The popup adapter launches through Hyprland's Lua `hl.dsp.exec_cmd`
-  dispatcher. It snapshots existing client addresses, waits for the new
-  client, then focuses it by address. This handles apps such as Zen that
-  forward new-window requests to an already-running process.
-- Toggling the currently visible launcher interface hides the shared OS
-  window. Toggling another interface focuses its tab and shows the window.
+## User application registry
 
-The managed Kitty window is centered at 610 × 310 by the
-`launcher-session` rule in `integrations/hyprland/init.lua`. Launcher, Pop Launcher, and Sessions use this shared geometry.
+Each application entry has:
 
-The controller serializes requests with `flock`. Kitty remote control is
-enabled only on the managed instance with `allow_remote_control=socket-only`.
-The state file under `$XDG_RUNTIME_DIR/launcher/session.state` records the
-last requested interface and visibility. Kitty's live tab list remains
-authoritative for tab existence.
+- A stable lowercase ID and display name.
+- An optional Hyprland keybinding.
+- A command represented as an argv array, never shell source.
+- A `terminal` flag selecting a dedicated Kitty host.
+- A `toggleable` flag selecting managed special-workspace lifecycle.
+- A window type: `float` or `normal`.
+- Optional floating width/height (logical pixels or percentage) and centered
+  placement.
 
-### Independent Yazi window
+`appctl validate` checks the registry before listing, binding, or launching.
+Duplicate shortcuts and shortcuts reserved for existing Hyprland bindings
+and permanent launcher interfaces are rejected. At most 90 toggleable profiles
+are allowed, below Hyprland's 97-special-workspace limit. Supported path
+placeholders are expanded as text inside argv elements.
 
-Yazi is deliberately outside the shared launcher Kitty session, just like
-CLIamp.
+`appctl bindings` exports validated shortcuts for the Hyprland Lua
+integration. `appctl list` exports custom applications for both fzf modes.
+The integration registers shortcuts at config load; no per-app Lua binding
+or window rule is required.
 
-- Super + E runs `bin/toggle-yazi`.
-- On first use, it launches the existing `bin/explorer` entry point in a
-  separate Kitty OS window using the same user Kitty configuration and the
-  shared `integrations/hyprland/open-popup.sh` floating geometry helper.
-- Its dedicated Kitty class is `launcher-yazi`, with a centered 900 × 600
-  Hyprland window rule.
-- It has a private Kitty remote-control socket at
-  `$XDG_RUNTIME_DIR/launcher/yazi.sock`, independent of the launcher and
-  CLIamp sockets.
-- Repeating Super + E hides or shows that exact Kitty OS window through
-  `kitten @ resize-os-window`. Yazi remains alive while hidden, preserving
-  its current directory, tabs, and navigation state.
-- Pressing `q` exits Yazi. Kitty's `close_on_child_death=yes` closes the
-  dedicated window; the next shortcut starts a fresh instance.
-- The compatibility command `bin/toggle-explorer` forwards to
-  `bin/toggle-yazi`; no Explorer tab is created in the shared session.
+## Window lifecycle
 
-Yazi uses the private configuration in `config/launcher/yazi/`, selected by
-`YAZI_CONFIG_HOME` in `bin/explorer`. Its Neovim, Zen, and image openers
-remain unchanged.
+The custom application manager is `bin/appctl`.
 
-### Independent CLIamp window
+For toggleable applications:
 
-CLIamp is deliberately outside the shared launcher Kitty session.
+1. Each ID owns a special workspace named `szlauncher-ID`.
+2. `appctl` inspects Hyprland's live client list for a window in that
+   workspace.
+3. If present, it invokes `togglespecialworkspace ID`. No process or window
+   is recreated.
+4. If absent, it resolves the argv array, optionally wraps it in Kitty,
+   launches through `open-popup.sh`, waits for the new Hyprland client, and
+   moves that exact client address into the special workspace.
+5. Closing the window removes the managed client; the next shortcut launches
+   a fresh instance.
 
-- Super + M runs `bin/toggle-cliamp`.
-- On first use, it launches CLIamp in a separate Kitty OS window using the
-  same user Kitty configuration and the shared `open-popup.sh` geometry helper.
-- Its dedicated Kitty class is `launcher-cliamp`, with a centered 900 × 600
-  Hyprland window rule.
-- It has a private Kitty remote-control socket at
-  `$XDG_RUNTIME_DIR/launcher/cliamp.sock`, separate from the launcher and
-  Yazi sockets.
-- Repeating Super + M hides or shows that exact Kitty OS window. The Kitty
-  process remains alive while hidden, so playback continues without restarting.
-- Closing the CLIamp window ends the process. The next shortcut creates a
-  fresh instance.
+The compositor owns visibility. There is no separate visibility marker,
+per-app Kitty socket, or best-effort geometry restoration on every show.
+This is the replacement for the old popup hide/show race.
 
-Yazi, CLIamp, Neovim, and btop use the same window dimensions and popup helper, but each
-owns its own Kitty process, socket, lock, and visibility state. None is
-controlled by the shared launcher controller.
+Non-toggleable applications launch on every invocation without a special
+workspace. `normal` uses Hyprland tiling; `float` applies configured size
+and centered placement.
 
-### Independent Neovim window
+The first version expects one top-level client window per app ID. Commands
+must create a new Hyprland client; a command that only focuses an existing
+window is not supported. A terminal application can contain multiple Kitty
+tabs or panes inside its one managed OS window.
 
-Neovim is deliberately outside the shared Launcher Kitty session, just like
-Yazi and CLIamp.
-
-- Super + N runs `bin/toggle-neovim`.
-- On first use, it launches `nvim` in a separate Kitty OS window through the
-  shared `integrations/hyprland/open-popup.sh` helper.
-- Its dedicated Kitty class is `launcher-neovim`, with a centered 900 × 600
-  Hyprland window rule.
-- It has a private Kitty remote-control socket at
-  `$XDG_RUNTIME_DIR/launcher/neovim.sock`, separate from Launcher, Yazi, and
-  CLIamp sockets.
-- Repeating Super + N hides or shows that exact Kitty OS window. Neovim stays
-  alive while hidden, preserving the current editing session.
-- Closing Neovim closes its Kitty window; the next shortcut starts a fresh
-  instance.
-
-### Independent btop window
-
-btop is deliberately outside the shared launcher Kitty session, like Yazi,
-CLIamp, and Neovim.
-
-- Super + Escape runs `bin/toggle-btop`.
-- On first use, it launches btop in a separate Kitty OS window through the
-  shared `integrations/hyprland/open-popup.sh` helper.
-- Its dedicated Kitty class is `launcher-btop`, with a centered 900 × 600
-  Hyprland window rule.
-- It has a private Kitty remote-control socket at
-  `$XDG_RUNTIME_DIR/launcher/btop.sock`, separate from every other managed
-  window.
-- Repeating Super + Escape hides or shows that exact Kitty OS window.
-  btop remains running while hidden.
-- Closing btop closes its Kitty window; the next shortcut starts a fresh
-  instance.
-
-### Responsibility ownership
+## Responsibility ownership
 
 | Responsibility | Owner |
 | --- | --- |
 | Desktop-entry discovery and GUI filtering | `lib/applications.sh`, `lib/desktop-entry.sh` |
 | Fuzzy selection and persistent loops | `bin/launcher`, fzf |
-| Normal application launch | `gtk-launch` |
-| Popup application launch and geometry | `integrations/hyprland/open-app-popup.sh`, `open-popup.sh` |
-| Keybindings and window rules | `integrations/hyprland/init.lua` |
-| Shared launcher session lifecycle | `bin/launcherctl` |
+| Permanent launcher session | `bin/launcherctl` |
 | Session actions and confirmation | `bin/sessions` |
-| Independent Yazi lifecycle | `bin/toggle-yazi`, `bin/explorer` |
-| Independent CLIamp lifecycle | `bin/toggle-cliamp` |
-| Independent Neovim lifecycle | `bin/toggle-neovim` |
-| Independent btop lifecycle | `bin/toggle-btop` |
-| File navigation and file opener policy | Yazi, `yazi/` |
-| Runtime sockets, locks, and state | `$XDG_RUNTIME_DIR/launcher` |
-
-## File-opening contract
-
-Yazi owns navigation and uses this project's private configuration:
-
-- Directories: Yazi navigation.
-- Text and source: Neovim in a dedicated floating Kitty window.
-- PDF: Zen in a floating private window.
-- Images: Kitty `icat` in a dedicated floating Kitty window.
-- Other files: Yazi defaults.
-
-The Neovim and image openers, Zen file opener, and independent Yazi window
-share `integrations/hyprland/open-popup.sh` for floating geometry. The helper
-uses Hyprland's Lua dispatcher to launch the command, snapshots existing
-client addresses, waits for the newly created client, and focuses it by
-address. It does not rely on the launch process PID, which may belong to an
-already-running app. The image viewer runs `kitten icat` inside its own Kitty
-window and exits when a key is pressed.
+| User app registry and validation | `config/apps.json`, `bin/appctl` |
+| Custom app launch/toggle lifecycle | `bin/appctl` |
+| Hyprland keybinding registration | `integrations/hyprland/init.lua` |
+| New-client detection and geometry | `integrations/hyprland/open-popup.sh` |
+| File navigation and opener policy | Yazi, `yazi/` |
+| Runtime locks | `$XDG_RUNTIME_DIR/launcher` |
 
 ## Reliability and security
 
 - Never evaluate desktop-entry `Exec` values as shell source.
-- Respect XDG application directory precedence. A user Hidden entry masks
-  the same system desktop ID.
-- Filter `Type`, `Hidden`, `NoDisplay`, `TryExec`, `OnlyShowIn`, and
-  `NotShowIn`; Pop Launcher additionally filters `Terminal=true`.
-- Quote paths and arguments.
-- Keep sockets, locks, state, and logs outside the repo.
-- Use private runtime directories and socket-only Kitty remote control.
-- Serialize shared launcher interface toggles through one controller and one
-  lock. Yazi, CLIamp, and Neovim each have separate locks and private sockets.
-- Never kill processes by broad name or match unrelated Kitty windows.
+- Keep custom commands as JSON argv arrays and quote arguments when crossing
+  the Hyprland command boundary.
+- Validate IDs before using them in workspace names or runtime paths.
+- Reject duplicate and reserved keybindings.
+- Keep runtime locks outside the repository with user-only permissions.
+- Do not kill processes by broad name or match unrelated Kitty windows.
+- Use Hyprland client addresses for post-map window operations.
+- Use a per-app `flock` lock to prevent duplicate launches from rapid toggles.
 
 ## Tests and manual validation
 
-Automated tests cover shell syntax, desktop-entry discovery and locale
-fallback, GUI-only filtering, fzf cancellation, popup command construction,
-mocked new-client detection and geometry dispatch, shared-session tab
-recovery, Sessions actions and destructive-action confirmation, and
-independent Yazi/CLIamp/Neovim/btop hide-show lifecycles. They do not
-require a running compositor. Manual validation should verify actual Kitty
-windows, focus, hide/show behavior, popup geometry, CLIamp playback
-persistence, Yazi navigation persistence, and Yazi recreation after `q`.
+Automated tests cover shell syntax, desktop-entry discovery, fzf cancellation,
+Pop Launcher command construction, registry validation/exports,
+special-workspace lifecycle with mocked Hyprland clients, percentage geometry,
+normal-window launching, shared-session recovery, and Sessions confirmation.
+
+Manual validation is still required in a live Hyprland session for actual
+special-workspace visibility, geometry on scaled/rotated monitors, focus,
+process preservation, and app-specific window creation. Mock tests cannot
+prove compositor behavior.
 
 ## Non-goals
 
-Replacing fzf, Kitty, or Yazi; building a custom GUI/file manager; a plugin
-marketplace; supporting every compositor immediately.
+- Replacing fzf, Kitty, or Yazi.
+- Building a custom GUI/file manager.
+- Supporting every Wayland compositor.
+- A plugin marketplace or arbitrary shell scripting language.
+- Porting to C before the registry and lifecycle are stable.

@@ -9,7 +9,7 @@ command -v python3 >/dev/null 2>&1 || {
     exit 1
 }
 command -v jq >/dev/null 2>&1 || {
-    printf 'Tests require jq (same dependency as launcherctl).\n' >&2
+    printf 'Tests require jq (launcher configuration).\n' >&2
     exit 1
 }
 
@@ -28,7 +28,7 @@ printf 'PASS shell syntax (%d files)\n' "${#shell_files[@]}"
 bash "$TEST_DIR/application-discovery.sh"
 bash "$TEST_DIR/fzf-lifecycle.sh"
 bash "$TEST_DIR/application-popup.sh"
-bash "$TEST_DIR/popup-manager.sh"
+bash "$TEST_DIR/application-manager.sh"
 bash "$TEST_DIR/session-controller.sh"
 bash "$TEST_DIR/sessions-menu.sh"
 printf 'All launcher tests passed.\n'
