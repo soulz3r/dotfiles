@@ -55,6 +55,12 @@ if boxtube_ready; then
 		set_visibility hide 0
 	else
 		set_visibility show 1
+		for ((attempt = 0; attempt < 20; attempt++)); do
+			if bash "$LAUNCHER_HOME/integrations/hyprland/resize-popup.sh" launcher-boxtube; then
+				break
+			fi
+			sleep 0.05
+		done
 	fi
 	exit 0
 fi
@@ -75,8 +81,8 @@ kitty_config=(
 	--override close_on_child_death=yes
 )
 
-# BoxTube opens as a true fullscreen floating popup on the focused monitor.
-POPUP_SCALE=1 POPUP_FULLSCREEN=1 bash "$POPUP" kitty "${kitty_config[@]}" \
+# BoxTube fills the focused monitor as a floating popup.
+POPUP_SCALE=1 POPUP_FILL=1 bash "$POPUP" kitty "${kitty_config[@]}" \
 	--class launcher-boxtube --title BoxTube "$executable"
 
 ready=0
