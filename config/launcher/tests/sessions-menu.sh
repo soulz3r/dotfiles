@@ -40,11 +40,11 @@ MOCK
 
 cat >"$mock_bin/hyprctl" <<'MOCK'
 #!/usr/bin/env bash
-if [[ "$1" == -j && "$2" == layers ]]; then
+if [[ "$1" == locked ]]; then
 	if [[ -e "$HYPRLOCK_READY" ]]; then
-		printf '{"monitors":[{"levels":[[{"namespace":"hyprlock"}]]}]}\n'
+		printf 'true\n'
 	else
-		printf '{"monitors":[{"levels":[]}]}\n'
+		printf 'false\n'
 	fi
 	exit 0
 fi
