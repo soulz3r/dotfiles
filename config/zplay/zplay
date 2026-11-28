@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+RESULT_LIMIT="${ZPLAY_RESULT_LIMIT:-30}"
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/zplay.XXXXXX")"
+RAW_RESULTS="$TMP_DIR/results.jsonl"
+RESULTS="$TMP_DIR/results.tsv"
+ERROR_LOG="$TMP_DIR/yt-dlp.log"
+
+cleanup() {
+  rm -rf -- "$TMP_DIR"
+}
+trap cleanup EXIT
+
+die() {
+  printf 'zplay: %s\n' "$*" >&2
+  exit 1
+}
+
+require_command() {
+  command -v "$1" >/dev/null 2>&1 || die "missing dependency: $1"
+}
+
+for command in yt-dlp jq fzf mpv; do
+  require_command "$command"
+done
+
+if ! command -v kitten >/dev/null 2>&1; then
+  printf 'zplay: kitten was not found; thumbnail previews will show metadata only\n' >&2
+fi
+
+printf '\033[1;32m zplay \033[0m  YouTube search\n'
+printf 'Search query: '
+IFS= read -r query || exit 0
+[[ -n "$query" ]] || exit 0
+
+printf '\nSearching YouTube for %q...\n' "$query"
+
+if ! yt-dlp \
+  --no-warnings \
+  --ignore-errors \
+  --flat-playlist \
+  --dump-json \
+  --playlist-end "$RESULT_LIMIT" \
+  "ytsearch${RESULT_LIMIT}:${query}" \
+  >"$RAW_RESULTS" 2>"$ERROR_LOG"; then
+  if [[ ! -s "$RAW_RESULTS" ]]; then
+    cat "$ERROR_LOG" >&2
+    die "YouTube search failed"
+  fi
+fi
+
+jq -r '
+  select(.id and .title)
+  | [
+      .id,
+      ((.title // "Untitled") | gsub("[\t\r\n]"; " ")),
+      ((.channel // .uploader // "Unknown channel") | gsub("[\t\r\n]"; " ")),
+      (.duration_string // (if .duration then ((.duration | tostring) + "s") else "LIVE / unknown" end))
+    ]
+  | @tsv
+' "$RAW_RESULTS" >"$RESULTS"
+
+[[ -s "$RESULTS" ]] || die "no results found"
+
+selected="$(
+  fzf \
+    --ansi \
+    --no-multi \
+    --layout=reverse \
+    --border \
+    --prompt='zplay  ' \
+    --delimiter=$'\t' \
+    --with-nth=2..4 \
+    --nth=2,3 \
+    --header=$'ENTER Play  ·  CTRL-C Back\nSearch results are provided by yt-dlp; playback is handled by mpv.' \
+    --preview="bash \"$SCRIPT_DIR/preview.sh\" {}" \
+    --preview-label=' THUMBNAIL ' \
+    --preview-window='right,55%,border-left' \
+    <"$RESULTS"
+)" || exit 0
+
+IFS=$'\t' read -r video_id title channel duration <<<"$selected"
+[[ -n "${video_id:-}" ]] || exit 0
+
+video_url="https://www.youtube.com/watch?v=$video_id"
+printf 'Starting mpv: %s\n' "$title"
+exec mpv -- "$video_url"
