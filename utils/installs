@@ -162,14 +162,15 @@ setup_boxtube() {
 		rm -f -- "$temp_cookies"
 		return 1
 	}
-	# yt-dlp requires an input URL. Use one fixed video and disable both
-	# downloading and playlist expansion; never pass the YouTube homepage.
+	# yt-dlp requires an input URL in current releases. Use a stable public
+	# video and disable downloading and playlist expansion. Cookie export still
+	# writes the full browser cookie jar, independent of the selected URL.
 	if ! "$yt_dlp" \
 		--cookies-from-browser "$browser_spec" \
 		--cookies "$temp_cookies" \
 		--skip-download \
 		--no-playlist \
-		"https://www.youtube.com/watch?v=BaW_jenozKc"; then
+		"https://www.youtube.com/watch?v=dQw4w9WgXcQ"; then
 		rm -f -- "$temp_cookies"
 		ui_error "Could not export YouTube cookies from $browser"
 		return 1
