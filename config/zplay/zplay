@@ -16,6 +16,16 @@ for command in yt-dlp jq fzf mpv curl; do
   require_command "$command"
 done
 
+fzf_version="$(fzf --version | awk '{print $1}')"
+if [[ ! "$fzf_version" =~ ^([0-9]+)\.([0-9]+) ]]; then
+  die "could not determine fzf version"
+fi
+fzf_major="${BASH_REMATCH[1]}"
+fzf_minor="${BASH_REMATCH[2]}"
+if (( fzf_major == 0 && fzf_minor < 63 )); then
+  die "fzf 0.63.0 or newer is required for the footer help text (found $fzf_version)"
+fi
+
 if ! command -v kitten >/dev/null 2>&1; then
   printf 'zplay: kitten was not found; thumbnail previews will show metadata only\n' >&2
 fi
@@ -27,7 +37,7 @@ selected="$(
     --phony \
     --layout=reverse \
     --border \
-    --prompt='zplay  ' \
+    --prompt='> ' \
     --delimiter=$'\t' \
     --with-nth=2..4 \
     --nth=2,3 \
