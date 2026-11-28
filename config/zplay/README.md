@@ -10,17 +10,24 @@ A small YouTube TUI built around Bash, fzf, yt-dlp, Kitty, and mpv.
 4. In the background, zplay preloads full metadata and thumbnails for every result.
 5. Moving between preloaded results displays the cached thumbnail, title, duration,
    channel, and description without making a network request.
-6. Press Enter to play the selected video in mpv.
+6. Press Enter to suspend the fzf interface and play the selected video inside the
+   same Kitty terminal window using mpv's Kitty graphics output.
+7. When mpv exits, fzf resumes with the same query and selection. The search session
+   remains alive until you quit fzf.
 
 The fzf interface leaves the final terminal row outside its drawing area. A small
 background painter keeps the navigation and playback hints visible there in dim,
-centered text across the full terminal width.
+centered text across the full terminal width. The painter is paused during playback
+so it cannot overwrite mpv's video frames.
 
 The preloader uses a small worker pool (4 concurrent downloads by default).
 Set `ZPLAY_PREFETCH_WORKERS` to change the concurrency. Metadata and thumbnails
 are cached locally, so revisiting a result is also immediate.
 
-The TUI never decodes or renders video. mpv owns playback in its own window.
+The TUI never decodes or renders video. mpv handles playback and sends video frames
+to Kitty through its native graphics protocol. zplay checks that the installed mpv
+build exposes `--vo=kitty`; if it does not, playback is skipped and the search
+interface returns.
 
 ## Dependencies
 
@@ -29,9 +36,10 @@ The TUI never decodes or renders video. mpv owns playback in its own window.
 - yt-dlp
 - jq
 - curl
-- mpv
-- Kitty (for image previews)
+- mpv built with Kitty video-output support (`--vo=kitty`)
+- Kitty (for image previews and in-terminal video)
 - tput (usually provided by ncurses)
+- ImageMagick (optional, for normalized 16:9 thumbnails)
 
 ## Run
 
@@ -62,7 +70,6 @@ Kitty displays the original thumbnail scaled into the preview area.
 ## Current limitations
 
 - Search is currently the only browsing screen.
-- Selecting a result launches mpv directly with its YouTube URL.
 - Browser-cookie selection and account-aware browsing are not implemented yet.
 - History, queues, subscriptions, and persistent library are future milestones.
 - Thumbnail rendering requires Kitty; other terminals still show metadata.
