@@ -29,6 +29,17 @@ var float INACTIVE_DIM = 1.0
 shaders focus-highlight
 endgroup
 
+
+# Optional Pixie Dust cursor particles. Toggle with Ctrl+Shift+Alt+P.
+# It follows cursor-trail movement and is disabled until explicitly toggled.
+startgroup
+animation_toggle user:pixie-dust
+animation_start cursor-trail-move
+animation_stop cursor-trail-stop
+animation_step 16
+shaders cursor-trail-pixiedust
+endgroup
+
 # Motion smoothing is applied only to the cursor trail, never to text.
 startgroup
 animation_start cursor-trail-move

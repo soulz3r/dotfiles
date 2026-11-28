@@ -10,6 +10,7 @@ intentionally not part of the Termux installation.
 - `hackerman.conf`: active color palette and terminal ANSI colors.
 - `tab_bar.py`: custom tab bar helper.
 - `shaders/`: restrained phosphor cursor and text effects.
+- Pixie Dust cursor particles are an optional toggle in the active shader pipeline.
 - `minmax-phosphor.conf`: optional alternate Minmax palette; it is not
   included by the active configuration.
 
@@ -40,3 +41,20 @@ changing shader files.
 
 Termux uses its own native color configuration at
 `config/termux/colors.properties`; Kitty is not required or installed there.
+
+
+## Pixie Dust cursor trail
+
+The active phosphor pipeline includes Kitty's built-in
+`cursor-trail-pixiedust` shader as an optional effect. It is off by default
+and can be toggled per Kitty OS window with:
+
+- `Ctrl+Shift+Alt+P`: toggle Pixie Dust on or off.
+
+The existing phosphor motion, text pulse, focus highlight, and cursor motion
+smoothing remain active. Pixie Dust uses the Hackerman cursor-trail color
+(`#82FB9C`). Kitty 0.49.0 or newer is required for custom shaders; this
+configuration targets Kitty 0.51.1.
+
+Reload with `Ctrl+Shift+F12`. The particle effect appears when the cursor
+moves enough to trigger the configured cursor trail.
