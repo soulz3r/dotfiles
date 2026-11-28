@@ -2,14 +2,17 @@
 
 A small YouTube TUI prototype built around Bash, fzf, yt-dlp, Kitty, and mpv.
 
-The first milestone deliberately stays narrow:
+## Current workflow
 
-1. Ask for a YouTube search query.
-2. Use yt-dlp to retrieve a batch of video metadata.
-3. Show the results in fzf.
-4. Render the selected video's thumbnail in fzf's preview pane using Kitty's
-   graphics protocol.
-5. Launch the selected YouTube URL in mpv.
+1. Launch zplay directly into fzf.
+2. Type in the fzf prompt; each query change triggers a debounced YouTube search.
+3. Browse matching videos while the preview pane loads the selected video's
+   thumbnail, title, channel, duration, and description.
+4. Press Enter to play the selected video in mpv.
+
+The preview metadata is fetched on demand and cached locally. Search results are
+refreshed as the query changes, with a short debounce to avoid launching a
+request for every keystroke.
 
 The TUI never decodes or renders video. mpv owns playback in its own window.
 
@@ -37,17 +40,16 @@ Search result count can be changed with `ZPLAY_RESULT_LIMIT`:
 ZPLAY_RESULT_LIMIT=50 bash config/zplay/zplay
 ```
 
-Thumbnails are cached under `$XDG_CACHE_HOME/zplay/thumbnails` or
-`~/.cache/zplay/thumbnails`.
+Metadata and thumbnails are cached under
+`$XDG_CACHE_HOME/zplay/` or `~/.cache/zplay/`.
 
 ## Current limitations
 
-- Search is the only implemented browsing screen.
+- Search is currently the only browsing screen.
 - Selecting a result launches mpv directly with its YouTube URL.
 - Browser-cookie selection and account-aware browsing are not implemented yet.
-- History, queues, subscriptions, settings, and persistent library are future
-  milestones.
-- The preview requires Kitty. Other terminals still get the video metadata.
+- History, queues, subscriptions, and persistent library are future milestones.
+- Thumbnail rendering requires Kitty; other terminals still show metadata.
 
 This is an isolated prototype. It does not modify the existing launcher,
 global fzf configuration, mpv configuration, or package installation flow.
