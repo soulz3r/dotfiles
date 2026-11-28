@@ -70,7 +70,7 @@ kitty_config=(
 
 # Use the same floating-window helper and Kitty profile as CLIamp, but keep
 # Herdr in its own process, socket, and lifecycle.
-POPUP_WIDTH=1920 POPUP_HEIGHT=1080 POPUP_FILL=1 bash "$POPUP" kitty "${kitty_config[@]}" \
+POPUP_WIDTH=1920 POPUP_HEIGHT=1080 bash "$POPUP" kitty "${kitty_config[@]}" \
 	--class launcher-herdr --title Herdr \
 	herdr
 
@@ -88,6 +88,6 @@ done
 	exit 1
 }
 
-# Herdr uses the requested fixed 1920x1080 floating geometry.
+# Herdr uses the shared centered, dimmed floating-popup behavior at 1920x1080.
 printf '1\n' >"$state_file"
 chmod 600 "$state_file"
