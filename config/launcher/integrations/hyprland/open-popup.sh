@@ -23,12 +23,37 @@ done < <(hyprctl -j clients | jq -r '.[].address // empty')
 printf -v command_line '%q ' "$@"
 command_line="${command_line% }"
 
+# Keep the shared launcher popup at its normal size, but allow media popups
+# to scale against the focused monitor without hard-coding a resolution.
+popup_width=900
+popup_height=600
+if [[ -n "${POPUP_SCALE:-}" ]]; then
+    [[ "$POPUP_SCALE" =~ ^[0-9]+([.][0-9]+)?$ ]] &&
+        jq -en --argjson scale "$POPUP_SCALE" '$scale > 0 and $scale <= 1' >/dev/null || {
+            printf 'POPUP_SCALE must be greater than 0 and no more than 1.\n' >&2
+            exit 2
+        }
+
+    read -r popup_width popup_height < <(
+        hyprctl -j monitors |
+            jq -r --argjson scale "$POPUP_SCALE" '
+                ([.[] | select(.focused == true)][0] // .[0]) |
+                "\((.width * $scale) | floor) \((.height * $scale) | floor)"
+            '
+    )
+
+    [[ "$popup_width" =~ ^[0-9]+$ && "$popup_height" =~ ^[0-9]+$ ]] || {
+        printf 'Could not determine popup dimensions from the focused monitor.\n' >&2
+        exit 1
+    }
+fi
+
 # Let Hyprland create the application directly as a floating popup.
 lua_level=""
 while [[ "$command_line" == *"]${lua_level}]"* ]]; do
     lua_level+="="
 done
-lua_command="hl.dsp.exec_cmd([${lua_level}[${command_line}]${lua_level}], { float = true, size = { 900, 600 }, center = true, dim_around = true })"
+lua_command="hl.dsp.exec_cmd([${lua_level}[${command_line}]${lua_level}], { float = true, size = { $popup_width, $popup_height }, center = true, dim_around = true })"
 hyprctl dispatch "$lua_command" >/dev/null
 
 # Focus the window created by this popup launch.
