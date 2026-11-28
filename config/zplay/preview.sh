@@ -38,13 +38,33 @@ image_lines=$((columns * 9 / 16))
 if [[ -s "$image" ]] &&
   command -v kitten >/dev/null 2>&1 &&
   [[ -n "${KITTY_WINDOW_ID:-}" ]]; then
+  display_image="$image"
+
+  # Normalize unusual thumbnail aspect ratios (especially vertical Shorts
+  # covers) to a consistent 16:9 frame. ImageMagick remains optional.
+  normalized_dir="$cache_dir/thumbnails/normalized"
+  normalized_image="$normalized_dir/$video_id.jpg"
+  if command -v magick >/dev/null 2>&1 || command -v convert >/dev/null 2>&1; then
+    mkdir -p "$normalized_dir"
+    if [[ ! -s "$normalized_image" || "$image" -nt "$normalized_image" ]]; then
+      if command -v magick >/dev/null 2>&1; then
+        magick "$image" -auto-orient -resize '1280x720^' -gravity center \
+          -extent 1280x720 -strip "$normalized_image" 2>/dev/null || rm -f "$normalized_image"
+      else
+        convert "$image" -auto-orient -resize '1280x720^' -gravity center \
+          -extent 1280x720 -strip "$normalized_image" 2>/dev/null || rm -f "$normalized_image"
+      fi
+    fi
+    [[ -s "$normalized_image" ]] && display_image="$normalized_image"
+  fi
+
   kitten icat \
     --clear \
     --transfer-mode=stream \
     --unicode-placeholder \
     --stdin=no \
     --place="${columns}x${image_lines}@0x0" \
-    "$image" 2>/dev/null || true
+    "$display_image" 2>/dev/null || true
 else
   printf '\033[2mThumbnail is still preloading...\033[0m\n\n'
 fi
