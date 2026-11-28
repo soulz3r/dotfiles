@@ -45,6 +45,7 @@ paint_hints() {
 
 paint_hints &
 hints_pid=$!
+export ZPLAY_HINTS_PID="$hints_pid"
 
 cleanup() {
   kill "$hints_pid" 2>/dev/null || true
@@ -53,29 +54,21 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-if ! selected="$(
-  fzf \
-    --ansi \
-    --no-multi \
-    --phony \
-    --height=-2 \
-    --layout=reverse \
-    --border \
-    --prompt='> ' \
-    --delimiter=$'\t' \
-    --with-nth=2..4 \
-    --nth=2,3 \
-    --bind="change:reload(sleep 0.3; bash \"$SCRIPT_DIR/search.sh\" {q})" \
-    --preview="bash \"$SCRIPT_DIR/preview.sh\" {}" \
-    --preview-window='right,55%,border-left' \
-    </dev/null
-)"; then
-  exit 0
-fi
-
-IFS=$'\t' read -r video_id title channel duration <<<"$selected"
-[[ -n "${video_id:-}" ]] || exit 0
-
-video_url="https://www.youtube.com/watch?v=$video_id"
-printf 'Starting mpv: %s\n' "$title"
-mpv -- "$video_url"
+# fzf's execute action suspends its interface while play.sh runs. The helper
+# also pauses this painter so it cannot overwrite mpv's Kitty graphics.
+fzf \
+  --ansi \
+  --no-multi \
+  --phony \
+  --height=-2 \
+  --layout=reverse \
+  --border \
+  --prompt='> ' \
+  --delimiter=$'\t' \
+  --with-nth=2..4 \
+  --nth=2,3 \
+  --bind="change:reload(sleep 0.3; bash \"$SCRIPT_DIR/search.sh\" {q})" \
+  --bind="enter:execute(bash \"$SCRIPT_DIR/play.sh\" {1} </dev/tty)" \
+  --preview="bash \"$SCRIPT_DIR/preview.sh\" {}" \
+  --preview-window='right,55%,border-left' \
+  </dev/null
