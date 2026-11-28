@@ -60,6 +60,109 @@ install_herdr() {
 	fi
 }
 
+
+setup_boxtube() {
+	local yt_dlp="$1"
+	local config_dir="$2"
+	local env_file="$config_dir/env"
+	local cookies_file="$config_dir/cookies.txt"
+	local browser browser_spec="" profile choice
+	local -a profiles=()
+	local temp_cookies temp_env
+
+	if [[ -s "$cookies_file" ]] && grep -Eq '^export BOXTUBE_BROWSER=' "$env_file" 2>/dev/null; then
+		ui_success "BoxTube browser cookies are already configured"
+		return 0
+	fi
+
+	printf '\n'
+	ui_step "Configure BoxTube YouTube sign-in"
+	read -r -p "Browser [zen/firefox/chrome/chromium/brave/edge/vivaldi/opera] (Enter to skip): " browser
+	browser="${browser,,}"
+
+	if [[ -z "$browser" ]]; then
+		ui_warn "Skipping BoxTube sign-in; public search and playback will still work"
+		return 0
+	fi
+
+	case "$browser" in
+	zen)
+		local zen_config="${XDG_CONFIG_HOME:-$HOME/.config}/zen"
+		if [[ ! -d "$zen_config" ]]; then
+			ui_error "Zen Browser config was not found: $zen_config"
+			return 1
+		fi
+
+		mapfile -t profiles < <(find "$zen_config" -type f -name cookies.sqlite -printf '%h\\n' 2>/dev/null | sort -u)
+		if (("${#profiles[@]}" == 0)); then
+			ui_error "No Zen cookies.sqlite profile was found"
+			return 1
+		elif (("${#profiles[@]}" == 1)); then
+			profile="${profiles[0]}"
+		else
+			ui_info "Multiple Zen profiles found:"
+			local i
+			for i in "${!profiles[@]}"; do
+				printf '  %d) %s\\n' "$((i + 1))" "${profiles[$i]}"
+			done
+			read -r -p "Choose the YouTube profile [1-${#profiles[@]}]: " choice
+			if [[ ! "$choice" =~ ^[0-9]+$ ]] || ((choice < 1 || choice > ${#profiles[@]})); then
+				ui_error "Invalid Zen profile selection"
+				return 1
+			fi
+			profile="${profiles[$((choice - 1))]}"
+		fi
+		browser_spec="firefox:$profile"
+		;;
+	firefox|chrome|chromium|brave|edge|vivaldi|opera)
+		browser_spec="$browser"
+		;;
+	*)
+		ui_error "Unsupported browser: $browser"
+		return 1
+		;;
+	esac
+
+	ui_warn "Close $browser completely before exporting cookies"
+	ui_info "Your cookies grant access to your YouTube account and will be stored locally with mode 600"
+
+	temp_cookies="$(mktemp "$config_dir/.cookies.txt.XXXXXX")" || return 1
+	if ! "$yt_dlp" --cookies-from-browser "$browser_spec" --cookies "$temp_cookies" "https://www.youtube.com/"; then
+		rm -f -- "$temp_cookies"
+		ui_error "Could not export YouTube cookies from $browser"
+		return 1
+	fi
+
+	if ! grep -Eq '^# (HTTP Cookie File|Netscape HTTP Cookie File)' "$temp_cookies" ||
+		! grep -qvE '^(#|[[:space:]]*$)' "$temp_cookies"; then
+		rm -f -- "$temp_cookies"
+		ui_error "The browser export did not contain any cookies"
+		return 1
+	fi
+
+	chmod 600 "$temp_cookies" || {
+		rm -f -- "$temp_cookies"
+		return 1
+	}
+	mv -f -- "$temp_cookies" "$cookies_file" || {
+		rm -f -- "$temp_cookies"
+		return 1
+	}
+
+	temp_env="$(mktemp "$config_dir/.env.XXXXXX")" || return 1
+	printf 'export BOXTUBE_BROWSER=%q\\n' "$browser_spec" >"$temp_env" || {
+		rm -f -- "$temp_env"
+		return 1
+	}
+	chmod 600 "$temp_env" && mv -f -- "$temp_env" "$env_file" || {
+		rm -f -- "$temp_env"
+		return 1
+	}
+
+	ui_success "BoxTube cookies exported and browser preference saved"
+}
+
+
 install_boxtube() {
 	local repository="https://github.com/razeenwasif/boxtube-tui.git"
 	local data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -150,6 +253,8 @@ install_boxtube() {
 	if [[ ! -e "$config_dir/config.toml" && ! -L "$config_dir/config.toml" ]]; then
 		cp -- "$PROJECT_ROOT/config/boxtube/config.toml" "$config_dir/config.toml" || return 1
 	fi
+
+	setup_boxtube "$venv/bin/yt-dlp" "$config_dir" || return 1
 
 	mkdir -p -- "$bin_dir" || return 1
 	if [[ -L "$launcher" ]]; then
