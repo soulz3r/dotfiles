@@ -41,7 +41,19 @@ selected="$(
     --delimiter=$'\t' \
     --with-nth=2..4 \
     --nth=2,3 \
-    --header=$'Type to search YouTube  ·  ENTER Play  ·  CTRL-C Quit' \
+    --footer=    --bind="change:reload(sleep 0.3; bash \"$SCRIPT_DIR/search.sh\" {q})" \
+    --preview="bash \"$SCRIPT_DIR/preview.sh\" {}" \
+    --preview-window='right,55%,border-left' \
+    </dev/null
+)" || exit 0
+
+IFS=$'\t' read -r video_id title channel duration <<<"$selected"
+[[ -n "${video_id:-}" ]] || exit 0
+
+video_url="https://www.youtube.com/watch?v=$video_id"
+printf 'Starting mpv: %s\n' "$title"
+mpv -- "$video_url"
+↑/↓ Navigate  ·  ENTER Play  ·  CTRL-C Quit' \
     --bind="change:reload(sleep 0.3; bash \"$SCRIPT_DIR/search.sh\" {q})" \
     --preview="bash \"$SCRIPT_DIR/preview.sh\" {}" \
     --preview-window='right,55%,border-left' \
