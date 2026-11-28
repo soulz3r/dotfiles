@@ -38,6 +38,12 @@ From the repository root:
 ./install l  # link platform-appropriate configuration
 ```
 
+On Arch Linux, linking configuration also installs and enables a small system
+service that disables the GPP0 ACPI wake source at boot. This works around
+immediate wakeups on systems affected by that firmware issue. The installer
+uses `sudo` to place the system service; the service checks the current state
+before changing it, so it will not accidentally re-enable GPP0.
+
 The installer detects Arch Linux or Termux. Windows package entries are
 currently dormant; Windows installation is not implemented.
 
