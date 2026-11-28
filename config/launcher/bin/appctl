@@ -141,6 +141,21 @@ if [[ "$toggleable" == true ]]; then
         exit 0
     fi
 
+    # Adopt windows created by the previous launcher version. Those windows
+    # use the managed class but may still be stranded on a normal workspace.
+    managed_class="szlauncher-$app_id"
+    managed_address="$(jq -r --arg class "$managed_class" '[.[] | select((.class // "") == $class or (.initialClass // "") == $class)][0].address // empty' <<<"$clients")"
+    if [[ -n "$managed_address" ]]; then
+        hypr_dispatch "hl.dsp.focus({ window = 'address:$managed_address' })"
+        hypr_dispatch "hl.dsp.window.move({ workspace = 'special:$workspace', follow = true })"
+        if ! hyprctl -j clients | jq -e --arg address "$managed_address" --arg ws "special:$workspace" \
+            'any(.[]; .address == $address and .workspace.name == $ws)' >/dev/null; then
+            printf 'Could not adopt the existing %s window into its managed workspace.\\n' "$app_id" >&2
+            exit 1
+        fi
+        exit 0
+    fi
+
     # One-time migration from the old per-app Kitty socket implementation.
     # Visible legacy windows are adopted directly; hidden ones are shown once
     # through their old socket so their running process/state can be preserved.
@@ -166,7 +181,7 @@ if [[ "$toggleable" == true ]]; then
     if [[ -n "$legacy_address" ]]; then
         resolve_geometry
         hypr_dispatch "hl.dsp.focus({ window = 'address:$legacy_address' })"
-        hypr_dispatch "hl.dsp.window.move({ workspace = 'special:$workspace', follow = false })"
+        hypr_dispatch "hl.dsp.window.move({ workspace = 'special:$workspace', follow = true })"
         if ! hyprctl -j clients | jq -e --arg address "$legacy_address" --arg ws "special:$workspace" \
             'any(.[]; .address == $address and .workspace.name == $ws)' >/dev/null; then
             printf 'Could not move the existing %s window into its managed workspace.\n' "$app_id" >&2

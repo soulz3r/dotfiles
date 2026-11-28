@@ -72,7 +72,7 @@ printf 'float=%s width=%s height=%s workspace=%s command=' "$POPUP_FLOAT" "$POPU
 printf '<%s>' "$@" >>"$LAUNCHES"
 printf '\n' >>"$LAUNCHES"
 if [[ -n "${POPUP_WORKSPACE:-}" ]]; then
-  printf '[{"address":"0xapp","workspace":{"name":"special:%s"}}]\n' "$POPUP_WORKSPACE" >"$CLIENTS"
+  printf '[{"address":"0xapp","class":"szlauncher-yazi","initialClass":"szlauncher-yazi","workspace":{"name":"special:%s"}}]\n' "$POPUP_WORKSPACE" >"$CLIENTS"
 else
   printf '[{"address":"0xapp","workspace":{"name":"1"}}]\n' >"$CLIENTS"
 fi
@@ -104,6 +104,19 @@ printf '[]\n' >"$CLIENTS"
 bash "$appctl" toggle yazi
 [[ "$(wc -l <"$LAUNCHES")" -eq 2 ]]
 printf 'PASS closed applications are detected and relaunched\n'
+
+# Adopt an existing window left on a normal workspace by the broken Lua
+# dispatcher calls. It must not spawn another process.
+printf '[{"address":"0xstranded","class":"szlauncher-yazi","initialClass":"szlauncher-yazi","workspace":{"name":"2"}}]\n' >"$CLIENTS"
+before="$(wc -l <"$LAUNCHES")"
+bash "$appctl" toggle yazi
+after="$(wc -l <"$LAUNCHES")"
+[[ "$after" -eq "$before" ]]
+jq -e '.[] | select(.address == "0xstranded" and .workspace.name == "special:szlauncher-yazi")' "$CLIENTS" >/dev/null
+grep -Fq "hl.dsp.window.move({ workspace = 'special:szlauncher-yazi', follow = true })" "$ACTIONS"
+bash "$appctl" toggle yazi
+grep -Fq "hl.dsp.workspace.toggle_special('szlauncher-yazi')" "$ACTIONS"
+printf 'PASS stranded launcher windows are adopted and toggled without relaunching\n'
 
 bash "$appctl" toggle herdr
 grep -Fq 'float=true width=1920 height=1080 workspace=szlauncher-herdr' "$LAUNCHES"

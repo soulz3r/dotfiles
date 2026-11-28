@@ -67,7 +67,7 @@ done
 # above already applies float, size, center and dim rules to this new window.
 if [[ -n "$workspace" ]]; then
   hyprctl dispatch "hl.dsp.focus({ window = 'address:$new_address' })" >/dev/null
-  hyprctl dispatch "hl.dsp.window.move({ workspace = 'special:$workspace', follow = false })" >/dev/null
+  hyprctl dispatch "hl.dsp.window.move({ workspace = 'special:$workspace', follow = true })" >/dev/null
 
   if ! hyprctl -j clients | jq -e --arg address "$new_address" --arg ws "special:$workspace" \
       'any(.[]; .address == $address and .workspace.name == $ws)' >/dev/null; then
