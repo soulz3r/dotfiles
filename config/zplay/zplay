@@ -76,7 +76,6 @@ selected="$(
     --nth=2,3 \
     --header=$'ENTER Play  ·  CTRL-C Back\nSearch results are provided by yt-dlp; playback is handled by mpv.' \
     --preview="bash \"$SCRIPT_DIR/preview.sh\" {}" \
-    --preview-label=' THUMBNAIL ' \
     --preview-window='right,55%,border-left' \
     <"$RESULTS"
 )" || exit 0
