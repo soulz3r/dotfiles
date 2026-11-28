@@ -40,6 +40,12 @@ MOCK
 
 cat >"$mock_bin/hyprctl" <<'MOCK'
 #!/usr/bin/env bash
+if [[ "$1" == --user && "$2" == list-units ]]; then
+	if [[ -e "$UWSM_ACTIVE" ]]; then
+		printf 'wayland-wm@hyprland.service loaded active running Hyprland\\n'
+	fi
+	exit 0
+fi
 if [[ "$1" == -j && "$2" == layers ]]; then
 	if [[ -e "$HYPRLOCK_READY" ]]; then
 		printf '{"monitors":[{"levels":[[{"namespace":"hyprlock"}]]}]}\n'
@@ -49,6 +55,11 @@ if [[ "$1" == -j && "$2" == layers ]]; then
 	exit 0
 fi
 printf 'hyprctl %s\n' "$*" >>"$SESSION_LOG"
+MOCK
+
+cat >"$mock_bin/uwsm" <<'MOCK'
+#!/usr/bin/env bash
+printf 'uwsm %s\\n' "$*" >>"$SESSION_LOG"
 MOCK
 
 cat >"$mock_bin/systemctl" <<'MOCK'
@@ -69,6 +80,7 @@ export FZF_CALL_COUNT="$temporary_dir/fzf-count"
 export FZF_CONFIRM=cancel
 export HYPRLOCK_READY="$temporary_dir/hyprlock-ready"
 export HYPRLOCK_PID_FILE="$temporary_dir/hyprlock.pid"
+export UWSM_ACTIVE="$temporary_dir/uwsm-active"
 : >"$SESSION_LOG"
 
 run_action() {
