@@ -37,7 +37,7 @@ video playback.
 3. Locate the active profile's `cookies.sqlite`:
 
    ```bash
-   find ~/.config/zen -name cookies.sqlite -type f
+   find "${XDG_CONFIG_HOME:-$HOME/.config}/zen" -name cookies.sqlite -type f
    ```
 
 4. Export to BoxTube's expected Netscape cookie-file path. Replace the profile
@@ -49,7 +49,7 @@ video playback.
    CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
    mkdir -p "$CONFIG_HOME/boxtube"
    "$BOXTUBE_HOME/.venv/bin/yt-dlp" \
-     --cookies-from-browser "firefox:$HOME/.config/zen/PROFILE_DIRECTORY" \
+     --cookies-from-browser "firefox:$CONFIG_HOME/zen/PROFILE_DIRECTORY" \
      --cookies "$CONFIG_HOME/boxtube/cookies.txt" \
      "https://www.youtube.com/"
    chmod 600 "$CONFIG_HOME/boxtube/cookies.txt"
@@ -85,6 +85,7 @@ deno --version
 Then test a single public video without downloading it:
 
 ```bash
+BOXTUBE_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/boxtube"
 "$BOXTUBE_HOME/.venv/bin/yt-dlp" \
   --simulate --list-formats \
   "https://www.youtube.com/watch?v=VIDEO_ID"
