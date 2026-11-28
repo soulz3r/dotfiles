@@ -77,6 +77,13 @@ fi
 
 hyprctl dispatch "hl.dsp.focus({ window = 'address:$new_address' })" >/dev/null
 
+# Apply exact monitor geometry after the window is mapped. This keeps the
+# client floating while avoiding size/centering differences in the Lua helper.
+if [[ "${POPUP_FILL:-0}" == 1 ]]; then
+    hyprctl dispatch "resizeactive exact $popup_width $popup_height" >/dev/null
+    hyprctl dispatch "moveactive exact 0 0" >/dev/null
+fi
+
 # Optional true fullscreen mode for popups that should cover the entire monitor.
 # Keep this opt-in so Yazi, CLIamp, and other floating popups retain their geometry.
 if [[ "${POPUP_FULLSCREEN:-0}" == 1 ]]; then
