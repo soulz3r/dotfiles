@@ -11,9 +11,9 @@ These three interfaces are built into the launcher and are not configured in
 `apps.json`:
 
 - **Main Launcher**: discovers installed desktop applications and launches
-  them normally.
-- **Pop Launcher**: discovers GUI desktop applications and opens them in
-  floating windows.
+  them normally, with `Terminal=true` entries hosted by Kitty.
+- **Pop Launcher**: shows the same complete application list; GUI apps open
+  in floating windows and `Terminal=true` apps open in floating Kitty windows.
 - **Sessions**: Suspend, Exit Hyprland, Reboot, and Shutdown. Reboot and
   Shutdown require a second confirmation.
 
@@ -134,6 +134,13 @@ No new toggle script or Hyprland window rule is needed. Existing
   interfaces remain alive for another selection.
 - Custom registry entries appear in both interfaces with a `[custom]` label.
   Selecting one delegates to `appctl`.
+
+Main Launcher and Pop Launcher use the same complete XDG desktop-entry
+inventory. The `Terminal` key determines routing: Main Launcher opens terminal
+entries in a new Kitty window; Pop Launcher opens them in a floating Kitty
+window. GUI entries retain normal desktop launching or the existing floating
+popup behavior. Terminal entry `Exec` arguments are passed to Kitty as argv,
+not evaluated as shell source.
 
 The existing XDG desktop-entry discovery remains unchanged: user/system
 precedence, hidden overrides, localized names, `TryExec`, `OnlyShowIn`,
