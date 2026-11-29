@@ -1,0 +1,12 @@
+let g:netrw_dirhistmax  =10
+let g:netrw_dirhistcnt =6
+let g:netrw_dirhist_6='/home/soulz3r/Projects/dotfiles/config/vim'
+let g:netrw_dirhist_5='/home/soulz3r/Projects/dotfiles/config'
+let g:netrw_dirhist_4='/home/soulz3r/Projects/dotfiles'
+let g:netrw_dirhist_3='/home/soulz3r/Projects/dotfiles/.git'
+let g:netrw_dirhist_2='/home/soulz3r/Projects/dotfiles'
+let g:netrw_dirhist_1='/home/soulz3r/Projects/dotfiles/config/vim'
+let g:netrw_dirhist_0='/home/soulz3r/Projects/dotfiles'
+let g:netrw_dirhist_9='/home/soulz3r/Projects/dotfiles/config/vim'
+let g:netrw_dirhist_8='/home/soulz3r/Projects/dotfiles'
+let g:netrw_dirhist_7='/home/soulz3r/Projects/dotfiles/config'

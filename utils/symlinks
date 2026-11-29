@@ -308,6 +308,30 @@ install_gpp0_wakeup_fix() {
 	ui_success "GPP0 wakeup workaround enabled at boot"
 }
 
+link_vim() {
+	local source_dir="$CONFIG_DIR/vim"
+	local status
+
+	[[ -f "$source_dir/vimrc" ]] || {
+		ui_error "Vim config not found: $source_dir/vimrc"
+		return 1
+	}
+
+	if check_existing "$source_dir" "$HOME/.vim"; then
+		:
+	else
+		status=$?
+		((status == 2)) || return 1
+	fi
+
+	if check_existing "$source_dir/vimrc" "$HOME/.vimrc"; then
+		:
+	else
+		status=$?
+		((status == 2)) || return 1
+	fi
+}
+
 link() {
 	detect_platform
 	ui_heading "Linking configuration"
@@ -317,6 +341,7 @@ link() {
 		install_gpp0_wakeup_fix || return 1
 		remove_legacy_yazi_link || return 1
 		link_array ARCH_DOTS || return 1
+		link_vim || return 1
 		remove_legacy_codex_tools || return 1
 		link_codex || return 1
 		link_cliamp || return 1
@@ -326,6 +351,7 @@ link() {
 		;;
 	termux)
 		link_array TERMUX_DOTS || return 1
+		link_vim || return 1
 		link_codex || return 1
 		link_fastfetch || return 1
 		link_termux_colors || return 1

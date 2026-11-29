@@ -1,0 +1,94 @@
+" ==========================================
+" Vim configuration
+" Standalone Vim setup
+" ==========================================
+
+set nocompatible
+set encoding=utf-8
+set hidden
+set number
+set relativenumber
+set ruler
+set showcmd
+set showmode
+set wildmenu
+set laststatus=2
+set termguicolors
+
+" Indentation
+set tabstop=4
+set shiftwidth=4
+set softtabstop=4
+set expandtab
+set autoindent
+set smartindent
+set shiftround
+
+" Search
+" recursive find
+set path+=**
+set ignorecase
+set smartcase
+set incsearch
+set hlsearch
+
+" Editing
+set undofile
+set undodir=$HOME/.vim/undo
+set directory=$HOME/.vim/swap//
+set backupdir=$HOME/.vim/backup//
+set noswapfile
+set updatetime=300
+set timeoutlen=500
+
+" Wayland system clipboard
+set clipboard=unnamedplus
+vnoremap <leader>y :w !wl-copy<CR><CR>
+nnoremap <leader>p :r !wl-paste<CR>
+
+" UI
+set signcolumn=no
+set scrolloff=8
+set sidescrolloff=8
+set splitright
+set splitbelow
+set nowrap
+
+" Native Vim features
+syntax enable
+filetype plugin on
+
+" Netrw
+let g:netrw_banner=0       " hides the banner
+let g:netrw_browse_split=4 " open in prior window
+" let g:netrw_altv=1         " open splits to right
+let g:netrw_liststyle=3    " tree view
+
+" Create runtime directories when needed.
+if !isdirectory(expand('$HOME/.vim/undo'))
+    call mkdir(expand('$HOME/.vim/undo'), 'p')
+endif
+if !isdirectory(expand('$HOME/.vim/swap'))
+    call mkdir(expand('$HOME/.vim/swap'), 'p')
+endif
+if !isdirectory(expand('$HOME/.vim/backup'))
+    call mkdir(expand('$HOME/.vim/backup'), 'p')
+endif
+
+" Leader
+let mapleader = " "
+
+" Basic mappings
+noremap <leader>e :Explore<CR>
+autocmd FileType netrw nnoremap <buffer> q :close<CR>
+
+" Keep cursor centered
+nnoremap n nzzzv
+nnoremap N Nzzzv
+nnoremap G Gzz
+nnoremap <C-d> <C-d>zz
+nnoremap <C-u> <C-u>zz
+
+" External configuration
+execute 'source ' . expand('<sfile>:p:h') . '/clipboard.vim'
+
