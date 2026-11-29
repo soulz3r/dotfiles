@@ -4,6 +4,7 @@
 local programs = require("modules.programs")
 local mainMod = "SUPER"
 local popup_script = [[bash "$HOME/.config/launcher/integrations/hyprland/open-popup.sh"]]
+local app_popup_script = [[bash "$HOME/.config/launcher/integrations/hyprland/open-app-popup.sh"]]
 
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(programs.terminal), { description = "Open terminal" })
 hl.bind(
@@ -14,7 +15,7 @@ hl.bind(
 -- User application shortcuts are registered from config/launcher/config/apps.json.
 hl.bind(
 	mainMod .. " + B",
-	hl.dsp.exec_cmd("POPUP_FULLSCREEN=true " .. popup_script .. " zen-browser"),
+	hl.dsp.exec_cmd("POPUP_FULLSCREEN=true " .. app_popup_script .. " zen"),
 	{ description = "Open Zen Browser (floating)" }
 )
 
