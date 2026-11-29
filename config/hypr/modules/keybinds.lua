@@ -3,7 +3,7 @@
 
 local programs = require("modules.programs")
 local mainMod = "SUPER"
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(programs.terminal), { description = "Open terminal" })
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(programs.terminal), { description = "Open terminal" })
 -- User application shortcuts are registered from config/launcher/config/apps.json.
 
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close active window" })
