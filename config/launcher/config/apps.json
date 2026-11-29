@@ -111,6 +111,21 @@
         "height": "99%",
         "position": "center"
       }
+    },
+    "floating_terminal": {
+      "name": "Floating Terminal",
+      "key": "SUPER + SHIFT + T",
+      "command": [
+        "kitty"
+      ],
+      "terminal": false,
+      "toggleable": true,
+      "window": {
+        "type": "float",
+        "width": 900,
+        "height": 600,
+        "position": "center"
+      }
     }
   }
 }
