@@ -8,6 +8,7 @@ config/herdr/plugins/github-installations/file-editor-viewer-117280409797/33153-
 config/herdr/plugins/github-installations/file-editor-viewer-117280409797/33153-0/checkout/
 
 config/fish/fish_variables
+ config/vim/undo/*
 
 # Local symlinks
 config/herdr/herdr

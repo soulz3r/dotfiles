@@ -12,7 +12,7 @@ set ruler
 set showcmd
 set showmode
 set wildmenu
-set laststatus=2
+set laststatus=1
 set termguicolors
 
 " Indentation
@@ -60,7 +60,7 @@ filetype plugin on
 
 " Netrw
 let g:netrw_banner=0       " hides the banner
-let g:netrw_browse_split=4 " open in prior window
+let g:netrw_browse_split=0 " open in prior window
 " let g:netrw_altv=1         " open splits to right
 let g:netrw_liststyle=3    " tree view
 
@@ -80,7 +80,7 @@ let mapleader = " "
 
 " Basic mappings
 noremap <leader>e :Explore<CR>
-autocmd FileType netrw nnoremap <buffer> q :close<CR>
+autocmd FileType netrw nnoremap <buffer> <leader>q :bw<CR>
 
 " Keep cursor centered
 nnoremap n nzzzv
@@ -90,5 +90,5 @@ nnoremap <C-d> <C-d>zz
 nnoremap <C-u> <C-u>zz
 
 " External configuration
-execute 'source ' . expand('<sfile>:p:h') . '/clipboard.vim'
-
+let s:vim_config_dir = fnamemodify(resolve(expand('<sfile>:p')), ':h')
+execute 'source' fnameescape(s:vim_config_dir . '/clipboard.vim')
