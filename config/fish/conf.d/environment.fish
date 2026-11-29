@@ -4,6 +4,9 @@ set -q VISUAL; or set -gx VISUAL "$EDITOR"
 set -q PAGER; or set -gx PAGER less
 set -q MANPAGER; or set -gx MANPAGER 'less -R'
 
+# Make groff use overstrikes so LESS_TERMCAP_* can color man-page formatting.
+set -gx GROFF_NO_SGR 1
+
 # Keep the project root predictable while allowing an explicit user override.
 set -q PROJECTS_DIR; or set -gx PROJECTS_DIR "$HOME/projects"
 
