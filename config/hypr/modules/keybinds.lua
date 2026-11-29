@@ -3,10 +3,20 @@
 
 local programs = require("modules.programs")
 local mainMod = "SUPER"
+local popup_script = [[bash "$HOME/.config/launcher/integrations/hyprland/open-popup.sh"]]
 
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(programs.terminal), { description = "Open terminal" })
+hl.bind(
+	mainMod .. " + SHIFT + T",
+	hl.dsp.exec_cmd(popup_script .. " kitty"),
+	{ description = "Open floating terminal" }
+)
 -- User application shortcuts are registered from config/launcher/config/apps.json.
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("zen-browser"), { description = "Open Zen Browser" })
+hl.bind(
+	mainMod .. " + B",
+	hl.dsp.exec_cmd("POPUP_FULLSCREEN=true " .. popup_script .. " zen-browser"),
+	{ description = "Open Zen Browser (floating)" }
+)
 
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close active window" })
 -- Gracefully exit Hyprland when hyprshutdown is available, with a dispatcher fallback.
