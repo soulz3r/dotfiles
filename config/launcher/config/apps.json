@@ -92,6 +92,25 @@
         "height": "100%",
         "position": "center"
       }
+    },
+    "zen": {
+      "name": "Zen Browser",
+      "key": "SUPER + B",
+      "command": [
+        "/opt/zen-browser-bin/zen-bin",
+        "--no-remote",
+        "--profile",
+        "$XDG_DATA_HOME/zen-popup-profile",
+        "--private-window"
+      ],
+      "terminal": false,
+      "toggleable": true,
+      "window": {
+        "type": "float",
+        "width": "99%",
+        "height": "99%",
+        "position": "center"
+      }
     }
   }
 }
