@@ -82,7 +82,7 @@
     "zen": {
       "name": "Zen Browser",
       "key": "SUPER + B",
-      "command": ["/opt/zen-browser-bin/zen-bin"],
+      "command": ["/opt/zen-browser-bin/zen-bin", "--new-window"],
       "terminal": false,
       "toggleable": false,
       "window": {
