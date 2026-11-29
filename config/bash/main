@@ -7,6 +7,7 @@ export PATH="$HOME/.local/bin:$PATH"
 # Load the Bash modules.
 _bash_config_dir="${BASH_SOURCE[0]%/*}"
 source "$_bash_config_dir/essential"
+source "$_bash_config_dir/visuals"
 source "$_bash_config_dir/fzf"
 source "$_bash_config_dir/git/init"
 source "$_bash_config_dir/termux"

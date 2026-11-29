@@ -12,7 +12,7 @@ set ruler
 set showcmd
 set showmode
 set wildmenu
-set laststatus=1
+set laststatus=2
 set termguicolors
 
 " Indentation
