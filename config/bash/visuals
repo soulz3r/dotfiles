@@ -7,6 +7,7 @@
 export PAGER="${PAGER:-less -R}"
 export MANPAGER="${MANPAGER:-less -R}"
 export LESS="${LESS:--R}"
+export GROFF_NO_SGR=1
 
 if command -v tput >/dev/null 2>&1 &&
 	[[ -n "${TERM:-}" && "$TERM" != dumb ]] &&
