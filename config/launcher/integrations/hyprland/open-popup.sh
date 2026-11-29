@@ -30,13 +30,17 @@ workspace="${POPUP_WORKSPACE:-}"
 
 if [[ "$fullscreen" == true ]]; then
   [[ "$floating" == true ]] || { printf 'POPUP_FULLSCREEN requires POPUP_FLOAT=true.\n' >&2; exit 2; }
-  read -r width height < <(
+  read -r monitor_width monitor_height < <(
     hyprctl -j monitors |
       jq -er '.[] | select(.focused == true) | "\(.width) \(.height)"'
   ) || {
     printf 'Could not determine the focused monitor dimensions.\n' >&2
     exit 1
   }
+
+  # Keep a thin, even margin around the floating window.
+  width=$((monitor_width * 99 / 100))
+  height=$((monitor_height * 99 / 100))
 fi
 
 if [[ "$floating" == true ]]; then
