@@ -82,19 +82,13 @@
     "zen": {
       "name": "Zen Browser",
       "key": "SUPER + B",
-      "command": [
-        "/opt/zen-browser-bin/zen-bin",
-        "--no-remote",
-        "--profile",
-        "$XDG_DATA_HOME/zen-popup-profile",
-        "--private-window"
-      ],
+      "command": ["/opt/zen-browser-bin/zen-bin"],
       "terminal": false,
-      "toggleable": true,
+      "toggleable": false,
       "window": {
         "type": "float",
-        "width": "99%",
-        "height": "99%",
+        "width": 900,
+        "height": 600,
         "position": "center"
       }
     },
