@@ -97,24 +97,17 @@
       "name": "Zen Browser",
       "key": "SUPER + B",
       "command": [
-        "/opt/zen-browser-bin/zen-bin",
-        "--no-remote",
-        "--profile",
-        "$XDG_DATA_HOME/zen-popup-profile",
-        "--private-window"
+        "/opt/zen-browser-bin/zen-bin"
       ],
       "terminal": false,
-      "toggleable": true,
+      "toggleable": false,
       "window": {
-        "type": "float",
-        "width": "99%",
-        "height": "99%",
-        "position": "center"
+        "type": "normal"
       }
     },
     "floating_terminal": {
       "name": "Floating Terminal",
-      "key": "SUPER + SHIFT + T",
+      "key": "SUPER + T",
       "command": [
         "kitty"
       ],
