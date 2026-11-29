@@ -46,6 +46,9 @@ set clipboard=unnamedplus
 vnoremap <leader>y :w !wl-copy<CR><CR>
 nnoremap <leader>p :r !wl-paste<CR>
 
+" Preserve the yank register when replacing a visual selection.
+xnoremap p "_dP
+
 " UI
 set signcolumn=no
 set scrolloff=8
