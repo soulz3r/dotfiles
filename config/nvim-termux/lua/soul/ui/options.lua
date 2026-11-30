@@ -6,6 +6,8 @@ function M.setup()
 	vim.opt.pumheight = 10
 	vim.opt.pumborder = "rounded"
 	vim.opt.pumblend = 0
+	vim.opt.winblend = 0
+	vim.opt.termguicolors = true
 
 	-- UI visibility.
 	vim.opt.showmode = false
