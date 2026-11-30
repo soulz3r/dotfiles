@@ -1,5 +1,7 @@
 # zplay
 
+The fzf interface and preview use the Minmax Phosphor palette: phosphor-green text, a muted green selection surface, amber section accents, and red reserved for errors.
+
 A small YouTube TUI built around Bash, fzf, yt-dlp, Kitty, and mpv.
 
 ## Current workflow
