@@ -103,34 +103,22 @@ test("core and UI setup", function()
 	)
 end)
 
-test("Koda UI highlights derive from Koda and use opaque float backgrounds", function()
-	local original_colors_name = vim.g.colors_name
-	local original_koda = package.loaded.koda
-	local palette = {
-		bg = "#101010",
-		fg = "#b0b0b0",
-		dim = "#474747",
-		line = "#272727",
-		border = "#ffffff",
-		green = "#14ba19",
-		cyan = "#5abfb5",
-		highlight = "#458ee6",
-		warning = "#d9ba73",
-		danger = "#ff7676",
-		info = "#8ebeec",
-		success = "#86cd82",
-	}
-	package.loaded.koda = { get_palette = function() return palette end }
-	vim.g.colors_name = "koda"
-	require("ui.colors").apply()
+test("UI fallback highlights follow any active colorscheme", function()
+	local colors = require("ui.colors")
+	local autocmds = vim.api.nvim_get_autocmds({ group = "CVIMThemeHighlights" })
+	assert(vim.tbl_contains(vim.tbl_map(function(item) return item.event end, autocmds), "ColorScheme"))
 
-	local normal_float = vim.api.nvim_get_hl(0, { name = "NormalFloat", link = false })
-	local float_border = vim.api.nvim_get_hl(0, { name = "FloatBorder", link = false })
-	assert(normal_float.bg == tonumber("101010", 16), "NormalFloat should use Koda's opaque background")
-	assert(float_border.fg == tonumber("ffffff", 16), "FloatBorder should use Koda's border color")
+	-- Simulate groups absent from an arbitrary theme. The adapter must link
+	-- them to semantic groups instead of requiring a Koda-specific palette.
+	vim.api.nvim_set_hl(0, "TelescopeNormal", {})
+	vim.api.nvim_set_hl(0, "WhichKeyGroup", {})
+	vim.api.nvim_set_hl(0, "AlphaHeader", {})
+	colors.apply()
 
-	vim.g.colors_name = original_colors_name
-	package.loaded.koda = original_koda
+	assert(vim.api.nvim_get_hl(0, { name = "TelescopeNormal", link = true }).link == "NormalFloat")
+	assert(vim.api.nvim_get_hl(0, { name = "WhichKeyGroup", link = true }).link == "Type")
+	assert(vim.api.nvim_get_hl(0, { name = "AlphaHeader", link = true }).link == "Title")
+	assert(package.loaded.koda == nil, "generic UI theming must not depend on Koda")
 end)
 
 test("keymaps are registered and grouped", function()

@@ -1,90 +1,186 @@
 local M = {}
 
-local function koda_palette()
-	local ok, koda = pcall(require, "koda")
-	if not ok then return nil end
+-- Keep the UI consistent without owning a palette. Every fallback links to
+-- semantic highlight groups supplied by the active colorscheme, so :Theme,
+-- Telescope's colorscheme picker, and :colorscheme all use the same colors.
+local links = {
+	-- Neovim windows and built-in completion.
+	NormalFloat = "Normal",
+	FloatBorder = "WinSeparator",
+	FloatTitle = "Title",
+	FloatFooter = "Comment",
+	WinBar = "StatusLine",
+	WinBarNC = "StatusLineNC",
+	Pmenu = "NormalFloat",
+	PmenuSel = "Visual",
+	PmenuSbar = "Pmenu",
+	PmenuThumb = "PmenuSel",
 
-	local palette_ok, palette = pcall(koda.get_palette, "dark")
-	if not palette_ok then return nil end
-	return palette
+	-- Which-Key.
+	WhichKeyNormal = "NormalFloat",
+	WhichKeyBorder = "FloatBorder",
+	WhichKeyTitle = "FloatTitle",
+	WhichKeyDesc = "Normal",
+	WhichKeyGroup = "Type",
+	WhichKeySeparator = "WinSeparator",
+	WhichKeyValue = "Comment",
+	WhichKey = "NormalFloat",
+
+	-- Telescope.
+	TelescopeNormal = "NormalFloat",
+	TelescopeBorder = "FloatBorder",
+	TelescopeTitle = "FloatTitle",
+	TelescopePromptNormal = "NormalFloat",
+	TelescopePromptBorder = "FloatBorder",
+	TelescopePromptTitle = "FloatTitle",
+	TelescopeResultsNormal = "NormalFloat",
+	TelescopeResultsBorder = "FloatBorder",
+	TelescopeResultsTitle = "FloatTitle",
+	TelescopePreviewNormal = "NormalFloat",
+	TelescopePreviewBorder = "FloatBorder",
+	TelescopePreviewTitle = "FloatTitle",
+	TelescopeSelection = "PmenuSel",
+	TelescopeSelectionCaret = "PmenuSel",
+	TelescopeMatching = "Search",
+
+	-- Mini.nvim.
+	MiniFilesNormal = "NormalFloat",
+	MiniFilesBorder = "FloatBorder",
+	MiniFilesTitle = "FloatTitle",
+	MiniFilesDirectory = "Directory",
+	MiniFilesFile = "Normal",
+	MiniFilesCursorLine = "CursorLine",
+	MiniFilesTitleFocused = "Title",
+	MiniFilesTitleFocused = "Title",
+	MiniNotifyNormal = "NormalFloat",
+	MiniNotifyBorder = "FloatBorder",
+	MiniNotifyTitle = "FloatTitle",
+
+	-- Completion menus and documentation.
+	CmpPmenu = "Pmenu",
+	CmpSel = "PmenuSel",
+	CmpBorder = "FloatBorder",
+	CmpDoc = "NormalFloat",
+	CmpDocBorder = "FloatBorder",
+	CmpItemAbbr = "Normal",
+	CmpItemAbbrMatch = "Search",
+	CmpItemAbbrMatchFuzzy = "Search",
+	CmpItemKind = "Type",
+	CmpItemMenu = "Comment",
+
+	-- Bufferline. Preserve any groups supplied by a theme/plugin first.
+	BufferLineFill = "TabLineFill",
+	BufferLineBackground = "TabLine",
+	BufferLineBuffer = "TabLine",
+	BufferLineBufferVisible = "TabLine",
+	BufferLineBufferSelected = "TabLineSel",
+	BufferLineTab = "TabLine",
+	BufferLineTabSelected = "TabLineSel",
+	BufferLineTabClose = "DiagnosticError",
+	BufferLineCloseButton = "DiagnosticError",
+	BufferLineCloseButtonVisible = "DiagnosticError",
+	BufferLineCloseButtonSelected = "DiagnosticError",
+	BufferLineSeparator = "WinSeparator",
+	BufferLineSeparatorVisible = "WinSeparator",
+	BufferLineSeparatorSelected = "WinSeparator",
+	BufferLineIndicatorSelected = "分",
+	BufferLineModified = "DiagnosticWarn",
+	BufferLineModifiedVisible = "DiagnosticWarn",
+	BufferLineModifiedSelected = "DiagnosticWarn",
+	BufferLineError = "DiagnosticError",
+	BufferLineErrorVisible = "DiagnosticError",
+	BufferLineErrorSelected = "DiagnosticError",
+	BufferLineWarning = "DiagnosticWarn",
+	BufferLineWarningVisible = "DiagnosticWarn",
+	BufferLineWarningSelected = "DiagnosticWarn",
+	BufferLineInfo = "DiagnosticInfo",
+	BufferLineInfoVisible = "DiagnosticInfo",
+	BufferLineInfoSelected = "DiagnosticInfo",
+	BufferLineHint = "DiagnosticHint",
+	BufferLineHintVisible = "DiagnosticHint",
+	BufferLineHintSelected = "DiagnosticHint",
+
+	-- Trouble, Dressing, and debugger UI.
+	TroubleNormal = "NormalFloat",
+	TroubleNormalNC = "NormalFloat",
+	TroubleCount = "DiagnosticInfo",
+	TroubleCode = "Comment",
+	TroubleSource = "Comment",
+	TroubleText = "Normal",
+	TroubleFoldIcon = "Comment",
+	DressingInput = "NormalFloat",
+	DressingInputBorder = "FloatBorder",
+	DressingInputTitle = "FloatTitle",
+	DressingSelect = "NormalFloat",
+	DressingSelectBorder = "FloatBorder",
+	DapUIFloatNormal = "NormalFloat",
+	DapUIFloatBorder = "FloatBorder",
+	DapUIWinBar = "WinBar",
+	DapUIWinBarNC = "WinBarNC",
+	DapUIScope = "Identifier",
+	DapUIType = "Type",
+	DapUIValue = "Constant",
+	DapUIVariable = "Normal",
+	DapUIModifiedValue = "DiffChange",
+	DapUIDecoration = "Special",
+	DapUIThread = "DiagnosticInfo",
+	DapUIStoppedThread = "DiagnosticOk",
+	DapUIFrameName = "Title",
+	DapUISource = "Directory",
+	DapUIBreakpointsCurrentLine = "DiffAdd",
+	DapUIBreakpointsLine = "LineNr",
+	DapUIBreakpointsInfo = "DiagnosticInfo",
+	DapUIBreakpointsPath = "Directory",
+	DapUIBreakpointsDisabledLine = "Comment",
+	DapUICurrentFrameName = "Title",
+
+	-- Dashboard and Markdown UI.
+	AlphaHeader = "Title",
+	AlphaButtons = "Normal",
+	AlphaShortcut = "Special",
+	AlphaFooter = "Comment",
+	RenderMarkdownH1 = "Title",
+	RenderMarkdownH2 = "Title",
+	RenderMarkdownH3 = "Title",
+	RenderMarkdownH4 = "Title",
+	RenderMarkdownCode = "String",
+	RenderMarkdownQuote = "Comment",
+	RenderMarkdownBullet = "Special",
+	RenderMarkdownChecked = "DiagnosticOk",
+	RenderMarkdownUnchecked = "DiagnosticWarn",
+}
+
+local function is_unset(group)
+	local ok, current = pcall(vim.api.nvim_get_hl, 0, { name = group, link = true })
+	return not ok or next(current) == nil
 end
 
 function M.apply()
-	if vim.g.colors_name ~= "koda" and vim.g.colors_name ~= "koda-dark" then
-		return
-	end
-
-	local c = koda_palette()
-	if not c then return end
-
-	local highlights = {
-		NormalFloat = { fg = c.fg, bg = c.bg },
-		FloatBorder = { fg = c.border, bg = c.bg },
-		FloatTitle = { fg = c.green, bg = c.bg, bold = true },
-		FloatFooter = { fg = c.dim, bg = c.bg },
-		WinSeparator = { fg = c.line, bg = c.bg },
-		WinBar = { fg = c.fg, bg = c.bg },
-		WinBarNC = { fg = c.dim, bg = c.bg },
-		CursorLine = { bg = c.line },
-		Visual = { bg = c.line },
-
-		Pmenu = { fg = c.fg, bg = c.bg },
-		PmenuSel = { fg = c.bg, bg = c.highlight, bold = true },
-		PmenuSbar = { bg = c.line },
-		PmenuThumb = { bg = c.dim },
-
-		WhichKeyNormal = { fg = c.fg, bg = c.bg },
-		WhichKeyBorder = { fg = c.border, bg = c.bg },
-		WhichKeyTitle = { fg = c.green, bg = c.bg, bold = true },
-		WhichKeyDesc = { fg = c.fg },
-		WhichKeyGroup = { fg = c.cyan, bold = true },
-		WhichKeySeparator = { fg = c.line },
-		WhichKeyValue = { fg = c.dim },
-
-		TelescopeNormal = { fg = c.fg, bg = c.bg },
-		TelescopeBorder = { fg = c.border, bg = c.bg },
-		TelescopeTitle = { fg = c.green, bg = c.bg, bold = true },
-		TelescopePromptNormal = { fg = c.fg, bg = c.bg },
-		TelescopePromptBorder = { fg = c.border, bg = c.bg },
-		TelescopePromptTitle = { fg = c.green, bg = c.bg, bold = true },
-		TelescopeResultsNormal = { fg = c.fg, bg = c.bg },
-		TelescopeResultsBorder = { fg = c.border, bg = c.bg },
-		TelescopeResultsTitle = { fg = c.green, bg = c.bg, bold = true },
-		TelescopePreviewNormal = { fg = c.fg, bg = c.bg },
-		TelescopePreviewBorder = { fg = c.border, bg = c.bg },
-		TelescopePreviewTitle = { fg = c.green, bg = c.bg, bold = true },
-		TelescopeSelection = { fg = c.fg, bg = c.line, bold = true },
-		TelescopeSelectionCaret = { fg = c.green, bg = c.line },
-		TelescopeMatching = { fg = c.highlight, bold = true },
-
-		MiniFilesBorder = { fg = c.border, bg = c.bg },
-		MiniFilesTitle = { fg = c.green, bg = c.bg, bold = true },
-		MiniFilesDirectory = { fg = c.cyan, bg = c.bg },
-		MiniFilesFile = { fg = c.fg, bg = c.bg },
-		MiniFilesNormal = { fg = c.fg, bg = c.bg },
-		MiniFilesCursorLine = { bg = c.line },
-		MiniNotifyBorder = { fg = c.border, bg = c.bg },
-		MiniNotifyNormal = { fg = c.fg, bg = c.bg },
-		MiniNotifyTitle = { fg = c.green, bg = c.bg, bold = true },
-
-		DiagnosticFloating = { fg = c.fg, bg = c.bg },
-		DiagnosticFloatingError = { fg = c.danger, bg = c.bg },
-		DiagnosticFloatingWarn = { fg = c.warning, bg = c.bg },
-		DiagnosticFloatingInfo = { fg = c.info, bg = c.bg },
-		DiagnosticFloatingHint = { fg = c.success, bg = c.bg },
-	}
-
-	for group, options in pairs(highlights) do
-		vim.api.nvim_set_hl(0, group, options)
+	for group, target in pairs(links) do
+		if is_unset(group) then
+			pcall(vim.api.nvim_set_hl, 0, group, { link = target })
+		end
 	end
 end
 
 function M.setup()
 	local group = vim.api.nvim_create_augroup("CVIMThemeHighlights", { clear = true })
+
+	-- Every colorscheme entry point emits ColorScheme, including :Theme and
+	-- Telescope's built-in colorscheme picker.
 	vim.api.nvim_create_autocmd("ColorScheme", {
 		group = group,
 		callback = M.apply,
 	})
+
+	-- Re-apply fallback links after lazy-loaded UI plugins initialize. Existing
+	-- highlights from the colorscheme or plugin are deliberately left untouched.
+	vim.api.nvim_create_autocmd("User", {
+		group = group,
+		pattern = { "VeryLazy", "LazyLoad" },
+		callback = M.apply,
+	})
+
 	M.apply()
 end
 
