@@ -18,7 +18,7 @@ These three interfaces are built into the launcher and are not configured in
   Shutdown require a second confirmation.
 
 They share one persistent Kitty OS window, one private remote-control socket,
-and separate persistent tabs. Their fzf interface, Koda theme, keybindings,
+and separate persistent tabs. Their fzf interface, Minmax Phosphor theme, keybindings,
 and lifecycle remain independent of user-defined applications.
 
 ## User-defined applications
@@ -164,7 +164,7 @@ the custom application registry.
 
 - Kitty loads `~/.config/kitty/kitty.conf` first, then
   `config/launcher/kitty.conf` for launcher-only tab styling.
-- The fzf interface uses the shared Koda palette in
+- The fzf interface uses the shared Minmax Phosphor palette in
   `config/launcher/config/fzf/theme.sh`.
 - Yazi's private configuration and theme live in `config/launcher/yazi/`.
 - User application registry: `config/apps.json`.
