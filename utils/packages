@@ -8,7 +8,7 @@ ARCH_PACKAGES=(
 	chafa imagemagick lsd neovim
 	hyprland hyprlauncher hyprlock xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland pipewire wireplumber brightnessctl playerctl
 	# C/C++ toolchain and debugger
-	clang llvm lldb cmake make pkgconf
+	clang llvm lldb cmake make pkgconf tree-sitter-cli
 	# Language servers used by the editor
 	lua-language-server pyright rust-analyzer typescript-language-server
 	# Formatters
