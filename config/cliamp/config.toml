@@ -11,10 +11,10 @@ shuffle = false
 mono = false
 seek_large_step_sec = 30
 
-# Flat EQ and the built-in Hackerman theme.
+# Flat EQ and the Minmax Phosphor custom theme.
 eq_preset = "Flat"
 eq = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-theme = "hackerman"
+theme = "minmax-phosphor"
 visualizer = "Retro"
 
 # Preserve vertical room for CLIamp's full playback layout.
