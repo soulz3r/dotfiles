@@ -80,7 +80,7 @@ if 'SUPER + SHIFT + Q' not in launcher_init or 'launcherctl" sessions' not in la
     raise SystemExit("Sessions menu keybinding is missing")
 if not (root / "config/launcher/bin/sessions").is_file():
     raise SystemExit("Sessions menu script is missing")
-palette = tomllib.loads((root / "config/theme/hackerman/colors.toml").read_text())
+palette = tomllib.loads((root / "config/theme/minmax-phosphor/colors.toml").read_text())
 properties = {}
 
 for line in (root / "config/termux/colors.properties").read_text().splitlines():
@@ -93,23 +93,23 @@ for line in (root / "config/termux/colors.properties").read_text().splitlines():
 mapping = {
     "background": "background",
     "foreground": "foreground",
-    "cursor": "accent",
-    "color0": "background",
+    "cursor": "bright",
+    "color0": "black",
     "color1": "red",
-    "color2": "green",
-    "color3": "yellow",
-    "color4": "blue",
-    "color5": "magenta",
-    "color6": "cyan",
+    "color2": "mid",
+    "color3": "accent",
+    "color4": "dim",
+    "color5": "color5",
+    "color6": "color6",
     "color7": "foreground",
     "color8": "muted",
     "color9": "bright_red",
-    "color10": "bright_green",
-    "color11": "bright_yellow",
-    "color12": "bright_blue",
-    "color13": "bright_magenta",
-    "color14": "bright_cyan",
-    "color15": "bright_foreground",
+    "color10": "bright",
+    "color11": "accent_bright",
+    "color12": "mid",
+    "color13": "color13",
+    "color14": "color14",
+    "color15": "bright",
 }
 
 for termux_key, palette_key in mapping.items():
@@ -207,6 +207,31 @@ if "CVIMOpaqueSurfaces" in nvim_theme or "opaque_surfaces" in nvim_theme:
 ui_colors = (root / "config/nvim/lua/ui/colors.lua").read_text()
 if "if is_unset(group)" not in ui_colors:
     raise SystemExit("Neovim UI fallbacks must preserve highlights supplied by the active colorscheme")
+
+# Standalone Vim must use the native Minmax port, not a different colorscheme.
+vimrc = (root / "config/vim/vimrc").read_text()
+vim_theme = (root / "config/vim/colors/minmax-phosphor.vim").read_text()
+if "colorscheme minmax-phosphor" not in vimrc:
+    raise SystemExit("Standalone Vim does not default to Minmax Phosphor")
+for color in ("#202A21", "#090d08", "#9acb78", "#c4e6a0", "#79a85b",
+              "#58734a", "#344b32", "#d6a45d", "#efc477",
+              "#b6bd78", "#d97968"):
+    if color.lower() not in vim_theme.lower():
+        raise SystemExit(f"Vim Minmax colorscheme is missing palette color {color}")
+
+# Other terminal tools must retain the same canonical palette mapping.
+kitty = (root / "config/kitty/minmax-phosphor.conf").read_text()
+omp = (root / "config/oh-my-posh/minmax-phosphor.toml").read_text()
+launcher_yazi = (root / "config/launcher/yazi/theme.toml").read_text()
+if "background #090d08" not in kitty or "foreground #9acb78" not in kitty:
+    raise SystemExit("Kitty does not use Minmax Phosphor")
+if "#9acb78" not in omp or "#d97968" not in omp:
+    raise SystemExit("Oh My Posh does not use Minmax Phosphor")
+if "#202A21" not in launcher_yazi or "#9acb78" not in launcher_yazi:
+    raise SystemExit("Launcher Yazi does not use Minmax Phosphor")
+cliamp = tomllib.loads((root / "config/cliamp/config.toml").read_text())
+if cliamp.get("theme") != "minmax-phosphor":
+    raise SystemExit("CLIamp does not select Minmax Phosphor")
 
 print("PASS Minmax Phosphor application themes")
 print("PASS Termux palette matches canonical Hackerman TOML")
