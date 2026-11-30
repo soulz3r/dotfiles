@@ -14,29 +14,33 @@ function M.setup()
 	map("n", "<C-l>", "<C-w>l", opts)
 	map("n", "<M-Tab>", "<C-^>", opts)
 
-	-- Move lines without replacing Vim's built-in motions.
-	map("n", "<M-j>", ":m .+1<CR>", opts)
-	map("n", "<M-k>", ":m .-2<CR>", opts)
-	map("x", "<M-j>", ":m '>+1<CR>gv", opts)
-	map("x", "<M-k>", ":m '<-2<CR>gv", opts)
+	-- Keep search results and half-page movements centered.
+	map("n", "n", "nzzzv", described("Next search result"))
+	map("n", "N", "Nzzzv", described("Previous search result"))
+	map("n", "*", "*zz", described("Search word forward"))
+	map("n", "#", "#zz", described("Search word backward"))
+	map("n", "g*", "g*zz", described("Search partial word forward"))
+	map("n", "g#", "g#zz", described("Search partial word backward"))
+	map("n", "<C-d>", "<C-d>zz", described("Half page down"))
+	map("n", "<C-u>", "<C-u>zz", described("Half page up"))
+
+	-- Editing quality-of-life.
+	map("n", "J", "mzJ`z", described("Join lines and keep cursor position"))
+	map("x", "p", '"_dP', described("Paste without replacing the yank register"))
+	map("n", "<M-j>", ":m .+1<CR>==", described("Move line down"))
+	map("n", "<M-k>", ":m .-2<CR>==", described("Move line up"))
+	map("x", "<M-j>", ":m '>+1<CR>gv=gv", described("Move selection down"))
+	map("x", "<M-k>", ":m '<-2<CR>gv=gv", described("Move selection up"))
 
 	-- Write and quit.
 	map("n", "<leader>w", "<cmd>write<CR>", described("Write file"))
 	map("n", "<leader>q", "<cmd>confirm qall<CR>", described("Quit Neovim"))
 
 	-- Neovim: <leader>n...
-	map("n", "<leader>nm", function()
-		require("soul.ui.messages").show_history()
-	end, described("Message history"))
+	map("n", "<leader>nm", function() require("soul.ui.messages").show_history() end, described("Message history"))
 	map("n", "<leader>nc", "<cmd>checkhealth<CR>", described("Check health"))
-	map("n", "<leader>nC", function()
-		local init = vim.fn.stdpath("config") .. "/init.lua"
-		vim.cmd("edit " .. vim.fn.fnameescape(init))
-	end, described("Open init.lua"))
-	map("n", "<leader>nr", function()
-		local init = vim.fn.stdpath("config") .. "/init.lua"
-		vim.cmd("source " .. vim.fn.fnameescape(init))
-	end, described("Reload init.lua"))
+	map("n", "<leader>nC", function() vim.cmd.edit(vim.fn.stdpath("config") .. "/init.lua") end, described("Open init.lua"))
+	map("n", "<leader>nr", function() vim.cmd.source(vim.fn.stdpath("config") .. "/init.lua") end, described("Reload init.lua"))
 	map("n", "<leader>nv", "<cmd>version<CR>", described("Neovim version"))
 	map("n", "<leader>nS", "<cmd>scriptnames<CR>", described("Loaded scripts"))
 
@@ -63,64 +67,39 @@ function M.setup()
 	map("n", "<leader>sx", "<cmd>close<CR>", described("Close split"))
 
 	-- UI toggles: <leader>u...
-	map("n", "<leader>uw", function()
-		vim.wo.wrap = not vim.wo.wrap
-	end, described("Toggle line wrap"))
-	map("n", "<leader>un", function()
-		vim.wo.number = not vim.wo.number
-	end, described("Toggle line numbers"))
-	map("n", "<leader>ur", function()
-		vim.wo.relativenumber = not vim.wo.relativenumber
-	end, described("Toggle relative numbers"))
-	map("n", "<leader>us", function()
-		vim.wo.spell = not vim.wo.spell
-	end, described("Toggle spell checking"))
-	map("n", "<leader>ul", function()
-		vim.wo.list = not vim.wo.list
-	end, described("Toggle list characters"))
-	map("n", "<leader>uc", function()
-		vim.wo.cursorline = not vim.wo.cursorline
-	end, described("Toggle cursor line"))
-	map("n", "<leader>uS", function()
-		vim.wo.signcolumn = vim.wo.signcolumn == "no" and "yes" or "no"
-	end, described("Toggle sign column"))
+	map("n", "<leader>uw", function() vim.wo.wrap = not vim.wo.wrap end, described("Toggle line wrap"))
+	map("n", "<leader>un", function() vim.wo.number = not vim.wo.number end, described("Toggle line numbers"))
+	map("n", "<leader>ur", function() vim.wo.relativenumber = not vim.wo.relativenumber end, described("Toggle relative numbers"))
+	map("n", "<leader>us", function() vim.wo.spell = not vim.wo.spell end, described("Toggle spell checking"))
+	map("n", "<leader>ul", function() vim.wo.list = not vim.wo.list end, described("Toggle list characters"))
+	map("n", "<leader>uc", function() vim.wo.cursorline = not vim.wo.cursorline end, described("Toggle cursor line"))
+	map("n", "<leader>uS", function() vim.wo.signcolumn = vim.wo.signcolumn == "no" and "yes" or "no" end, described("Toggle sign column"))
 
 	-- Working directory: <leader>c...
 	local function current_file_dir()
 		local file = vim.api.nvim_buf_get_name(0)
-		if file == "" then
-			vim.notify("Current buffer has no file", vim.log.levels.WARN)
-			return nil
-		end
-
+		if file == "" then vim.notify("Current buffer has no file", vim.log.levels.WARN); return nil end
 		return vim.fn.fnamemodify(file, ":p:h")
 	end
-
 	map("n", "<leader>cd", function()
 		local dir = current_file_dir()
-		if dir then
-			vim.cmd.cd(vim.fn.fnameescape(dir))
-		end
+		if dir then vim.cmd.cd(vim.fn.fnameescape(dir)) end
 	end, described("Change cwd to file directory"))
-
 	map("n", "<leader>cr", function()
 		local root = vim.fs.root(0, { ".git" })
-		if not root then
-			vim.notify("No Git project root found", vim.log.levels.WARN)
-			return
-		end
-
+		if not root then vim.notify("No Git project root found", vim.log.levels.WARN); return end
 		vim.cmd.cd(vim.fn.fnameescape(root))
 	end, described("Change cwd to Git root"))
-	map("n", "<leader>,", "<cmd>nohlsearch<CR>", opts)
-	vim.keymap.set("n", "<leader>cf", function()
+	map("n", "<leader>cf", function()
 		local path = vim.api.nvim_buf_get_name(0)
+		if path == "" then vim.notify("Current buffer has no file", vim.log.levels.WARN); return end
 		vim.fn.setreg("+", path)
-		print(path)
-	end, { desc = "Show and copy current file path" })
-	-- Keep the personal insert/visual escape mapping.
-	map({ "i" }, "jj", "<Esc>", opts)
-	map("n", "<leader>,", "<cmd>nohlsearch<CR>", opts)
+		vim.notify(path, vim.log.levels.INFO, { title = "Copied file path" })
+	end, described("Copy current file path"))
+
+	map("n", "<leader>,", "<cmd>nohlsearch<CR>", described("Clear search highlight"))
+	map("n", ",,", "<cmd>nohlsearch<CR>", described("Clear search highlight"))
+	map("i", "jj", "<Esc>", opts)
 end
 
 return M
