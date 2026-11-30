@@ -4,23 +4,30 @@ function M.setup()
 	vim.g.loaded_netrw = 1
 	vim.g.loaded_netrwPlugin = 1
 
-	-- Editing behavior.
-	vim.opt.expandtab = true
-	vim.opt.tabstop = 4
-	vim.opt.shiftwidth = 4
-	vim.opt.softtabstop = 4
-	vim.opt.shiftround = true
+	-- Editing behavior, aligned with SalarAlo's configuration.
+	vim.opt.number = true
+	vim.opt.relativenumber = true
+	vim.opt.tabstop = 8
+	vim.opt.shiftwidth = 8
+	vim.opt.expandtab = false
 	vim.opt.autoindent = true
 	vim.opt.smartindent = true
+	vim.opt.copyindent = true
+	vim.opt.preserveindent = true
+	vim.opt.wrap = false
+	vim.opt.cursorline = true
+	vim.opt.background = "dark"
+	vim.opt.signcolumn = "yes"
+	vim.opt.backspace = { "indent", "eol", "start" }
+	vim.opt.foldmethod = "marker"
+	vim.opt.foldmarker = "#pragma region,#pragma endregion"
 
-	-- Search.
 	vim.opt.ignorecase = true
 	vim.opt.smartcase = true
 	vim.opt.incsearch = true
 	vim.opt.hlsearch = true
 	vim.opt.inccommand = "split"
 
-	-- Window and navigation behavior.
 	vim.opt.splitbelow = true
 	vim.opt.splitright = true
 	vim.opt.mouse = "a"
@@ -29,12 +36,25 @@ function M.setup()
 	vim.opt.timeoutlen = 500
 	vim.opt.completeopt = { "menuone", "noselect" }
 
-	-- Wrapped lines remain readable without changing the buffer text.
 	vim.opt.breakindent = true
 	vim.opt.linebreak = true
 	vim.opt.showbreak = "↳ "
-
 	vim.opt.clipboard = "unnamedplus"
+	vim.opt.termguicolors = true
+
+	vim.filetype.add({
+		extension = {
+			gd = "gdscript",
+			gdshader = "gdshader",
+			gdshaderinc = "gdshaderinc",
+			tres = "gdresource",
+			tscn = "gdresource",
+			typ = "typst",
+			h = "c",
+			hpp = "cpp",
+		},
+		filename = { ["project.godot"] = "godot" },
+	})
 
 	local undo_dir = vim.fn.stdpath("state") .. "/undo"
 	vim.fn.mkdir(undo_dir, "p")
