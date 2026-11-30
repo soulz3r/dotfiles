@@ -8,7 +8,6 @@ intentionally not part of the Termux installation.
 - `kitty.conf`: main terminal settings, font, rendering, shaders, keymaps,
   opacity, scrolling, and window behavior.
 - `minmax-phosphor.conf`: active Minmax Phosphor palette and terminal ANSI colors.
-- `hackerman.conf`: preserved alternate Hackerman palette.
 - `koda.conf`: preserved alternate Koda palette.
 - `hackerman.conf`: preserved alternate Hackerman palette.
 - `tab_bar.py`: custom tab bar helper.
