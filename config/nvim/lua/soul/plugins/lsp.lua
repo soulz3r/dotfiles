@@ -53,6 +53,7 @@ return {
 				pyright = {},
 				rust_analyzer = {},
 				ts_ls = {},
+				tinymist = {},
 			}
 
 			for name, config in pairs(servers) do
