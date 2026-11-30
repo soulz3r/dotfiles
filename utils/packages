@@ -10,7 +10,7 @@ ARCH_PACKAGES=(
 	# C/C++ toolchain and debugger. clang provides clangd; lldb provides lldb-dap.
 	clang llvm lldb cmake make pkgconf tree-sitter-cli
 	# Neovim providers and language servers.
-	python-pynvim lua-language-server pyright rust-analyzer typescript-language-server
+	python-pynvim bash-language-server lua-language-server pyright rust-analyzer typescript-language-server
 	# Typst compiler/preview transport and Godot's built-in GDScript language server.
 	typst tinymist websocat godot
 	# Formatters.
