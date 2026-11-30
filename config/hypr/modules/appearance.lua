@@ -10,7 +10,7 @@ hl.config({
 		border_size = 1,
 
 		col = {
-			-- Official Omarchy Hackerman active-border gradient.
+			-- Koda uses a neutral white active border.
 			active_border = { colors = { "rgba(ffffffff)", "rgba(ffffffff)" }, angle = 45 },
 			inactive_border = "rgba(00000000)",
 		},
