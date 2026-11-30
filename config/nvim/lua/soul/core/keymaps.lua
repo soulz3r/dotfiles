@@ -75,7 +75,7 @@ function M.setup()
 	map("n", "<leader>uc", function() vim.wo.cursorline = not vim.wo.cursorline end, described("Toggle cursor line"))
 	map("n", "<leader>uS", function() vim.wo.signcolumn = vim.wo.signcolumn == "no" and "yes" or "no" end, described("Toggle sign column"))
 
-	-- Working directory: <leader>c...
+	-- Working directory and C tools: <leader>c...
 	local function current_file_dir()
 		local file = vim.api.nvim_buf_get_name(0)
 		if file == "" then vim.notify("Current buffer has no file", vim.log.levels.WARN); return nil end
@@ -96,6 +96,15 @@ function M.setup()
 		vim.fn.setreg("+", path)
 		vim.notify(path, vim.log.levels.INFO, { title = "Copied file path" })
 	end, described("Copy current file path"))
+	map("n", "<leader>cP", function()
+		local name = vim.fn.input("New C project name: ")
+		if name ~= "" then vim.cmd("CNewProject " .. vim.fn.fnameescape(name)) end
+	end, described("Generate CMake C project"))
+	map("n", "<leader>ci", "<cmd>CIncludeFormat<CR>", described("Format C include block"))
+	map("n", "<leader>cF", "<cmd>CFormat<CR>", described("Format C buffer with clang-format"))
+	map("n", "<leader>cb", "<cmd>CBuild<CR>", described("Build C project"))
+	map("n", "<leader>cR", "<cmd>CRun<CR>", described("Run C project"))
+	map("n", "<leader>cC", "<cmd>CClean<CR>", described("Clean C project"))
 
 	map("n", "<leader>,", "<cmd>nohlsearch<CR>", described("Clear search highlight"))
 	map("n", ",,", "<cmd>nohlsearch<CR>", described("Clear search highlight"))
