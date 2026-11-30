@@ -6,7 +6,11 @@ local function configure()
 	local limits = float.limits()
 
 	vim.diagnostic.config({
+		underline = true,
+		update_in_insert = false,
+		severity_sort = true,
 		virtual_text = false,
+		signs = true,
 		float = {
 			border = "rounded",
 			source = "if_many",

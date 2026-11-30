@@ -39,8 +39,13 @@ return {
 			telescope.setup({
 				defaults = {
 					sorting_strategy = "ascending",
-					layout_strategy = "vertical",
-					layout_config = { width = 0.60, height = 0.60, preview_height = 0.45, prompt_position = "top" },
+					layout_strategy = "horizontal",
+					layout_config = {
+						width = 0.88,
+						height = 0.82,
+						preview_width = 0.55,
+						prompt_position = "top",
+					},
 					file_ignore_patterns = { "node_modules", "vendor", "build", "%.git" },
 					path_display = { "smart" },
 					mappings = {

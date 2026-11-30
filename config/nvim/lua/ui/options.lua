@@ -7,10 +7,10 @@ function M.setup()
 	vim.opt.pumborder = "rounded"
 	vim.opt.pumblend = 0
 
-	-- UI visibility.
+	-- Keep the statusline and bufferline available outside the dashboard.
 	vim.opt.showmode = false
-	vim.opt.showtabline = 0
-	vim.opt.laststatus = 0
+	vim.opt.showtabline = 2
+	vim.opt.laststatus = 3
 	vim.opt.showcmd = false
 	vim.opt.ruler = false
 	vim.opt.title = false
@@ -25,7 +25,6 @@ function M.setup()
 	vim.opt.sidescrolloff = 8
 	vim.opt.wrap = false
 
-	-- The minmax plugin owns the colorscheme. Do not override its highlights here.
 	vim.opt.winborder = "rounded"
 	vim.opt.fillchars:append({
 		eob = " ",

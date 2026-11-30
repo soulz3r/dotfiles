@@ -75,6 +75,8 @@ test("core and UI setup", function()
 
 	-- UI preferences are independent from editing behavior.
 	assert(vim.o.cmdheight == 0)
+	assert(vim.o.laststatus == 3, "global statusline should remain visible")
+	assert(vim.o.showtabline == 2, "bufferline should remain visible")
 	assert(vim.o.cursorline)
 	assert(vim.o.signcolumn == "yes")
 	assert(vim.o.scrolloff == 8)
@@ -83,6 +85,10 @@ test("core and UI setup", function()
 	assert(vim.o.termguicolors)
 	assert(vim.g.health.style == "float")
 	assert(#vim.api.nvim_get_autocmds({ group = "CVIMCore" }) > 0)
+
+	local diagnostic_config = vim.diagnostic.config()
+	assert(diagnostic_config.virtual_text == false, "diagnostics should not duplicate inline virtual text")
+	assert(diagnostic_config.underline and diagnostic_config.severity_sort and diagnostic_config.signs)
 
 	local diagnostic_autocmds = vim.api.nvim_get_autocmds({ group = "CVIMDiagnostics" })
 	assert(#diagnostic_autocmds > 0)
@@ -95,6 +101,36 @@ test("core and UI setup", function()
 		),
 		"diagnostic float limits should refresh after a resize"
 	)
+end)
+
+test("Koda UI highlights derive from Koda and use opaque float backgrounds", function()
+	local original_colors_name = vim.g.colors_name
+	local original_koda = package.loaded.koda
+	local palette = {
+		bg = "#101010",
+		fg = "#b0b0b0",
+		dim = "#474747",
+		line = "#272727",
+		border = "#ffffff",
+		green = "#14ba19",
+		cyan = "#5abfb5",
+		highlight = "#458ee6",
+		warning = "#d9ba73",
+		danger = "#ff7676",
+		info = "#8ebeec",
+		success = "#86cd82",
+	}
+	package.loaded.koda = { get_palette = function() return palette end }
+	vim.g.colors_name = "koda"
+	require("ui.colors").apply()
+
+	local normal_float = vim.api.nvim_get_hl(0, { name = "NormalFloat", link = false })
+	local float_border = vim.api.nvim_get_hl(0, { name = "FloatBorder", link = false })
+	assert(normal_float.bg == tonumber("101010", 16), "NormalFloat should use Koda's opaque background")
+	assert(float_border.fg == tonumber("ffffff", 16), "FloatBorder should use Koda's border color")
+
+	vim.g.colors_name = original_colors_name
+	package.loaded.koda = original_koda
 end)
 
 test("keymaps are registered and grouped", function()
