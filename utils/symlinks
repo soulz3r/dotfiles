@@ -180,7 +180,16 @@ link_cliamp() {
 	mkdir -p -- "$dest_dir" || return 1
 
 	if check_existing "$source_path" "$dest_path"; then
-		return 0
+		:
+	else
+		status=$?
+		((status == 2)) && return 0
+		return 1
+	fi
+
+	# Install the repository's custom Minmax Phosphor theme alongside config.toml.
+	if check_existing "$CONFIG_DIR/cliamp/themes" "$dest_dir/themes"; then
+		:
 	else
 		status=$?
 		((status == 2)) && return 0
