@@ -100,35 +100,6 @@ install_aur_packages() {
 }
 
 
-sync_fish_plugins() {
-	local fish_config="$HOME/.config/fish"
-
-	# Do not run Fisher against an unrelated pre-existing Fish configuration.
-	if [[ ! -L "$fish_config" ]] ||
-		[[ "$(readlink -- "$fish_config")" != "$PROJECT_ROOT/config/fish" ]]; then
-		ui_info "Fish config is not managed by this dotfiles checkout; skipping plugin sync"
-		return 0
-	fi
-
-	if ! command -v fish >/dev/null 2>&1; then
-		ui_warn "Fish is not installed; skipping Fish plugin synchronization"
-		return 0
-	fi
-
-	if [[ ! -f "$fish_config/fish_plugins" ]]; then
-		ui_warn "Fish plugin manifest not found; skipping Fisher"
-		return 0
-	fi
-
-	ui_step "Synchronizing Fish plugins with Fisher"
-	if ! fish -c 'fisher update'; then
-		ui_error "Fish plugin synchronization failed"
-		return 1
-	fi
-
-	ui_success "Fish plugins synchronized"
-}
-
 
 install_neovim_plugins() {
 	if [[ "$PLATFORM" != "arch" ]]; then
