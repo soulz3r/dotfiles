@@ -10,6 +10,7 @@ function M.setup()
 	require("soul.core.keymaps").setup()
 	require("soul.tools").setup()
 	require("soul.lazy").setup()
+	require("soul.core.theme").setup()
 	M.loaded = true
 	vim.g.cvim_config_loaded = true
 end
