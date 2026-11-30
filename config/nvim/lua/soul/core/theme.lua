@@ -20,7 +20,6 @@ M.registry = {
 	{ name = "dracula", repo = "Mofiqul/dracula.nvim" },
 	{ name = "oxocarbon", repo = "nyoom-engineering/oxocarbon.nvim" },
 	{ name = "base16-default-dark", repo = "RRethy/base16-nvim" },
-	{ name = "koda", repo = "oskarnurm/koda.nvim" },
 	{ name = "plain", repo = "andreypopp/vim-colors-plain" },
 }
 
