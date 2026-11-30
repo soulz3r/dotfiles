@@ -24,15 +24,23 @@ local function build()
 	if vim.fn.filereadable(cwd .. "/Makefile") == 1 then
 		terminal({ "make" }, cwd)
 	elseif vim.fn.filereadable(cwd .. "/CMakeLists.txt") == 1 then
-		vim.fn.mkdir(cwd .. "/build", "p")
-		terminal({ "cmake", "--build", "build" }, cwd)
+		if vim.fn.exepath("cmake") == "" then
+			vim.notify("CMake is not installed", vim.log.levels.ERROR)
+			return
+		end
+		terminal({ "sh", "-c", "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build" }, cwd)
 	else
 		local file = vim.api.nvim_buf_get_name(0)
 		if file == "" or vim.bo.filetype ~= "c" then
 			vim.notify("No Makefile/CMakeLists.txt and current buffer is not C", vim.log.levels.ERROR)
 			return
 		end
-		terminal({ "clang", "-std=c23", "-Wall", "-Wextra", "-Wpedantic", "-g", file, "-o", cwd .. "/a.out" }, cwd)
+		local compiler = vim.fn.exepath("clang")
+		if compiler == "" then
+			vim.notify("clang is not installed", vim.log.levels.ERROR)
+			return
+		end
+		terminal({ compiler, "-std=c23", "-Wall", "-Wextra", "-Wpedantic", "-g", file, "-o", cwd .. "/a.out" }, cwd)
 	end
 end
 
@@ -50,7 +58,7 @@ local function run()
 end
 
 function M.setup()
-	vim.api.nvim_create_user_command("CBuild", build, { desc = "Build current C project" })
+	vim.api.nvim_create_user_command("CBuild", build, { desc = "Configure and build current C project" })
 	vim.api.nvim_create_user_command("CRun", run, { desc = "Run current C project" })
 	vim.api.nvim_create_user_command("CClean", function()
 		local cwd = root()
