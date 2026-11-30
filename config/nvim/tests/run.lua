@@ -105,6 +105,7 @@ end)
 
 test("UI fallback highlights follow any active colorscheme", function()
 	local colors = require("ui.colors")
+	colors.setup()
 	local autocmds = vim.api.nvim_get_autocmds({ group = "CVIMThemeHighlights" })
 	assert(vim.tbl_contains(vim.tbl_map(function(item) return item.event end, autocmds), "ColorScheme"))
 

@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-
-# Backwards-compatible entry point; Yazi now owns an independent Kitty window.
-LAUNCHER_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-exec bash "$LAUNCHER_HOME/bin/toggle-yazi" "$@"
