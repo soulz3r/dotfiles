@@ -7,11 +7,13 @@ ARCH_PACKAGES=(
 	kitty fastfetch fzf ripgrep fd bat wl-clipboard yazi lazygit gtk3
 	chafa imagemagick lsd neovim
 	hyprland hyprlauncher hyprlock xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland pipewire wireplumber brightnessctl playerctl
-	# C/C++ toolchain and debugger
+	# C/C++ toolchain and debugger. clang provides clangd; lldb provides lldb-dap.
 	clang llvm lldb cmake make pkgconf tree-sitter-cli
-	# Language servers used by the editor
-	lua-language-server pyright rust-analyzer typescript-language-server
-	# Formatters
+	# Neovim providers and language servers.
+	python-pynvim lua-language-server pyright rust-analyzer typescript-language-server
+	# Typst compiler/preview transport and Godot's built-in GDScript language server.
+	typst tinymist websocat godot
+	# Formatters.
 	stylua prettier python-black
 	nodejs npm python
 	docker docker-compose
@@ -19,7 +21,7 @@ ARCH_PACKAGES=(
 	kdeconnect pass pavucontrol aria2
 )
 
-AUR_PACKAGES=(cliamp zen-browser oh-my-posh maplemono-nf mpvpaper-rs)
+AUR_PACKAGES=(cliamp zen-browser oh-my-posh maplemono-nf mpvpaper-rs codelldb)
 
 TERMUX_PACKAGES=(
 	git curl wget unzip zip openssh jq
