@@ -9,7 +9,7 @@
     <dict>
       <key>settings</key>
       <dict>
-        <key>background</key><string>#090d08</string>
+        <key>background</key><string>#202A21</string>
         <key>foreground</key><string>#9acb78</string>
         <key>caret</key><string>#c4e6a0</string>
         <key>selection</key><string>#344b32</string>
