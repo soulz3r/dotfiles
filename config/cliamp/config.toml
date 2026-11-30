@@ -1,0 +1,39 @@
+# CLIamp configuration
+# Keep provider credentials and generated runtime data outside this repository.
+
+# Start at the local music browser.
+initial_directory = "~/Music"
+
+# Playback defaults.
+volume = 0
+repeat = "One"
+shuffle = false
+mono = false
+seek_large_step_sec = 30
+
+# Flat EQ and the built-in Hackerman theme.
+eq_preset = "Flat"
+eq = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+theme = "hackerman"
+visualizer = "Retro"
+
+# Preserve vertical room for CLIamp's full playback layout.
+vis_rows = 5
+padding_horizontal = 0
+padding_vertical = 0
+
+# Keep the full interface and detailed Settings pane visible.
+simplified = false
+hide_help_bar = false
+hide_settings_pane = false
+expanded = false
+
+# CLIamp shows its detailed two-column Settings pane at 80x24 or larger.
+# Narrower terminals automatically fall back to compact layouts.
+
+# CLIamp's built-in radio and local files work without account credentials.
+# Configure optional providers separately with: cliamp setup
+
+[ytmusic]
+enabled = true
+cookies_from = "firefox:/home/soulz3r/.config/zen"

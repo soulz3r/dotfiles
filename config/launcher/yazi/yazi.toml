@@ -1,0 +1,27 @@
+# Loaded only by this project's Explorer.
+[opener]
+edit = [
+    { run = 'bash "$LAUNCHER_HOME/integrations/hyprland/open-popup.sh" kitty --class launcher-nvim --title Neovim nvim -- %s', desc = "Neovim", orphan = true, for = "unix" },
+]
+browser = [
+    { run = 'bash "$LAUNCHER_HOME/integrations/hyprland/open-app-popup.sh" zen %s', desc = "Open in Zen", orphan = true, for = "unix" },
+]
+view_image = [
+    { run = 'bash "$LAUNCHER_HOME/integrations/hyprland/open-popup.sh" kitty --class launcher-image-viewer --title "Image Viewer" bash "$LAUNCHER_HOME/yazi/scripts/view-image.sh" %s', desc = "View in Kitty", orphan = true, for = "unix" },
+]
+[open]
+prepend_rules = [
+    { mime = "application/pdf", use = "browser" },
+    { url = "*.pdf", use = "browser" },
+    { mime = "image/*", use = "view_image" },
+    { url = "*.{jpg,jpeg,png,gif,webp,bmp,tif,tiff,avif,apng}", use = "view_image" },
+    { mime = "text/*", use = "edit" },
+    { mime = "application/xhtml+xml", use = "edit" },
+    { mime = "image/svg+xml", use = "edit" },
+    { mime = "application/json", use = "edit" },
+    { mime = "application/ndjson", use = "edit" },
+    { mime = "*/javascript", use = "edit" },
+    { mime = "application/xml", use = "edit" },
+    { url = "*.{c,h,i,cc,cpp,cxx,hpp,hxx,lua,py,rs,go,js,jsx,ts,tsx,html,css,scss,json,jsonc,md,markdown,txt,log,conf,cfg,ini,toml,yaml,yml,sh,bash,zsh,fish,sql,xml,svg,makefile}", use = "edit" },
+    { url = "{Makefile,makefile,Dockerfile,Containerfile,.gitignore,.gitattributes,.editorconfig,.env,.env.*}", use = "edit" },
+]

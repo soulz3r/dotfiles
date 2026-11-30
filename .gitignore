@@ -1,0 +1,64 @@
+config/fish/fish_variables
+config/vim/undo/*
+config/vim/.netrwhist
+
+
+
+
+# Local symlinks
+config/kitty/kitty
+config/hypr/hypr
+
+config/nvim/lazy-lock.json
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Temporary files
+*.tmp
+*.bak
+*~
+
+# Editor files
+*.swp
+*.swo
+.DS_Store
+
+# Build artifacts
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.a
+*.lib
+
+# Codex private state and local overrides (portable config is tracked)
+config/codex/**/auth.json
+config/codex/**/*credentials*
+config/codex/**/*token*
+config/codex/**/*.secret
+config/codex/**/*.key
+config/codex/**/*.pem
+config/codex/**/.env*
+config/codex/**/*.jsonl
+config/codex/**/*.log
+config/codex/**/*.db
+config/codex/**/*.db-*
+config/codex/**/*.sqlite
+config/codex/**/*.sqlite-*
+config/codex/sessions/
+config/codex/session-*/
+config/codex/log/
+config/codex/logs/
+config/codex/cache/
+config/codex/tmp/
+config/codex/runtime/
+config/codex/state/
+config/codex/config.local.toml
+config/codex/AGENTS.override.md
+
+# Browser authentication exports (never commit account cookies)
+**/cookies.txt
+**/*cookies*.txt

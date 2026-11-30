@@ -1,0 +1,46 @@
+#:schema https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json
+
+# Koda Neovim palette: https://github.com/oskarnurm/koda.nvim
+# Dark variant: bg #101010, fg #b0b0b0, dim #474747, line #272727.
+# Accent colors: green #14ba19, warning #d9ba73, danger #ff7676.
+
+version = 2
+final_space = true
+
+[[blocks]]
+  type = 'prompt'
+  alignment = 'left'
+  newline = true
+
+  [[blocks.segments]]
+    type = 'path'
+    style = 'plain'
+    foreground = '#b0b0b0'
+    template = '{{ .Path }}'
+
+    [blocks.segments.properties]
+      style = 'full'
+
+  [[blocks.segments]]
+    type = 'git'
+    style = 'plain'
+    foreground = '#777777'
+    template = ' {{ .HEAD }}{{ if or (.Working.Changed) (.Staging.Changed) }}*{{ end }}'
+
+    [blocks.segments.properties]
+      branch_icon = ''
+      commit_icon = '@'
+
+[[blocks]]
+  type = 'prompt'
+  alignment = 'left'
+  newline = true
+
+  [[blocks.segments]]
+    type = 'text'
+    style = 'plain'
+    foreground_templates = [
+      "{{if gt .Code 0}}#ff7676{{end}}",
+      "{{if eq .Code 0}}#14ba19{{end}}",
+    ]
+    template = '❯'

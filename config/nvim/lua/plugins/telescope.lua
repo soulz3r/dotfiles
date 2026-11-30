@@ -1,0 +1,68 @@
+return {
+	{
+		"nvim-telescope/telescope.nvim",
+		dependencies = {
+			"nvim-lua/plenary.nvim",
+			{ "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
+			"nvim-tree/nvim-web-devicons",
+		},
+		cmd = "Telescope",
+		keys = {
+			{ "<leader>ff", "<cmd>Telescope find_files<CR>", desc = "Find files" },
+			{ "<leader>fg", "<cmd>Telescope live_grep<CR>", desc = "Live grep" },
+			{ "<leader>fs", "<cmd>Telescope grep_string<CR>", desc = "Search word under cursor" },
+			{ "<leader>fb", "<cmd>Telescope buffers<CR>", desc = "Find buffers" },
+			{ "<leader>fo", "<cmd>Telescope oldfiles<CR>", desc = "Recent files" },
+			{ "<leader>fF", "<cmd>Telescope current_buffer_fuzzy_find<CR>", desc = "Search current buffer" },
+			{ "<leader>fc", "<cmd>Telescope colorscheme<CR>", desc = "Colorschemes" },
+			{ "<leader>fC", "<cmd>Telescope commands<CR>", desc = "Commands" },
+			{ "<leader>fk", "<cmd>Telescope keymaps<CR>", desc = "Keymaps" },
+			{ "<leader>fh", "<cmd>Telescope help_tags<CR>", desc = "Help tags" },
+			{ "<leader>fp", "<cmd>Telescope builtin<CR>", desc = "Telescope pickers" },
+			{ "<leader>fr", "<cmd>Telescope resume<CR>", desc = "Resume picker" },
+			{ "<leader>fR", "<cmd>Telescope registers<CR>", desc = "Registers" },
+			{ "<leader>fm", "<cmd>Telescope marks<CR>", desc = "Marks" },
+			{ "<leader>fj", "<cmd>Telescope jumplist<CR>", desc = "Jump list" },
+			{ "<leader>fO", "<cmd>Telescope vim_options<CR>", desc = "Neovim options" },
+			{ "<leader>fH", "<cmd>Telescope highlights<CR>", desc = "Highlight groups" },
+			{ "<leader>fA", "<cmd>Telescope autocommands<CR>", desc = "Autocommands" },
+			{ "<leader>fT", "<cmd>Telescope filetypes<CR>", desc = "Filetypes" },
+			{ "<leader>f:", "<cmd>Telescope command_history<CR>", desc = "Command history" },
+			{ "<leader>f/", "<cmd>Telescope search_history<CR>", desc = "Search history" },
+			{ "<leader>fq", "<cmd>Telescope quickfix<CR>", desc = "Quickfix list" },
+			{ "<leader>fQ", "<cmd>Telescope quickfixhistory<CR>", desc = "Quickfix history" },
+			{ "<leader>fl", "<cmd>Telescope loclist<CR>", desc = "Location list" },
+		},
+		config = function()
+			local telescope = require("telescope")
+			local actions = require("telescope.actions")
+			telescope.setup({
+				defaults = {
+					sorting_strategy = "ascending",
+					layout_strategy = "horizontal",
+					layout_config = {
+						width = 0.88,
+						height = 0.82,
+						preview_width = 0.55,
+						prompt_position = "top",
+					},
+					file_ignore_patterns = { "node_modules", "vendor", "build", "%.git" },
+					path_display = { "smart" },
+					mappings = {
+						i = {
+							["<C-k>"] = actions.move_selection_previous,
+							["<C-j>"] = actions.move_selection_next,
+							["<C-q>"] = actions.send_selected_to_qflist + actions.open_qflist,
+							["<C-t>"] = require("trouble.sources.telescope").open,
+						},
+						n = { ["q"] = actions.close },
+					},
+				},
+				extensions = {
+					fzf = { fuzzy = true, override_generic_sorter = true, override_file_sorter = true, case_mode = "smart_case" },
+				},
+			})
+			telescope.load_extension("fzf")
+		end,
+	},
+}

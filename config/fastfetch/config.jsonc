@@ -1,0 +1,97 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
+
+  // Animated GIF rendered natively with the Kitty graphics protocol.
+  "logo": {
+    "type": "kitty",
+    "source": "~/.config/fastfetch/logo-ez.gif",
+    "width": 16,
+    "animationFrame": 0,
+    "printRemaining": false,
+    "padding": {
+      "top": 1,
+      "left": 0,
+      "right": 2,
+      "bottom": 0
+    }
+  },
+
+  "display": {
+    "separator": "  ",
+    "disableLinewrap": true,
+    "hideCursor": true,
+    "brightColor": false,
+    "key": {
+      "width": 4,
+      "type": "string"
+    },
+    "size": {
+      "ndigits": 1,
+      "maxPrefix": "GB"
+    },
+    "percent": {
+      "type": ["num"],
+      "ndigits": 0
+    }
+  },
+
+  "modules": [
+    {
+      "type": "custom",
+      "format": "{#bold_light_green}󰆍 arch{#} {#dim_light_black}·{#} {#italic_light_green}hackerman{#}"
+    },
+    {
+      "type": "custom",
+      "format": "{#light_green}──────────{#light_cyan}──────────{#light_green}──────────{#}"
+    },
+    {
+      "type": "os",
+      "key": "{#dim_light_green}󰀲{#}",
+      "format": "{#light_white}{name} {#bold_light_white}{version}{#} {#dim_light_black}->{#} {#italic_light_green}{arch}{#}"
+    },
+    {
+      "type": "host",
+      "key": "{#dim_light_green}󰄜{#}",
+      "outputColor": "light_white"
+    },
+    {
+      "type": "command",
+      "key": "{#dim_light_green}󰌽{#}",
+      "outputColor": "light_white",
+      "text": "uname -r | cut -d- -f1-2",
+      "format": "{}"
+    },
+    {
+      "type": "uptime",
+      "key": "{#dim_light_green}󰥔{#}",
+      "format": "{#light_white}{days}{#}{#dim_light_black}d{#} {#light_white}{hours}{#}{#dim_light_black}h{#} {#light_white}{minutes}{#}{#dim_light_black}m{#}"
+    },
+    {
+      "type": "custom",
+      "format": " "
+    },
+    {
+      "type": "cpu",
+      "key": "{#dim_light_cyan}󰻠{#}",
+      "format": "{#bold_light_white}{cores-logical}{#}{#italic_light_cyan}x{#} {#dim_light_black}=>{#} {#light_white}{freq-max}{#}",
+      "temp": false
+    },
+    {
+      "type": "memory",
+      "key": "{#dim_light_cyan}󰍛{#}",
+      "format": "{#light_white}{used}{#} {#dim_light_black}/{#} {#light_white}{total}{#} {#dim_light_black}·{#} {#bold_light_cyan}{percentage}{#}"
+    },
+    {
+      "type": "command",
+      "key": "{#dim_light_cyan}󰋊{#}",
+      "outputColor": "light_white",
+      "text": "df -h $HOME | awk 'NR==2 {print $3 \" / \" $2 \" \\u00b7 \" $5}'",
+      "format": "{}"
+    },
+    {
+      "type": "battery",
+      "key": "{#dim_light_cyan}󰁹{#}",
+      "format": "{#light_white}{capacity}{#} {#dim_light_black}·{#} {#italic_light_cyan}{status}{#}"
+    }
+  ]
+}

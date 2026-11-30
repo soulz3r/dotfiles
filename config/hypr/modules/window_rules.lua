@@ -1,0 +1,44 @@
+-- Window and layer rules.
+-- https://wiki.hypr.land/configuring/core/rules/
+
+-- Ignore maximize requests from all applications.
+local suppressMaximizeRule = hl.window_rule({
+	name = "suppress-maximize-events",
+	match = { class = ".*" },
+	suppress_event = "maximize",
+})
+-- suppressMaximizeRule:set_enabled(false)
+
+-- Fix some dragging issues with XWayland.
+hl.window_rule({
+	name = "fix-xwayland-drags",
+	match = {
+		class = "^$",
+		title = "^$",
+		xwayland = true,
+		float = true,
+		fullscreen = false,
+		pin = false,
+	},
+	no_focus = true,
+})
+
+-- Example layer rule:
+-- local overlayLayerRule = hl.layer_rule({
+--     name = "no-anim-overlay",
+--     match = { namespace = "^no-anim-overlay$" },
+--     no_anim = true,
+-- })
+-- overlayLayerRule:set_enabled(false)
+
+-- Hyprland-run window rule.
+hl.window_rule({
+	name = "move-hyprland-run",
+	match = { class = "hyprland-run" },
+	move = "20 monitor_h-120",
+	float = true,
+})
+
+
+-- Zen is not globally floated. Only the Yazi private-file opener applies
+-- popup geometry to the specific window it launches.
