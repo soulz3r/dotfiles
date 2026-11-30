@@ -9,7 +9,7 @@ function M.setup()
 	require("soul.core.autocmds").setup()
 	require("soul.ui").setup()
 	require("soul.core.keymaps").setup()
-	require("soul.tools").setup()
+	-- C/C++ and project tooling is provided by yap.nvim.
 	require("soul.lazy").setup()
 	require("soul.core.theme").setup()
 	M.loaded = true
