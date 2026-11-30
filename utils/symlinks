@@ -295,6 +295,15 @@ install_gpp0_wakeup_fix() {
 		return 1
 	}
 
+	read -rp "Enable the hardware-specific GPP0 wakeup workaround? [y/N]: " answer
+	case "${answer,,}" in
+	y | yes) ;;
+	*)
+		ui_info "Skipped GPP0 wakeup workaround"
+		return 0
+		;;
+	esac
+
 	command -v sudo >/dev/null 2>&1 || {
 		ui_error "sudo is required to install the GPP0 wakeup service"
 		return 1
@@ -306,6 +315,20 @@ install_gpp0_wakeup_fix() {
 	sudo systemctl daemon-reload || return 1
 	sudo systemctl enable --now dotfiles-disable-gpp0-wakeup.service || return 1
 	ui_success "GPP0 wakeup workaround enabled at boot"
+}
+
+link_zplay() {
+	local source_path="$CONFIG_DIR/zplay"
+	local dest_path="$HOME/.config/zplay"
+	local status
+
+	if check_existing "$source_path" "$dest_path"; then
+		return 0
+	else
+		status=$?
+		((status == 2)) && return 0
+		return 1
+	fi
 }
 
 link_vim() {
@@ -342,6 +365,8 @@ link() {
 		remove_legacy_yazi_link || return 1
 		link_array ARCH_DOTS || return 1
 		link_vim || return 1
+		link_zplay || return 1
+		sync_fish_plugins || return 1
 		remove_legacy_codex_tools || return 1
 		link_codex || return 1
 		link_cliamp || return 1
@@ -352,6 +377,7 @@ link() {
 	termux)
 		link_array TERMUX_DOTS || return 1
 		link_vim || return 1
+		sync_fish_plugins || return 1
 		link_codex || return 1
 		link_fastfetch || return 1
 		link_termux_colors || return 1
