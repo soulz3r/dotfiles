@@ -37,7 +37,6 @@ return {
 			end
 
 			local servers = {
-				},
 				pyright = {},
 				rust_analyzer = {},
 				ts_ls = {},
