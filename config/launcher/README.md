@@ -18,8 +18,8 @@ These three interfaces are built into the launcher and are not configured in
   Shutdown require a second confirmation.
 
 They share one persistent Kitty OS window, one private remote-control socket,
-and separate persistent tabs. Their fzf interface, theme, keybindings, and
-lifecycle remain independent of user-defined applications.
+and separate persistent tabs. Their fzf interface, Koda theme, keybindings,
+and lifecycle remain independent of user-defined applications.
 
 ## User-defined applications
 
@@ -164,7 +164,8 @@ the custom application registry.
 
 - Kitty loads `~/.config/kitty/kitty.conf` first, then
   `config/launcher/kitty.conf` for launcher-only tab styling.
-- fzf options and the Hackerman palette live in `config/fzf/theme.sh`.
+- The fzf interface uses the shared Koda palette in
+  `config/launcher/config/fzf/theme.sh`.
 - Yazi's private configuration and theme live in `config/launcher/yazi/`.
 - User application registry: `config/apps.json`.
 - Runtime locks: `$XDG_RUNTIME_DIR/launcher`.
@@ -177,4 +178,3 @@ No global Kitty, fzf, or Yazi configuration is modified.
 Core: Bash 5, Kitty/Kitten, fzf, `flock` (util-linux), `jq`, Python 3, and
 `gtk-launch` (GTK 3). The custom application manager additionally requires
 Hyprland. Sessions actions use Hyprlock, `systemctl`, and `hyprctl`.
-
