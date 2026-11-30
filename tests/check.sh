@@ -204,6 +204,8 @@ for path in ("config/bash/fzf", "config/fish/tools/fzf.fish", "config/launcher/c
 launcherctl = (root / "config/launcher/bin/launcherctl").read_text()
 launcher_kitty = (root / "config/launcher/kitty.conf").read_text()
 kitty_config = (root / "config/kitty/kitty.conf").read_text()
+if "map ctrl+/ send_text all \\x1f" not in kitty_config:
+    raise SystemExit("Kitty must forward Ctrl+/ as Ctrl-_ for the Neovim Codex toggle")
 launcher_fzf = (root / "config/launcher/config/fzf/theme.sh").read_text()
 zplay = (root / "config/zplay/zplay").read_text()
 if "--override background_opacity=1.0" not in launcherctl or "background_opacity=0.88" in launcherctl:
