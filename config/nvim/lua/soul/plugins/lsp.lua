@@ -54,6 +54,7 @@ return {
 				rust_analyzer = {},
 				ts_ls = {},
 				tinymist = {},
+				gdscript = {},
 			}
 
 			for name, config in pairs(servers) do
