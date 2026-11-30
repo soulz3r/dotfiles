@@ -5,6 +5,9 @@ return {
     dependencies = {
       "nvim-telescope/telescope.nvim",
       "nvim-telescope/telescope-project.nvim",
+      "mfussenegger/nvim-dap",
+      "neovim/nvim-lspconfig",
+      "hrsh7th/cmp-nvim-lsp",
     },
     config = function()
       require("yap").setup({
