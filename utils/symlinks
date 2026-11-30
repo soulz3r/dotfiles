@@ -366,7 +366,6 @@ link() {
 		link_array ARCH_DOTS || return 1
 		link_vim || return 1
 		link_zplay || return 1
-		sync_fish_plugins || return 1
 		remove_legacy_codex_tools || return 1
 		link_codex || return 1
 		link_cliamp || return 1
