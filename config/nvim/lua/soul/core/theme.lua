@@ -3,8 +3,10 @@ local themes = { "everforest", "tokyonight", "catppuccin", "kanagawa", "rose-pin
 local function state_file() return vim.fn.stdpath("state") .. "/theme.txt" end
 local function save(name) vim.fn.mkdir(vim.fn.stdpath("state"), "p"); vim.fn.writefile({ name }, state_file()) end
 local function load_saved()
-	local lines = vim.fn.readfile(state_file())
-	if #lines > 0 then return lines[1] end
+	local path = state_file()
+	if vim.fn.filereadable(path) == 0 then return "everforest" end
+	local lines = vim.fn.readfile(path)
+	if #lines > 0 and lines[1] ~= "" then return lines[1] end
 	return "everforest"
 end
 function M.setup()
