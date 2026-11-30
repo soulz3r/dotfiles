@@ -1,5 +1,4 @@
 -- General appearance, layout behavior, and layer settings.
--- Minmax Phosphor desktop palette.
 -- https://wiki.hypr.land/configuring/core/config-options/
 
 hl.config({
