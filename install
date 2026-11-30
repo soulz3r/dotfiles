@@ -19,6 +19,7 @@ do_stuff() {
 		ui_step "Installing tools and linking dotfiles"
 		install_tools
 		link
+		install_neovim_plugins
 		return
 	fi
 
