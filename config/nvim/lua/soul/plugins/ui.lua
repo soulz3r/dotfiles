@@ -11,7 +11,7 @@ return {
 			dashboard.button("f", " Find file", "<cmd>Telescope find_files<CR>"),
 			dashboard.button("g", " Find text", "<cmd>Telescope live_grep<CR>"),
 			dashboard.button("r", " Recent files", "<cmd>Telescope oldfiles<CR>"),
-			dashboard.button("e", " File explorer", "<cmd>lua MiniFiles.open()<CR>"),
+			dashboard.button("e", " File explorer", "<cmd>lua require('mini.files').open(vim.fn.getcwd())<CR>"),
 			dashboard.button("q", " Quit", "<cmd>qa<CR>"),
 		}
 		alpha.setup(dashboard.config)
