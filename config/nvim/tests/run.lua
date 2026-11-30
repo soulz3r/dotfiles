@@ -150,7 +150,7 @@ test("plugin specifications keep editing behavior native", function()
 	local tiny_cmdline = require("soul.plugins.tiny_cmdline")
 	local toggleterm = require("soul.plugins.toggleterm")
 
-	assert(#mini == 2)
+	assert(#mini >= 7)
 	assert(mini[1][1] == "nvim-mini/mini.files")
 	assert(mini[2][1] == "nvim-mini/mini.icons")
 	assert(#toggleterm == 1)

@@ -2,20 +2,15 @@
 
 Full-featured Arch Neovim configuration for Neovim 0.12+.
 
-## Features
+- Mini.files is the file explorer. No NvimTree.
+- Native LSP APIs (vim.lsp.config / vim.lsp.enable). No Mason.
+- C development uses clangd, clang-format and LLDB DAP.
+- Telescope, nvim-cmp, LuaSnip, Treesitter, DAP, Gitsigns, Diffview, Trouble, Lualine, Bufferline and Markdown rendering.
+- C project commands: :CBuild, :CRun, :CClean, :CFormat.
 
-- Mini.files is the file explorer; no NvimTree.
-- Native LSP APIs (vim.lsp.config / vim.lsp.enable); no Mason.
-- clangd, clang-format and LLDB DAP for C development.
-- Telescope + fzf-native, nvim-cmp, LuaSnip and Treesitter.
-- DAP UI, virtual text, Gitsigns, Diffview, Trouble, Lualine and Bufferline.
-- Mini.ai, Mini.surround, Mini.move, Mini.indentscope and Mini.pairs.
-- Persisted theme picker with Theme, ThemeNext and ThemePrev.
-- Markdown rendering and browser preview.
-- C commands: :CBuild, :CRun, :CClean, :CFormat, :CNewModule, :CExtractDefinition, :CStructInit, :CIncludeSort.
+## Arch dependencies
 
-## Dependencies
+Install system tools with pacman: neovim git ripgrep fd clang llvm lldb cmake make.
+Install optional language servers separately when needed, such as lua-language-server, pyright, rust-analyzer and typescript-language-server.
 
-The dotfiles installer installs the Arch packages needed by the default configuration, including clang/clangd, LLDB, language servers and formatters. No Mason setup is present. lazy.nvim bootstraps itself and installs plugins on first launch.
-
-On Termux, the existing minimal setup is preserved under config/nvim-termux and selected automatically by NVIM_APPNAME.
+For Markdown preview, install Node.js/npm. lazy.nvim bootstraps itself and installs plugin specs on first launch. Treesitter installs parsers through its plugin. External tools remain system-managed; Mason is intentionally not used.
