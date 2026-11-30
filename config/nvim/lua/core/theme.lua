@@ -5,7 +5,7 @@ M.registry = {
 	{ name = "koda", repo = "oskarnurm/koda.nvim", priority = 1000 },
 	{ name = "everforest", repo = "neanias/everforest-nvim", priority = 1000 },
 	{ name = "hackerman", repo = "bjarneo/hackerman.nvim", dependencies = { "bjarneo/aether.nvim" } },
-	{ name = "minmax-phosphor", repo = "soulz3r/minmax.nvim" },
+	{ name = "minmax-phosphor", repo = "soulz3r/minmax.nvim", priority = 1000 },
 	{ name = "tokyonight", repo = "folke/tokyonight.nvim" },
 	{ name = "catppuccin", repo = "catppuccin/nvim", plugin_name = "catppuccin" },
 	{ name = "kanagawa", repo = "rebelot/kanagawa.nvim" },
@@ -33,7 +33,10 @@ M.names = themes
 function M.plugins()
 	local specs = {}
 	for _, theme in ipairs(M.registry) do
-		local spec = { theme.repo, lazy = theme.name ~= "everforest" and theme.name ~= "koda" }
+		local spec = {
+			theme.repo,
+			lazy = theme.name ~= "everforest" and theme.name ~= "koda" and theme.name ~= "minmax-phosphor",
+		}
 		if theme.plugin_name then spec.name = theme.plugin_name end
 		if theme.priority then spec.priority = theme.priority end
 		if theme.dependencies then spec.dependencies = theme.dependencies end
@@ -52,41 +55,6 @@ function M.plugins()
 	return specs
 end
 
--- Normalize common editor surfaces after every colorscheme change.
--- Themes may leave these groups transparent or enable blending.
-local opaque_surfaces = {
-	"NormalNC", "NormalFloat", "EndOfBuffer", "SignColumn", "FoldColumn",
-	"Folded", "FloatBorder", "FloatTitle", "FloatFooter", "Pmenu",
-	"PmenuSbar", "PmenuThumb", "PmenuKind", "PmenuExtra", "WinSeparator",
-	"VertSplit", "StatusLine", "StatusLineNC", "TabLine", "TabLineFill",
-	"TabLineSel", "WinBar", "WinBarNC", "TelescopeNormal", "TelescopeBorder",
-	"TelescopePromptNormal", "TelescopeResultsNormal", "TelescopePreviewNormal",
-}
-
-local function enforce_opaque_surfaces()
-	local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
-	local background = normal.bg or "#202A21"
-	if not normal.bg then
-		normal.bg = background
-	end
-	normal.blend = 0
-	vim.api.nvim_set_hl(0, "Normal", normal)
-
-	for _, name in ipairs(opaque_surfaces) do
-		local highlight = vim.api.nvim_get_hl(0, { name = name, link = false })
-		if highlight.bg == nil then
-			highlight.bg = background
-		end
-		highlight.blend = 0
-		vim.api.nvim_set_hl(0, name, highlight)
-	end
-end
-
-local opaque_group = vim.api.nvim_create_augroup("CVIMOpaqueSurfaces", { clear = true })
-vim.api.nvim_create_autocmd("ColorScheme", {
-	group = opaque_group,
-	callback = enforce_opaque_surfaces,
-})
 
 function M.setup()
 	local function apply(name)
