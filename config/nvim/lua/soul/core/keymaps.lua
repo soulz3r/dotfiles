@@ -96,16 +96,8 @@ function M.setup()
 		vim.fn.setreg("+", path)
 		vim.notify(path, vim.log.levels.INFO, { title = "Copied file path" })
 	end, described("Copy current file path"))
-	map("n", "<leader>cP", function()
-		local name = vim.fn.input("New C project name: ")
-		if name ~= "" then vim.cmd("CNewProject " .. vim.fn.fnameescape(name)) end
-	end, described("Generate CMake C project"))
-	map("n", "<leader>ci", "<cmd>CIncludeFormat<CR>", described("Format C include block"))
-	map("n", "<leader>cF", "<cmd>CFormat<CR>", described("Format C buffer with clang-format"))
-	map("n", "<leader>cb", "<cmd>CBuild<CR>", described("Build C project"))
-	map("n", "<leader>cR", "<cmd>CRun<CR>", described("Run C project"))
-	map("n", "<leader>cC", "<cmd>CClean<CR>", described("Clean C project"))
-
+	
+					
 	map("n", "<leader>,", "<cmd>nohlsearch<CR>", described("Clear search highlight"))
 	map("n", ",,", "<cmd>nohlsearch<CR>", described("Clear search highlight"))
 	map("i", "jj", "<Esc>", opts)
