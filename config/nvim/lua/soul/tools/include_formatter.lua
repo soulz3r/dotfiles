@@ -8,7 +8,6 @@ local STD_HEADERS = {
 	"stdlib.h", "stdnoreturn.h", "string.h", "tgmath.h", "threads.h",
 	"time.h", "uchar.h", "wchar.h", "wctype.h",
 }
-
 local STD_SET = {}
 for _, header in ipairs(STD_HEADERS) do STD_SET[header] = true end
 
@@ -34,41 +33,57 @@ local function classify(include)
 	return STD_SET[basename] and "standard" or "external"
 end
 
-local function sort_group(items)
-	table.sort(items, function(a, b) return a.path:lower() < b.path:lower() end)
-end
-
+local function dirname(path) return path:match("^(.*)/[^/]+$") or "." end
+local function basename(path) return path:match("([^/]+)$") or path end
+local function stem(path) return (basename(path):match("^(.*)%.[^.]+$") or basename(path)) end
 local function current_stem(bufnr)
 	local name = vim.api.nvim_buf_get_name(bufnr)
-	if name == "" then return nil end
-	return vim.fn.fnamemodify(name, ":t:r")
+	return name ~= "" and vim.fn.fnamemodify(name, ":t:r") or nil
+end
+
+local function sort_paths(items)
+	table.sort(items, function(a, b) return a.path:lower() < b.path:lower() end)
 end
 
 local function format_block(bufnr, includes)
 	local groups = { external = {}, standard = {}, local_headers = {} }
+	local seen = {}
 	for _, include in ipairs(includes) do
-		local group = classify(include)
-		local target = group == "local" and groups.local_headers or groups[group]
-		target[#target + 1] = include
+		local key = include.kind .. "\0" .. include.path
+		if not seen[key] then
+			seen[key] = true
+			local group = classify(include)
+			local target = group == "local" and groups.local_headers or groups[group]
+			target[#target + 1] = include
+		end
 	end
-	sort_group(groups.external)
-	sort_group(groups.standard)
-	sort_group(groups.local_headers)
 
-	local stem = current_stem(bufnr)
-	if stem then
-		table.sort(groups.local_headers, function(a, b)
-			local a_name = (a.path:match("([^/]+)$") or a.path):match("^(.*)%.[^.]+$")
-			local b_name = (b.path:match("([^/]+)$") or b.path):match("^(.*)%.[^.]+$")
-			local a_self, b_self = a_name == stem, b_name == stem
-			if a_self ~= b_self then return a_self end
-			return a.path:lower() < b.path:lower()
-		end)
+	sort_paths(groups.external)
+	sort_paths(groups.standard)
+
+	local self_stem = current_stem(bufnr)
+	local self_headers, directories = {}, {}
+	for _, include in ipairs(groups.local_headers) do
+		if self_stem and stem(include.path) == self_stem then
+			self_headers[#self_headers + 1] = include
+		else
+			local dir = dirname(include.path)
+			directories[dir] = directories[dir] or {}
+			directories[dir][#directories[dir] + 1] = include
+		end
 	end
+	sort_paths(self_headers)
+
+	local dir_names = {}
+	for dir in pairs(directories) do
+		dir_names[#dir_names + 1] = dir
+		sort_paths(directories[dir])
+	end
+	table.sort(dir_names)
 
 	local output = {}
-	local function append(group)
-		for _, include in ipairs(group) do
+	local function append(items)
+		for _, include in ipairs(items) do
 			if include.kind == "angle" then
 				output[#output + 1] = "#include <" .. include.path .. ">"
 			else
@@ -83,8 +98,13 @@ local function format_block(bufnr, includes)
 	append(groups.external)
 	if #groups.external > 0 and #groups.standard > 0 then separate() end
 	append(groups.standard)
-	if (#groups.external > 0 or #groups.standard > 0) and #groups.local_headers > 0 then separate() end
-	append(groups.local_headers)
+	if (#groups.external > 0 or #groups.standard > 0) and (#self_headers > 0 or #dir_names > 0) then separate() end
+	append(self_headers)
+	if #self_headers > 0 and #dir_names > 0 then separate() end
+	for i, dir in ipairs(dir_names) do
+		append(directories[dir])
+		if i < #dir_names then separate() end
+	end
 	return output
 end
 
@@ -130,7 +150,7 @@ function M.format(bufnr)
 			includes[#includes + 1] = include
 			last = index
 		elseif is_blank(line) then
-			-- Blank lines inside the include block become group separators.
+			-- Blank lines inside the include block are normalized by the formatter.
 		else
 			break
 		end
@@ -138,8 +158,15 @@ function M.format(bufnr)
 	end
 
 	if #includes < 2 then return false end
-	vim.api.nvim_buf_set_lines(bufnr, first - 1, last, false, format_block(bufnr, includes))
-	return true
+	local formatted = format_block(bufnr, includes)
+	local changed = #formatted ~= (last - first + 1)
+	if not changed then
+		for i, line in ipairs(formatted) do
+			if line ~= lines[first + i - 1] then changed = true; break end
+		end
+	end
+	if changed then vim.api.nvim_buf_set_lines(bufnr, first - 1, last, false, formatted) end
+	return changed
 end
 
 function M.setup()
@@ -151,7 +178,7 @@ function M.setup()
 	})
 	vim.api.nvim_create_user_command("CIncludeFormat", function()
 		if M.format(0) then vim.notify("C include block formatted", vim.log.levels.INFO) end
-	end, { desc = "Sort and group C include directives" })
+	end, { desc = "Sort, deduplicate and group C include directives" })
 end
 
 return M
