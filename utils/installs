@@ -99,6 +99,26 @@ install_aur_packages() {
 	paru -S --needed "${not_installed[@]}"
 }
 
+
+install_neovim_plugins() {
+	if [[ "$PLATFORM" != "arch" ]]; then
+		return 0
+	fi
+
+	if ! command -v nvim >/dev/null 2>&1; then
+		ui_error "Neovim is not installed; cannot install its plugins"
+		return 1
+	fi
+
+	ui_step "Bootstrapping lazy.nvim and synchronizing Neovim plugins"
+	if ! nvim --headless "+Lazy! sync" +qa; then
+		ui_error "Neovim plugin synchronization failed"
+		return 1
+	fi
+
+	ui_success "Neovim plugins installed"
+}
+
 install_tools() {
 	detect_platform
 
