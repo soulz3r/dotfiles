@@ -81,6 +81,23 @@ if 'SUPER + SHIFT + Q' not in launcher_init or 'launcherctl" sessions' not in la
 if not (root / "config/launcher/bin/sessions").is_file():
     raise SystemExit("Sessions menu script is missing")
 palette = tomllib.loads((root / "config/theme/minmax-phosphor/colors.toml").read_text())
+canonical = {
+    "background": "#202A21",
+    "black": "#090d08",
+    "foreground": "#9acb78",
+    "bright": "#c4e6a0",
+    "mid": "#79a85b",
+    "dim": "#58734a",
+    "muted": "#344b32",
+    "accent": "#d6a45d",
+    "accent_bright": "#efc477",
+    "string": "#b6bd78",
+    "red": "#d97968",
+    "bright_red": "#ef9888",
+}
+for key, value in canonical.items():
+    if palette.get(key, "").lower() != value.lower():
+        raise SystemExit(f"Canonical Minmax Phosphor color mismatch: {key}")
 properties = {}
 
 for line in (root / "config/termux/colors.properties").read_text().splitlines():
@@ -213,6 +230,8 @@ vimrc = (root / "config/vim/vimrc").read_text()
 vim_theme = (root / "config/vim/colors/minmax-phosphor.vim").read_text()
 if "colorscheme minmax-phosphor" not in vimrc:
     raise SystemExit("Standalone Vim does not default to Minmax Phosphor")
+if "hi cStatement" not in vim_theme or "hi cppType" not in vim_theme:
+    raise SystemExit("Vim Minmax colorscheme is missing C/C++ syntax groups")
 for color in ("#202A21", "#090d08", "#9acb78", "#c4e6a0", "#79a85b",
               "#58734a", "#344b32", "#d6a45d", "#efc477",
               "#b6bd78", "#d97968"):
