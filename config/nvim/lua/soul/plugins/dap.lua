@@ -10,7 +10,11 @@ return {
 			{ "<leader>db", function() require("dap").toggle_breakpoint() end, desc = "Toggle breakpoint" },
 			{ "<leader>dB", function() require("dap").set_breakpoint(vim.fn.input("Condition: ")) end, desc = "Conditional breakpoint" },
 			{ "<leader>da", function() require("dap").continue({ new = true }) end, desc = "Choose debug configuration" },
-			{ "<leader>dA", function() require("dap").run({ name = "Attach to C process" }) end, desc = "Attach to process" },
+			{ "<leader>dA", function()
+				local dap = require("dap")
+				local configs = dap.configurations.c or {}
+				if configs[2] then dap.run(configs[2]) end
+			end, desc = "Attach to C process" },
 			{ "<leader>du", function() require("dapui").toggle() end, desc = "Toggle debugger UI" },
 			{ "<leader>dr", function() require("dap").repl.toggle() end, desc = "Toggle debugger REPL" },
 			{ "<leader>dt", function() require("dap").terminate() end, desc = "Terminate debug session" },
