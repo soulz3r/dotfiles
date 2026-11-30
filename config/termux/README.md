@@ -84,7 +84,8 @@ normal Unix permissions or executable files reliably.
 ## Colors
 
 `colors.properties` uses the Minmax Phosphor ANSI palette from
-[`soulz3r/minmax.nvim`](https://github.com/soulz3r/minmax.nvim). The installer links it to
+[`soulz3r/minmax.nvim`](https://github.com/soulz3r/minmax.nvim). Termux Neovim also
+uses Minmax Phosphor as its fixed default colorscheme. The installer links it to
 `~/.termux/colors.properties` and reloads settings when
 `termux-reload-settings` is available.
 
