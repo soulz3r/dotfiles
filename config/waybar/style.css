@@ -1,6 +1,6 @@
 * {
 	font-family: "Maple Mono NF", "Symbols Nerd Font Mono", monospace;
-	font-size: 13px;
+	font-size: 14px;
 	font-weight: 600;
 	min-height: 0;
 	border: none;
@@ -94,7 +94,7 @@ tooltip label {
 #custom-weather.snowyIcyNight,
 #custom-weather.sunnyDay {
 	color: #e7edf5;
-	padding: 3px 8px;
+	padding: 2px 8px;
 	margin: 0 1px;
 	border-radius: 0;
 	background-color: transparent;
@@ -133,7 +133,7 @@ tooltip label {
 }
 
 #clock {
-	min-width: 94px;
+	min-width: 112px;
 	padding-left: 11px;
 	padding-right: 11px;
 	color: #f1f1f1;
