@@ -83,8 +83,8 @@ normal Unix permissions or executable files reliably.
 
 ## Colors
 
-`colors.properties` mirrors the ANSI palette in
-`../theme/hackerman/colors.toml`. The installer links it to
+`colors.properties` uses the Minmax Phosphor ANSI palette from
+[`soulz3r/minmax.nvim`](https://github.com/soulz3r/minmax.nvim). The installer links it to
 `~/.termux/colors.properties` and reloads settings when
 `termux-reload-settings` is available.
 
