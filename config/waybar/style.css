@@ -10,12 +10,12 @@
 window#waybar,
 window#waybar.empty,
 window#waybar.empty #window {
-	background-color: transparent;
+	background-color: #202A21;
 	color: #9acb78;
 }
 
 tooltip {
-	background-color: rgba(32, 42, 33, 0.96);
+	background-color: #202A21;
 	color: #9acb78;
 	border: 1px solid rgba(154, 203, 120, 0.12);
 	border-radius: 0;
