@@ -376,7 +376,6 @@ link() {
 	termux)
 		link_array TERMUX_DOTS || return 1
 		link_vim || return 1
-		sync_fish_plugins || return 1
 		link_codex || return 1
 		link_fastfetch || return 1
 		link_termux_colors || return 1
