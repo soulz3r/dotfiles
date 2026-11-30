@@ -202,7 +202,18 @@ test("plugin specifications keep editing behavior native", function()
 	local mini = require("plugins.mini")
 	local tiny_cmdline = require("plugins.tiny_cmdline")
 	local toggleterm = require("plugins.toggleterm")
+	local theme_specs = require("core.theme").plugins()
+	local minmax_spec
+	for _, spec in ipairs(theme_specs) do
+		if spec[1] == "soulz3r/minmax.nvim" then
+			minmax_spec = spec
+			break
+		end
+	end
 
+	assert(minmax_spec, "Minmax Phosphor plugin must be registered")
+	assert(minmax_spec.lazy == false, "default Minmax theme must load before startup theme selection")
+	assert(minmax_spec.priority == 1000, "default Minmax theme must have colorscheme priority")
 	assert(#mini >= 7)
 	assert(mini[1][1] == "nvim-mini/mini.files")
 	assert(mini[2][1] == "nvim-mini/mini.icons")
