@@ -1,4 +1,4 @@
-# Kitty · Koda
+# Kitty · Minmax Phosphor
 
 Kitty is the desktop terminal for the Arch Linux + Hyprland setup. It is
 intentionally not part of the Termux installation.
@@ -7,14 +7,14 @@ intentionally not part of the Termux installation.
 
 - `kitty.conf`: main terminal settings, font, rendering, shaders, keymaps,
   opacity, scrolling, and window behavior.
-- `koda.conf`: active dark monochrome palette and terminal ANSI colors.
+- `minmax-phosphor.conf`: active Minmax Phosphor palette and terminal ANSI colors.
 - `hackerman.conf`: preserved alternate Hackerman palette.
 - `minmax-phosphor.conf`: preserved alternate MinMax palette.
 - `tab_bar.py`: custom tab bar helper.
 - `shaders/`: cursor and text effects.
 
-The active Kitty palette is Koda, adapted from
-[SalarAlo/dotfiles](https://github.com/SalarAlo/dotfiles). The other palettes
+The active Kitty palette is Minmax Phosphor, kept in sync with
+[`soulz3r/minmax.nvim`](https://github.com/soulz3r/minmax.nvim). Koda and Hackerman
 remain available as alternate include files.
 
 ## Launcher integration
