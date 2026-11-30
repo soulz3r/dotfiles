@@ -109,8 +109,15 @@ test("UI fallback highlights follow any active colorscheme", function()
 	local autocmds = vim.api.nvim_get_autocmds({ group = "CVIMThemeHighlights" })
 	assert(vim.tbl_contains(vim.tbl_map(function(item) return item.event end, autocmds), "ColorScheme"))
 
-	-- Give Normal a known background so separator colors can be checked exactly.
-	vim.api.nvim_set_hl(0, "Normal", { fg = 0xffffff, bg = 0x123456 })
+	-- Editor surfaces must not blend with the terminal. Keep the theme's
+	-- foreground/background values while forcing blend to zero.
+	vim.api.nvim_set_hl(0, "Normal", { fg = 0xffffff, bg = 0x123456, blend = 35 })
+	vim.api.nvim_set_hl(0, "NormalNC", { fg = 0xeeeeee, bg = 0x234567, blend = 45 })
+	vim.api.nvim_set_hl(0, "NormalFloat", { fg = 0xffffff, bg = 0x345678, blend = 60 })
+
+	-- Bufferline groups are deliberately not overridden by the generic adapter.
+	vim.api.nvim_set_hl(0, "BufferLineFill", { fg = 0xaabbcc, bg = 0x112233 })
+	vim.api.nvim_set_hl(0, "BufferLineSeparator", { fg = 0xbbccdd, bg = 0x223344 })
 
 	-- Simulate groups absent from an arbitrary theme. The adapter must link
 	-- them to semantic groups instead of requiring a Koda-specific palette.
@@ -121,20 +128,6 @@ test("UI fallback highlights follow any active colorscheme", function()
 	vim.api.nvim_set_hl(0, "MiniIndentscopeSymbolOff", {})
 	vim.api.nvim_set_hl(0, "MiniIconsAzure", {})
 	vim.api.nvim_set_hl(0, "MiniIconsGreen", {})
-	for _, group in ipairs({
-		"BufferLineFill",
-		"BufferLineBackground",
-		"BufferLineBuffer",
-		"BufferLineBufferVisible",
-		"BufferLineBufferSelected",
-		"BufferLineTab",
-		"BufferLineTabSelected",
-		"BufferLineSeparator",
-		"BufferLineSeparatorVisible",
-		"BufferLineSeparatorSelected",
-	}) do
-		vim.api.nvim_set_hl(0, group, { fg = 0xffffff, bg = 0x000000 })
-	end
 	colors.apply()
 
 	assert(vim.api.nvim_get_hl(0, { name = "TelescopeNormal", link = true }).link == "NormalFloat")
@@ -144,30 +137,18 @@ test("UI fallback highlights follow any active colorscheme", function()
 	assert(vim.api.nvim_get_hl(0, { name = "MiniIndentscopeSymbolOff", link = true }).link == "Comment")
 	assert(vim.api.nvim_get_hl(0, { name = "MiniIconsAzure", link = true }).link == "DiagnosticInfo")
 	assert(vim.api.nvim_get_hl(0, { name = "MiniIconsGreen", link = true }).link == "String")
-	for _, group in ipairs({
-		"BufferLineFill",
-		"BufferLineBackground",
-		"BufferLineBuffer",
-		"BufferLineBufferVisible",
-		"BufferLineBufferSelected",
-		"BufferLineTab",
-		"BufferLineTabSelected",
-	}) do
-		assert(
-			vim.api.nvim_get_hl(0, { name = group, link = true }).link == "Normal",
-			group .. " must use the Normal background"
-		)
-	end
-	local normal_bg = vim.api.nvim_get_hl(0, { name = "Normal" }).bg
-	for _, group in ipairs({
-		"BufferLineSeparator",
-		"BufferLineSeparatorVisible",
-		"BufferLineSeparatorSelected",
-	}) do
-		local highlight = vim.api.nvim_get_hl(0, { name = group })
-		assert(highlight.fg == normal_bg, group .. " foreground must match Normal background")
-		assert(highlight.bg == normal_bg, group .. " background must match Normal background")
-	end
+
+	local normal = vim.api.nvim_get_hl(0, { name = "Normal" })
+	local normal_nc = vim.api.nvim_get_hl(0, { name = "NormalNC" })
+	local normal_float = vim.api.nvim_get_hl(0, { name = "NormalFloat" })
+	assert(normal.bg == 0x123456 and normal.blend == 0, "Normal must retain its theme background and be opaque")
+	assert(normal_nc.bg == 0x234567 and normal_nc.blend == 0, "NormalNC must retain its theme background and be opaque")
+	assert(normal_float.blend == 60, "floating-window transparency must remain untouched")
+
+	assert(vim.api.nvim_get_hl(0, { name = "BufferLineFill" }).bg == 0x112233,
+		"the generic adapter must not override Bufferline backgrounds")
+	assert(vim.api.nvim_get_hl(0, { name = "BufferLineSeparator" }).bg == 0x223344,
+		"the generic adapter must not override Bufferline separators")
 	assert(package.loaded.koda == nil, "generic UI theming must not depend on Koda")
 end)
 

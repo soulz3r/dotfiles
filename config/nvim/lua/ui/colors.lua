@@ -80,35 +80,6 @@ local links = {
 	CmpItemKind = "Type",
 	CmpItemMenu = "Comment",
 
-	-- Bufferline. Surface backgrounds are forced to Normal below so the bar
-	-- blends into the editor; semantic foregrounds and status indicators remain.
-	BufferLineFill = "Normal",
-	BufferLineBackground = "Normal",
-	BufferLineBuffer = "Normal",
-	BufferLineBufferVisible = "Normal",
-	BufferLineBufferSelected = "Normal",
-	BufferLineTab = "Normal",
-	BufferLineTabSelected = "Normal",
-	BufferLineTabClose = "DiagnosticError",
-	BufferLineCloseButton = "DiagnosticError",
-	BufferLineCloseButtonVisible = "DiagnosticError",
-	BufferLineCloseButtonSelected = "DiagnosticError",
-	BufferLineIndicatorSelected = "PmenuSel",
-	BufferLineModified = "DiagnosticWarn",
-	BufferLineModifiedVisible = "DiagnosticWarn",
-	BufferLineModifiedSelected = "DiagnosticWarn",
-	BufferLineError = "DiagnosticError",
-	BufferLineErrorVisible = "DiagnosticError",
-	BufferLineErrorSelected = "DiagnosticError",
-	BufferLineWarning = "DiagnosticWarn",
-	BufferLineWarningVisible = "DiagnosticWarn",
-	BufferLineWarningSelected = "DiagnosticWarn",
-	BufferLineInfo = "DiagnosticInfo",
-	BufferLineInfoVisible = "DiagnosticInfo",
-	BufferLineInfoSelected = "DiagnosticInfo",
-	BufferLineHint = "DiagnosticHint",
-	BufferLineHintVisible = "DiagnosticHint",
-	BufferLineHintSelected = "DiagnosticHint",
 
 	-- Trouble, Dressing, and debugger UI.
 	TroubleNormal = "NormalFloat",
@@ -165,26 +136,9 @@ local function is_unset(group)
 	return not ok or next(current) == nil
 end
 
-local bufferline_backgrounds = {
-	"BufferLineFill",
-	"BufferLineBackground",
-	"BufferLineBuffer",
-	"BufferLineBufferVisible",
-	"BufferLineBufferSelected",
-	"BufferLineTab",
-	"BufferLineTabSelected",
-}
-
-local bufferline_separators = {
-	"BufferLineSeparator",
-	"BufferLineSeparatorVisible",
-	"BufferLineSeparatorSelected",
-}
-
 local function make_editor_surfaces_opaque()
-	-- Keep the active colorscheme's colors, but prevent terminal transparency
-	-- from bleeding through the actual editor surface. Floating windows retain
-	-- their own highlight groups and blend settings.
+	-- Keep the active colorscheme's background, but disable highlight blending
+	-- on editor windows. Float groups are deliberately left untouched.
 	for _, group in ipairs({ "Normal", "NormalNC" }) do
 		local ok, highlight = pcall(vim.api.nvim_get_hl, 0, {
 			name = group,
@@ -206,14 +160,6 @@ function M.apply()
 
 	make_editor_surfaces_opaque()
 
-	-- Bufferline surfaces inherit Normal. Separators are glyphs, so color both
-	-- their foreground and background with Normal's background color.
-	for _, group in ipairs(bufferline_backgrounds) do
-		pcall(vim.api.nvim_set_hl, 0, group, { link = "Normal" })
-	end
-	for _, group in ipairs(bufferline_separators) do
-		pcall(vim.api.nvim_set_hl, 0, group, { fg = "bg", bg = "bg" })
-	end
 end
 
 function M.setup()
