@@ -11,8 +11,16 @@ return {
 			local icons = require("helpers.icons")
 			local ui = icons.ui
 
-			-- Keep the dashboard intentionally static: no logo, header, tutorial, or timers.
-			dashboard.section.header.val = {}
+			-- Keep the dashboard static and lightweight.
+			dashboard.section.header.val = {
+				"  ███╗   ██╗███████╗ ██████╗ ██╗   ██╗██╗███╗   ███╗",
+				"  ████╗  ██║██╔════╝██╔═══██╗██║   ██║██║████╗ ████║",
+				"  ██╔██╗ ██║█████╗  ██║   ██║██║   ██║██║██╔████╔██║",
+				"  ██║╚██╗██║██╔══╝  ██║   ██║╚██╗ ██╔╝██║██║╚██╔╝██║",
+				"  ██║ ╚████║███████╗╚██████╔╝ ╚████╔╝ ██║██║ ╚═╝ ██║",
+				"  ╚═╝  ╚═══╝╚══════╝ ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝",
+			}
+			dashboard.section.header.opts.hl = "AlphaHeader"
 			dashboard.section.buttons.val = {
 				dashboard.button("f", ui.FindFile .. "  Find file", "<cmd>Telescope find_files<CR>"),
 				dashboard.button("g", ui.FindText .. "  Find text", "<cmd>Telescope live_grep<CR>"),
@@ -26,7 +34,9 @@ return {
 			}
 			dashboard.section.footer.val = ""
 			dashboard.config.layout = {
-				{ type = "padding", val = 4 },
+				{ type = "padding", val = 3 },
+				dashboard.section.header,
+				{ type = "padding", val = 2 },
 				{ type = "group", val = dashboard.section.buttons.val, opts = { spacing = 1 } },
 				{ type = "padding", val = 2 },
 			}
