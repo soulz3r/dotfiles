@@ -120,9 +120,8 @@
 },
 
 "clock#2": {
-    //"format": " {:%I:%M %p}", // AM PM format
-    "format": " {:%I:%M %p}", // 12-hour with AM/PM
-    "format-alt": "{:%A  |  %H:%M  |  %e %B}",
+    "format": "{:%A  |  %I:%M %p  |  %e %B}",
+    "format-alt": " {:%I:%M %p}",
     "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
 },
 
