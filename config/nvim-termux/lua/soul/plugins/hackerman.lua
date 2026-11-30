@@ -1,13 +1,3 @@
-local M = {
-	{
-		"bjarneo/hackerman.nvim",
-		dependencies = { "bjarneo/aether.nvim" },
-		lazy = false,
-		priority = 1000,
-		config = function()
-			vim.cmd.colorscheme("hackerman")
-		end,
-	},
-}
-
-return M
+-- Minmax Phosphor is the fixed default theme for the Termux profile.
+-- Keep this module empty so the old Hackerman theme is not installed.
+return {}
