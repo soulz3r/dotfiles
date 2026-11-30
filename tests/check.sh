@@ -234,7 +234,7 @@ if cliamp.get("theme") != "minmax-phosphor":
     raise SystemExit("CLIamp does not select Minmax Phosphor")
 
 print("PASS Minmax Phosphor application themes")
-print("PASS Termux palette matches canonical Hackerman TOML")
+print("PASS Termux palette matches canonical Minmax Phosphor TOML")
 print("PASS Termux Fastfetch JSONC and Chafa logo configuration")
 PY
 
