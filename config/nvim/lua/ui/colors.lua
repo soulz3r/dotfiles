@@ -54,6 +54,20 @@ local links = {
 	MiniNotifyNormal = "NormalFloat",
 	MiniNotifyBorder = "FloatBorder",
 	MiniNotifyTitle = "FloatTitle",
+	MiniIndentscopeSymbol = "NonText",
+	MiniIndentscopeSymbolOff = "Comment",
+
+	-- MiniIcons uses a fixed semantic palette. These are fallbacks only;
+	-- MiniIcons' own theme-aware links take precedence when already defined.
+	MiniIconsAzure = "DiagnosticInfo",
+	MiniIconsBlue = "Function",
+	MiniIconsCyan = "Special",
+	MiniIconsGreen = "String",
+	MiniIconsGrey = "Comment",
+	MiniIconsOrange = "Constant",
+	MiniIconsPurple = "Statement",
+	MiniIconsRed = "DiagnosticError",
+	MiniIconsYellow = "DiagnosticWarn",
 
 	-- Completion menus and documentation.
 	CmpPmenu = "Pmenu",
