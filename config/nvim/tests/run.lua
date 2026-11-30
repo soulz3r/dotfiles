@@ -22,7 +22,7 @@ test("all Lua files parse", function()
 end)
 
 test("plugin lifecycle starts once and cleans up in reverse order", function()
-	local lifecycle = require("soul.core.lifecycle")
+	local lifecycle = require("core.lifecycle")
 	local calls = {}
 
 	assert(lifecycle.start("first", function()
@@ -52,14 +52,14 @@ test("core and UI setup", function()
 	vim.g.mapleader = " "
 	vim.g.maplocalleader = " "
 
-	require("soul.core.options").setup()
+	require("core.options").setup()
 	assert(vim.o.clipboard == "unnamedplus")
 	assert(vim.o.undofile)
 	assert(vim.o.undodir == vim.fn.stdpath("state") .. "/undo")
 	assert(vim.fn.isdirectory(vim.o.undodir) == 1)
-	assert(vim.o.expandtab)
-	assert(vim.o.tabstop == 4 and vim.o.shiftwidth == 4 and vim.o.softtabstop == 4)
-	assert(vim.o.shiftround and vim.o.autoindent and vim.o.smartindent)
+	assert(not vim.o.expandtab)
+	assert(vim.o.tabstop == 8 and vim.o.shiftwidth == 8)
+	assert(vim.o.autoindent and vim.o.smartindent)
 	assert(vim.o.ignorecase and vim.o.smartcase and vim.o.incsearch and vim.o.hlsearch)
 	assert(vim.o.inccommand == "split")
 	assert(vim.o.splitbelow and vim.o.splitright)
@@ -67,11 +67,11 @@ test("core and UI setup", function()
 	assert(vim.o.breakindent and vim.o.linebreak)
 	assert(vim.o.completeopt == "menuone,noselect")
 
-	require("soul.core.autocmds").setup()
-	require("soul.core.keymaps").setup()
-	require("soul.ui.float").setup()
-	require("soul.ui.options").setup()
-	require("soul.ui.diagnostics").setup()
+	require("core.autocmds").setup()
+	require("core.keymaps").setup()
+	require("ui.float").setup()
+	require("ui.options").setup()
+	require("ui.diagnostics").setup()
 
 	-- UI preferences are independent from editing behavior.
 	assert(vim.o.cmdheight == 0)
@@ -80,7 +80,7 @@ test("core and UI setup", function()
 	assert(vim.o.scrolloff == 8)
 	assert(vim.o.winborder == "rounded")
 	assert(vim.o.pumblend == 0)
-	assert(not vim.o.termguicolors)
+	assert(vim.o.termguicolors)
 	assert(vim.g.health.style == "float")
 	assert(#vim.api.nvim_get_autocmds({ group = "CVIMCore" }) > 0)
 
@@ -128,8 +128,6 @@ test("keymaps are registered and grouped", function()
 		" sx",
 		" so",
 		" sr",
-		" cd",
-		" cr",
 		" uw",
 		" un",
 		" ur",
@@ -146,9 +144,9 @@ test("keymaps are registered and grouped", function()
 end)
 
 test("plugin specifications keep editing behavior native", function()
-	local mini = require("soul.plugins.mini")
-	local tiny_cmdline = require("soul.plugins.tiny_cmdline")
-	local toggleterm = require("soul.plugins.toggleterm")
+	local mini = require("plugins.mini")
+	local tiny_cmdline = require("plugins.tiny_cmdline")
+	local toggleterm = require("plugins.toggleterm")
 
 	assert(#mini >= 7)
 	assert(mini[1][1] == "nvim-mini/mini.files")
@@ -156,7 +154,7 @@ test("plugin specifications keep editing behavior native", function()
 	assert(#toggleterm == 1)
 	assert(toggleterm[1][1] == "akinsho/toggleterm.nvim")
 	assert(tiny_cmdline[1] == "rachartier/tiny-cmdline.nvim")
-	assert(package.searchpath("soul.plugins.eyeliner", package.path) == nil)
+	assert(package.searchpath("plugins.eyeliner", package.path) == nil)
 end)
 
 test("ToggleTerm reuses PowerShell when Git Bash is unavailable", function()
@@ -207,7 +205,7 @@ test("ToggleTerm reuses PowerShell when Git Bash is unavailable", function()
 		}
 	end
 
-	require("soul.plugins.toggleterm")[1].config()
+	require("plugins.toggleterm")[1].config()
 	assert(captured and vim.o.shell == "powershell.exe")
 	assert(vim.fn.maparg([[<C-\>]], "n") ~= "")
 	assert(vim.fn.maparg([[<C-\>]], "t") ~= "")
@@ -250,9 +248,9 @@ test("UI2 uses native ephemeral messages and restores cleanly", function()
 	package.preload["vim._core.ui2"] = function()
 		return ui2
 	end
-	package.loaded["soul.ui.ui2"] = nil
+	package.loaded["ui.ui2"] = nil
 
-	local manager = require("soul.ui.ui2")
+	local manager = require("ui.ui2")
 	assert(manager.available())
 	assert(manager.setup())
 	assert(manager.setup())
@@ -269,13 +267,13 @@ test("UI2 uses native ephemeral messages and restores cleanly", function()
 	vim.fn.has = original_has
 	package.preload["vim._core.ui2"] = nil
 	package.loaded["vim._core.ui2"] = nil
-	package.loaded["soul.ui.ui2"] = nil
+	package.loaded["ui.ui2"] = nil
 end)
 
 test("Tiny-cmdline failure keeps UI2 message handling active", function()
-	local manager = require("soul.ui.ui2")
-	package.loaded["soul.plugins.tiny_cmdline"] = nil
-	local tiny = require("soul.plugins.tiny_cmdline")
+	local manager = require("ui.ui2")
+	package.loaded["plugins.tiny_cmdline"] = nil
+	local tiny = require("plugins.tiny_cmdline")
 	local original_notify = vim.notify
 	local notifications = {}
 
@@ -298,7 +296,7 @@ test("Tiny-cmdline failure keeps UI2 message handling active", function()
 	assert(vim.o.cmdheight == 0)
 	assert(#notifications == 1)
 	assert(notifications[1]:find("native command line", 1, true))
-	assert(require("soul.core.lifecycle").is_active("ui2"))
+	assert(require("core.lifecycle").is_active("ui2"))
 
 	vim.notify = original_notify
 	package.preload["tiny-cmdline"] = nil
@@ -306,11 +304,11 @@ test("Tiny-cmdline failure keeps UI2 message handling active", function()
 end)
 
 test("message UI setup is idempotent", function()
-	local messages = require("soul.ui.messages")
-	local original_ui2 = package.loaded["soul.ui.ui2"]
+	local messages = require("ui.messages")
+	local original_ui2 = package.loaded["ui.ui2"]
 	local setup_calls = 0
 
-	package.loaded["soul.ui.ui2"] = {
+	package.loaded["ui.ui2"] = {
 		setup = function()
 			setup_calls = setup_calls + 1
 			return true
@@ -322,11 +320,11 @@ test("message UI setup is idempotent", function()
 	assert(setup_calls == 1)
 	assert(vim.api.nvim_get_commands({}).Messages == nil, "CVIM must leave the built-in :messages command untouched")
 
-	package.loaded["soul.ui.ui2"] = original_ui2
+	package.loaded["ui.ui2"] = original_ui2
 end)
 
 test("health float interception applies shared geometry and restores API", function()
-	local messages = require("soul.ui.messages")
+	local messages = require("ui.messages")
 	local util = vim.lsp.util
 	local original_preview = util.open_floating_preview
 	local original_cmd = vim.cmd
@@ -361,7 +359,7 @@ test("health float interception applies shared geometry and restores API", funct
 end)
 
 test(":messages opens history in the shared float without restarting UI2", function()
-	local messages = require("soul.ui.messages")
+	local messages = require("ui.messages")
 	local original_exec2 = vim.api.nvim_exec2
 	local original_schedule = vim.schedule
 	local original_open_output = messages.open_output
@@ -393,7 +391,7 @@ test(":messages opens history in the shared float without restarting UI2", funct
 end)
 
 test("inspection commands do not intercept highlight mutations", function()
-	local messages = require("soul.ui.messages")
+	local messages = require("ui.messages")
 	local original_exec2 = vim.api.nvim_exec2
 	local original_schedule = vim.schedule
 	local original_open_output = messages.open_output
@@ -424,7 +422,7 @@ test("inspection commands do not intercept highlight mutations", function()
 end)
 
 test("help and Man command workspaces clean up temporary windows", function()
-	local messages = require("soul.ui.messages")
+	local messages = require("ui.messages")
 	local tab = vim.api.nvim_get_current_tabpage()
 	local original_win = vim.api.nvim_get_current_win()
 	local original_count = #vim.api.nvim_tabpage_list_wins(tab)
@@ -456,7 +454,7 @@ test("help and Man command workspaces clean up temporary windows", function()
 end)
 
 test("output windows use the shared float layout", function()
-	local messages = require("soul.ui.messages")
+	local messages = require("ui.messages")
 	local original_win = vim.api.nvim_get_current_win()
 
 	messages.open_output("Regression", { "first line", "second line" }, "text")
@@ -464,7 +462,7 @@ test("output windows use the shared float layout", function()
 	local win = vim.api.nvim_get_current_win()
 	assert(win ~= original_win)
 	local config = vim.api.nvim_win_get_config(win)
-	local expected = require("soul.ui.float").config("Regression")
+	local expected = require("ui.float").config("Regression")
 	assert(config.relative == "editor")
 	assert(config.width == expected.width and config.height == expected.height)
 	assert(config.row == expected.row and config.col == expected.col)

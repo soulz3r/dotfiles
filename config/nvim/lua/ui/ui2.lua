@@ -1,5 +1,5 @@
 local M = { enabled = false }
-local lifecycle = require("soul.core.lifecycle")
+local lifecycle = require("core.lifecycle")
 
 local function get_ui2()
 	if vim.fn.has("nvim-0.12") ~= 1 then

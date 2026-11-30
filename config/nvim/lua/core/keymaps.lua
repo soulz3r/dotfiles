@@ -37,7 +37,7 @@ function M.setup()
 	map("n", "<leader>q", "<cmd>confirm qall<CR>", described("Quit Neovim"))
 
 	-- Neovim: <leader>n...
-	map("n", "<leader>nm", function() require("soul.ui.messages").show_history() end, described("Message history"))
+	map("n", "<leader>nm", function() require("ui.messages").show_history() end, described("Message history"))
 	map("n", "<leader>nc", "<cmd>checkhealth<CR>", described("Check health"))
 	map("n", "<leader>nC", function() vim.cmd.edit(vim.fn.stdpath("config") .. "/init.lua") end, described("Open init.lua"))
 	map("n", "<leader>nr", function() vim.cmd.source(vim.fn.stdpath("config") .. "/init.lua") end, described("Reload init.lua"))

@@ -34,7 +34,7 @@ function M.setup()
 
 	vim.opt.rtp:prepend(lazypath)
 	require("lazy").setup({
-		spec = { { import = "soul.plugins" } },
+		spec = { { import = "plugins" } },
 		rocks = { enabled = false, hererocks = false },
 		ui = { border = "rounded" },
 		change_detection = { enabled = true, notify = false },
