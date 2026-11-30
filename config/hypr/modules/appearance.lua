@@ -1,5 +1,5 @@
 -- General appearance, layout behavior, and layer settings.
--- Hackerman palette: https://github.com/omacom/omarchy/tree/quattro/themes/hackerman
+-- Koda monochrome desktop palette, adapted from SalarAlo/dotfiles.
 -- https://wiki.hypr.land/configuring/core/config-options/
 
 hl.config({
@@ -11,8 +11,8 @@ hl.config({
 
 		col = {
 			-- Official Omarchy Hackerman active-border gradient.
-			active_border = { colors = { "rgba(26a269ee)", "rgba(2ec27eee)" }, angle = 45 },
-			inactive_border = "rgba(2d3450cc)",
+			active_border = { colors = { "rgba(ffffffff)", "rgba(ffffffff)" }, angle = 45 },
+			inactive_border = "rgba(00000000)",
 		},
 
 		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps.
@@ -25,24 +25,18 @@ hl.config({
 	},
 
 	decoration = {
-		rounding = 10,
+		rounding = 5,
 		rounding_power = 2,
 
 		active_opacity = 1.0,
-		inactive_opacity = 1.0,
+		inactive_opacity = 0.98,
 
 		shadow = {
-			enabled = true,
-			range = 4,
-			render_power = 3,
-			color = 0xee080910,
+			enabled = false,
 		},
 
 		blur = {
-			enabled = true,
-			size = 3,
-			passes = 1,
-			vibrancy = 0.1696,
+			enabled = false,
 		},
 	},
 

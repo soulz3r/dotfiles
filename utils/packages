@@ -6,7 +6,7 @@ ARCH_PACKAGES=(
 	bash fish zsh zoxide shfmt
 	vim kitty fastfetch fzf ripgrep fd bat wl-clipboard yazi lazygit gtk3
 	chafa imagemagick lsd btop neovim
-	hyprland hyprlauncher hyprlock hypridle xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire wireplumber brightnessctl playerctl
+	hyprland waybar hyprlauncher hyprlock hypridle xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire wireplumber brightnessctl playerctl
 	# C/C++ toolchain and debugger. clang provides clangd; lldb provides lldb-dap.
 	clang llvm lldb cmake make ninja fmt pkgconf tree-sitter-cli
 	# Neovim providers and language servers.
@@ -41,7 +41,7 @@ WINDOWS_PACKAGES=(
 
 ARCH_DOTS=(
 	"$CONFIG_DIR/bash" "$CONFIG_DIR/fish" "$CONFIG_DIR/git" "$CONFIG_DIR/herdr"
-	"$CONFIG_DIR/nvim" "$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty"
+	"$CONFIG_DIR/nvim" "$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/waybar"
 )
 TERMUX_DOTS=(
 	"$CONFIG_DIR/bash" "$CONFIG_DIR/fish" "$CONFIG_DIR/git"
