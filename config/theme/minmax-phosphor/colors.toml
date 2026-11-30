@@ -1,0 +1,35 @@
+# Minmax Phosphor palette
+# Canonical dotfiles reference, kept in sync with soulz3r/minmax.nvim.
+# Editor surface: #202A21. Terminal black/cursor contrast: #090d08.
+
+mode = "dark"
+background = "#202A21"
+black = "#090d08"
+foreground = "#9acb78"
+bright = "#c4e6a0"
+mid = "#79a85b"
+dim = "#58734a"
+muted = "#344b32"
+accent = "#d6a45d"
+accent_bright = "#efc477"
+string = "#b6bd78"
+red = "#d97968"
+bright_red = "#ef9888"
+
+# Terminal ANSI 16-color palette.
+color0 = "#090d08"
+color1 = "#d97968"
+color2 = "#79a85b"
+color3 = "#d6a45d"
+color4 = "#58734a"
+color5 = "#b6d69b"
+color6 = "#78b88a"
+color7 = "#9acb78"
+color8 = "#344b32"
+color9 = "#ef9888"
+color10 = "#c4e6a0"
+color11 = "#efc477"
+color12 = "#79a85b"
+color13 = "#d5e8bd"
+color14 = "#a4d8b0"
+color15 = "#c4e6a0"
