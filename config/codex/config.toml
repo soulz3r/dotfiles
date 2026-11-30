@@ -22,6 +22,9 @@ trust_level = "trusted"
 [projects."/home/soulz3r/Projects/yap"]
 trust_level = "trusted"
 
+[projects."/home/soulz3r/Projects/aoc2025"]
+trust_level = "trusted"
+
 [hooks.state]
 
 [hooks.state."/home/soulz3r/.codex/hooks.json:session_start:0:0"]

@@ -115,8 +115,9 @@ local M = {
 			})
 
 			local ai_terminal = Terminal:new({
+				cmd = "codex",
 				direction = "float",
-				display_name = "AI",
+				display_name = "Codex",
 				hidden = true,
 			})
 
