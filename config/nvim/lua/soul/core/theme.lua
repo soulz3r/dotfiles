@@ -1,26 +1,78 @@
 local M = {}
-local themes = { "everforest", "tokyonight", "catppuccin", "kanagawa", "rose-pine", "gruvbox" }
+
+-- One registry drives plugin installation, command completion, and cycling.
+M.registry = {
+	{ name = "everforest", repo = "neanias/everforest-nvim", priority = 1000 },
+	{ name = "tokyonight", repo = "folke/tokyonight.nvim" },
+	{ name = "catppuccin", repo = "catppuccin/nvim", plugin_name = "catppuccin" },
+	{ name = "kanagawa", repo = "rebelot/kanagawa.nvim" },
+	{ name = "rose-pine", repo = "rose-pine/neovim", plugin_name = "rose-pine" },
+	{ name = "gruvbox", repo = "ellisonleao/gruvbox.nvim" },
+	{ name = "nightfox", repo = "EdenEast/nightfox.nvim" },
+	{ name = "github_dark", repo = "projekt0n/github-nvim-theme" },
+	{ name = "vscode", repo = "Mofiqul/vscode.nvim" },
+	{ name = "melange", repo = "savq/melange-nvim" },
+}
+
+local themes = {}
+for _, theme in ipairs(M.registry) do themes[#themes + 1] = theme.name end
+M.names = themes
+
+function M.plugins()
+	local specs = {}
+	for _, theme in ipairs(M.registry) do
+		local spec = { theme.repo, lazy = theme.name ~= "everforest" }
+		if theme.plugin_name then spec.name = theme.plugin_name end
+		if theme.priority then spec.priority = theme.priority end
+		if theme.name == "everforest" then
+			spec.config = function()
+				require("everforest").setup({ background = "hard" })
+				vim.cmd.colorscheme("everforest")
+			end
+		end
+		specs[#specs + 1] = spec
+	end
+	return specs
+end
+
 local function state_file() return vim.fn.stdpath("state") .. "/theme.txt" end
-local function save(name) vim.fn.mkdir(vim.fn.stdpath("state"), "p"); vim.fn.writefile({ name }, state_file()) end
+local function save(name)
+	vim.fn.mkdir(vim.fn.stdpath("state"), "p")
+	vim.fn.writefile({ name }, state_file())
+end
+
 local function load_saved()
 	local path = state_file()
 	if vim.fn.filereadable(path) == 0 then return "everforest" end
 	local lines = vim.fn.readfile(path)
-	if #lines > 0 and lines[1] ~= "" then return lines[1] end
+	if #lines > 0 and vim.tbl_contains(themes, lines[1]) then return lines[1] end
 	return "everforest"
 end
+
 function M.setup()
 	local function apply(name)
-		if not vim.tbl_contains(themes, name) then vim.notify("Unknown theme: " .. name, vim.log.levels.ERROR); return end
+		if not vim.tbl_contains(themes, name) then
+			vim.notify("Unknown theme: " .. name, vim.log.levels.ERROR)
+			return
+		end
 		local ok, err = pcall(vim.cmd.colorscheme, name)
-		if not ok then vim.notify("Could not load theme " .. name .. ": " .. tostring(err), vim.log.levels.WARN); return end
+		if not ok then
+			vim.notify("Could not load theme " .. name .. ": " .. tostring(err), vim.log.levels.WARN)
+			return
+		end
 		save(name)
 	end
+
 	vim.api.nvim_create_user_command("Theme", function(args)
 		if args.args == "" then
-			vim.ui.select(themes, { prompt = "Colorscheme" }, function(choice) if choice then apply(choice) end end)
-		else apply(args.args) end
+			vim.ui.select(themes, { prompt = "Colorscheme" }, function(choice)
+				if choice then apply(choice) end
+			end)
+		else
+			apply(args.args)
+		end
 	end, { nargs = "?", complete = function() return themes end, desc = "Select and persist colorscheme" })
+
 	local function cycle(delta)
 		local current = vim.g.colors_name or load_saved()
 		local index = vim.fn.index(themes, current)
@@ -31,4 +83,5 @@ function M.setup()
 	vim.api.nvim_create_user_command("ThemePrev", function() cycle(-1) end, { desc = "Previous colorscheme" })
 	apply(load_saved())
 end
+
 return M
