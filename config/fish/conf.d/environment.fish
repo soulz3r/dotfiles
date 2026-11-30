@@ -12,3 +12,8 @@ set -q PROJECTS_DIR; or set -gx PROJECTS_DIR "$HOME/projects"
 
 # Keep user-local executables available without duplicating PATH entries.
 fish_add_path --global --prepend "$HOME/.local/bin"
+
+# Select the lightweight Neovim profile on Termux.
+if set -q TERMUX_VERSION
+	set -gx NVIM_APPNAME nvim-termux
+end
