@@ -336,6 +336,26 @@ link_zplay() {
 	fi
 }
 
+link_bat() {
+	local source_path="$CONFIG_DIR/bat/themes/Minmax-Phosphor.tmTheme"
+	local dest_path="$HOME/.config/bat/themes/Minmax-Phosphor.tmTheme"
+	local status
+
+	mkdir -p -- "$(dirname -- "$dest_path")" || return 1
+	if check_existing "$source_path" "$dest_path"; then
+		:
+	else
+		status=$?
+		((status == 2)) || return 1
+	fi
+
+	if command -v bat >/dev/null 2>&1; then
+		bat cache --build || ui_warn "Could not rebuild bat theme cache; run 'bat cache --build' manually"
+	elif command -v batcat >/dev/null 2>&1; then
+		batcat cache --build || ui_warn "Could not rebuild bat theme cache; run 'batcat cache --build' manually"
+	fi
+}
+
 link_vim() {
 	local source_dir="$CONFIG_DIR/vim"
 	local status
@@ -371,6 +391,7 @@ link() {
 		link_array ARCH_DOTS || return 1
 		link_vim || return 1
 		link_zplay || return 1
+		link_bat || return 1
 		remove_legacy_codex_launcher || return 1
 		link_codex || return 1
 		link_cliamp || return 1
