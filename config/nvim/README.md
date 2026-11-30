@@ -13,6 +13,7 @@ Full-featured Arch Neovim configuration for Neovim 0.12+.
 - DAP supports both lldb-dap and CodeLLDB.
 - Include formatting deduplicates headers and groups local includes by directory.
 - Godot external-editor server integration and Typst preview are available when their external tools are installed.
+- Typst commands: `:TypstCompile`, `:TypstPreview`, and `:TypstPreviewStop` (`<leader>tC`, `<leader>tP`, `<leader>tS`).
 - C project commands: :CNewProject, :CBuild, :CRun, :CClean, :CFormat, :CIncludeFormat.
 - C include directives are sorted and grouped automatically before saving C source/header files. Add // noincludeformat as the first non-blank line to opt out for a file.
 
