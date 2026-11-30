@@ -5,19 +5,22 @@ return {
 		dependencies = { "hrsh7th/cmp-nvim-lsp" },
 		config = function()
 			local capabilities = require("cmp_nvim_lsp").default_capabilities()
+			capabilities.textDocument.foldingRange = {
+				dynamicRegistration = false,
+				lineFoldingOnly = true,
+			}
+
 			local on_attach = function(_, bufnr)
 				local map = function(lhs, rhs, desc)
 					vim.keymap.set("n", lhs, rhs, { buffer = bufnr, desc = desc, silent = true })
 				end
 
-				-- Conventional LSP motions.
 				map("gd", vim.lsp.buf.definition, "Go to definition")
 				map("gD", vim.lsp.buf.declaration, "Go to declaration")
 				map("gr", vim.lsp.buf.references, "Find references")
 				map("gi", vim.lsp.buf.implementation, "Go to implementation")
 				map("K", vim.lsp.buf.hover, "Hover documentation")
 
-				-- Discoverable LSP actions: <leader>l...
 				map("<leader>ld", vim.lsp.buf.definition, "Go to definition")
 				map("<leader>lD", vim.lsp.buf.declaration, "Go to declaration")
 				map("<leader>li", vim.lsp.buf.implementation, "Go to implementation")
