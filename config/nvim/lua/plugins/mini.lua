@@ -1,5 +1,5 @@
 local function setup(module)
-	return function() require("soul.core.helpers.mini." .. module).setup() end
+	return function() require("helpers.mini." .. module).setup() end
 end
 return {
 	{

@@ -19,7 +19,7 @@ package.preload.lazy = function()
 	return {
 		setup = function(options)
 			setup_calls = setup_calls + 1
-			assert(options.spec[1].import == "soul.plugins")
+			assert(options.spec[1].import == "plugins")
 			assert(options.rocks.enabled == false)
 		end,
 	}

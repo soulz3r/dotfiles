@@ -5,7 +5,7 @@ return {
 		dependencies = { "nvim-tree/nvim-web-devicons" },
 		config = function()
 			local which_key = require("which-key")
-			local icons = require("soul.core.helpers.icons")
+			local icons = require("helpers.icons")
 			local ui, kind = icons.ui, icons.kind
 			local diagnostics, git = icons.diagnostics, icons.git
 

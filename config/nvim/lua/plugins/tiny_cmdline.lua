@@ -1,5 +1,5 @@
-local ui2 = require("soul.ui.ui2")
-local lifecycle = require("soul.core.lifecycle")
+local ui2 = require("ui.ui2")
+local lifecycle = require("core.lifecycle")
 
 local M = {
 	"rachartier/tiny-cmdline.nvim",

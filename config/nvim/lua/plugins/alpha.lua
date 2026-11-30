@@ -8,7 +8,7 @@ return {
 
 			local alpha = require("alpha")
 			local dashboard = require("alpha.themes.dashboard")
-			local icons = require("soul.core.helpers.icons")
+			local icons = require("helpers.icons")
 			local ui = icons.ui
 
 			-- Keep the dashboard intentionally static: no logo, header, tutorial, or timers.

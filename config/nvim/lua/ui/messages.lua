@@ -1,6 +1,6 @@
 local M = {}
 
-local float = require("soul.ui.float")
+local float = require("ui.float")
 
 local function run_health_command(command_line)
 	local util = vim.lsp.util
@@ -270,7 +270,7 @@ function M.setup()
 		return true
 	end
 
-	local ui2 = require("soul.ui.ui2")
+	local ui2 = require("ui.ui2")
 	local enabled, err = ui2.setup()
 	if not enabled then
 		vim.notify("Neovim UI2 is unavailable; using native messages.\n" .. tostring(err), vim.log.levels.WARN)

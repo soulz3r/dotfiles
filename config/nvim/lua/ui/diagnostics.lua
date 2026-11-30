@@ -1,6 +1,6 @@
 local M = {}
 
-local float = require("soul.ui.float")
+local float = require("ui.float")
 
 local function configure()
 	local limits = float.limits()
