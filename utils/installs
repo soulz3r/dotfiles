@@ -100,6 +100,27 @@ install_aur_packages() {
 }
 
 
+sync_fish_plugins() {
+	if ! command -v fish >/dev/null 2>&1; then
+		ui_warn "Fish is not installed; skipping Fish plugin synchronization"
+		return 0
+	fi
+
+	if [[ ! -f "$HOME/.config/fish/fish_plugins" ]]; then
+		ui_warn "Fish plugin manifest not found; skipping Fisher"
+		return 0
+	fi
+
+	ui_step "Synchronizing Fish plugins with Fisher"
+	if ! fish -c 'fisher update'; then
+		ui_error "Fish plugin synchronization failed"
+		return 1
+	fi
+
+	ui_success "Fish plugins synchronized"
+}
+
+
 install_neovim_plugins() {
 	if [[ "$PLATFORM" != "arch" ]]; then
 		return 0
