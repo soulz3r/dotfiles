@@ -37,18 +37,6 @@ return {
 			end
 
 			local servers = {
-				clangd = {
-					cmd = { "clangd", "--background-index", "--clang-tidy", "--header-insertion=iwyu" },
-					init_options = { clangdFileStatus = true },
-				},
-				lua_ls = {
-					settings = {
-						Lua = {
-							diagnostics = { globals = { "vim" } },
-							workspace = { checkThirdParty = false },
-							telemetry = { enable = false },
-						},
-					},
 				},
 				pyright = {},
 				rust_analyzer = {},
