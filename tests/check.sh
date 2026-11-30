@@ -197,6 +197,16 @@ if "rgba(79a85bff)" not in hypr or "rgba(c4e6a0ff)" not in hypr or "rgba(58734a9
 nvim_theme = (root / "config/nvim/lua/core/theme.lua").read_text()
 if 'apply("minmax-phosphor")' not in nvim_theme:
     raise SystemExit("Neovim does not default to Minmax Phosphor")
+if '{ name = "minmax-phosphor", repo = "soulz3r/minmax.nvim", priority = 1000 }' not in nvim_theme:
+    raise SystemExit("Minmax must be registered with colorscheme priority")
+if 'theme.name ~= "minmax-phosphor"' not in nvim_theme:
+    raise SystemExit("Minmax must load eagerly before startup theme selection")
+if "CVIMOpaqueSurfaces" in nvim_theme or "opaque_surfaces" in nvim_theme:
+    raise SystemExit("Neovim must not override colorscheme-owned editor surface highlights")
+
+ui_colors = (root / "config/nvim/lua/ui/colors.lua").read_text()
+if "if is_unset(group)" not in ui_colors:
+    raise SystemExit("Neovim UI fallbacks must preserve highlights supplied by the active colorscheme")
 
 print("PASS Minmax Phosphor application themes")
 print("PASS Termux palette matches canonical Hackerman TOML")
