@@ -2,13 +2,13 @@
 CONFIG_DIR="$PROJECT_ROOT/config"
 
 ARCH_PACKAGES=(
-	git curl wget unzip zip jq less openssh base-devel
+	git curl wget unzip zip jq less openssh base-devel util-linux
 	bash fish zsh zoxide shfmt
-	kitty fastfetch fzf ripgrep fd bat wl-clipboard yazi lazygit gtk3
-	chafa imagemagick lsd neovim
-	hyprland hyprlauncher hyprlock xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland pipewire wireplumber brightnessctl playerctl
+	vim kitty fastfetch fzf ripgrep fd bat wl-clipboard yazi lazygit gtk3
+	chafa imagemagick lsd btop neovim
+	hyprland hyprlauncher hyprlock hypridle xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire wireplumber brightnessctl playerctl
 	# C/C++ toolchain and debugger. clang provides clangd; lldb provides lldb-dap.
-	clang llvm lldb cmake make pkgconf tree-sitter-cli
+	clang llvm lldb cmake make ninja fmt pkgconf tree-sitter-cli
 	# Neovim providers and language servers.
 	python-pynvim bash-language-server lua-language-server pyright rust-analyzer typescript-language-server
 	# Typst compiler/preview transport and Godot's built-in GDScript language server.
