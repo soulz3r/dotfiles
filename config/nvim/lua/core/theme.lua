@@ -65,7 +65,7 @@ local opaque_surfaces = {
 
 local function enforce_opaque_surfaces()
 	local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
-	local background = normal.bg or vim.api.nvim_get_color_by_name("#202A21")
+	local background = normal.bg or "#202A21"
 	if not normal.bg then
 		normal.bg = background
 	end
