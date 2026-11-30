@@ -201,6 +201,19 @@ for path in ("config/bash/fzf", "config/fish/tools/fzf.fish", "config/launcher/c
     if "bg:#202A21" not in source or "bg:-1" in source:
         raise SystemExit(f"fzf surface does not match the Neovim background in {path}")
 
+launcherctl = (root / "config/launcher/bin/launcherctl").read_text()
+launcher_kitty = (root / "config/launcher/kitty.conf").read_text()
+kitty_config = (root / "config/kitty/kitty.conf").read_text()
+launcher_fzf = (root / "config/launcher/config/fzf/theme.sh").read_text()
+zplay = (root / "config/zplay/zplay").read_text()
+if "--override background_opacity=1.0" not in launcherctl or "background_opacity=0.88" in launcherctl:
+    raise SystemExit("Launcher Kitty window must be fully opaque")
+if "background_opacity 1.0" not in launcher_kitty or "background_opacity 1.0" not in kitty_config:
+    raise SystemExit("Launcher and main Kitty configurations must use opaque backgrounds")
+for name, source in (("launcher", launcher_fzf), ("zplay", zplay)):
+    if "gutter:#202A21" not in source or "gutter:-1" in source:
+        raise SystemExit(f"{name} fzf gutter must use the opaque Minmax background")
+
 preview = (root / "config/zplay/preview.sh").read_text()
 if "38;2;196;230;160" not in preview or "38;2;214;164;93" not in preview or "1;36m" in preview:
     raise SystemExit("zplay preview does not use Minmax Phosphor ANSI colors")
