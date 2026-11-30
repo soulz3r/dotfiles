@@ -4,10 +4,12 @@ local function root()
 end
 local function terminal(command, cwd)
 	vim.cmd("botright 14split")
-	vim.cmd("terminal")
+	vim.cmd("enew")
 	local buf = vim.api.nvim_get_current_buf()
-	vim.fn.jobstart(command, { cwd = cwd or root(), term = true, on_exit = function(_, code)
-		vim.schedule(function() if vim.api.nvim_buf_is_valid(buf) then vim.api.nvim_buf_set_var(buf, "cbuild_exit_code", code) end end)
+	vim.fn.termopen(command, { cwd = cwd or root(), on_exit = function(_, code)
+		vim.schedule(function()
+			if vim.api.nvim_buf_is_valid(buf) then vim.api.nvim_buf_set_var(buf, "cbuild_exit_code", code) end
+		end)
 	end })
 	vim.cmd("startinsert")
 end
@@ -38,5 +40,6 @@ function M.setup()
 		else vim.notify("No build directory or Makefile found", vim.log.levels.WARN) end
 	end, { desc = "Clean current C project" })
 	vim.api.nvim_create_user_command("CFormat", function() vim.cmd("silent! %!clang-format") end, { desc = "Format current C buffer" })
+	require("soul.tools.c").setup()
 end
 return M
