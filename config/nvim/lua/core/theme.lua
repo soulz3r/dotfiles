@@ -52,6 +52,42 @@ function M.plugins()
 	return specs
 end
 
+-- Normalize common editor surfaces after every colorscheme change.
+-- Themes may leave these groups transparent or enable blending.
+local opaque_surfaces = {
+	"NormalNC", "NormalFloat", "EndOfBuffer", "SignColumn", "FoldColumn",
+	"Folded", "FloatBorder", "FloatTitle", "FloatFooter", "Pmenu",
+	"PmenuSbar", "PmenuThumb", "PmenuKind", "PmenuExtra", "WinSeparator",
+	"VertSplit", "StatusLine", "StatusLineNC", "TabLine", "TabLineFill",
+	"TabLineSel", "WinBar", "WinBarNC", "TelescopeNormal", "TelescopeBorder",
+	"TelescopePromptNormal", "TelescopeResultsNormal", "TelescopePreviewNormal",
+}
+
+local function enforce_opaque_surfaces()
+	local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
+	local background = normal.bg or vim.api.nvim_get_color_by_name("#202A21")
+	if not normal.bg then
+		normal.bg = background
+	end
+	normal.blend = 0
+	vim.api.nvim_set_hl(0, "Normal", normal)
+
+	for _, name in ipairs(opaque_surfaces) do
+		local highlight = vim.api.nvim_get_hl(0, { name = name, link = false })
+		if highlight.bg == nil then
+			highlight.bg = background
+		end
+		highlight.blend = 0
+		vim.api.nvim_set_hl(0, name, highlight)
+	end
+end
+
+local opaque_group = vim.api.nvim_create_augroup("CVIMOpaqueSurfaces", { clear = true })
+vim.api.nvim_create_autocmd("ColorScheme", {
+	group = opaque_group,
+	callback = enforce_opaque_surfaces,
+})
+
 local function state_file() return vim.fn.stdpath("state") .. "/theme.txt" end
 local function save(name)
 	vim.fn.mkdir(vim.fn.stdpath("state"), "p")
