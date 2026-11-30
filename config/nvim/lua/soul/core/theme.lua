@@ -12,6 +12,16 @@ M.registry = {
 	{ name = "github_dark", repo = "projekt0n/github-nvim-theme" },
 	{ name = "vscode", repo = "Mofiqul/vscode.nvim" },
 	{ name = "melange", repo = "savq/melange-nvim" },
+	{ name = "nord", repo = "shaunsingh/nord.nvim" },
+	{ name = "onedark", repo = "navarasu/onedark.nvim" },
+	{ name = "sonokai", repo = "sainnhe/sonokai" },
+	{ name = "edge", repo = "sainnhe/edge" },
+	{ name = "material", repo = "marko-cerovac/material.nvim" },
+	{ name = "dracula", repo = "Mofiqul/dracula.nvim" },
+	{ name = "oxocarbon", repo = "nyoom-engineering/oxocarbon.nvim" },
+	{ name = "base16-default-dark", repo = "RRethy/base16-nvim" },
+	{ name = "koda", repo = "oskarnurm/koda.nvim" },
+	{ name = "plain", repo = "andreypopp/vim-colors-plain" },
 }
 
 local themes = {}
