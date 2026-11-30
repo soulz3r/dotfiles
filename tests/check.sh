@@ -21,11 +21,6 @@ while IFS= read -r -d '' script; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done < <(find config/launcher/integrations/hyprland -type f -name '*.sh' -print0)
 
-if [[ -d config/herdr/plugins ]]; then
-	while IFS= read -r -d '' script; do
-		bash -n "$script" || fail "Bash syntax: $script"
-	done < <(find config/herdr/plugins -type f -name '*.sh' -print0)
-fi
 pass "Bash syntax"
 
 
@@ -85,52 +80,6 @@ if 'SUPER + SHIFT + Q' not in launcher_init or 'launcherctl" sessions' not in la
     raise SystemExit("Sessions menu keybinding is missing")
 if not (root / "config/launcher/bin/sessions").is_file():
     raise SystemExit("Sessions menu script is missing")
-herdr_config = tomllib.loads((root / "config/herdr/config.toml").read_text())
-herdr_commands = herdr_config.get("keys", {}).get("command", [])
-if any(command.get("key") == "prefix+m" for command in herdr_commands):
-    raise SystemExit("Removed FEV keybinding is still configured")
-
-if any(command.get("key") == "prefix+shift+m" for command in herdr_commands):
-    raise SystemExit("Removed Codex Markdown keybinding is still configured")
-if (root / "config/herdr/plugins/codex-markdown").exists():
-    raise SystemExit("Removed Codex Markdown plugin directory still exists")
-
-registry_path = root / "config/herdr/plugins.json"
-if registry_path.is_file():
-    registry = json.loads(registry_path.read_text())
-    if any(plugin.get("plugin_id") == "codex-live-md" for plugin in registry):
-        raise SystemExit("Obsolete codex-live-md plugin remains in the Herdr registry")
-
-legacy_paths = (
-    root / "config/herdr/bin/codex-md",
-    root / "config/herdr/bin/test_codex_md.py",
-    root / "config/herdr/plugins/codex-live-md",
-    root / "config/herdr/plugins/config/codex-live-md",
-)
-for path in legacy_paths:
-    if path.exists():
-        raise SystemExit(f"Obsolete Codex Markdown experiment remains: {path}")
-
-herdr_keys = herdr_config.get("keys", {})
-expected_herdr_keys = {
-    "prefix": "ctrl+space",
-    "workspace_picker": "prefix+w",
-    "copy_mode": "prefix+[",
-    "navigate_pane_left": "h",
-    "navigate_pane_down": "j",
-    "navigate_pane_up": "k",
-    "navigate_pane_right": "l",
-    "split_vertical": "prefix+v",
-    "split_horizontal": "prefix+minus",
-    "next_tab": "prefix+n",
-    "previous_tab": "prefix+p",
-}
-for key, expected in expected_herdr_keys.items():
-    actual = herdr_keys.get(key)
-    if actual != expected:
-        raise SystemExit(
-            f"Herdr Vim keymap mismatch: {key}={actual!r}, expected {expected!r}"
-        )
 palette = tomllib.loads((root / "config/theme/hackerman/colors.toml").read_text())
 properties = {}
 

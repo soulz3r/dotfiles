@@ -1,21 +1,6 @@
 {
   "version": 1,
   "applications": {
-    "herdr": {
-      "name": "Herdr",
-      "key": "SUPER + A",
-      "command": [
-        "herdr"
-      ],
-      "terminal": true,
-      "toggleable": true,
-      "window": {
-        "type": "float",
-        "width": "100%",
-        "height": "100%",
-        "position": "center"
-      }
-    },
     "yazi": {
       "name": "Yazi",
       "key": "SUPER + E",

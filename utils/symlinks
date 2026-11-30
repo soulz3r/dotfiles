@@ -108,7 +108,7 @@ link_array() {
 	return "$status"
 }
 
-remove_legacy_codex_tools() {
+remove_legacy_codex_launcher() {
 	local launcher="$HOME/.local/bin/codex-md"
 	local marker="# managed by dotfiles: codex-md"
 
@@ -118,10 +118,6 @@ remove_legacy_codex_tools() {
 		ui_info "Removed obsolete Codex Markdown launcher: $launcher"
 	fi
 
-	# Unregister the abandoned plugin without touching FEV or other plugins.
-	if command -v herdr >/dev/null 2>&1; then
-		herdr plugin unlink codex-live-md >/dev/null 2>&1 || true
-	fi
 }
 
 link_codex() {
@@ -366,7 +362,7 @@ link() {
 		link_array ARCH_DOTS || return 1
 		link_vim || return 1
 		link_zplay || return 1
-		remove_legacy_codex_tools || return 1
+		remove_legacy_codex_launcher || return 1
 		link_codex || return 1
 		link_cliamp || return 1
 		link_fastfetch || return 1

@@ -40,7 +40,7 @@ WINDOWS_PACKAGES=(
 )
 
 ARCH_DOTS=(
-	"$CONFIG_DIR/bash" "$CONFIG_DIR/fish" "$CONFIG_DIR/git" "$CONFIG_DIR/herdr"
+	"$CONFIG_DIR/bash" "$CONFIG_DIR/fish" "$CONFIG_DIR/git"
 	"$CONFIG_DIR/nvim" "$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/waybar" "$CONFIG_DIR/oh-my-posh"
 )
 TERMUX_DOTS=(
