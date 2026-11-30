@@ -31,8 +31,8 @@ hi WinSeparator    guifg=#344b32 guibg=NONE
 hi VertSplit       guifg=#344b32 guibg=NONE
 
 " Selection, search, and matching
-hi Visual          guifg=#c4e6a0 guibg=#344b32 gui=reverse
-hi VisualNOS       guifg=#c4e6a0 guibg=#344b32 gui=reverse
+hi Visual          guifg=#c4e6a0 guibg=NONE gui=reverse
+hi VisualNOS       guifg=#c4e6a0 guibg=NONE gui=reverse
 hi Search          guifg=#efc477 guibg=NONE gui=underline
 hi IncSearch       guifg=#090d08 guibg=#efc477 gui=bold
 hi CurSearch       guifg=#090d08 guibg=#efc477 gui=bold
@@ -44,7 +44,7 @@ hi FloatBorder     guifg=#79a85b guibg=#202A21
 hi FloatTitle      guifg=#d6a45d guibg=#202A21 gui=bold
 hi FloatFooter     guifg=#58734a guibg=#202A21
 hi Pmenu           guifg=#9acb78 guibg=#202A21
-hi PmenuSel        guifg=#c4e6a0 guibg=#344b32 gui=bold
+hi PmenuSel        guifg=#c4e6a0 guibg=NONE gui=reverse,bold
 hi PmenuSbar       guibg=#202A21
 hi PmenuThumb      guibg=#58734a
 hi WildMenu        guifg=#090d08 guibg=#c4e6a0 gui=bold
@@ -110,6 +110,21 @@ hi TabLineFill     guibg=NONE
 hi TabLineSel      guifg=#c4e6a0 guibg=NONE gui=bold,underline
 hi User1           guifg=#090d08 guibg=#79a85b gui=bold
 hi User2           guifg=#090d08 guibg=#c4e6a0 gui=bold
+
+" C and C++ syntax groups, matching the Neovim Minmax port.
+hi cStatement      guifg=#9acb78 gui=bold
+hi cType           guifg=#79a85b gui=bold
+hi cStorageClass   guifg=#9acb78 gui=bold
+hi cStructure      guifg=#79a85b gui=bold
+hi cOperator       guifg=#d6a45d
+hi cConstant       guifg=#d6a45d
+hi cPreProc        guifg=#79a85b gui=bold
+hi cInclude        guifg=#d6a45d gui=bold
+hi cDefine         guifg=#d6a45d gui=bold
+hi cppStatement    guifg=#9acb78 gui=bold
+hi cppType         guifg=#79a85b gui=bold
+hi cppAccess       guifg=#9acb78 gui=bold
+hi cppModifier     guifg=#9acb78 gui=bold
 
 " Netrw and common built-in interfaces
 hi netrwDir        guifg=#c4e6a0 gui=bold
