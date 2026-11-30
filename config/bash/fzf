@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Match Fish's Minmax phosphor palette on both supported platforms.
+# Minmax Phosphor terminal palette, matching the upstream fzf port.
 if command -v fzf >/dev/null 2>&1; then
 	eval "$(fzf --bash)"
 
