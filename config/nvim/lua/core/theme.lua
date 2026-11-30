@@ -2,6 +2,7 @@ local M = {}
 
 -- One registry drives plugin installation, command completion, and cycling.
 M.registry = {
+	{ name = "koda", repo = "oskarnurm/koda.nvim", priority = 1000 },
 	{ name = "everforest", repo = "neanias/everforest-nvim", priority = 1000 },
 	{ name = "hackerman", repo = "bjarneo/hackerman.nvim", dependencies = { "bjarneo/aether.nvim" } },
 	{ name = "minmax", repo = "soulz3r/minmax.nvim" },
@@ -32,11 +33,15 @@ M.names = themes
 function M.plugins()
 	local specs = {}
 	for _, theme in ipairs(M.registry) do
-		local spec = { theme.repo, lazy = theme.name ~= "everforest" }
+		local spec = { theme.repo, lazy = theme.name ~= "everforest" and theme.name ~= "koda" }
 		if theme.plugin_name then spec.name = theme.plugin_name end
 		if theme.priority then spec.priority = theme.priority end
 		if theme.dependencies then spec.dependencies = theme.dependencies end
-		if theme.name == "everforest" then
+		if theme.name == "koda" then
+			spec.config = function()
+				require("koda").setup({ transparent = false })
+			end
+		elseif theme.name == "everforest" then
 			spec.config = function()
 				require("everforest").setup({ background = "hard" })
 				vim.cmd.colorscheme("everforest")
@@ -55,10 +60,10 @@ end
 
 local function load_saved()
 	local path = state_file()
-	if vim.fn.filereadable(path) == 0 then return "everforest" end
+	if vim.fn.filereadable(path) == 0 then return "koda" end
 	local lines = vim.fn.readfile(path)
 	if #lines > 0 and vim.tbl_contains(themes, lines[1]) then return lines[1] end
-	return "everforest"
+	return "koda"
 end
 
 function M.setup()

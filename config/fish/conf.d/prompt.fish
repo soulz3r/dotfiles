@@ -1,7 +1,7 @@
 if status is-interactive
     # Prompt.
     if command -q oh-my-posh
-        oh-my-posh init fish --config "$__fish_config_dir/zen.toml" | source
+        oh-my-posh init fish --config "$HOME/.config/oh-my-posh/koda.toml" | source
     end
 
     # Keep the existing custom greeting.
