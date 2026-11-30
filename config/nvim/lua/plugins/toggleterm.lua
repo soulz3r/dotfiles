@@ -114,10 +114,25 @@ local M = {
 				hidden = true,
 			})
 
+			local ai_terminal = Terminal:new({
+				direction = "float",
+				display_name = "AI",
+				hidden = true,
+			})
+
 			vim.keymap.set({ "n", "t" }, "<C-\\>", function()
 				terminal:toggle()
 			end, {
 				desc = "Toggle floating terminal",
+				noremap = true,
+				silent = true,
+			})
+
+			-- Ctrl+/ is reported by terminals as Ctrl+_ (ASCII 0x1f).
+			vim.keymap.set({ "n", "t" }, "<C-_>", function()
+				ai_terminal:toggle()
+			end, {
+				desc = "Toggle AI terminal",
 				noremap = true,
 				silent = true,
 			})
