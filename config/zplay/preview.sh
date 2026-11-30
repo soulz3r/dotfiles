@@ -80,14 +80,14 @@ if [[ "$image_rendered" == true ]]; then
   # targets the whole terminal and can place metadata beside the thumbnail.
   printf '\n'
 else
-  printf '\033[2mThumbnail is still preloading...\033[0m\n'
+  printf '\033[38;2;88;115;74mThumbnail is still preloading...\033[0m\n'
   printf '\n'
 fi
 
-printf '\033[1;32m%s\033[0m\n' "$title"
-printf '\033[2m%s  ·  %s\033[0m\n' "$duration" "$channel"
+printf '\033[1;38;2;196;230;160m%s\033[0m\n' "$title"
+printf '\033[38;2;88;115;74m%s  ·  %s\033[0m\n' "$duration" "$channel"
 printf '\n'
-printf '\033[1;36mDESCRIPTION\033[0m\n'
+printf '\033[1;38;2;214;164;93mDESCRIPTION\033[0m\n'
 
 if [[ -n "$description" ]]; then
   description_lines=$((lines - image_lines - 5))
