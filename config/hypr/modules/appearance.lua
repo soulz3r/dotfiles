@@ -10,9 +10,8 @@ hl.config({
 		border_size = 1,
 
 		col = {
-			-- Minmax Phosphor uses its muted green active border.
-			active_border = { colors = { "rgba(79a85bff)", "rgba(c4e6a0ff)" }, angle = 45 },
-			inactive_border = "rgba(00000000)",
+			active_border = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 },
+			inactive_border = "rgba(595959aa)",
 		},
 
 		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps.
