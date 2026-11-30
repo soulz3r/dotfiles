@@ -1,5 +1,5 @@
 -- General appearance, layout behavior, and layer settings.
--- Koda monochrome desktop palette, adapted from SalarAlo/dotfiles.
+-- Minmax Phosphor desktop palette.
 -- https://wiki.hypr.land/configuring/core/config-options/
 
 hl.config({
@@ -10,8 +10,8 @@ hl.config({
 		border_size = 1,
 
 		col = {
-			-- Koda uses a neutral white active border.
-			active_border = { colors = { "rgba(ffffffff)", "rgba(ffffffff)" }, angle = 45 },
+			-- Minmax Phosphor uses its muted green active border.
+			active_border = { colors = { "rgba(79a85bff)", "rgba(c4e6a0ff)" }, angle = 45 },
 			inactive_border = "rgba(00000000)",
 		},
 
