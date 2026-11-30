@@ -5,7 +5,6 @@ local M = {}
 -- Telescope's colorscheme picker, and :colorscheme all use the same colors.
 local links = {
 	-- Neovim windows and built-in completion.
-	NormalFloat = "Normal",
 	FloatBorder = "WinSeparator",
 	FloatTitle = "Title",
 	FloatFooter = "Comment",
@@ -182,12 +181,30 @@ local bufferline_separators = {
 	"BufferLineSeparatorSelected",
 }
 
+local function make_editor_surfaces_opaque()
+	-- Keep the active colorscheme's colors, but prevent terminal transparency
+	-- from bleeding through the actual editor surface. Floating windows retain
+	-- their own highlight groups and blend settings.
+	for _, group in ipairs({ "Normal", "NormalNC" }) do
+		local ok, highlight = pcall(vim.api.nvim_get_hl, 0, {
+			name = group,
+			link = false,
+		})
+		if ok and next(highlight) ~= nil then
+			highlight.blend = 0
+			pcall(vim.api.nvim_set_hl, 0, group, highlight)
+		end
+	end
+end
+
 function M.apply()
 	for group, target in pairs(links) do
 		if is_unset(group) then
 			pcall(vim.api.nvim_set_hl, 0, group, { link = target })
 		end
 	end
+
+	make_editor_surfaces_opaque()
 
 	-- Bufferline surfaces inherit Normal. Separators are glyphs, so color both
 	-- their foreground and background with Normal's background color.
