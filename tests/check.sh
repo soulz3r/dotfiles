@@ -11,7 +11,7 @@ for script in install debug; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
-for dir in config/bash utils config/launcher/bin config/launcher/lib config/hypr/scripts; do
+for dir in config/bash config/zplay utils config/launcher/bin config/launcher/lib config/hypr/scripts; do
 	while IFS= read -r -d '' script; do
 		bash -n "$script" || fail "Bash syntax: $script"
 	done < <(find "$dir" -type f ! -name '*.py' -print0)
@@ -163,6 +163,42 @@ if not logo.get("source") or not (root / "config/fastfetch/logo-ez.gif").is_file
 if "chafa" not in logo:
     raise SystemExit("Termux Fastfetch Chafa options are missing")
 
+# Verify the Minmax Phosphor port is installed and selected by each app.
+import plistlib
+
+bat_theme = plistlib.loads((root / "config/bat/themes/Minmax-Phosphor.tmTheme").read_bytes())
+if bat_theme.get("name") != "Minmax Phosphor":
+    raise SystemExit("bat theme is not named Minmax Phosphor")
+bat_base = bat_theme["settings"][0]["settings"]
+if bat_base.get("foreground") != "#9acb78" or bat_base.get("background") != "#090d08":
+    raise SystemExit("bat base colors do not match Minmax Phosphor")
+
+for path in ("config/bash/main", "config/fish/conf.d/environment.fish"):
+    if 'BAT_THEME "Minmax Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax Phosphor"' not in (root / path).read_text():
+        raise SystemExit(f"bat theme is not selected in {path}")
+
+for path in ("config/bash/fzf", "config/fish/tools/fzf.fish", "config/launcher/config/fzf/theme.sh", "config/zplay/zplay"):
+    source = (root / path).read_text()
+    if "#9acb78" not in source or "#c4e6a0" not in source or "#344b32" not in source:
+        raise SystemExit(f"Minmax Phosphor fzf colors are incomplete in {path}")
+
+preview = (root / "config/zplay/preview.sh").read_text()
+if "38;2;196;230;160" not in preview or "38;2;214;164;93" not in preview or "1;36m" in preview:
+    raise SystemExit("zplay preview does not use Minmax Phosphor ANSI colors")
+
+waybar = (root / "config/waybar/style.css").read_text()
+if "#c4e6a0" not in waybar or "#ffffff" in waybar:
+    raise SystemExit("Waybar contains colors outside the Minmax Phosphor palette")
+
+hypr = (root / "config/hypr/modules/appearance.lua").read_text()
+if "rgba(79a85bff)" not in hypr or "rgba(c4e6a0ff)" not in hypr or "rgba(58734a99)" not in hypr:
+    raise SystemExit("Hyprland borders do not use Minmax Phosphor")
+
+nvim_theme = (root / "config/nvim/lua/core/theme.lua").read_text()
+if 'apply("minmax-phosphor")' not in nvim_theme:
+    raise SystemExit("Neovim does not default to Minmax Phosphor")
+
+print("PASS Minmax Phosphor application themes")
 print("PASS Termux palette matches canonical Hackerman TOML")
 print("PASS Termux Fastfetch JSONC and Chafa logo configuration")
 PY
