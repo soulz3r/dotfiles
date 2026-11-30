@@ -131,7 +131,7 @@ return {
 					{ "<leader>db", desc = "Toggle breakpoint", icon = diagnostics.Debug },
 					{ "<leader>dB", desc = "Conditional breakpoint", icon = diagnostics.Warning },
 					{ "<leader>da", desc = "Choose debug configuration", icon = ui.List },
-					{ "<leader>dA", desc = "Attach to C process", icon = ui.Plug },
+					{ "<leader>dA", desc = "Attach to C process", icon = icons.misc.Plug },
 					{ "<leader>du", desc = "Toggle debugger UI", icon = ui.Stacks },
 					{ "<leader>dr", desc = "Toggle debugger REPL", icon = icons.misc.Terminal },
 					{ "<leader>dt", desc = "Terminate debug session", icon = ui.BoldClose },
