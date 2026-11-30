@@ -175,8 +175,8 @@ test("keymaps are registered and grouped", function()
 		assert(vim.fn.maparg(mapping, "n") ~= "", "missing normal mapping: " .. mapping)
 	end
 
-	assert(vim.fn.maparg(",,", "i") ~= "")
-	assert(vim.fn.maparg(",,", "x") ~= "")
+	assert(vim.fn.maparg("jj", "i") ~= "", "missing insert-mode jj escape mapping")
+	assert(vim.fn.maparg("p", "x") ~= "", "missing visual paste-without-yank-overwrite mapping")
 end)
 
 test("plugin specifications keep editing behavior native", function()
