@@ -43,8 +43,10 @@ return {
 					layout_config = {
 						width = 0.88,
 						height = 0.82,
-						preview_width = 0.55,
 						prompt_position = "top",
+						horizontal = {
+							preview_width = 0.55,
+						},
 					},
 					file_ignore_patterns = { "node_modules", "vendor", "build", "%.git" },
 					path_display = { "smart" },
