@@ -16,8 +16,8 @@ Full-featured Arch Neovim configuration for Neovim 0.12+.
 
 ## Arch dependencies
 
-Install system tools with pacman: neovim git ripgrep fd clang llvm lldb cmake ninja fmt make.
-Install optional language servers separately when needed, such as lua-language-server, pyright, rust-analyzer, typescript-language-server, and tinymist. For Telescope FZF, install make and a C compiler. For Typst preview, install typst, tinymist, and websocat. Godot integration expects Godot to use the project-local `godothost` Neovim server.
+Install system tools with pacman: `sudo pacman -S --needed neovim git ripgrep fd clang llvm lldb cmake ninja fmt make bash-language-server lua-language-server`.
+Neovim enables `bashls`, `lua_ls`, and `clangd` through its native LSP API. The packages above provide all three executables (`bash-language-server`, `lua-language-server`, and `clangd`, supplied by the `clang` package). Install optional servers separately when needed, such as pyright, rust-analyzer, typescript-language-server, and tinymist. For Telescope FZF, install make and a C compiler. For Typst preview, install typst, tinymist, and websocat. Godot integration expects Godot to use the project-local `godothost` Neovim server.
 
 For Markdown preview, install Node.js/npm. lazy.nvim bootstraps itself and installs plugin specs on first launch. Treesitter installs parsers through its plugin. External tools remain system-managed; Mason is intentionally not used.
 
