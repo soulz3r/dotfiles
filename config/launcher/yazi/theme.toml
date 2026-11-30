@@ -22,7 +22,7 @@ border_style = { fg = "#58734a" }
 
 [tabs]
 active = { fg = "#090d08", bg = "#9acb78", bold = true }
-inactive = { fg = "#58734a", bg = "#293a25" }
+inactive = { fg = "#58734a", bg = "#202A21" }
 sep_inner = { open = " ", close = " " }
 sep_outer = { open = "", close = "" }
 
@@ -41,7 +41,7 @@ preview = { fg = "#b6bd78", bg = "#344b32" }
 padding = { open = "▐", close = "▌" }
 
 [status]
-overall = { fg = "#9acb78", bg = "#293a25" }
+overall = { fg = "#9acb78", bg = "#202A21" }
 sep_left = { open = "", close = " " }
 sep_right = { open = " ", close = "" }
 perm_type = { fg = "#9acb78" }
