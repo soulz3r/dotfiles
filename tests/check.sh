@@ -229,6 +229,8 @@ if "#9acb78" not in omp or "#d97968" not in omp:
     raise SystemExit("Oh My Posh does not use Minmax Phosphor")
 if "#202A21" not in launcher_yazi or "#9acb78" not in launcher_yazi:
     raise SystemExit("Launcher Yazi does not use Minmax Phosphor")
+if 'fg = "#202A21"' in launcher_yazi or 'fg = "#090d08"' not in launcher_yazi:
+    raise SystemExit("Launcher Yazi accent text must use Minmax black (#090d08)")
 cliamp = tomllib.loads((root / "config/cliamp/config.toml").read_text())
 if cliamp.get("theme") != "minmax-phosphor":
     raise SystemExit("CLIamp does not select Minmax Phosphor")
