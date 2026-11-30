@@ -2,193 +2,46 @@
 
 CONFIG_DIR="$PROJECT_ROOT/config"
 
-# Arch Linux (native + WSL)
-# System
 ARCH_PACKAGES=(
-	git
-	curl
-	wget
-	unzip
-	zip
-	jq
-	less
-	openssh
-	base-devel
-
-	# Shell
-	bash
-	fish
-	zsh
-	zoxide
-	shfmt
-
-	# Terminal
-	kitty
-	fastfetch
-	fzf
-	ripgrep
-	fd
-	bat
-	wl-clipboard
-	yazi
-	lazygit
-	gtk3
-
-	# Fastfetch
-	chafa
-	imagemagick
-	lsd
-
-	# Neovim
+	git curl wget unzip zip jq less openssh base-devel
+	bash fish zsh zoxide shfmt
+	kitty fastfetch fzf ripgrep fd bat wl-clipboard yazi lazygit gtk3
+	chafa imagemagick lsd
 	neovim
-
-	# Hyprland desktop
-	hyprland
-	hyprlauncher
-	hyprlock
-	xdg-utils
-	xdg-desktop-portal
-	xdg-desktop-portal-hyprland
-	pipewire
-	wireplumber
-	brightnessctl
-	playerctl
-
-	# C development
-	clang
-	llvm
-	lldb
-	cmake
-	make
-	pkgconf
-
-	# Runtime
-	nodejs
-	npm
-	python
-
-	# Containers
-	docker
-	docker-compose
-
-	# Media
-	ffmpeg
-	yt-dlp
-	mpv
-
-	# Shits
-	kdeconnect
-	pass
-	pavucontrol
-    aria2
+	hyprland hyprlauncher hyprlock xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland pipewire wireplumber brightnessctl playerctl
+	clang llvm lldb cmake make pkgconf
+	nodejs npm python
+	docker docker-compose
+	ffmpeg yt-dlp mpv
+	kdeconnect pass pavucontrol aria2
 )
 
 AUR_PACKAGES=(
-	cliamp
-	zen-browser
-	# Prompt
-	oh-my-posh
-	maplemono-nf
-	mpvpaper-rs
+	cliamp zen-browser oh-my-posh maplemono-nf mpvpaper-rs
 )
 
-# Termux
 TERMUX_PACKAGES=(
-	# System
-	git
-	curl
-	wget
-	unzip
-	zip
-	openssh
-	jq
-
-	# Shell
-	bash
-	fish
-	zsh
-	zoxide
-	shfmt
-	oh-my-posh
-	less
-
-	# Android integration
+	git curl wget unzip zip openssh jq
+	bash fish zsh zoxide shfmt oh-my-posh less
 	termux-api
-
-	# Terminal
-	fastfetch
-	fzf
-	ripgrep
-	fd
-	bat
-	chafa
-	imagemagick
-	lsd
-	lazygit
-	yazi
-
-	# Media and YouTube
-	ffmpeg
-	mpv
-	python-yt-dlp
-	yt-dlp-ejs
-
-	# Neovim
+	fastfetch fzf ripgrep fd bat chafa imagemagick lsd lazygit yazi
+	ffmpeg mpv python-yt-dlp yt-dlp-ejs
 	neovim
-
-	# C development
-	clang
-	lldb
-	make
-	cmake
-	pkg-config
-
-	# Runtime
-	nodejs
-	python
+	clang lldb make cmake pkg-config
+	nodejs python
 )
 
-# Windows (WinGet)
 WINDOWS_PACKAGES=(
-	# System
-	Git.Git
-	Microsoft.PowerShell
-
-	# Prompt
-	JanDeDobbeleer.OhMyPosh
-
-	# Terminal
-	Fastfetch-cli.Fastfetch
-	junegunn.fzf
-	BurntSushi.ripgrep.MSVC
-	sharkdp.fd
-	sharkdp.bat
-	ImageMagick.ImageMagick
-
-	# Neovim
-	Neovim.Neovim
-
-	# C development
-	LLVM.LLVM
-	Kitware.CMake
-	Ninja-build.Ninja
-
-	# Runtime
-	OpenJS.NodeJS
-	Python.Python.3.13
-
-	# Applications
+	Git.Git Microsoft.PowerShell JanDeDobbeleer.OhMyPosh Fastfetch-cli.Fastfetch
+	junegunn.fzf BurntSushi.ripgrep.MSVC sharkdp.fd sharkdp.bat ImageMagick.ImageMagick
+	Neovim.Neovim LLVM.LLVM Kitware.CMake Ninja-build.Ninja OpenJS.NodeJS Python.Python.3.13
 	Zen-Team.Zen-Browser
 )
 
-# For now a hold on windows one this is more complicated than for me
-
-# Herdr is installed separately from its official release installer.
 ARCH_DOTS=(
 	"$CONFIG_DIR/bash"
 	"$CONFIG_DIR/fish"
 	"$CONFIG_DIR/git"
-	# "$CONFIG_DIR/zsh"
 	"$CONFIG_DIR/herdr"
 	"$CONFIG_DIR/nvim"
 	"$CONFIG_DIR/hypr"
@@ -200,7 +53,6 @@ TERMUX_DOTS=(
 	"$CONFIG_DIR/bash"
 	"$CONFIG_DIR/fish"
 	"$CONFIG_DIR/git"
-	# "$CONFIG_DIR/zsh"
-	"$CONFIG_DIR/nvim"
+	"$CONFIG_DIR/nvim-termux"
 	"$CONFIG_DIR/yazi"
 )
