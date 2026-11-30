@@ -68,7 +68,7 @@ if ! launcher_kitty_ready "$socket"; then
 		--listen-on "unix:$socket" \
 		--override allow_remote_control=socket-only \
 		--override remember_window_size=no --override window_padding_width=8 \
-		--override background_opacity=0.88 --override hide_window_decorations=yes \
+		--override background_opacity=1.0 --override hide_window_decorations=yes \
 		--override window_border_width=0 --override close_on_child_death=yes \
 		--class=launcher-session --title="$initial_title" \
 		"${launcher_command[@]}" >>"$kitty_log" 2>&1 {lock_fd}>&- &
