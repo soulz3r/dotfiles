@@ -37,6 +37,19 @@ return {
 			end
 
 			local servers = {
+				bashls = {},
+				clangd = {
+					cmd = { "clangd", "--background-index", "--clang-tidy" },
+				},
+				lua_ls = {
+					settings = {
+						Lua = {
+							diagnostics = { globals = { "vim" } },
+							workspace = { checkThirdParty = false },
+							telemetry = { enable = false },
+						},
+					},
+				},
 				pyright = {},
 				rust_analyzer = {},
 				ts_ls = {},
