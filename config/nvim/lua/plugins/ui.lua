@@ -10,6 +10,10 @@ return {
 				options = {
 					theme = "auto",
 					globalstatus = true,
+					disabled_filetypes = {
+						statusline = { "alpha" },
+						winbar = { "alpha" },
+					},
 					section_separators = "",
 					component_separators = "|",
 				},
