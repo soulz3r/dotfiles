@@ -94,9 +94,9 @@ local links = {
 	BufferLineCloseButton = "DiagnosticError",
 	BufferLineCloseButtonVisible = "DiagnosticError",
 	BufferLineCloseButtonSelected = "DiagnosticError",
-	BufferLineSeparator = "WinSeparator",
-	BufferLineSeparatorVisible = "WinSeparator",
-	BufferLineSeparatorSelected = "WinSeparator",
+	BufferLineSeparator = "Normal",
+	BufferLineSeparatorVisible = "Normal",
+	BufferLineSeparatorSelected = "Normal",
 	BufferLineIndicatorSelected = "PmenuSel",
 	BufferLineModified = "DiagnosticWarn",
 	BufferLineModifiedVisible = "DiagnosticWarn",
@@ -177,6 +177,9 @@ local bufferline_backgrounds = {
 	"BufferLineBufferSelected",
 	"BufferLineTab",
 	"BufferLineTabSelected",
+	"BufferLineSeparator",
+	"BufferLineSeparatorVisible",
+	"BufferLineSeparatorSelected",
 }
 
 function M.apply()

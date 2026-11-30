@@ -126,6 +126,9 @@ test("UI fallback highlights follow any active colorscheme", function()
 		"BufferLineBufferSelected",
 		"BufferLineTab",
 		"BufferLineTabSelected",
+		"BufferLineSeparator",
+		"BufferLineSeparatorVisible",
+		"BufferLineSeparatorSelected",
 	}) do
 		vim.api.nvim_set_hl(0, group, { fg = 0xffffff, bg = 0x000000 })
 	end
@@ -146,6 +149,9 @@ test("UI fallback highlights follow any active colorscheme", function()
 		"BufferLineBufferSelected",
 		"BufferLineTab",
 		"BufferLineTabSelected",
+		"BufferLineSeparator",
+		"BufferLineSeparatorVisible",
+		"BufferLineSeparatorSelected",
 	}) do
 		assert(
 			vim.api.nvim_get_hl(0, { name = group, link = true }).link == "Normal",
