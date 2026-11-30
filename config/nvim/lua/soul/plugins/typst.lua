@@ -29,16 +29,16 @@ return {
 						if result.code == 0 then
 							vim.notify("Compiled " .. vim.fn.fnamemodify(file, ":t:r") .. ".pdf", vim.log.levels.INFO)
 						else
-							vim.notify(result.stderr ~= "" and result.stderr or "Typst compilation failed", vim.log.levels.ERROR)
+							vim.notify(result.stderr and result.stderr ~= "" and result.stderr or "Typst compilation failed", vim.log.levels.ERROR)
 						end
 					end)
 				end)
 			end, { desc = "Compile current Typst document to PDF" })
 		end,
 		keys = {
-			{ "<leader>tc", "<cmd>TypstCompile<CR>", ft = "typst", desc = "Compile Typst document" },
-			{ "<leader>tp", "<cmd>TypstPreview<CR>", ft = "typst", desc = "Start Typst preview" },
-			{ "<leader>tP", "<cmd>TypstPreviewStop<CR>", ft = "typst", desc = "Stop Typst preview" },
+			{ "<leader>tC", "<cmd>TypstCompile<CR>", ft = "typst", desc = "Compile Typst document" },
+			{ "<leader>tP", "<cmd>TypstPreview<CR>", ft = "typst", desc = "Start Typst preview" },
+			{ "<leader>tS", "<cmd>TypstPreviewStop<CR>", ft = "typst", desc = "Stop Typst preview" },
 		},
 	},
 }
