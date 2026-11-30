@@ -3,6 +3,8 @@ local M = {}
 -- One registry drives plugin installation, command completion, and cycling.
 M.registry = {
 	{ name = "everforest", repo = "neanias/everforest-nvim", priority = 1000 },
+	{ name = "hackerman", repo = "bjarneo/hackerman.nvim", dependencies = { "bjarneo/aether.nvim" } },
+	{ name = "minmax", repo = "soulz3r/minmax.nvim" },
 	{ name = "tokyonight", repo = "folke/tokyonight.nvim" },
 	{ name = "catppuccin", repo = "catppuccin/nvim", plugin_name = "catppuccin" },
 	{ name = "kanagawa", repo = "rebelot/kanagawa.nvim" },
@@ -33,6 +35,7 @@ function M.plugins()
 		local spec = { theme.repo, lazy = theme.name ~= "everforest" }
 		if theme.plugin_name then spec.name = theme.plugin_name end
 		if theme.priority then spec.priority = theme.priority end
+		if theme.dependencies then spec.dependencies = theme.dependencies end
 		if theme.name == "everforest" then
 			spec.config = function()
 				require("everforest").setup({ background = "hard" })
