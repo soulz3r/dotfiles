@@ -70,6 +70,7 @@ test("core and UI setup", function()
 	require("core.autocmds").setup()
 	require("core.keymaps").setup()
 	require("ui.float").setup()
+	require("ui.statusline").setup()
 	require("ui.options").setup()
 	require("ui.diagnostics").setup()
 
@@ -101,6 +102,51 @@ test("core and UI setup", function()
 		),
 		"diagnostic float limits should refresh after a resize"
 	)
+end)
+
+test("statusline hides for readonly and MiniFiles floating windows", function()
+	local original_laststatus = vim.o.laststatus
+	vim.o.laststatus = 3
+
+	local function open_float(filetype, modifiable)
+		local buf = vim.api.nvim_create_buf(false, true)
+		vim.bo[buf].filetype = filetype or "text"
+		vim.bo[buf].modifiable = modifiable
+		local win = vim.api.nvim_open_win(buf, false, {
+			relative = "editor",
+			row = 1,
+			col = 1,
+			width = 20,
+			height = 3,
+			style = "minimal",
+		})
+		return buf, win
+	end
+
+	local _, normal_win = open_float("text", true)
+	vim.wait(100)
+	assert(vim.o.laststatus == 3, "ordinary editable floats must not hide the statusline")
+	vim.api.nvim_win_close(normal_win, true)
+
+	local _, readonly_win = open_float("text", false)
+	assert(vim.wait(500, function()
+		return vim.o.laststatus == 0
+	end), "readonly floating windows must hide the statusline")
+	vim.api.nvim_win_close(readonly_win, true)
+	assert(vim.wait(500, function()
+		return vim.o.laststatus == 3
+	end), "closing the readonly float must restore the previous statusline setting")
+
+	local _, mini_win = open_float("minifiles", true)
+	assert(vim.wait(500, function()
+		return vim.o.laststatus == 0
+	end), "MiniFiles floating windows must hide the statusline")
+	vim.api.nvim_win_close(mini_win, true)
+	assert(vim.wait(500, function()
+		return vim.o.laststatus == 3
+	end), "closing MiniFiles must restore the previous statusline setting")
+
+	vim.o.laststatus = original_laststatus
 end)
 
 test("UI fallback highlights follow any active colorscheme", function()
