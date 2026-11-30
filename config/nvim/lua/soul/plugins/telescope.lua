@@ -1,18 +1,20 @@
-local M = {
+return {
 	{
 		"nvim-telescope/telescope.nvim",
-		dependencies = { "nvim-lua/plenary.nvim" },
+		branch = "0.1.x",
+		dependencies = {
+			"nvim-lua/plenary.nvim",
+			{ "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
+			"nvim-tree/nvim-web-devicons",
+		},
 		cmd = "Telescope",
 		keys = {
-			-- Files and search
 			{ "<leader>ff", "<cmd>Telescope find_files<CR>", desc = "Find files" },
 			{ "<leader>fg", "<cmd>Telescope live_grep<CR>", desc = "Live grep" },
 			{ "<leader>fs", "<cmd>Telescope grep_string<CR>", desc = "Search word under cursor" },
 			{ "<leader>fb", "<cmd>Telescope buffers<CR>", desc = "Find buffers" },
 			{ "<leader>fo", "<cmd>Telescope oldfiles<CR>", desc = "Recent files" },
 			{ "<leader>fF", "<cmd>Telescope current_buffer_fuzzy_find<CR>", desc = "Search current buffer" },
-
-			-- Neovim
 			{ "<leader>fc", "<cmd>Telescope colorscheme<CR>", desc = "Colorschemes" },
 			{ "<leader>fC", "<cmd>Telescope commands<CR>", desc = "Commands" },
 			{ "<leader>fk", "<cmd>Telescope keymaps<CR>", desc = "Keymaps" },
@@ -33,29 +35,30 @@ local M = {
 			{ "<leader>fl", "<cmd>Telescope loclist<CR>", desc = "Location list" },
 		},
 		config = function()
+			local telescope = require("telescope")
 			local actions = require("telescope.actions")
-
-			require("telescope").setup({
+			telescope.setup({
 				defaults = {
 					sorting_strategy = "ascending",
 					layout_strategy = "vertical",
-
-					layout_config = {
-						width = 0.60,
-						height = 0.60,
-						preview_height = 0.45,
-						prompt_position = "top",
-					},
-					path_display = { "truncate" },
+					layout_config = { width = 0.60, height = 0.60, preview_height = 0.45, prompt_position = "top" },
+					file_ignore_patterns = { "node_modules", "vendor", "build", "%.git" },
+					path_display = { "smart" },
 					mappings = {
-						n = {
-							["q"] = actions.close,
+						i = {
+							["<C-k>"] = actions.move_selection_previous,
+							["<C-j>"] = actions.move_selection_next,
+							["<C-q>"] = actions.send_selected_to_qflist + actions.open_qflist,
+							["<C-t>"] = require("trouble.sources.telescope").open,
 						},
+						n = { ["q"] = actions.close },
 					},
 				},
+				extensions = {
+					fzf = { fuzzy = true, override_generic_sorter = true, override_file_sorter = true, case_mode = "smart_case" },
+				},
 			})
+			telescope.load_extension("fzf")
 		end,
 	},
 }
-
-return M
