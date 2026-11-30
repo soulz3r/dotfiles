@@ -1,24 +1,25 @@
 #!/usr/bin/env bash
-
 CONFIG_DIR="$PROJECT_ROOT/config"
 
 ARCH_PACKAGES=(
 	git curl wget unzip zip jq less openssh base-devel
 	bash fish zsh zoxide shfmt
 	kitty fastfetch fzf ripgrep fd bat wl-clipboard yazi lazygit gtk3
-	chafa imagemagick lsd
-	neovim
+	chafa imagemagick lsd neovim
 	hyprland hyprlauncher hyprlock xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland pipewire wireplumber brightnessctl playerctl
+	# C/C++ toolchain and debugger
 	clang llvm lldb cmake make pkgconf
+	# Language servers used by the editor
+	lua-language-server pyright rust-analyzer typescript-language-server
+	# Formatters
+	stylua prettier python-black
 	nodejs npm python
 	docker docker-compose
 	ffmpeg yt-dlp mpv
 	kdeconnect pass pavucontrol aria2
 )
 
-AUR_PACKAGES=(
-	cliamp zen-browser oh-my-posh maplemono-nf mpvpaper-rs
-)
+AUR_PACKAGES=(cliamp zen-browser oh-my-posh maplemono-nf mpvpaper-rs)
 
 TERMUX_PACKAGES=(
 	git curl wget unzip zip openssh jq
@@ -26,9 +27,7 @@ TERMUX_PACKAGES=(
 	termux-api
 	fastfetch fzf ripgrep fd bat chafa imagemagick lsd lazygit yazi
 	ffmpeg mpv python-yt-dlp yt-dlp-ejs
-	neovim
-	clang lldb make cmake pkg-config
-	nodejs python
+	neovim clang lldb make cmake pkg-config nodejs python
 )
 
 WINDOWS_PACKAGES=(
@@ -39,20 +38,10 @@ WINDOWS_PACKAGES=(
 )
 
 ARCH_DOTS=(
-	"$CONFIG_DIR/bash"
-	"$CONFIG_DIR/fish"
-	"$CONFIG_DIR/git"
-	"$CONFIG_DIR/herdr"
-	"$CONFIG_DIR/nvim"
-	"$CONFIG_DIR/hypr"
-	"$CONFIG_DIR/launcher"
-	"$CONFIG_DIR/kitty"
+	"$CONFIG_DIR/bash" "$CONFIG_DIR/fish" "$CONFIG_DIR/git" "$CONFIG_DIR/herdr"
+	"$CONFIG_DIR/nvim" "$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty"
 )
-
 TERMUX_DOTS=(
-	"$CONFIG_DIR/bash"
-	"$CONFIG_DIR/fish"
-	"$CONFIG_DIR/git"
-	"$CONFIG_DIR/nvim-termux"
-	"$CONFIG_DIR/yazi"
+	"$CONFIG_DIR/bash" "$CONFIG_DIR/fish" "$CONFIG_DIR/git"
+	"$CONFIG_DIR/nvim-termux" "$CONFIG_DIR/yazi"
 )
