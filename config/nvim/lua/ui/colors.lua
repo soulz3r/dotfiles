@@ -81,14 +81,15 @@ local links = {
 	CmpItemKind = "Type",
 	CmpItemMenu = "Comment",
 
-	-- Bufferline. Preserve any groups supplied by a theme/plugin first.
-	BufferLineFill = "TabLineFill",
-	BufferLineBackground = "TabLine",
-	BufferLineBuffer = "TabLine",
-	BufferLineBufferVisible = "TabLine",
-	BufferLineBufferSelected = "TabLineSel",
-	BufferLineTab = "TabLine",
-	BufferLineTabSelected = "TabLineSel",
+	-- Bufferline. Surface backgrounds are forced to Normal below so the bar
+	-- blends into the editor; semantic foregrounds and status indicators remain.
+	BufferLineFill = "Normal",
+	BufferLineBackground = "Normal",
+	BufferLineBuffer = "Normal",
+	BufferLineBufferVisible = "Normal",
+	BufferLineBufferSelected = "Normal",
+	BufferLineTab = "Normal",
+	BufferLineTabSelected = "Normal",
 	BufferLineTabClose = "DiagnosticError",
 	BufferLineCloseButton = "DiagnosticError",
 	BufferLineCloseButtonVisible = "DiagnosticError",
@@ -168,11 +169,27 @@ local function is_unset(group)
 	return not ok or next(current) == nil
 end
 
+local bufferline_backgrounds = {
+	"BufferLineFill",
+	"BufferLineBackground",
+	"BufferLineBuffer",
+	"BufferLineBufferVisible",
+	"BufferLineBufferSelected",
+	"BufferLineTab",
+	"BufferLineTabSelected",
+}
+
 function M.apply()
 	for group, target in pairs(links) do
 		if is_unset(group) then
 			pcall(vim.api.nvim_set_hl, 0, group, { link = target })
 		end
+	end
+
+	-- Unlike ordinary fallbacks, these are intentional overrides: Bufferline's
+	-- entire surface must use the active Normal background for every theme.
+	for _, group in ipairs(bufferline_backgrounds) do
+		pcall(vim.api.nvim_set_hl, 0, group, { link = "Normal" })
 	end
 end
 

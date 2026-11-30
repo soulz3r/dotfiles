@@ -118,6 +118,17 @@ test("UI fallback highlights follow any active colorscheme", function()
 	vim.api.nvim_set_hl(0, "MiniIndentscopeSymbolOff", {})
 	vim.api.nvim_set_hl(0, "MiniIconsAzure", {})
 	vim.api.nvim_set_hl(0, "MiniIconsGreen", {})
+	for _, group in ipairs({
+		"BufferLineFill",
+		"BufferLineBackground",
+		"BufferLineBuffer",
+		"BufferLineBufferVisible",
+		"BufferLineBufferSelected",
+		"BufferLineTab",
+		"BufferLineTabSelected",
+	}) do
+		vim.api.nvim_set_hl(0, group, { fg = 0xffffff, bg = 0x000000 })
+	end
 	colors.apply()
 
 	assert(vim.api.nvim_get_hl(0, { name = "TelescopeNormal", link = true }).link == "NormalFloat")
@@ -127,6 +138,20 @@ test("UI fallback highlights follow any active colorscheme", function()
 	assert(vim.api.nvim_get_hl(0, { name = "MiniIndentscopeSymbolOff", link = true }).link == "Comment")
 	assert(vim.api.nvim_get_hl(0, { name = "MiniIconsAzure", link = true }).link == "DiagnosticInfo")
 	assert(vim.api.nvim_get_hl(0, { name = "MiniIconsGreen", link = true }).link == "String")
+	for _, group in ipairs({
+		"BufferLineFill",
+		"BufferLineBackground",
+		"BufferLineBuffer",
+		"BufferLineBufferVisible",
+		"BufferLineBufferSelected",
+		"BufferLineTab",
+		"BufferLineTabSelected",
+	}) do
+		assert(
+			vim.api.nvim_get_hl(0, { name = group, link = true }).link == "Normal",
+			group .. " must use the Normal background"
+		)
+	end
 	assert(package.loaded.koda == nil, "generic UI theming must not depend on Koda")
 end)
 
