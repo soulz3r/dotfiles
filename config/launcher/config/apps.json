@@ -82,7 +82,7 @@
       "key": "SUPER + Y",
       "command": [
         "bash",
-        "$HOME/Projects/dotfiles/config/zplay/zplay"
+        "$HOME/.config/zplay/zplay"
       ],
       "terminal": true,
       "toggleable": true,
