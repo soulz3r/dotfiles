@@ -11,18 +11,18 @@ window#waybar,
 window#waybar.empty,
 window#waybar.empty #window {
 	background-color: transparent;
-	color: #e7edf5;
+	color: #9acb78;
 }
 
 tooltip {
-	background-color: rgba(20, 20, 20, 0.96);
-	color: #e7edf5;
-	border: 1px solid rgba(255, 255, 255, 0.08);
+	background-color: rgba(32, 42, 33, 0.96);
+	color: #9acb78;
+	border: 1px solid rgba(154, 203, 120, 0.12);
 	border-radius: 0;
 }
 
 tooltip label {
-	color: #e7edf5;
+	color: #9acb78;
 	padding: 2px 4px;
 }
 
@@ -30,7 +30,7 @@ tooltip label {
 .modules-center,
 .modules-right {
 	background-color: transparent;
-	color: #e7edf5;
+	color: #9acb78;
 	border: none;
 	border-radius: 0;
 	padding: 0;
@@ -93,7 +93,7 @@ tooltip label {
 #custom-weather.showyIcyDay,
 #custom-weather.snowyIcyNight,
 #custom-weather.sunnyDay {
-	color: #e7edf5;
+	color: #9acb78;
 	padding: 2px 8px;
 	margin: 0 1px;
 	border-radius: 0;
@@ -129,24 +129,24 @@ tooltip label {
 #custom-settings:hover,
 #custom-swaync:hover,
 #custom-tty:hover {
-	background-color: rgba(255, 255, 255, 0.05);
+	background-color: rgba(154, 203, 120, 0.08);
 }
 
 #clock {
 	min-width: 112px;
 	padding-left: 11px;
 	padding-right: 11px;
-	color: #f1f1f1;
+	color: #c4e6a0;
 }
 
 #window {
-	color: rgba(231, 237, 245, 0.62);
+	color: rgba(154, 203, 120, 0.62);
 	padding-left: 11px;
 	padding-right: 11px;
 }
 
 #mpris {
-	color: rgba(231, 237, 245, 0.62);
+	color: rgba(154, 203, 120, 0.62);
 }
 
 #tray {
@@ -154,13 +154,13 @@ tooltip label {
 }
 
 #tray>.needs-attention {
-	background-color: rgba(248, 113, 113, 0.18);
+	background-color: rgba(217, 121, 104, 0.18);
 	border-radius: 0;
 }
 
 #taskbar button,
 #workspaces button {
-	color: rgba(231, 237, 245, 0.62);
+	color: rgba(154, 203, 120, 0.62);
 	background-color: transparent;
 	padding: 1px 7px;
 	margin: 0 1px;
@@ -169,8 +169,8 @@ tooltip label {
 
 #taskbar button:hover,
 #workspaces button:hover {
-	color: #e7edf5;
-	background-color: rgba(255, 255, 255, 0.05);
+	color: #9acb78;
+	background-color: rgba(154, 203, 120, 0.08);
 }
 
 #taskbar button.active,
@@ -182,46 +182,46 @@ tooltip label {
 }
 
 #workspaces button.persistent {
-	color: rgba(231, 237, 245, 0.48);
+	color: rgba(154, 203, 120, 0.48);
 }
 
 #idle_inhibitor.activated,
 #custom-hypridle.notactive {
-	color: #86efac;
+	color: #79a85b;
 }
 
 #pulseaudio.muted {
-	color: #f87171;
+	color: #d97968;
 }
 
 #temperature.critical {
-	color: #f87171;
+	color: #d97968;
 }
 
 #battery.warning {
-	color: #fbbf24;
+	color: #efc477;
 }
 
 @keyframes critical-blink {
 	0% {
 		background-color: transparent;
-		color: #f87171;
+		color: #d97968;
 	}
 
 	100% {
-		background-color: rgba(248, 113, 113, 0.16);
-		color: #ffe4e6;
+		background-color: rgba(217, 121, 104, 0.16);
+		color: #ef9888;
 	}
 }
 
 #battery.critical:not(.charging) {
-	color: #f87171;
+	color: #d97968;
 	animation: critical-blink 1.2s ease-in-out infinite alternate;
 }
 
 #battery.charging,
 #battery.plugged {
-	color: #86efac;
+	color: #79a85b;
 }
 
 #backlight-slider slider,
@@ -237,13 +237,13 @@ tooltip label {
 #pulseaudio-slider trough {
 	min-width: 64px;
 	min-height: 4px;
-	background-color: rgba(255, 255, 255, 0.08);
+	background-color: rgba(154, 203, 120, 0.12);
 	border-radius: 0;
 }
 
 #backlight-slider highlight,
 #pulseaudio-slider highlight {
 	min-height: 4px;
-	background-color: #d1d5db;
+	background-color: #9acb78;
 	border-radius: 0;
 }
