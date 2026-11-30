@@ -5,7 +5,7 @@ M.registry = {
 	{ name = "koda", repo = "oskarnurm/koda.nvim", priority = 1000 },
 	{ name = "everforest", repo = "neanias/everforest-nvim", priority = 1000 },
 	{ name = "hackerman", repo = "bjarneo/hackerman.nvim", dependencies = { "bjarneo/aether.nvim" } },
-	{ name = "minmax", repo = "soulz3r/minmax.nvim" },
+	{ name = "minmax-phosphor", repo = "soulz3r/minmax.nvim" },
 	{ name = "tokyonight", repo = "folke/tokyonight.nvim" },
 	{ name = "catppuccin", repo = "catppuccin/nvim", plugin_name = "catppuccin" },
 	{ name = "kanagawa", repo = "rebelot/kanagawa.nvim" },
@@ -88,20 +88,6 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 	callback = enforce_opaque_surfaces,
 })
 
-local function state_file() return vim.fn.stdpath("state") .. "/theme.txt" end
-local function save(name)
-	vim.fn.mkdir(vim.fn.stdpath("state"), "p")
-	vim.fn.writefile({ name }, state_file())
-end
-
-local function load_saved()
-	local path = state_file()
-	if vim.fn.filereadable(path) == 0 then return "koda" end
-	local lines = vim.fn.readfile(path)
-	if #lines > 0 and vim.tbl_contains(themes, lines[1]) then return lines[1] end
-	return "koda"
-end
-
 function M.setup()
 	local function apply(name)
 		if not vim.tbl_contains(themes, name) then
@@ -113,7 +99,7 @@ function M.setup()
 			vim.notify("Could not load theme " .. name .. ": " .. tostring(err), vim.log.levels.WARN)
 			return
 		end
-		save(name)
+		-- Theme selection is session-only; startup always returns to Minmax Phosphor.
 	end
 
 	vim.api.nvim_create_user_command("Theme", function(args)
@@ -124,17 +110,17 @@ function M.setup()
 		else
 			apply(args.args)
 		end
-	end, { nargs = "?", complete = function() return themes end, desc = "Select and persist colorscheme" })
+	end, { nargs = "?", complete = function() return themes end, desc = "Select colorscheme for this session" })
 
 	local function cycle(delta)
-		local current = vim.g.colors_name or load_saved()
+		local current = vim.g.colors_name or "minmax-phosphor"
 		local index = vim.fn.index(themes, current)
 		if index < 0 then index = 0 end
 		apply(themes[((index + delta) % #themes) + 1])
 	end
 	vim.api.nvim_create_user_command("ThemeNext", function() cycle(1) end, { desc = "Next colorscheme" })
 	vim.api.nvim_create_user_command("ThemePrev", function() cycle(-1) end, { desc = "Previous colorscheme" })
-	apply(load_saved())
+	apply("minmax-phosphor")
 end
 
 return M
