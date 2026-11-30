@@ -187,7 +187,7 @@ bat_theme = plistlib.loads((root / "config/bat/themes/Minmax-Phosphor.tmTheme").
 if bat_theme.get("name") != "Minmax Phosphor":
     raise SystemExit("bat theme is not named Minmax Phosphor")
 bat_base = bat_theme["settings"][0]["settings"]
-if bat_base.get("foreground") != "#9acb78" or bat_base.get("background") != "#090d08":
+if bat_base.get("foreground") != "#9acb78" or bat_base.get("background") != "#202A21":
     raise SystemExit("bat base colors do not match Minmax Phosphor")
 
 for path in ("config/bash/main", "config/fish/conf.d/environment.fish"):
@@ -198,6 +198,8 @@ for path in ("config/bash/fzf", "config/fish/tools/fzf.fish", "config/launcher/c
     source = (root / path).read_text()
     if "#9acb78" not in source or "#c4e6a0" not in source or "#344b32" not in source:
         raise SystemExit(f"Minmax Phosphor fzf colors are incomplete in {path}")
+    if "bg:#202A21" not in source or "bg:-1" in source:
+        raise SystemExit(f"fzf surface does not match the Neovim background in {path}")
 
 preview = (root / "config/zplay/preview.sh").read_text()
 if "38;2;196;230;160" not in preview or "38;2;214;164;93" not in preview or "1;36m" in preview:
@@ -206,6 +208,8 @@ if "38;2;196;230;160" not in preview or "38;2;214;164;93" not in preview or "1;3
 waybar = (root / "config/waybar/style.css").read_text()
 if "#c4e6a0" not in waybar or "#ffffff" in waybar:
     raise SystemExit("Waybar contains colors outside the Minmax Phosphor palette")
+if "background-color: #202A21;" not in waybar:
+    raise SystemExit("Waybar surface does not match the Neovim background")
 
 hypr = (root / "config/hypr/modules/appearance.lua").read_text()
 if "rgba(79a85bff)" not in hypr or "rgba(c4e6a0ff)" not in hypr or "rgba(58734a99)" not in hypr:
@@ -242,12 +246,14 @@ for color in ("#202A21", "#090d08", "#9acb78", "#c4e6a0", "#79a85b",
 kitty = (root / "config/kitty/minmax-phosphor.conf").read_text()
 omp = (root / "config/oh-my-posh/minmax-phosphor.toml").read_text()
 launcher_yazi = (root / "config/launcher/yazi/theme.toml").read_text()
-if "background #090d08" not in kitty or "foreground #9acb78" not in kitty:
-    raise SystemExit("Kitty does not use Minmax Phosphor")
+if "background #202A21" not in kitty or "tab_bar_background      #202A21" not in kitty or "foreground #9acb78" not in kitty:
+    raise SystemExit("Kitty surface does not match the Neovim Minmax background")
 if "#9acb78" not in omp or "#d97968" not in omp:
     raise SystemExit("Oh My Posh does not use Minmax Phosphor")
 if "#202A21" not in launcher_yazi or "#9acb78" not in launcher_yazi:
     raise SystemExit("Launcher Yazi does not use Minmax Phosphor")
+if 'inactive = { fg = "#58734a", bg = "#202A21" }' not in launcher_yazi or 'overall = { fg = "#9acb78", bg = "#202A21" }' not in launcher_yazi:
+    raise SystemExit("Launcher Yazi panels must use the Neovim background")
 if 'fg = "#202A21"' in launcher_yazi or 'fg = "#090d08"' not in launcher_yazi:
     raise SystemExit("Launcher Yazi accent text must use Minmax black (#090d08)")
 cliamp = tomllib.loads((root / "config/cliamp/config.toml").read_text())
