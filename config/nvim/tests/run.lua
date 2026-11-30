@@ -109,6 +109,9 @@ test("UI fallback highlights follow any active colorscheme", function()
 	local autocmds = vim.api.nvim_get_autocmds({ group = "CVIMThemeHighlights" })
 	assert(vim.tbl_contains(vim.tbl_map(function(item) return item.event end, autocmds), "ColorScheme"))
 
+	-- Give Normal a known background so separator colors can be checked exactly.
+	vim.api.nvim_set_hl(0, "Normal", { fg = 0xffffff, bg = 0x123456 })
+
 	-- Simulate groups absent from an arbitrary theme. The adapter must link
 	-- them to semantic groups instead of requiring a Koda-specific palette.
 	vim.api.nvim_set_hl(0, "TelescopeNormal", {})
@@ -149,14 +152,21 @@ test("UI fallback highlights follow any active colorscheme", function()
 		"BufferLineBufferSelected",
 		"BufferLineTab",
 		"BufferLineTabSelected",
-		"BufferLineSeparator",
-		"BufferLineSeparatorVisible",
-		"BufferLineSeparatorSelected",
 	}) do
 		assert(
 			vim.api.nvim_get_hl(0, { name = group, link = true }).link == "Normal",
 			group .. " must use the Normal background"
 		)
+	end
+	local normal_bg = vim.api.nvim_get_hl(0, { name = "Normal" }).bg
+	for _, group in ipairs({
+		"BufferLineSeparator",
+		"BufferLineSeparatorVisible",
+		"BufferLineSeparatorSelected",
+	}) do
+		local highlight = vim.api.nvim_get_hl(0, { name = group })
+		assert(highlight.fg == normal_bg, group .. " foreground must match Normal background")
+		assert(highlight.bg == normal_bg, group .. " background must match Normal background")
 	end
 	assert(package.loaded.koda == nil, "generic UI theming must not depend on Koda")
 end)

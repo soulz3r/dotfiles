@@ -94,9 +94,6 @@ local links = {
 	BufferLineCloseButton = "DiagnosticError",
 	BufferLineCloseButtonVisible = "DiagnosticError",
 	BufferLineCloseButtonSelected = "DiagnosticError",
-	BufferLineSeparator = "Normal",
-	BufferLineSeparatorVisible = "Normal",
-	BufferLineSeparatorSelected = "Normal",
 	BufferLineIndicatorSelected = "PmenuSel",
 	BufferLineModified = "DiagnosticWarn",
 	BufferLineModifiedVisible = "DiagnosticWarn",
@@ -177,6 +174,9 @@ local bufferline_backgrounds = {
 	"BufferLineBufferSelected",
 	"BufferLineTab",
 	"BufferLineTabSelected",
+}
+
+local bufferline_separators = {
 	"BufferLineSeparator",
 	"BufferLineSeparatorVisible",
 	"BufferLineSeparatorSelected",
@@ -189,10 +189,13 @@ function M.apply()
 		end
 	end
 
-	-- Unlike ordinary fallbacks, these are intentional overrides: Bufferline's
-	-- entire surface must use the active Normal background for every theme.
+	-- Bufferline surfaces inherit Normal. Separators are glyphs, so color both
+	-- their foreground and background with Normal's background color.
 	for _, group in ipairs(bufferline_backgrounds) do
 		pcall(vim.api.nvim_set_hl, 0, group, { link = "Normal" })
+	end
+	for _, group in ipairs(bufferline_separators) do
+		pcall(vim.api.nvim_set_hl, 0, group, { fg = "bg", bg = "bg" })
 	end
 end
 
