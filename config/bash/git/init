@@ -27,7 +27,7 @@ gri() {
 alias grc='git rebase --continue'
 
 # Restore
-alias grs='git restore .'
+alias gra='git restore .'
 
 # Diff & Logs
 alias gd='git diff'

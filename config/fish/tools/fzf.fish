@@ -6,9 +6,9 @@ if command -q fzf; and not set -q __fish_fzf_initialized
         set common_opts "--style=minimal --height=65% --layout=reverse --border=rounded --info=inline-right"
     end
 
-    # Minmax-inspired phosphor palette: bold green hierarchy, amber emphasis,
-    # and no blue, cyan, or magenta. Keep the terminal background transparent.
-    set -l colors "--color=fg:#9acb78,bg:-1,fg+:#c4e6a0,bg+:#344b32,hl:bold:#d6a45d,hl+:bold:#efc477,info:#c4e6a0,prompt:bold:#c4e6a0,pointer:bold:#c4e6a0,marker:bold:#c4e6a0,spinner:#9acb78,header:#9acb78,border:#58734a,label:#9acb78,query:#c4e6a0,gutter:-1"
+    # Minmax Phosphor terminal palette: bold green hierarchy, amber emphasis,
+    # and no blue, cyan, or magenta. Match the Neovim surface exactly.
+    set -l colors "--color=fg:#9acb78,bg:#202A21,fg+:#c4e6a0,bg+:#344b32,hl:bold:#d6a45d,hl+:bold:#efc477,info:#c4e6a0,prompt:bold:#c4e6a0,pointer:bold:#c4e6a0,marker:bold:#c4e6a0,spinner:#9acb78,header:#9acb78,border:#58734a,label:#9acb78,query:#c4e6a0,gutter:-1"
     set common_opts "$common_opts $colors"
 
     # FZF reads this variable before explicit command-line options. Put the

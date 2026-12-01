@@ -10,4 +10,3 @@ git config --global color.status.unmerged "bold red"
 
 git config --global status.showUntrackedFiles all
 git config --global status.submoduleSummary true
-

@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+die() {
+  printf 'zplay: %s\n' "$*" >&2
+  exit 1
+}
+
+require_command() {
+  command -v "$1" >/dev/null 2>&1 || die "missing dependency: $1"
+}
+
+for command in yt-dlp jq fzf mpv curl; do
+  require_command "$command"
+done
+
+if ! command -v kitten >/dev/null 2>&1; then
+  printf 'zplay: kitten was not found; thumbnail previews will show metadata only\n' >&2
+fi
+
+hints='↑/↓ Navigate  ·  ENTER Play  ·  CTRL-C Quit'
+
+draw_hints() {
+  local rows cols padding width
+
+  rows="$(tput lines </dev/tty)"
+  cols="$(tput cols </dev/tty)"
+  width="${#hints}"
+  padding=$(( (cols - width) / 2 ))
+  (( padding < 0 )) && padding=0
+
+  # Save and restore the cursor so the painter does not disturb fzf.
+  printf '\0337\033[%s;1H\033[2K\033[2m%*s%s\033[0m\0338' \
+    "$rows" "$padding" '' "$hints" >/dev/tty
+}
+
+paint_hints() {
+  while :; do
+    draw_hints
+    sleep 0.15
+  done
+}
+
+paint_hints &
+hints_pid=$!
+export ZPLAY_HINTS_PID="$hints_pid"
+
+cleanup() {
+  kill "$hints_pid" 2>/dev/null || true
+  wait "$hints_pid" 2>/dev/null || true
+  printf '\033[0m\033[2J\033[H' >/dev/tty
+}
+trap cleanup EXIT INT TERM
+
+# fzf's execute action suspends its interface while play.sh runs. The helper
+# also pauses this painter so it cannot overwrite mpv's Kitty graphics.
+fzf \
+  --ansi \
+  --no-multi \
+  --phony \
+  --height=-2 \
+  --layout=reverse \
+  --border \
+  --prompt='> ' \
+  --delimiter=$'\t' \
+  --with-nth=2..4 \
+  --nth=2,3 \
+  --color='fg:#9acb78,bg:#202A21,fg+:#c4e6a0,bg+:#344b32,hl:bold:#d6a45d,hl+:bold:#efc477,info:#c4e6a0,prompt:bold:#c4e6a0,pointer:bold:#c4e6a0,marker:bold:#c4e6a0,spinner:#9acb78,header:#9acb78,border:#58734a,label:#9acb78,query:#c4e6a0,gutter:#202A21' \
+  --bind="change:reload(sleep 0.3; bash \"$SCRIPT_DIR/search.sh\" {q})" \
+  --bind="enter:execute(bash \"$SCRIPT_DIR/play.sh\" {1} </dev/tty)" \
+  --preview="bash \"$SCRIPT_DIR/preview.sh\" {}" \
+  --preview-window='right,65%,border-left' \
+  </dev/null

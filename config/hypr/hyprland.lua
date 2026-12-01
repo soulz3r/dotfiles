@@ -17,12 +17,12 @@ require("modules.keybinds")
 -- Keep Hyprland usable when the launcher dotfile has not been installed.
 local home = os.getenv("HOME")
 if home then
-    local launcher_path = home .. "/.config/launcher/integrations/hyprland/init.lua"
-    local launcher_file = io.open(launcher_path, "r")
-    if launcher_file then
-        launcher_file:close()
-        dofile(launcher_path).setup()
-    end
+	local launcher_path = home .. "/.config/launcher/integrations/hyprland/init.lua"
+	local launcher_file = io.open(launcher_path, "r")
+	if launcher_file then
+		launcher_file:close()
+		dofile(launcher_path).setup()
+	end
 end
 
 require("modules.autostart")

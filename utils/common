@@ -26,7 +26,6 @@ detect_platform() {
 	export PLATFORM
 }
 
-
 # Minmax Phosphor output palette.
 # Keep installer output readable in terminals and plain in logs/pipes.
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>name</key>
+  <string>Minmax Phosphor</string>
+  <key>settings</key>
+  <array>
+    <dict>
+      <key>settings</key>
+      <dict>
+        <key>background</key><string>#202A21</string>
+        <key>foreground</key><string>#9acb78</string>
+        <key>caret</key><string>#c4e6a0</string>
+        <key>selection</key><string>#344b32</string>
+        <key>lineHighlight</key><string>#202A21</string>
+        <key>invisibles</key><string>#58734a</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>comment, punctuation.definition.comment</string>
+      <key>settings</key><dict><key>foreground</key><string>#58734a</string><key>fontStyle</key><string>italic</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>string, punctuation.definition.string</string>
+      <key>settings</key><dict><key>foreground</key><string>#b6bd78</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>constant.character.escape, string constant.character</string>
+      <key>settings</key><dict><key>foreground</key><string>#efc477</string><key>fontStyle</key><string>bold</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>constant.numeric, constant.language, constant.other</string>
+      <key>settings</key><dict><key>foreground</key><string>#d6a45d</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>keyword, storage, storage.type, storage.modifier</string>
+      <key>settings</key><dict><key>foreground</key><string>#9acb78</string><key>fontStyle</key><string>bold</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>keyword.operator, punctuation.separator, punctuation.terminator</string>
+      <key>settings</key><dict><key>foreground</key><string>#d6a45d</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>entity.name.function, support.function, meta.function-call</string>
+      <key>settings</key><dict><key>foreground</key><string>#c4e6a0</string><key>fontStyle</key><string>bold</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>entity.name.type, support.type, entity.name.class, entity.name.struct</string>
+      <key>settings</key><dict><key>foreground</key><string>#79a85b</string><key>fontStyle</key><string>bold</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>entity.name.tag, entity.name.namespace, entity.name.label</string>
+      <key>settings</key><dict><key>foreground</key><string>#79a85b</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>entity.other.attribute-name, variable.parameter</string>
+      <key>settings</key><dict><key>foreground</key><string>#c4e6a0</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>constant.other.symbol, variable.language, support.constant</string>
+      <key>settings</key><dict><key>foreground</key><string>#efc477</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>invalid, invalid.illegal</string>
+      <key>settings</key><dict><key>foreground</key><string>#d97968</string><key>fontStyle</key><string>bold</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>markup.heading, markup.bold</string>
+      <key>settings</key><dict><key>foreground</key><string>#c4e6a0</string><key>fontStyle</key><string>bold</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>markup.italic</string>
+      <key>settings</key><dict><key>foreground</key><string>#9acb78</string><key>fontStyle</key><string>italic</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>markup.quote</string>
+      <key>settings</key><dict><key>foreground</key><string>#58734a</string><key>fontStyle</key><string>italic</string></dict>
+    </dict>
+  </array>
+  <key>uuid</key><string>8a9a6a31-3e68-4c71-9b0d-2d0f4f0a9f31</string>
+</dict>
+</plist>

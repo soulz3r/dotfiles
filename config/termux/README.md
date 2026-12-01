@@ -1,13 +1,97 @@
 # Termux
 
-This directory contains settings for the Android Termux app.
+The repository supports a useful terminal-first subset of the Arch setup on
+Android. Run the installer from the cloned repository inside Termux.
+
+## Install
+
+```bash
+pkg update
+pkg upgrade -y
+pkg install git
+git clone https://github.com/soulz3r/dotfiles.git ~/Projects/dotfiles
+cd ~/Projects/dotfiles
+./install i
+./install l
+```
+
+The installer detects Termux through `TERMUX_VERSION`. The package set includes
+Fish, Bash, Zsh, Neovim, fzf, ripgrep, fd, bat, lsd, lazygit, Yazi, Fastfetch,
+Chafa, ImageMagick, Clang/LLDB, CMake, Node.js, Python, yt-dlp with its EJS
+challenge solver, FFmpeg, and mpv.
+
+Termux packages are installed through `pkg`, not pacman or AUR. The installer
+does not attempt to install Arch desktop components or run the Arch-only
+application setup.
+
+## What works
+
+- Bash and Fish configuration, including Termux:API helper functions.
+- Neovim configuration and its terminal-based plugin workflow.
+- Git, lazygit, fzf, ripgrep, fd, bat, lsd, and Yazi.
+- Yazi uses a Termux-specific ANSI theme that follows
+  `config/termux/colors.properties`, plus Android's `termux-open` handler
+  and Neovim for text files.
+- C development with Clang, Make, CMake, and LLDB where supported by the
+  installed Termux repository/device architecture.
+- yt-dlp, EJS challenge solving, FFmpeg, and mpv.
+- Fastfetch with Chafa-rendered artwork.
+- Termux colors and optional display settings.
+
+## What is intentionally not installed
+
+These parts of the Arch desktop environment do not map directly to the
+Termux terminal session:
+
+- Hyprland, Hyprlock, Wayland portals, Kitty, and the floating launcher.
+- Arch/AUR-only CLIamp and the BoxTube Kitty popup integration.
+- Docker Desktop-style workflows and desktop-only applications such as
+  Dolphin, Spotify, Zen, and KDE Connect.
+
+Yazi is configured as a normal Termux application, not through the Arch
+Super+E popup. Launch it with `yazi`. Text files open in Neovim; images,
+PDFs, audio, and video are handed to Android through `termux-open`.
+
+Termux's standard terminal does not provide Kitty's graphics protocol, so
+Yazi's inline image preview is not assumed to work. Open image files with
+Android's associated viewer instead.
+
+mpv is available for terminal/audio playback on Android. Its Termux build
+disables desktop video output backends, so do not expect the Arch desktop
+mpv experience.
+
+## Termux:API
+
+The `termux-api` package only installs the command-line clients. Install the
+separate **Termux:API Android app** from the same distribution source as the
+Termux app, then grant its requested Android permissions. The Fish helpers
+are defined only when their corresponding commands are available.
+
+Useful commands include:
+
+- `tclip` / `tpaste`: Android clipboard.
+- `topen` / `turl` / `tshare`: Android app intents and sharing.
+- `tnotify` / `ttoast`: notifications and toast messages.
+- `tbattery` / `twifi`: device status.
+- `tawake` / `tasleep`: wake-lock control.
+- `tstorage`: grant shared-storage access.
+
+For shared storage, run `termux-setup-storage` once and approve Android's
+permission prompt. Work inside Termux's private home for executable files,
+Git repositories, and build output. Android shared storage does not support
+normal Unix permissions or executable files reliably.
 
 ## Colors
 
-`colors.properties` mirrors the ANSI palette in
-`../theme/hackerman/colors.toml`. The installer links it to
+`colors.properties` uses the Minmax Phosphor ANSI palette from
+[`soulz3r/minmax.nvim`](https://github.com/soulz3r/minmax.nvim). Termux Neovim also
+uses Minmax Phosphor as its fixed default colorscheme. The installer links it to
 `~/.termux/colors.properties` and reloads settings when
 `termux-reload-settings` is available.
+
+Yazi's Termux theme uses named ANSI colors rather than fixed RGB values. This
+lets the file manager follow the same palette instead of fighting the
+terminal's configured colors.
 
 ## Display settings
 
@@ -19,5 +103,5 @@ and keyboard settings there. Run `termux-reload-settings` after editing.
 ## Fastfetch
 
 The Termux Fastfetch profile uses Chafa for a text-rendered logo instead of
-the Kitty graphics protocol. Chafa and ImageMagick are installed by the
-Termux package list.
+the Kitty graphics protocol. The image is rendered as a static first frame.
+Chafa and ImageMagick are installed by the Termux package list.

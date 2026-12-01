@@ -29,6 +29,18 @@ var float INACTIVE_DIM = 1.0
 shaders focus-highlight
 endgroup
 
+# Optional Pixie Dust cursor particles. Toggle with Ctrl+Shift+Alt+P.
+# MODE 2 selects Pixie Dust in Kitty's shared cursor-trail particle shader.
+# This group is disabled until explicitly toggled.
+startgroup
+animation_toggle user:pixie-dust
+animation_start cursor-trail-move
+animation_stop 1000
+animation_step 16
+var int MODE 2
+shaders cursor-trail-default cursor-trail-particles
+endgroup
+
 # Motion smoothing is applied only to the cursor trail, never to text.
 startgroup
 animation_start cursor-trail-move

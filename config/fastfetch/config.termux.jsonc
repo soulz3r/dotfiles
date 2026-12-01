@@ -6,10 +6,10 @@
   // ==========================================================
 
   "logo": {
-    "type": "chafa",
+    "type": "kitty",
     "source": "~/.config/fastfetch/logo-ez.gif",
-    "width": 20,
-    "height": 10,
+    "width": 16,
+    "animationFrame": 0,
     "printRemaining": false,
     "cache": false,
 
@@ -59,11 +59,11 @@
   "modules": [
     {
       "type": "custom",
-      "format": "{#bold_light_green}󰆍 termux{#} {#dim_light_black}·{#} {#italic_light_green}hackerman{#}"
+      "format": "{#bold_light_green}󰆍 termux{#} {#dim_light_black}·{#} {#italic_light_green}minmax phosphor{#}"
     },
     {
       "type": "custom",
-      "format": "{#light_green}──────────{#light_cyan}──────────{#light_green}──────────{#}"
+      "format": "{#light_green}──────────{#light_yellow}──────────{#light_green}──────────{#}"
     },
     {
       "type": "os",
@@ -93,14 +93,14 @@
     },
     {
       "type": "cpu",
-      "key": "{#dim_light_cyan}󰻠{#}",
-      "format": "{#bold_light_white}{cores-logical}{#}{#italic_light_cyan}x{#} {#dim_light_black}=>{#} {#light_white}{freq-max}{#}",
+      "key": "{#dim_light_green}󰻠{#}",
+      "format": "{#bold_light_white}{cores-logical}{#}{#italic_light_green}x{#} {#dim_light_black}=>{#} {#light_white}{freq-max}{#}",
       "temp": false
     },
     {
       "type": "memory",
       "key": "{#dim_light_cyan}󰍛{#}",
-      "format": "{#light_white}{used}{#} {#dim_light_black}/{#} {#light_white}{total}{#} {#dim_light_black}·{#} {#bold_light_cyan}{percentage}{#}"
+      "format": "{#light_white}{used}{#} {#dim_light_black}/{#} {#light_white}{total}{#} {#dim_light_black}·{#} {#bold_light_green}{percentage}{#}"
     },
     {
       "type": "command",

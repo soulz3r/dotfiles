@@ -2,93 +2,93 @@
 # This file is loaded automatically from ~/.config/git/config.
 
 [core]
-	editor = nvim
-	excludesfile = ~/.config/git/ignore
-	whitespace = trailing-space,space-before-tab
+editor = nvim
+excludesfile = ~/.config/git/ignore
+whitespace = trailing-space,space-before-tab
 
 [init]
-	defaultBranch = main
+defaultBranch = main
 
 [pull]
-	rebase = false
+rebase = false
 
 [push]
-	default = simple
-	autoSetupRemote = true
+default = simple
+autoSetupRemote = true
 
 [fetch]
-	prune = true
-	pruneTags = true
+prune = true
+pruneTags = true
 
 [rerere]
-	enabled = true
-	autoupdate = true
+enabled = true
+autoupdate = true
 
 [diff]
-	algorithm = histogram
-	colorMoved = default
+algorithm = histogram
+colorMoved = default
 
 [merge]
-	conflictStyle = zdiff3
+conflictStyle = zdiff3
 
 [status]
-	showUntrackedFiles = all
-	submoduleSummary = true
+showUntrackedFiles = all
+submoduleSummary = true
 
 [log]
-	date = short
-	decorate = short
+date = short
+decorate = short
 
 [column]
-	ui = auto
+ui = auto
 
 [help]
-	autocorrect = prompt
+autocorrect = prompt
 
 [color]
-	ui = always
+ui = always
 
 [color "branch"]
-	current = bold green
-	local = green
-	remote = yellow
-	upstream = cyan
-	plain = dim white
+current = bold green
+local = green
+remote = yellow
+upstream = cyan
+plain = dim white
 
 [color "diff"]
-	meta = bold cyan
-	frag = bold magenta
-	old = red
-	new = green
-	commit = bold yellow
-	whitespace = reverse red
+meta = bold cyan
+frag = bold magenta
+old = red
+new = green
+commit = bold yellow
+whitespace = reverse red
 
 [color "status"]
-	header = bold cyan
-	branch = bold green
-	updated = green
-	added = bold green
-	changed = bold yellow
-	untracked = bold magenta
-	unmerged = bold red
+header = bold cyan
+branch = bold green
+updated = green
+added = bold green
+changed = bold yellow
+untracked = bold magenta
+unmerged = bold red
 
 [color "decorate"]
-	branch = green
-	remoteBranch = yellow
-	tag = bold yellow
-	stash = cyan
-	head = bold magenta
+branch = green
+remoteBranch = yellow
+tag = bold yellow
+stash = cyan
+head = bold magenta
 
 [color "grep"]
-	match = bold yellow
+match = bold yellow
 
 [alias]
-	st = status --short --branch
-	co = checkout
-	sw = switch
-	br = branch
-	ci = commit
-	unstage = restore --staged
-	last = log -1 --stat
-	lg = log --graph --oneline --decorate --all
-	who = shortlog -sne
+st = status --short --branch
+co = checkout
+sw = switch
+br = branch
+ci = commit
+unstage = restore --staged
+last = log -1 --stat
+lg = log --graph --oneline --decorate --all
+who = shortlog -sne

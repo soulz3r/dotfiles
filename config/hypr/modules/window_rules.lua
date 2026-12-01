@@ -3,24 +3,24 @@
 
 -- Ignore maximize requests from all applications.
 local suppressMaximizeRule = hl.window_rule({
-    name = "suppress-maximize-events",
-    match = { class = ".*" },
-    suppress_event = "maximize",
+	name = "suppress-maximize-events",
+	match = { class = ".*" },
+	suppress_event = "maximize",
 })
 -- suppressMaximizeRule:set_enabled(false)
 
 -- Fix some dragging issues with XWayland.
 hl.window_rule({
-    name = "fix-xwayland-drags",
-    match = {
-        class = "^$",
-        title = "^$",
-        xwayland = true,
-        float = true,
-        fullscreen = false,
-        pin = false,
-    },
-    no_focus = true,
+	name = "fix-xwayland-drags",
+	match = {
+		class = "^$",
+		title = "^$",
+		xwayland = true,
+		float = true,
+		fullscreen = false,
+		pin = false,
+	},
+	no_focus = true,
 })
 
 -- Example layer rule:
@@ -33,23 +33,12 @@ hl.window_rule({
 
 -- Hyprland-run window rule.
 hl.window_rule({
-    name = "move-hyprland-run",
-    match = { class = "hyprland-run" },
-    move = "20 monitor_h-120",
-    float = true,
+	name = "move-hyprland-run",
+	match = { class = "hyprland-run" },
+	move = "20 monitor_h-120",
+	float = true,
 })
 
--- Spotify remains a separate special-workspace popup.
-hl.window_rule({
-    name = "spotify-popup",
-    match = { class = "^(Spotify|spotify)$" },
-    workspace = "special:spotify",
-    float = true,
-    center = true,
-    size = "900 600",
-    dim_around = true,
-    focus_on_activate = true,
-})
 
 -- Zen is not globally floated. Only the Yazi private-file opener applies
 -- popup geometry to the specific window it launches.

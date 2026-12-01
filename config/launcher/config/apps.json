@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "applications": {
+    "yazi": {
+      "name": "Yazi",
+      "key": "SUPER + E",
+      "command": ["$LAUNCHER_HOME/bin/explorer", "$HOME"],
+      "terminal": true,
+      "toggleable": true,
+      "window": {
+        "type": "float",
+        "width": 900,
+        "height": 600,
+        "position": "center"
+      }
+    },
+    "cliamp": {
+      "name": "CLIamp",
+      "key": "SUPER + M",
+      "command": ["cliamp"],
+      "terminal": true,
+      "toggleable": true,
+      "window": {
+        "type": "float",
+        "width": 900,
+        "height": 600,
+        "position": "center"
+      }
+    },
+    "neovim": {
+      "name": "Neovim",
+      "key": "SUPER + N",
+      "command": ["nvim"],
+      "terminal": true,
+      "toggleable": true,
+      "window": {
+        "type": "float",
+        "width": 900,
+        "height": 600,
+        "position": "center"
+      }
+    },
+    "btop": {
+      "name": "btop",
+      "key": "SUPER + Escape",
+      "command": ["btop"],
+      "terminal": true,
+      "toggleable": true,
+      "window": {
+        "type": "float",
+        "width": "100%",
+        "height": "100%",
+        "position": "center"
+      }
+    },
+    "zplay": {
+      "name": "zplay",
+      "key": "SUPER + Y",
+      "command": ["bash", "$HOME/.config/zplay/zplay"],
+      "terminal": true,
+      "toggleable": true,
+      "window": {
+        "type": "float",
+        "width": "100%",
+        "height": "100%",
+        "position": "center"
+      }
+    },
+    "zen": {
+      "name": "Zen Browser",
+      "key": "SUPER + B",
+      "command": ["/opt/zen-browser-bin/zen-bin"],
+      "terminal": false,
+      "toggleable": false,
+      "window": {
+        "type": "normal"
+      }
+    },
+    "floating_terminal": {
+      "name": "Floating Terminal",
+      "key": "SUPER + T",
+      "command": ["kitty"],
+      "terminal": false,
+      "toggleable": true,
+      "window": {
+        "type": "float",
+        "width": 900,
+        "height": 600,
+        "position": "center"
+      }
+    }
+  }
+}

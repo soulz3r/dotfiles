@@ -7,14 +7,14 @@ A modular Fish shell configuration shared by Arch Linux and Termux on Android.
 - `config.fish`: quiet, minimal entry point.
 - `conf.d/`: startup configuration, loaded automatically by Fish.
 - `tools/`: tool-specific abbreviations, functions, and optional integrations.
-- `zen.toml`: Oh My Posh prompt theme.
+- Oh My Posh uses the shared Koda palette at `config/oh-my-posh/koda.toml`.
 - `config/termux/termux.properties.example`: optional Termux cursor and display settings.
 
 Git's actual user-level configuration lives separately in `config/git/` and is linked to `~/.config/git`. The Fish Git modules only provide shell abbreviations and interactive workflows.
 
 ## Everyday workflow
 
-- Oh My Posh prompt with path, Git working-tree state, push-remote ahead/behind indicators, and execution time. Streaming is disabled on Termux to keep prompt redraws synchronous.
+- Oh My Posh prompt uses the same Koda dark palette as Neovim: neutral gray path and Git text, Koda green success prompt, and Koda red failure prompt.
 - Fish's standard Emacs-style key bindings, without a separate Vi mode.
 - Native fzf Fish integration for history, file, and directory search, with a transparent-background green phosphor palette on desktop and Termux.
 - Portrait-friendly fzf previews on Termux, with a bold green phosphor palette, amber emphasis, and no blue/cyan/magenta.
@@ -72,7 +72,7 @@ Termux controls its display independently of Fish. To use immersive fullscreen (
 termux-reload-settings
 ```
 
-The dotfiles installer links the Hackerman terminal palette to `~/.termux/colors.properties` and reloads Termux settings. The example enables `fullscreen = true`, sets both terminal margins to `0`, and configures a subtle cursor blink. Merge these values rather than replacing your existing `~/.termux/termux.properties`, so extra-key and keyboard settings are preserved. Android may still reserve system UI space depending on the device and OS version.
+The dotfiles installer links the shared Oh My Posh Koda theme on Arch and Termux. The Termux installer also links the Hackerman terminal palette to `~/.termux/colors.properties` and reloads Termux settings. The example enables `fullscreen = true`, sets both terminal margins to `0`, and configures a subtle cursor blink. Merge these values rather than replacing your existing `~/.termux/termux.properties`, so extra-key and keyboard settings are preserved. Android may still reserve system UI space depending on the device and OS version.
 
 ## Install
 

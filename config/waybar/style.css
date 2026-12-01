@@ -1,0 +1,249 @@
+* {
+	font-family: "Maple Mono NF", "Symbols Nerd Font Mono", monospace;
+	font-size: 14px;
+	font-weight: 600;
+	min-height: 0;
+	border: none;
+	border-radius: 0;
+}
+
+window#waybar,
+window#waybar.empty,
+window#waybar.empty #window {
+	background-color: #202A21;
+	color: #9acb78;
+}
+
+tooltip {
+	background-color: #202A21;
+	color: #9acb78;
+	border: 1px solid rgba(154, 203, 120, 0.12);
+	border-radius: 0;
+}
+
+tooltip label {
+	color: #9acb78;
+	padding: 2px 4px;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+	background-color: transparent;
+	color: #9acb78;
+	border: none;
+	border-radius: 0;
+	padding: 0;
+}
+
+#backlight,
+#backlight-slider,
+#battery,
+#bluetooth,
+#clock,
+#cpu,
+#disk,
+#idle_inhibitor,
+#keyboard-state,
+#memory,
+#mode,
+#mpris,
+#network,
+#power-profiles-daemon,
+#pulseaudio,
+#pulseaudio-slider,
+#taskbar,
+#temperature,
+#tray,
+#window,
+#wireplumber,
+#workspaces,
+#custom-backlight,
+#custom-browser,
+#custom-cava_mviz,
+#custom-cycle_wall,
+#custom-dot_update,
+#custom-file_manager,
+#custom-keybinds,
+#custom-keyboard,
+#custom-light_dark,
+#custom-lock,
+#custom-hint,
+#custom-hypridle,
+#custom-menu,
+#custom-playerctl,
+#custom-power_vertical,
+#custom-power,
+#custom-quit,
+#custom-reboot,
+#custom-settings,
+#custom-spotify,
+#custom-swaync,
+#custom-tty,
+#custom-updater,
+#custom-hyprpicker,
+#custom-weather,
+#custom-weather.clearNight,
+#custom-weather.cloudyFoggyDay,
+#custom-weather.cloudyFoggyNight,
+#custom-weather.default,
+#custom-weather.rainyDay,
+#custom-weather.rainyNight,
+#custom-weather.severe,
+#custom-weather.showyIcyDay,
+#custom-weather.snowyIcyNight,
+#custom-weather.sunnyDay {
+	color: #9acb78;
+	padding: 2px 8px;
+	margin: 0 1px;
+	border-radius: 0;
+	background-color: transparent;
+}
+
+#backlight:hover,
+#battery:hover,
+#bluetooth:hover,
+#clock:hover,
+#cpu:hover,
+#disk:hover,
+#idle_inhibitor:hover,
+#keyboard-state:hover,
+#memory:hover,
+#mpris:hover,
+#network:hover,
+#power-profiles-daemon:hover,
+#pulseaudio:hover,
+#temperature:hover,
+#tray:hover,
+#window:hover,
+#workspaces:hover,
+#custom-browser:hover,
+#custom-dot_update:hover,
+#custom-file_manager:hover,
+#custom-keyboard:hover,
+#custom-light_dark:hover,
+#custom-lock:hover,
+#custom-menu:hover,
+#custom-power:hover,
+#custom-reboot:hover,
+#custom-settings:hover,
+#custom-swaync:hover,
+#custom-tty:hover {
+	background-color: rgba(154, 203, 120, 0.08);
+}
+
+#clock {
+	min-width: 112px;
+	padding-left: 11px;
+	padding-right: 11px;
+	color: #c4e6a0;
+}
+
+#window {
+	color: rgba(154, 203, 120, 0.62);
+	padding-left: 11px;
+	padding-right: 11px;
+}
+
+#mpris {
+	color: rgba(154, 203, 120, 0.62);
+}
+
+#tray {
+	padding-right: 7px;
+}
+
+#tray>.needs-attention {
+	background-color: rgba(217, 121, 104, 0.18);
+	border-radius: 0;
+}
+
+#taskbar button,
+#workspaces button {
+	color: rgba(154, 203, 120, 0.62);
+	background-color: transparent;
+	padding: 1px 7px;
+	margin: 0 1px;
+	border-radius: 0;
+}
+
+#taskbar button:hover,
+#workspaces button:hover {
+	color: #9acb78;
+	background-color: rgba(154, 203, 120, 0.08);
+}
+
+#taskbar button.active,
+#workspaces button.active {
+	color: #c4e6a0;
+	background-color: transparent;
+	padding-left: 9px;
+	padding-right: 9px;
+}
+
+#workspaces button.persistent {
+	color: rgba(154, 203, 120, 0.48);
+}
+
+#idle_inhibitor.activated,
+#custom-hypridle.notactive {
+	color: #79a85b;
+}
+
+#pulseaudio.muted {
+	color: #d97968;
+}
+
+#temperature.critical {
+	color: #d97968;
+}
+
+#battery.warning {
+	color: #efc477;
+}
+
+@keyframes critical-blink {
+	0% {
+		background-color: transparent;
+		color: #d97968;
+	}
+
+	100% {
+		background-color: rgba(217, 121, 104, 0.16);
+		color: #ef9888;
+	}
+}
+
+#battery.critical:not(.charging) {
+	color: #d97968;
+	animation: critical-blink 1.2s ease-in-out infinite alternate;
+}
+
+#battery.charging,
+#battery.plugged {
+	color: #79a85b;
+}
+
+#backlight-slider slider,
+#pulseaudio-slider slider {
+	min-width: 0;
+	min-height: 0;
+	opacity: 0;
+	background-image: none;
+	border: none;
+}
+
+#backlight-slider trough,
+#pulseaudio-slider trough {
+	min-width: 64px;
+	min-height: 4px;
+	background-color: rgba(154, 203, 120, 0.12);
+	border-radius: 0;
+}
+
+#backlight-slider highlight,
+#pulseaudio-slider highlight {
+	min-height: 4px;
+	background-color: #9acb78;
+	border-radius: 0;
+}

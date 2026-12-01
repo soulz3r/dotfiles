@@ -1,199 +1,49 @@
 #!/usr/bin/env bash
-
 CONFIG_DIR="$PROJECT_ROOT/config"
 
-# Arch Linux (native + WSL)
-# System
 ARCH_PACKAGES=(
-	git
-	curl
-	wget
-	unzip
-	zip
-	jq
-	less
-	openssh
-	base-devel
-
-	# Shell
-	bash
-	fish
-	zsh
-	zoxide
-	shfmt
-
-	# Terminal
-	kitty
-	fastfetch
-	fzf
-	ripgrep
-	fd
-	bat
-	wl-clipboard
-	yazi
-	lazygit
-	gtk3
-
-	# Fastfetch
-	chafa
-	imagemagick
-	lsd
-
-	# Neovim
-	neovim
-
-	# Hyprland desktop
-	hyprland
-	hyprlauncher
-	dolphin
-	xdg-utils
-	xdg-desktop-portal
-	xdg-desktop-portal-hyprland
-	pipewire
-	wireplumber
-	brightnessctl
-	playerctl
-
-	# C development
-	clang
-	llvm
-	lldb
-	cmake
-	make
-	pkgconf
-
-	# Runtime
-	nodejs
-	npm
-	python
-
-	# Containers
-	docker
-	docker-compose
-
-	# Media
-	ffmpeg
-	yt-dlp
-	mpv
-
-	# Shits
-	kdeconnect
-	pass
-	pavucontrol
+	git curl wget unzip zip jq less openssh base-devel util-linux
+	bash fish zsh zoxide shfmt
+	vim kitty fastfetch fzf ripgrep fd bat wl-clipboard yazi lazygit gtk3
+	chafa imagemagick lsd btop neovim
+	hyprland waybar hyprlauncher hyprlock hypridle xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire wireplumber brightnessctl playerctl
+	# C/C++ toolchain and debugger. clang provides clangd; lldb provides lldb-dap.
+	clang llvm lldb cmake make ninja fmt pkgconf tree-sitter-cli
+	# Neovim providers and language servers.
+	python-pynvim bash-language-server lua-language-server pyright rust-analyzer typescript-language-server
+	# Typst compiler/preview transport and Godot's built-in GDScript language server.
+	typst tinymist websocat godot
+	# Formatters.
+	stylua prettier python-black
+	nodejs npm python
+	docker docker-compose
+	ffmpeg yt-dlp mpv
+	kdeconnect pass pavucontrol aria2
 )
 
-AUR_PACKAGES=(
-	spotify
-	cliamp
-	zen-browser
-	# Prompt
-	oh-my-posh
-	maplemono-nf
-	mpvpaper-rs
-)
+AUR_PACKAGES=(cliamp zen-browser oh-my-posh maplemono-nf mpvpaper-rs codelldb)
 
-# Termux
 TERMUX_PACKAGES=(
-	# System
-	git
-	curl
-	wget
-	unzip
-	zip
-	openssh
-	jq
-
-	# Shell
-	bash
-	fish
-	zsh
-	zoxide
-	shfmt
-	oh-my-posh
-	less
-
-	# Android integration
+	git curl wget unzip zip openssh jq
+	bash fish zsh zoxide shfmt oh-my-posh less
 	termux-api
-
-	# Terminal
-	fastfetch
-	fzf
-	ripgrep
-	fd
-	bat
-	chafa
-	imagemagick
-	lsd
-	lazygit
-
-	# Neovim
-	neovim
-
-	# C development
-	clang
-	lldb
-	make
-	cmake
-	pkg-config
-
-	# Runtime
-	nodejs
-	python
+	fastfetch fzf ripgrep fd bat chafa imagemagick lsd lazygit yazi
+	ffmpeg mpv python-yt-dlp yt-dlp-ejs
+	neovim clang lldb make cmake pkg-config nodejs python
 )
 
-# Windows (WinGet)
 WINDOWS_PACKAGES=(
-	# System
-	Git.Git
-	Microsoft.PowerShell
-
-	# Prompt
-	JanDeDobbeleer.OhMyPosh
-
-	# Terminal
-	Fastfetch-cli.Fastfetch
-	junegunn.fzf
-	BurntSushi.ripgrep.MSVC
-	sharkdp.fd
-	sharkdp.bat
-	ImageMagick.ImageMagick
-
-	# Neovim
-	Neovim.Neovim
-
-	# C development
-	LLVM.LLVM
-	Kitware.CMake
-	Ninja-build.Ninja
-
-	# Runtime
-	OpenJS.NodeJS
-	Python.Python.3.13
-
-	# Applications
-	Spotify.Spotify
+	Git.Git Microsoft.PowerShell JanDeDobbeleer.OhMyPosh Fastfetch-cli.Fastfetch
+	junegunn.fzf BurntSushi.ripgrep.MSVC sharkdp.fd sharkdp.bat ImageMagick.ImageMagick
+	Neovim.Neovim LLVM.LLVM Kitware.CMake Ninja-build.Ninja OpenJS.NodeJS Python.Python.3.13
 	Zen-Team.Zen-Browser
 )
 
-# For now a hold on windows one this is more complicated than for me
-
-# Herdr is installed separately from its official release installer.
 ARCH_DOTS=(
-	"$CONFIG_DIR/bash"
-	"$CONFIG_DIR/fish"
-	"$CONFIG_DIR/git"
-	# "$CONFIG_DIR/zsh"
-	"$CONFIG_DIR/herdr"
-	"$CONFIG_DIR/nvim"
-	"$CONFIG_DIR/hypr"
-	"$CONFIG_DIR/launcher"
-	"$CONFIG_DIR/kitty"
+	"$CONFIG_DIR/bash" "$CONFIG_DIR/fish" "$CONFIG_DIR/git"
+	"$CONFIG_DIR/nvim" "$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/waybar" "$CONFIG_DIR/oh-my-posh"
 )
-
 TERMUX_DOTS=(
-	"$CONFIG_DIR/bash"
-	"$CONFIG_DIR/fish"
-	"$CONFIG_DIR/git"
-	# "$CONFIG_DIR/zsh"
-	"$CONFIG_DIR/nvim"
+	"$CONFIG_DIR/bash" "$CONFIG_DIR/fish" "$CONFIG_DIR/git"
+	"$CONFIG_DIR/nvim-termux" "$CONFIG_DIR/yazi" "$CONFIG_DIR/oh-my-posh"
 )

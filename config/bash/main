@@ -3,9 +3,11 @@
 
 export PATH="$HOME/.local/bin:$PATH"
 
+
 # Load the Bash modules.
 _bash_config_dir="${BASH_SOURCE[0]%/*}"
 source "$_bash_config_dir/essential"
+source "$_bash_config_dir/visuals"
 source "$_bash_config_dir/fzf"
 source "$_bash_config_dir/git/init"
 source "$_bash_config_dir/termux"
@@ -17,4 +19,5 @@ dai() {
 	docker compose -f "$HOME/Projects/freellmapi/docker-compose.yml" up -d
 }
 
-export BAT_THEME="TwoDark"
+# Use the repository\x27s custom Minmax Phosphor syntax theme.
+export BAT_THEME="Minmax Phosphor"

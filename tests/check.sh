@@ -11,16 +11,21 @@ for script in install debug; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
-for dir in config/bash utils config/launcher/bin config/launcher/lib config/launcher/tests config/hypr/scripts; do
+for dir in config/bash config/zplay utils config/launcher/bin config/launcher/lib config/hypr/scripts; do
 	while IFS= read -r -d '' script; do
 		bash -n "$script" || fail "Bash syntax: $script"
-	done < <(find "$dir" -type f -print0)
+	done < <(find "$dir" -type f ! -name '*.py' -print0)
 done
 
 while IFS= read -r -d '' script; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done < <(find config/launcher/integrations/hyprland -type f -name '*.sh' -print0)
+
 pass "Bash syntax"
+
+
+python3 -c 'import ast, pathlib; ast.parse(pathlib.Path("config/launcher/bin/desktop-launch.py").read_text())' || fail "Python syntax: desktop-launch.py"
+pass "Python syntax"
 
 if command -v fish >/dev/null 2>&1; then
 	while IFS= read -r -d '' script; do
@@ -46,6 +51,14 @@ for required in bash fish git nvim; do
 	((found == 1)) || fail "Termux is missing shared config: $required"
 done
 
+for required in hyprlock; do
+	found=0
+	for package in "${ARCH_PACKAGES[@]}"; do
+		[[ "$package" == "$required" ]] && found=1
+	done
+	((found == 1)) || fail "Arch package list is missing: $required"
+done
+
 for required in bash fish oh-my-posh less termux-api fastfetch fzf chafa imagemagick neovim; do
 	found=0
 	for package in "${TERMUX_PACKAGES[@]}"; do
@@ -61,7 +74,30 @@ import tomllib
 from pathlib import Path
 
 root = Path(".")
-palette = tomllib.loads((root / "config/theme/hackerman/colors.toml").read_text())
+launcher_init = (root / "config/launcher/integrations/hyprland/init.lua").read_text()
+launcher_apps = json.loads((root / "config/launcher/config/apps.json").read_text())["applications"]
+if 'SUPER + SHIFT + Q' not in launcher_init or 'launcherctl" sessions' not in launcher_init:
+    raise SystemExit("Sessions menu keybinding is missing")
+if not (root / "config/launcher/bin/sessions").is_file():
+    raise SystemExit("Sessions menu script is missing")
+palette = tomllib.loads((root / "config/theme/minmax-phosphor/colors.toml").read_text())
+canonical = {
+    "background": "#202A21",
+    "black": "#090d08",
+    "foreground": "#9acb78",
+    "bright": "#c4e6a0",
+    "mid": "#79a85b",
+    "dim": "#58734a",
+    "muted": "#344b32",
+    "accent": "#d6a45d",
+    "accent_bright": "#efc477",
+    "string": "#b6bd78",
+    "red": "#d97968",
+    "bright_red": "#ef9888",
+}
+for key, value in canonical.items():
+    if palette.get(key, "").lower() != value.lower():
+        raise SystemExit(f"Canonical Minmax Phosphor color mismatch: {key}")
 properties = {}
 
 for line in (root / "config/termux/colors.properties").read_text().splitlines():
@@ -74,23 +110,23 @@ for line in (root / "config/termux/colors.properties").read_text().splitlines():
 mapping = {
     "background": "background",
     "foreground": "foreground",
-    "cursor": "accent",
-    "color0": "background",
+    "cursor": "bright",
+    "color0": "black",
     "color1": "red",
-    "color2": "green",
-    "color3": "yellow",
-    "color4": "blue",
-    "color5": "magenta",
-    "color6": "cyan",
+    "color2": "mid",
+    "color3": "accent",
+    "color4": "dim",
+    "color5": "color5",
+    "color6": "color6",
     "color7": "foreground",
     "color8": "muted",
     "color9": "bright_red",
-    "color10": "bright_green",
-    "color11": "bright_yellow",
-    "color12": "bright_blue",
-    "color13": "bright_magenta",
-    "color14": "bright_cyan",
-    "color15": "bright_foreground",
+    "color10": "bright",
+    "color11": "accent_bright",
+    "color12": "mid",
+    "color13": "color13",
+    "color14": "color14",
+    "color15": "bright",
 }
 
 for termux_key, palette_key in mapping.items():
@@ -144,8 +180,134 @@ if not logo.get("source") or not (root / "config/fastfetch/logo-ez.gif").is_file
 if "chafa" not in logo:
     raise SystemExit("Termux Fastfetch Chafa options are missing")
 
-print("PASS Termux palette matches canonical Hackerman TOML")
+# Verify the Minmax Phosphor port is installed and selected by each app.
+import plistlib
+
+bat_theme = plistlib.loads((root / "config/bat/themes/Minmax-Phosphor.tmTheme").read_bytes())
+if bat_theme.get("name") != "Minmax Phosphor":
+    raise SystemExit("bat theme is not named Minmax Phosphor")
+bat_base = bat_theme["settings"][0]["settings"]
+if bat_base.get("foreground") != "#9acb78" or bat_base.get("background") != "#202A21":
+    raise SystemExit("bat base colors do not match Minmax Phosphor")
+
+for path in ("config/bash/main", "config/fish/conf.d/environment.fish"):
+    if 'BAT_THEME "Minmax Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax Phosphor"' not in (root / path).read_text():
+        raise SystemExit(f"bat theme is not selected in {path}")
+
+for path in ("config/bash/fzf", "config/fish/tools/fzf.fish", "config/launcher/config/fzf/theme.sh", "config/zplay/zplay"):
+    source = (root / path).read_text()
+    if "#9acb78" not in source or "#c4e6a0" not in source or "#344b32" not in source:
+        raise SystemExit(f"Minmax Phosphor fzf colors are incomplete in {path}")
+    if "bg:#202A21" not in source or "bg:-1" in source:
+        raise SystemExit(f"fzf surface does not match the Neovim background in {path}")
+
+launcherctl = (root / "config/launcher/bin/launcherctl").read_text()
+launcher_kitty = (root / "config/launcher/kitty.conf").read_text()
+kitty_config = (root / "config/kitty/kitty.conf").read_text()
+if "map ctrl+/ send_text all \\x1f" not in kitty_config:
+    raise SystemExit("Kitty must forward Ctrl+/ as Ctrl-_ for the Neovim Codex toggle")
+launcher_fzf = (root / "config/launcher/config/fzf/theme.sh").read_text()
+zplay = (root / "config/zplay/zplay").read_text()
+if "--override background_opacity=1.0" not in launcherctl or "background_opacity=0.88" in launcherctl:
+    raise SystemExit("Launcher Kitty window must be fully opaque")
+if "background_opacity 1.0" not in launcher_kitty or "background_opacity 1.0" not in kitty_config:
+    raise SystemExit("Launcher and main Kitty configurations must use opaque backgrounds")
+for name, source in (("launcher", launcher_fzf), ("zplay", zplay)):
+    if "gutter:#202A21" not in source or "gutter:-1" in source:
+        raise SystemExit(f"{name} fzf gutter must use the opaque Minmax background")
+
+preview = (root / "config/zplay/preview.sh").read_text()
+if "38;2;196;230;160" not in preview or "38;2;214;164;93" not in preview or "1;36m" in preview:
+    raise SystemExit("zplay preview does not use Minmax Phosphor ANSI colors")
+
+waybar = (root / "config/waybar/style.css").read_text()
+if "#c4e6a0" not in waybar or "#ffffff" in waybar:
+    raise SystemExit("Waybar contains colors outside the Minmax Phosphor palette")
+if "background-color: #202A21;" not in waybar:
+    raise SystemExit("Waybar surface does not match the Neovim background")
+
+hypr = (root / "config/hypr/modules/appearance.lua").read_text()
+if "rgba(79a85bff)" not in hypr or "rgba(c4e6a0ff)" not in hypr or "rgba(58734a99)" not in hypr:
+    raise SystemExit("Hyprland borders do not use Minmax Phosphor")
+
+nvim_theme = (root / "config/nvim/lua/core/theme.lua").read_text()
+if 'apply("minmax-phosphor")' not in nvim_theme:
+    raise SystemExit("Neovim does not default to Minmax Phosphor")
+if '{ name = "minmax-phosphor", repo = "soulz3r/minmax.nvim", priority = 1000 }' not in nvim_theme:
+    raise SystemExit("Minmax must be registered with colorscheme priority")
+if 'theme.name ~= "minmax-phosphor"' not in nvim_theme:
+    raise SystemExit("Minmax must load eagerly before startup theme selection")
+if "CVIMOpaqueSurfaces" in nvim_theme or "opaque_surfaces" in nvim_theme:
+    raise SystemExit("Neovim must not override colorscheme-owned editor surface highlights")
+
+ui_colors = (root / "config/nvim/lua/ui/colors.lua").read_text()
+if "if is_unset(group)" not in ui_colors:
+    raise SystemExit("Neovim UI fallbacks must preserve highlights supplied by the active colorscheme")
+
+# Standalone Vim must use the native Minmax port, not a different colorscheme.
+vimrc = (root / "config/vim/vimrc").read_text()
+vim_theme = (root / "config/vim/colors/minmax-phosphor.vim").read_text()
+if "colorscheme minmax-phosphor" not in vimrc:
+    raise SystemExit("Standalone Vim does not default to Minmax Phosphor")
+if "hi cStatement" not in vim_theme or "hi cppType" not in vim_theme:
+    raise SystemExit("Vim Minmax colorscheme is missing C/C++ syntax groups")
+for color in ("#202A21", "#090d08", "#9acb78", "#c4e6a0", "#79a85b",
+              "#58734a", "#344b32", "#d6a45d", "#efc477",
+              "#b6bd78", "#d97968"):
+    if color.lower() not in vim_theme.lower():
+        raise SystemExit(f"Vim Minmax colorscheme is missing palette color {color}")
+
+# Other terminal tools must retain the same canonical palette mapping.
+kitty = (root / "config/kitty/minmax-phosphor.conf").read_text()
+omp = (root / "config/oh-my-posh/minmax-phosphor.toml").read_text()
+launcher_yazi = (root / "config/launcher/yazi/theme.toml").read_text()
+if "background #202A21" not in kitty or "tab_bar_background      #202A21" not in kitty or "foreground #9acb78" not in kitty:
+    raise SystemExit("Kitty surface does not match the Neovim Minmax background")
+if "#9acb78" not in omp or "#d97968" not in omp:
+    raise SystemExit("Oh My Posh does not use Minmax Phosphor")
+if "#202A21" not in launcher_yazi or "#9acb78" not in launcher_yazi:
+    raise SystemExit("Launcher Yazi does not use Minmax Phosphor")
+if 'inactive = { fg = "#58734a", bg = "#202A21" }' not in launcher_yazi or 'overall = { fg = "#9acb78", bg = "#202A21" }' not in launcher_yazi:
+    raise SystemExit("Launcher Yazi panels must use the Neovim background")
+if 'fg = "#202A21"' in launcher_yazi or 'fg = "#090d08"' not in launcher_yazi:
+    raise SystemExit("Launcher Yazi accent text must use Minmax black (#090d08)")
+cliamp = tomllib.loads((root / "config/cliamp/config.toml").read_text())
+if cliamp.get("theme") != "minmax-phosphor":
+    raise SystemExit("CLIamp does not select Minmax Phosphor")
+
+print("PASS Minmax Phosphor application themes")
+print("PASS Termux palette matches canonical Minmax Phosphor TOML")
 print("PASS Termux Fastfetch JSONC and Chafa logo configuration")
 PY
 
 pass "Theme and Termux Fastfetch consistency"
+
+
+
+python3 - <<'PY'
+import tomllib
+from pathlib import Path
+
+root = Path(".")
+config = tomllib.loads((root / "config/codex/config.toml").read_text())
+if config.get("approval_policy") != "on-request":
+    raise SystemExit("Codex must retain interactive approval")
+if config.get("sandbox_mode") != "workspace-write":
+    raise SystemExit("Codex must use workspace-write sandboxing")
+if config.get("shell_environment_policy", {}).get("ignore_default_excludes") is not False:
+    raise SystemExit("Codex environment secret filtering must remain enabled")
+
+for skill in ("c-development", "terminal-tools", "dotfiles"):
+    source = (root / "config/codex/skills" / skill / "SKILL.md").read_text()
+    if not source.startswith("---\n") or "\nname: " not in source or "\ndescription: " not in source:
+        raise SystemExit(f"Codex skill metadata is incomplete: {skill}")
+
+rules = (root / "config/codex/rules/default.rules").read_text()
+if "prefix_rule(" not in rules or 'decision = "prompt"' not in rules:
+    raise SystemExit("Codex destructive-command rules are missing")
+
+print("PASS Codex TOML, skills, and command rules")
+PY
+
+bash tests/codex-linking.sh || fail "Codex linking and state-preservation tests"
+pass "Codex config and linking"
