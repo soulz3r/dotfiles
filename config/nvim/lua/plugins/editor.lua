@@ -22,7 +22,9 @@ return {
 		dependencies = { "kevinhwang91/promise-async" },
 		opts = {
 			provider_selector = function(_, filetype, buftype)
-				if buftype ~= "" or filetype == "TelescopePrompt" then return "" end
+				if buftype ~= "" or filetype == "TelescopePrompt" then
+					return ""
+				end
 				return { "lsp", "indent" }
 			end,
 		},
@@ -34,9 +36,27 @@ return {
 			vim.o.fillchars = "eob: ,fold: ,foldopen:,foldsep: ,foldinner: ,foldclose:"
 		end,
 		keys = {
-			{ "zR", function() require("ufo").openAllFolds() end, desc = "Open all folds" },
-			{ "zM", function() require("ufo").closeAllFolds() end, desc = "Close all folds" },
-			{ "zp", function() require("ufo").peekFoldedLinesUnderCursor() end, desc = "Peek folded lines" },
+			{
+				"zR",
+				function()
+					require("ufo").openAllFolds()
+				end,
+				desc = "Open all folds",
+			},
+			{
+				"zM",
+				function()
+					require("ufo").closeAllFolds()
+				end,
+				desc = "Close all folds",
+			},
+			{
+				"zp",
+				function()
+					require("ufo").peekFoldedLinesUnderCursor()
+				end,
+				desc = "Peek folded lines",
+			},
 		},
 	},
 }

@@ -7,7 +7,7 @@ initial_directory = "~/Music"
 # Playback defaults.
 volume = 0
 repeat = "One"
-shuffle = false
+shuffle = true
 mono = false
 seek_large_step_sec = 30
 
@@ -15,7 +15,7 @@ seek_large_step_sec = 30
 eq_preset = "Flat"
 eq = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 theme = "minmax-phosphor"
-visualizer = "RedSector"
+visualizer = "Columns"
 
 # Preserve vertical room for CLIamp's full playback layout.
 vis_rows = 5

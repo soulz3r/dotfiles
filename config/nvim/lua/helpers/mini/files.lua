@@ -27,7 +27,7 @@ function M.setup()
 			go_out_plus = "H",
 			synchronize = "<leader>w",
 		},
-		options = { use_as_default_explorer = true, permanent_delete = false },
+		options = { use_as_default_explorer = true, permanent_delete = true, lsp_timeout = 0 },
 		windows = { preview = true, width_focus = 25, width_nofocus = 15, width_preview = 20 },
 		content = { filter = filter_hide },
 	})

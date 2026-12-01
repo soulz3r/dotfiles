@@ -1,0 +1,11 @@
+{
+  "lazy.nvim": { "branch": "main", "commit": "85c7ff3711b730b4030d03144f6db6375044ae82" },
+  "mini.files": { "branch": "main", "commit": "bf671396edd8b462c98044376582bb3a2ce79a80" },
+  "mini.icons": { "branch": "main", "commit": "5d58117d176c133f4cb5585ec8cb3450881c89a0" },
+  "mini.pairs": { "branch": "main", "commit": "e332261859814c307e72458222070f84b6d6f4e8" },
+  "minmax.nvim": { "branch": "main", "commit": "5bf1cc2d54606b65e4f6384e8dfc2faa23c08aef" },
+  "plenary.nvim": { "branch": "master", "commit": "74b06c6c75e4eeb3108ec01852001636d85a932b" },
+  "telescope.nvim": { "branch": "master", "commit": "1e1bab730218eaf97fce743be3f56e51075928ac" },
+  "tiny-cmdline.nvim": { "branch": "main", "commit": "b6bb66ee46421b7965cbc961c9fae89310a87bd1" },
+  "toggleterm.nvim": { "branch": "main", "commit": "50ea089fc548917cc3cc16b46a8211833b9e3c7c" }
+}

@@ -30,7 +30,9 @@ return {
 				map("<leader>lt", vim.lsp.buf.type_definition, "Go to type definition")
 				map("<leader>la", vim.lsp.buf.code_action, "Code action")
 				map("<leader>lR", vim.lsp.buf.rename, "Rename symbol")
-				map("<leader>lf", function() vim.lsp.buf.format({ async = true }) end, "Format buffer")
+				map("<leader>lf", function()
+					vim.lsp.buf.format({ async = true })
+				end, "Format buffer")
 				map("<leader>lw", vim.lsp.buf.workspace_symbol, "Workspace symbols")
 				map("<leader>lS", vim.lsp.buf.document_symbol, "Document symbols")
 				map("<leader>lo", vim.diagnostic.open_float, "Show diagnostics")
@@ -55,6 +57,7 @@ return {
 				ts_ls = {},
 				tinymist = {},
 				gdscript = {},
+				markdown_oxide = { capabilities = capabilities },
 			}
 
 			for name, config in pairs(servers) do
