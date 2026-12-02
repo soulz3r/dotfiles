@@ -75,8 +75,7 @@ function M.setup()
 	map("n", "<leader>uc", function() vim.wo.cursorline = not vim.wo.cursorline end, described("Toggle cursor line"))
 	map("n", "<leader>uS", function() vim.wo.signcolumn = vim.wo.signcolumn == "no" and "yes" or "no" end, described("Toggle sign column"))
 
-	-- YAP owns the <leader>c... project and C-tool mappings.
-	
+	-- YAP owns the <leader>p... project workflow mappings.
 	map("n", "<leader>,", "<cmd>nohlsearch<CR>", described("Clear search highlight"))
 	map("n", ",,", "<cmd>nohlsearch<CR>", described("Clear search highlight"))
 	map("i", "jj", "<Esc>", opts)
