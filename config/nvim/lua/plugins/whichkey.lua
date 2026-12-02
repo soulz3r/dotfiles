@@ -87,8 +87,8 @@ return {
 					{ "<leader>fl", desc = "Location list", icon = ui.List },
 
 					-- Git and LSP
-					{ "<leader>gj", desc = "Next hunk", icon = ui.ChevronShortDown },
-					{ "<leader>gk", desc = "Previous hunk", icon = ui.ChevronShortUp },
+					{ "<leader>gn", desc = "Next hunk", icon = ui.ChevronShortDown },
+					{ "<leader>gN", desc = "Previous hunk", icon = ui.ChevronShortUp },
 					{ "<leader>gp", desc = "Preview hunk", icon = ui.Search },
 					{ "<leader>gs", desc = "Stage hunk", icon = git.FileStaged },
 					{ "<leader>gu", desc = "Undo stage hunk", icon = ui.Refresh },
