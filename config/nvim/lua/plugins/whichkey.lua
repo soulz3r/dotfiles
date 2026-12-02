@@ -95,7 +95,7 @@ return {
 					{ "<leader>gr", desc = "Reset hunk", icon = git.FileUnstaged },
 					{ "<leader>gR", desc = "Reset buffer", icon = git.FileDeleted },
 					{ "<leader>gl", desc = "Blame line", icon = git.Branch },
-					{ "<leader>gd", desc = "Diff against HEAD", icon = git.Diff },
+					{ "<leader>gd", desc = "Diff against index", icon = git.Diff },
 					{ "<leader>ld", desc = "Go to definition", icon = kind.Function },
 					{ "<leader>lD", desc = "Go to declaration", icon = kind.Function },
 					{ "<leader>li", desc = "Go to implementation", icon = kind.Interface },
