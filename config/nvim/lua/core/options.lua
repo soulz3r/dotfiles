@@ -19,8 +19,8 @@ function M.setup()
 	vim.opt.background = "dark"
 	vim.opt.signcolumn = "yes"
 	vim.opt.backspace = { "indent", "eol", "start" }
-	vim.opt.foldmethod = "marker"
-	vim.opt.foldmarker = "#pragma region,#pragma endregion"
+	-- nvim-ufo manages folds itself; marker folding prevents its providers from running.
+	vim.opt.foldmethod = "manual"
 
 	vim.opt.ignorecase = true
 	vim.opt.smartcase = true
