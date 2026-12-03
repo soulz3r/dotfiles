@@ -4,7 +4,7 @@ The installer supports FreeBSD amd64 with the native `pkg` package manager.
 
 ## Requirements
 
-- FreeBSD 15.x amd64 (the package names are also intended to work on FreeBSD 14.x amd64)
+- FreeBSD 15.x amd64
 - Network access to the configured FreeBSD package repository
 - Bash and Git for the initial clone
 - `doas` or `sudo` for package installation, or run the installer as root
