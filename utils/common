@@ -19,6 +19,8 @@ detect_platform() {
 		"$OSTYPE" == cygwin* ||
 		"$OSTYPE" == mingw* ]]; then
 		PLATFORM="windows"
+	elif [[ "$(uname -s)" == "FreeBSD" ]]; then
+		PLATFORM="freebsd"
 	elif [[ -f /etc/arch-release ]]; then
 		PLATFORM="arch"
 	fi
