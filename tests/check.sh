@@ -51,7 +51,7 @@ for required in bash fish git nvim; do
 	((found == 1)) || fail "Termux is missing shared config: $required"
 done
 
-for required in bash zsh zsh-completions git kitty tmux fastfetch llvm19 neovim; do
+for required in bash zsh zsh-completions git kitty tmux xclip fastfetch llvm19 neovim; do
 	found=0
 	for package in "${FREEBSD_PACKAGES[@]}"; do
 		[[ "$package" == "$required" ]] && found=1
@@ -87,6 +87,8 @@ grep -Fq 'install_freebsd_packages' utils/installs || fail "FreeBSD package inst
 grep -Fq 'link_zsh' utils/symlinks || fail "FreeBSD Zsh linking is missing"
 grep -Fq 'link_tmux' utils/symlinks || fail "tmux config linking is missing"
 grep -Fq 'set-option -g status off' config/tmux/tmux.conf || fail "tmux status bar must be disabled"
+grep -Fq 'copy-pipe-and-cancel' config/tmux/tmux.conf || fail "tmux desktop clipboard binding is missing"
+bash -n config/tmux/copy.sh || fail "tmux clipboard helper syntax"
 grep -Fq 'set-window-option -g mode-keys vi' config/tmux/tmux.conf || fail "tmux Vim copy mode is missing"
 grep -Fq 'set-option -g default-shell /usr/local/bin/zsh' config/tmux/tmux.conf || fail "tmux FreeBSD Zsh default is missing"
 grep -Fq 'SHELL_CONFIG="$HOME/.config/bash"' config/zsh/.zshrc || fail "Zsh must source shared Bash modules through ~/.config/bash"
