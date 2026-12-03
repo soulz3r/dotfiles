@@ -14,7 +14,7 @@ done
 for dir in config/bash config/zplay utils config/launcher/bin config/launcher/lib config/hypr/scripts; do
 	while IFS= read -r -d '' script; do
 		bash -n "$script" || fail "Bash syntax: $script"
-	done < <(find "$dir" -type f ! -name '*.py' -print0)
+	done < <(find "$dir" -type f ! -name '*.py' ! -name '*.md' -print0)
 done
 
 while IFS= read -r -d '' script; do
