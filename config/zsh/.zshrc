@@ -51,3 +51,13 @@ source "$SHELL_CONFIG/termux"
 source "$SHELL_CONFIG/functions"
 
 unset SHELL_CONFIG
+
+# ==========================================
+# Automatic tmux (VTE terminals)
+# ==========================================
+
+# Start or attach to the main tmux session in XFCE Terminal and other VTE
+# terminals. Do not start nested sessions, non-terminal shells, or SSH shells.
+if [[ -o interactive     && -n ${VTE_VERSION:-}     && -z ${TMUX:-}     && -z ${SSH_TTY:-}     && -t 0     && -t 1 ]]     && command -v tmux >/dev/null 2>&1; then
+    exec tmux new-session -A -s main
+fi
