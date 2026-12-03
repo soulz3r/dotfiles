@@ -33,6 +33,10 @@
             }
         },
         {
+            "type": "separator",
+            "string": "─"
+        },
+        {
             "type": "os",
             "key": "OS"
         },
