@@ -112,8 +112,8 @@ install_oh_my_posh_freebsd() {
 			;;
 	esac
 
-	temp_dir="/tmp/oh-my-posh-$"
-	mkdir -m 700 "$temp_dir" || return 1
+	temp_dir="$(mktemp -d /tmp/oh-my-posh.XXXXXX)"
+	[[ -n "$temp_dir" && -d "$temp_dir" ]] || return 1
 	ui_step "Downloading the official FreeBSD Oh My Posh binary"
 	if ! fetch -o "$temp_dir/oh-my-posh" "https://github.com/JanDeDobbeleer/oh-my-posh/releases/latest/download/$asset"; then
 		rm -rf "$temp_dir"
@@ -140,11 +140,12 @@ install_maple_font_freebsd() {
 		return 0
 	fi
 
-	temp_dir="/tmp/maple-mono-$"
+	temp_dir="$(mktemp -d /tmp/maple-mono.XXXXXX)"
 	font_dir="$HOME/.local/share/fonts/MapleMono-NF-CN"
 	expected="c1c6173fcb89fc9aeedecefe63cd619f657603c2bb846e3876b716183260d572"
 
-	mkdir -p "$temp_dir" "$font_dir" || return 1
+	[[ -n "$temp_dir" && -d "$temp_dir" ]] || return 1
+	mkdir -p "$font_dir" || return 1
 	ui_step "Downloading Maple Mono NF CN v7.9 (hinted)"
 	if ! fetch -o "$temp_dir/MapleMono-NF-CN.zip" "https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMono-NF-CN.zip"; then
 		rm -rf "$temp_dir"
