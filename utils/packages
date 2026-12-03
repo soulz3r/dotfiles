@@ -57,7 +57,7 @@ FREEBSD_PACKAGES=(
 	vim kitty fastfetch fzf ripgrep fd bat yazi lazygit
 	chafa ImageMagick7 lsd btop neovim
 	llvm19 cmake gmake ninja fmt pkgconf tree-sitter-cli
-	python3 node npm
+	python3 node npm fontconfig
 	ffmpeg yt-dlp mpv aria2 pass
 )
 
