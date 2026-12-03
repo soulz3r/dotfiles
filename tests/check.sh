@@ -82,6 +82,12 @@ for required in bash fish oh-my-posh less termux-api fastfetch fzf chafa imagema
 	done
 	((found == 1)) || fail "Termux package list is missing: $required"
 done
+grep -Fq 'PLATFORM="freebsd"' utils/common || fail "FreeBSD platform detection is missing"
+grep -Fq 'install_freebsd_packages' utils/installs || fail "FreeBSD package installer is missing"
+grep -Fq 'link_zsh' utils/symlinks || fail "FreeBSD Zsh linking is missing"
+grep -Fq 'SHELL_CONFIG="$HOME/.config/bash"' config/zsh/.zshrc || fail "Zsh must source shared Bash modules through ~/.config/bash"
+grep -Fq '/usr/local/llvm19/bin' config/bash/essential || fail "Shared shell environment is missing the FreeBSD LLVM PATH"
+
 pass "Platform package and dotfile manifests"
 
 python3 - <<'PY'
