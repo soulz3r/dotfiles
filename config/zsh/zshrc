@@ -38,30 +38,22 @@ setopt autocd extendedglob notify
 bindkey -e
 
 # ==========================================
-# Configuration Modules
-# ==========================================
-
-ZSH_CONFIG="$HOME/Projects/dotfiles/config/zsh"
-
-for config_file in "$ZSH_CONFIG"/*.zsh(N); do
-    source "$config_file"
-done
-
-unset config_file
-
-# ==========================================
-# Environment
+# FreeBSD Toolchain
 # ==========================================
 
 export PATH="/usr/local/llvm19/bin:$PATH"
-export PATH="$HOME/.local/bin:$PATH"
 
 # ==========================================
-# Custom Functions
+# Shared Shell Configuration
 # ==========================================
 
-# ==========================================
-# Bat Theme
-# ==========================================
+SHELL_CONFIG="$HOME/Projects/dotfiles/config/bash"
 
-export BAT_THEME="Minmax Phosphor"
+source "$SHELL_CONFIG/essential"
+source "$SHELL_CONFIG/visuals"
+source "$SHELL_CONFIG/fzf"
+source "$SHELL_CONFIG/git/init"
+source "$SHELL_CONFIG/termux"
+source "$SHELL_CONFIG/functions"
+
+unset SHELL_CONFIG
