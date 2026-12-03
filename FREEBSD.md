@@ -16,6 +16,7 @@ privilege tool, or run these commands from a root shell:
 
 ```sh
 doas pkg install -y git bash
+mkdir -p ~/Projects
 git clone --branch beta https://github.com/soulz3r/dotfiles.git ~/Projects/dotfiles
 cd ~/Projects/dotfiles
 bash ./install
