@@ -38,12 +38,6 @@ setopt autocd extendedglob notify
 bindkey -e
 
 # ==========================================
-# FreeBSD Toolchain
-# ==========================================
-
-export PATH="/usr/local/llvm19/bin:$PATH"
-
-# ==========================================
 # Shared Shell Configuration
 # ==========================================
 
