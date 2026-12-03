@@ -1,15 +1,19 @@
-#!/usr/bin/env bash
+#!/usr/bin/env sh
 
 # Minmax Phosphor terminal palette, matching the upstream fzf port.
 if command -v fzf >/dev/null 2>&1; then
-	eval "$(fzf --bash)"
+    if [ -n "${ZSH_VERSION:-}" ]; then
+        eval "$(fzf --zsh)"
+    else
+        eval "$(fzf --bash)"
+    fi
 
-	fzf_height=60%
-	if [[ -n "${TERMUX_VERSION:-}" || "${PREFIX:-}" == *com.termux/files/usr* ]]; then
-		fzf_height=65%
-	fi
+    fzf_height=60%
+    if [ -n "${TERMUX_VERSION:-}" ] || [ "${PREFIX:-}" != "${PREFIX#*com.termux/files/usr}" ]; then
+        fzf_height=65%
+    fi
 
-	fzf_defaults="
+    fzf_defaults="
   --style=minimal --height=$fzf_height --layout=reverse --border=rounded --info=inline-right
   --color=fg:#9acb78,bg:#202A21,fg+:#c4e6a0,bg+:#344b32
   --color=hl:bold:#d6a45d,hl+:bold:#efc477
@@ -18,17 +22,17 @@ if command -v fzf >/dev/null 2>&1; then
   --color=border:#58734a,label:#9acb78,query:#c4e6a0,gutter:-1
   "
 
-	# User-supplied options come last and can override repository defaults.
-	export FZF_DEFAULT_OPTS="$fzf_defaults ${FZF_DEFAULT_OPTS:-}"
+    # User-supplied options come last and can override repository defaults.
+    export FZF_DEFAULT_OPTS="$fzf_defaults ${FZF_DEFAULT_OPTS:-}"
 
-	if command -v fd >/dev/null 2>&1; then
-		: "${FZF_DEFAULT_COMMAND:=fd --type f --hidden --exclude .git}"
-		: "${FZF_CTRL_T_COMMAND:=$FZF_DEFAULT_COMMAND}"
-		: "${FZF_ALT_C_COMMAND:=fd --type d --hidden --exclude .git}"
-		export FZF_DEFAULT_COMMAND FZF_CTRL_T_COMMAND FZF_ALT_C_COMMAND
-	elif command -v rg >/dev/null 2>&1; then
-		: "${FZF_DEFAULT_COMMAND:=rg --files --hidden -g '!.git'}"
-		: "${FZF_CTRL_T_COMMAND:=$FZF_DEFAULT_COMMAND}"
-		export FZF_DEFAULT_COMMAND FZF_CTRL_T_COMMAND
-	fi
+    if command -v fd >/dev/null 2>&1; then
+        : "${FZF_DEFAULT_COMMAND:=fd --type f --hidden --exclude .git}"
+        : "${FZF_CTRL_T_COMMAND:=$FZF_DEFAULT_COMMAND}"
+        : "${FZF_ALT_C_COMMAND:=fd --type d --hidden --exclude .git}"
+        export FZF_DEFAULT_COMMAND FZF_CTRL_T_COMMAND FZF_ALT_C_COMMAND
+    elif command -v rg >/dev/null 2>&1; then
+        : "${FZF_DEFAULT_COMMAND:=rg --files --hidden -g '!.git'}"
+        : "${FZF_CTRL_T_COMMAND:=$FZF_DEFAULT_COMMAND}"
+        export FZF_DEFAULT_COMMAND FZF_CTRL_T_COMMAND
+    fi
 fi
