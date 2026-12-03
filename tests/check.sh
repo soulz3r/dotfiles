@@ -51,7 +51,7 @@ for required in bash fish git nvim; do
 	((found == 1)) || fail "Termux is missing shared config: $required"
 done
 
-for required in bash zsh zsh-completions git kitty fastfetch llvm19 neovim; do
+for required in bash zsh zsh-completions git kitty tmux fastfetch llvm19 neovim; do
 	found=0
 	for package in "${FREEBSD_PACKAGES[@]}"; do
 		[[ "$package" == "$required" ]] && found=1
@@ -59,7 +59,7 @@ for required in bash zsh zsh-completions git kitty fastfetch llvm19 neovim; do
 	((found == 1)) || fail "FreeBSD package list is missing: $required"
 done
 
-for required in bash zsh fish git nvim kitty oh-my-posh; do
+for required in bash zsh fish git nvim kitty tmux oh-my-posh; do
 	found=0
 	for dot in "${FREEBSD_DOTS[@]}"; do
 		[[ "$dot" == "$CONFIG_DIR/$required" ]] && found=1
@@ -85,6 +85,9 @@ done
 grep -Fq 'PLATFORM="freebsd"' utils/common || fail "FreeBSD platform detection is missing"
 grep -Fq 'install_freebsd_packages' utils/installs || fail "FreeBSD package installer is missing"
 grep -Fq 'link_zsh' utils/symlinks || fail "FreeBSD Zsh linking is missing"
+grep -Fq 'set-option -g status off' config/tmux/tmux.conf || fail "tmux status bar must be disabled"
+grep -Fq 'set-window-option -g mode-keys vi' config/tmux/tmux.conf || fail "tmux Vim copy mode is missing"
+grep -Fq 'set-option -g default-shell /usr/local/bin/zsh' config/tmux/tmux.conf || fail "tmux FreeBSD Zsh default is missing"
 grep -Fq 'SHELL_CONFIG="$HOME/.config/bash"' config/zsh/.zshrc || fail "Zsh must source shared Bash modules through ~/.config/bash"
 grep -Fq '/usr/local/llvm19/bin' config/bash/essential || fail "Shared shell environment is missing the FreeBSD LLVM PATH"
 
