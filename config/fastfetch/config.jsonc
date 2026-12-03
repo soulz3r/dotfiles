@@ -35,7 +35,7 @@
         {
             "type": "separator",
             "string": "─",
-            "times": 56
+            "times": 20
         },
         {
             "type": "os",
