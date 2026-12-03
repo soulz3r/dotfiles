@@ -34,7 +34,7 @@
         },
         {
             "type": "separator",
-            "string": "─"
+            "string": "────────────────────"
         },
         {
             "type": "os",
