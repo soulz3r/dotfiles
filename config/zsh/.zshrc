@@ -47,7 +47,7 @@ export PATH="/usr/local/llvm19/bin:$PATH"
 # Shared Shell Configuration
 # ==========================================
 
-SHELL_CONFIG="$HOME/Projects/dotfiles/config/bash"
+SHELL_CONFIG="$HOME/.config/bash"
 
 source "$SHELL_CONFIG/essential"
 source "$SHELL_CONFIG/visuals"
