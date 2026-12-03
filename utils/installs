@@ -115,9 +115,19 @@ install_oh_my_posh_freebsd() {
 	temp_dir="$(mktemp -d /tmp/oh-my-posh.XXXXXX)"
 	[[ -n "$temp_dir" && -d "$temp_dir" ]] || return 1
 	ui_step "Downloading the official FreeBSD Oh My Posh binary"
-	if ! fetch -o "$temp_dir/oh-my-posh" "https://github.com/JanDeDobbeleer/oh-my-posh/releases/latest/download/$asset"; then
+	if ! fetch -o "$temp_dir/oh-my-posh" "https://github.com/JanDeDobbeleer/oh-my-posh/releases/latest/download/$asset" ||
+		! fetch -o "$temp_dir/checksums.txt" "https://github.com/JanDeDobbeleer/oh-my-posh/releases/latest/download/checksums.txt"; then
 		rm -rf "$temp_dir"
-		ui_error "Could not download Oh My Posh"
+		ui_error "Could not download Oh My Posh or its checksums"
+		return 1
+	fi
+
+	local expected actual
+	expected="$(awk -v asset="$asset" '$2 == asset { print $1; exit }' "$temp_dir/checksums.txt")"
+	actual="$(sha256 -q "$temp_dir/oh-my-posh")"
+	if [[ -z "$expected" || "$actual" != "$expected" ]]; then
+		rm -rf "$temp_dir"
+		ui_error "Oh My Posh checksum verification failed"
 		return 1
 	fi
 
