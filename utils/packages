@@ -47,3 +47,22 @@ TERMUX_DOTS=(
 	"$CONFIG_DIR/bash" "$CONFIG_DIR/fish" "$CONFIG_DIR/git"
 	"$CONFIG_DIR/nvim-termux" "$CONFIG_DIR/yazi" "$CONFIG_DIR/oh-my-posh"
 )
+
+
+# FreeBSD packages from the configured pkg repositories.
+# LLVM 19 provides clang, clangd, lldb, and the matching toolchain.
+FREEBSD_PACKAGES=(
+	git curl wget unzip zip jq less
+	bash fish zsh zsh-completions bash-completion zoxide shfmt
+	vim kitty fastfetch fzf ripgrep fd bat yazi lazygit
+	chafa ImageMagick7 lsd btop neovim
+	llvm19 cmake gmake ninja fmt pkgconf tree-sitter-cli
+	python3 node npm
+	ffmpeg yt-dlp mpv aria2 pass
+)
+
+FREEBSD_DOTS=(
+	"$CONFIG_DIR/bash" "$CONFIG_DIR/zsh" "$CONFIG_DIR/fish"
+	"$CONFIG_DIR/git" "$CONFIG_DIR/nvim" "$CONFIG_DIR/kitty"
+	"$CONFIG_DIR/oh-my-posh"
+)
