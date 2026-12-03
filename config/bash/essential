@@ -1,6 +1,11 @@
 #!/usr/bin/env sh
 
 # Shared user environment.
+if [ "$(uname -s)" = "FreeBSD" ] && [ -d /usr/local/llvm19/bin ]; then
+    PATH="/usr/local/llvm19/bin:$PATH"
+    export PATH
+fi
+
 export PATH="$HOME/.local/bin:$PATH"
 export BAT_THEME="Minmax Phosphor"
 export EDITOR="nvim --wait"
