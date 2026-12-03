@@ -4,7 +4,7 @@ CONFIG_DIR="$PROJECT_ROOT/config"
 ARCH_PACKAGES=(
 	git curl wget unzip zip jq less openssh base-devel util-linux
 	bash fish zsh zoxide shfmt
-	vim kitty tmux fastfetch fzf ripgrep fd bat wl-clipboard yazi lazygit gtk3
+	vim kitty tmux xclip fastfetch fzf ripgrep fd bat wl-clipboard yazi lazygit gtk3
 	chafa imagemagick lsd btop neovim
 	hyprland waybar hyprlauncher hyprlock hypridle xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire wireplumber brightnessctl playerctl
 	# C/C++ toolchain and debugger. clang provides clangd; lldb provides lldb-dap.
