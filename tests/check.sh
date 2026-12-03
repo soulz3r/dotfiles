@@ -51,6 +51,22 @@ for required in bash fish git nvim; do
 	((found == 1)) || fail "Termux is missing shared config: $required"
 done
 
+for required in bash zsh zsh-completions git kitty fastfetch llvm19 neovim; do
+	found=0
+	for package in "${FREEBSD_PACKAGES[@]}"; do
+		[[ "$package" == "$required" ]] && found=1
+	done
+	((found == 1)) || fail "FreeBSD package list is missing: $required"
+done
+
+for required in bash zsh fish git nvim kitty oh-my-posh; do
+	found=0
+	for dot in "${FREEBSD_DOTS[@]}"; do
+		[[ "$dot" == "$CONFIG_DIR/$required" ]] && found=1
+	done
+	((found == 1)) || fail "FreeBSD is missing shared config: $required"
+done
+
 for required in hyprlock; do
 	found=0
 	for package in "${ARCH_PACKAGES[@]}"; do
