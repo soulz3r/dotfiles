@@ -36,9 +36,6 @@
             "type": "os",
             "key": "OS"
         },
-        "host",
-        "board",
-        "bios",
         "kernel",
         "uptime",
         "packages",
@@ -50,8 +47,6 @@
         "cpu",
         "gpu",
         "memory",
-        "swap",
-        "disk",
         {
             "type": "colors",
             "key": "Colors",
