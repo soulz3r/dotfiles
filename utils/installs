@@ -130,6 +130,56 @@ install_oh_my_posh_freebsd() {
 	ui_success "Oh My Posh installed in /usr/local/bin"
 }
 
+
+install_maple_font_freebsd() {
+	local temp_dir font_dir expected actual
+
+	if command -v fc-match >/dev/null 2>&1 &&
+		fc-match -f '%{family}\n' 'Maple Mono NF CN' | grep -Fq 'Maple Mono NF CN'; then
+		ui_success "Maple Mono NF CN already installed"
+		return 0
+	fi
+
+	temp_dir="/tmp/maple-mono-$"
+	font_dir="$HOME/.local/share/fonts/MapleMono-NF-CN"
+	expected="c1c6173fcb89fc9aeedecefe63cd619f657603c2bb846e3876b716183260d572"
+
+	mkdir -p "$temp_dir" "$font_dir" || return 1
+	ui_step "Downloading Maple Mono NF CN v7.9 (hinted)"
+	if ! fetch -o "$temp_dir/MapleMono-NF-CN.zip" "https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMono-NF-CN.zip"; then
+		rm -rf "$temp_dir"
+		ui_error "Could not download Maple Mono NF CN"
+		return 1
+	fi
+
+	actual="$(sha256 -q "$temp_dir/MapleMono-NF-CN.zip")"
+	if [[ "$actual" != "$expected" ]]; then
+		rm -rf "$temp_dir"
+		ui_error "Maple Mono archive checksum did not match the v7.9 release"
+		return 1
+	fi
+
+	mkdir "$temp_dir/extracted" || {
+		rm -rf "$temp_dir"
+		return 1
+	}
+	if ! unzip -q "$temp_dir/MapleMono-NF-CN.zip" -d "$temp_dir/extracted"; then
+		rm -rf "$temp_dir"
+		return 1
+	fi
+
+	find "$temp_dir/extracted" -type f \( -iname '*.ttf' -o -iname '*.otf' \) -exec cp -f {} "$font_dir/" \;
+	if ! find "$font_dir" -type f \( -iname '*.ttf' -o -iname '*.otf' \) | grep -q .; then
+		rm -rf "$temp_dir"
+		ui_error "No font files were found in the Maple Mono archive"
+		return 1
+	fi
+
+	fc-cache -f "$font_dir" || ui_warn "Could not refresh the font cache; run fc-cache -f manually"
+	rm -rf "$temp_dir"
+	ui_success "Maple Mono NF CN v7.9 installed for this user"
+}
+
 install_freebsd_packages() {
 	ui_heading "FreeBSD packages"
 	ui_step "Refreshing the pkg repository catalogue"
@@ -139,6 +189,7 @@ install_freebsd_packages() {
 	run_privileged pkg install -y "${FREEBSD_PACKAGES[@]}" || return 1
 
 	install_oh_my_posh_freebsd || return 1
+	install_maple_font_freebsd || return 1
 	ui_success "FreeBSD package installation complete"
 }
 
