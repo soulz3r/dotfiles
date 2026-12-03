@@ -85,6 +85,7 @@ done
 grep -Fq 'PLATFORM="freebsd"' utils/common || fail "FreeBSD platform detection is missing"
 grep -Fq 'install_freebsd_packages' utils/installs || fail "FreeBSD package installer is missing"
 grep -Fq 'link_zsh' utils/symlinks || fail "FreeBSD Zsh linking is missing"
+grep -Fq 'link_tmux' utils/symlinks || fail "tmux config linking is missing"
 grep -Fq 'set-option -g status off' config/tmux/tmux.conf || fail "tmux status bar must be disabled"
 grep -Fq 'set-window-option -g mode-keys vi' config/tmux/tmux.conf || fail "tmux Vim copy mode is missing"
 grep -Fq 'set-option -g default-shell /usr/local/bin/zsh' config/tmux/tmux.conf || fail "tmux FreeBSD Zsh default is missing"
