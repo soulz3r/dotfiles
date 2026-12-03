@@ -34,7 +34,8 @@
         },
         {
             "type": "separator",
-            "string": "────────────────────"
+            "string": "─",
+            "times": 56
         },
         {
             "type": "os",
