@@ -81,10 +81,74 @@ install_neovim_plugins() {
 	ui_success "Neovim plugins installed"
 }
 
+
+run_privileged() {
+	if [[ "$(id -u)" -eq 0 ]]; then
+		"$@"
+	elif command -v doas >/dev/null 2>&1; then
+		doas "$@"
+	elif command -v sudo >/dev/null 2>&1; then
+		sudo "$@"
+	else
+		ui_error "Root privileges required; install doas or sudo, or run as root"
+		return 1
+	fi
+}
+
+install_oh_my_posh_freebsd() {
+	local arch asset temp_dir
+
+	if command -v oh-my-posh >/dev/null 2>&1; then
+		ui_success "Oh My Posh already installed"
+		return 0
+	fi
+
+	arch="$(uname -m)"
+	case "$arch" in
+		amd64|x86_64) asset="posh-freebsd-amd64" ;;
+		*)
+			ui_warn "No configured Oh My Posh binary for FreeBSD architecture: $arch"
+			return 0
+			;;
+	esac
+
+	temp_dir="/tmp/oh-my-posh-$"
+	mkdir -m 700 "$temp_dir" || return 1
+	ui_step "Downloading the official FreeBSD Oh My Posh binary"
+	if ! fetch -o "$temp_dir/oh-my-posh" "https://github.com/JanDeDobbeleer/oh-my-posh/releases/latest/download/$asset"; then
+		rm -rf "$temp_dir"
+		ui_error "Could not download Oh My Posh"
+		return 1
+	fi
+
+	if ! run_privileged install -m 755 "$temp_dir/oh-my-posh" /usr/local/bin/oh-my-posh; then
+		rm -rf "$temp_dir"
+		return 1
+	fi
+
+	rm -rf "$temp_dir"
+	ui_success "Oh My Posh installed in /usr/local/bin"
+}
+
+install_freebsd_packages() {
+	ui_heading "FreeBSD packages"
+	ui_step "Refreshing the pkg repository catalogue"
+	run_privileged pkg update || return 1
+
+	ui_step "Installing FreeBSD packages"
+	run_privileged pkg install -y "${FREEBSD_PACKAGES[@]}" || return 1
+
+	install_oh_my_posh_freebsd || return 1
+	ui_success "FreeBSD package installation complete"
+}
+
 install_tools() {
 	detect_platform
 
 	case "$PLATFORM" in
+	freebsd)
+		install_freebsd_packages || return 1
+		;;
 	arch)
 		ui_heading "Arch Linux packages"
 		ui_step "Installing official repository packages"
