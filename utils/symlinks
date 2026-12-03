@@ -380,11 +380,49 @@ link_vim() {
 	fi
 }
 
+
+link_zsh() {
+	local source_dir="$CONFIG_DIR/zsh"
+	local source_file="$source_dir/.zshrc"
+	local status
+
+	[[ -f "$source_file" ]] || {
+		ui_error "Zsh config not found: $source_file"
+		return 1
+	}
+
+	if check_existing "$source_dir" "$HOME/.config/zsh"; then
+		:
+	else
+		status=$?
+		((status == 2)) && return 0
+		return 1
+	fi
+
+	if check_existing "$source_file" "$HOME/.zshrc"; then
+		:
+	else
+		status=$?
+		((status == 2)) && return 0
+		return 1
+	fi
+}
+
 link() {
 	detect_platform
 	ui_heading "Linking configuration"
 
 	case "$PLATFORM" in
+	freebsd)
+		link_array FREEBSD_DOTS || return 1
+		link_vim || return 1
+		link_bat || return 1
+		link_fastfetch || return 1
+		link_fontconfig || return 1
+		link_codex || return 1
+		link_bash || return 1
+		link_zsh || return 1
+		;;
 	arch)
 		install_gpp0_wakeup_fix || return 1
 		remove_legacy_yazi_link || return 1
