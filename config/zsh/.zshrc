@@ -30,11 +30,20 @@ HISTFILE="$HOME/.config/zsh/histfile"
 HISTSIZE=10000
 SAVEHIST=10000
 
+setopt autocd extendedglob notify
+setopt append_history
+setopt share_history
+setopt hist_ignore_dups
+setopt hist_expire_dups_first
+setopt hist_find_no_dups
+setopt hist_reduce_blanks
+setopt no_beep
+setopt inc_append_history
+
 # ==========================================
 # Shell Options & Keybindings
 # ==========================================
 
-setopt autocd extendedglob notify
 bindkey -e
 
 # ==========================================
@@ -50,12 +59,36 @@ source "$SHELL_CONFIG/git/init"
 source "$SHELL_CONFIG/termux"
 source "$SHELL_CONFIG/functions"
 
+source "$SHELL_CONFIG/functions"
 unset SHELL_CONFIG
+
+
+# ==========================================
+# Deja Suggestions
+# ==========================================
+
+if [[ -r "$HOME/.local/share/deja/init.zsh" ]]; then
+    source "$HOME/.local/share/deja/init.zsh"
+else
+    eval "$(deja init zsh)"
+fi
+
+export DEJA_ACCEPT_KEY=^Y
+export DEJA_CYCLE_KEY=^N
+export DEJA_CYCLE_FUZZY=
+export DEJA_CYCLE_FUZZY_BACK_KEY=
+export DEJA_TOGGLE_EMPTY_KEY=
+
+# ==========================================
+# Syntax Highlighting
+# ==========================================
+
+source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
 # ==========================================
 # Automatic tmux (VTE terminals)
 # ==========================================
-
+#
 # Start or attach to the main tmux session in XFCE Terminal and other VTE
 # terminals. Do not start nested sessions, non-terminal shells, or SSH shells.
 if [[ -o interactive     && -n ${VTE_VERSION:-}     && -z ${TMUX:-}     && -z ${SSH_TTY:-}     && -t 0     && -t 1 ]]     && command -v tmux >/dev/null 2>&1; then
