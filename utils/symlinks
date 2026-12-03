@@ -381,6 +381,24 @@ link_vim() {
 }
 
 
+link_tmux() {
+	local source_file="$CONFIG_DIR/tmux/tmux.conf"
+	local status
+
+	[[ -f "$source_file" ]] || {
+		ui_error "tmux config not found: $source_file"
+		return 1
+	}
+
+	if check_existing "$source_file" "$HOME/.tmux.conf"; then
+		return 0
+	else
+		status=$?
+		((status == 2)) && return 0
+		return 1
+	fi
+}
+
 link_zsh() {
 	local source_dir="$CONFIG_DIR/zsh"
 	local source_file="$source_dir/.zshrc"
@@ -422,6 +440,7 @@ link() {
 		link_codex || return 1
 		link_bash || return 1
 		link_zsh || return 1
+		link_tmux || return 1
 		;;
 	arch)
 		install_gpp0_wakeup_fix || return 1
@@ -435,7 +454,8 @@ link() {
 		link_cliamp || return 1
 		link_fastfetch || return 1
 		link_fontconfig || return 1
-		link_bash
+		link_bash || return 1
+		link_tmux || return 1
 		;;
 	termux)
 		link_array TERMUX_DOTS || return 1
