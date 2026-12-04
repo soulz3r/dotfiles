@@ -287,6 +287,260 @@ link_fontconfig() {
 }
 
 remove_legacy_yazi_link() {
+	local legacy_link="$HOME/.config/yazi"
+	local old_source="$CONFIG_DIR/yazi"
+
+	# Remove only the old installer-created symlink, never a real user config.
+	if [[ -L "$legacy_link" ]] &&
+		[[ "$(readlink -- "$legacy_link")" == "$old_source" ]]; then
+		rm -- "$legacy_link" || return 1
+		ui_info "Removed legacy Yazi config link: $legacy_link"
+	fi
+}
+
+install_gpp0_wakeup_fix() {
+	local unit_source="$PROJECT_ROOT/config/systemd/dotfiles-disable-gpp0-wakeup.service"
+	local unit_dest="/etc/systemd/system/dotfiles-disable-gpp0-wakeup.service"
+
+	[[ -f "$unit_source" ]] || {
+		ui_error "GPP0 systemd service not found: $unit_source"
+		return 1
+	}
+
+	read -rp "Enable the hardware-specific GPP0 wakeup workaround? [y/N]: " answer
+	case "${answer,,}" in
+	y | yes) ;;
+	*)
+		ui_info "Skipped GPP0 wakeup workaround"
+		return 0
+		;;
+	esac
+
+	command -v sudo >/dev/null 2>&1 || {
+		ui_error "sudo is required to install the GPP0 wakeup service"
+		return 1
+	}
+
+	ui_step "Installing persistent GPP0 wakeup workaround"
+	sudo install -D -m 644 "$unit_source" "$unit_dest" || return 1
+	sudo install -D -m 755 "$PROJECT_ROOT/config/systemd/disable-gpp0-wakeup" /usr/local/libexec/dotfiles-disable-gpp0-wakeup || return 1
+	sudo systemctl daemon-reload || return 1
+	sudo systemctl enable --now dotfiles-disable-gpp0-wakeup.service || return 1
+	ui_success "GPP0 wakeup workaround enabled at boot"
+}
+
+link_zplay() {
+	local source_path="$CONFIG_DIR/zplay"
+	local dest_path="$HOME/.config/zplay"
+	local status
+
+	if check_existing "$source_path" "$dest_path"; then
+		return 0
+	else
+		status=$?
+		((status == 2)) && return 0
+		return 1
+	fi
+}
+
+link_tools() {
+	local source_path="$CONFIG_DIR/tools"
+	local dest_path="$HOME/.config/dotfiles/tools"
+	local status
+	if check_existing "$source_path" "$dest_path"; then return 0; else status=$?; ((status == 2)) && return 0; return 1; fi
+}
+
+link_git() {
+	local source_path="$CONFIG_DIR/tools/git/config"
+	local dest_path="$HOME/.config/git"
+	local status
+	if check_existing "$source_path" "$dest_path"; then return 0; else status=$?; ((status == 2)) && return 0; return 1; fi
+}
+
+link_lsd() {
+	local source_path="$CONFIG_DIR/tools/lsd/config"
+	local dest_path="$HOME/.config/lsd"
+	local status
+	if check_existing "$source_path" "$dest_path"; then return 0; else status=$?; ((status == 2)) && return 0; return 1; fi
+}
+
+link_oh_my_posh() {
+	local source_path="$CONFIG_DIR/tools/oh-my-posh/config"
+	local dest_path="$HOME/.config/oh-my-posh"
+	local status
+	if check_existing "$source_path" "$dest_path"; then return 0; else status=$?; ((status == 2)) && return 0; return 1; fi
+}
+
+link_bat() {
+	local source_path="$CONFIG_DIR/tools/bat/config/themes/Minmax-Phosphor.tmTheme"
+	local dest_path="$HOME/.config/bat/themes/Minmax-Phosphor.tmTheme"
+	local status
+
+	mkdir -p -- "$(dirname -- "$dest_path")" || return 1
+	if check_existing "$source_path" "$dest_path"; then
+		:
+	else
+		status=$?
+		((status == 2)) || return 1
+	fi
+
+	if command -v bat >/dev/null 2>&1; then
+		bat cache --build || ui_warn "Could not rebuild bat theme cache; run 'bat cache --build' manually"
+	elif command -v batcat >/dev/null 2>&1; then
+		batcat cache --build || ui_warn "Could not rebuild bat theme cache; run 'batcat cache --build' manually"
+	fi
+}
+
+link_vim() {
+	local source_dir="$CONFIG_DIR/vim"
+	local status
+
+	[[ -f "$source_dir/vimrc" ]] || {
+		ui_error "Vim config not found: $source_dir/vimrc"
+		return 1
+	}
+
+	if check_existing "$source_dir" "$HOME/.vim"; then
+		:
+	else
+		status=$?
+		((status == 2)) || return 1
+	fi
+
+	if check_existing "$source_dir/vimrc" "$HOME/.vimrc"; then
+		:
+	else
+		status=$?
+		((status == 2)) || return 1
+	fi
+}
+
+
+link_tmux() {
+	local source_file="$CONFIG_DIR/tmux/tmux.conf"
+	local status
+
+	[[ -f "$source_file" ]] || {
+		ui_error "tmux config not found: $source_file"
+		return 1
+	}
+
+	if check_existing "$source_file" "$HOME/.tmux.conf"; then
+		return 0
+	else
+		status=$?
+		((status == 2)) && return 0
+		return 1
+	fi
+}
+
+link_zsh() {
+	local source_dir="$CONFIG_DIR/zsh"
+	local system_source="$source_dir/system.zshenv"
+	local system_target legacy_system_target=""
+	local state_dir="$HOME/.local/state/zsh"
+	local cache_dir="$HOME/.cache/zsh"
+	local legacy_history="$HOME/.histfile"
+	local legacy_compdump="$HOME/.zcompdump"
+	local privilege=""
+	local temp_file
+	local status
+
+	[[ -f "$source_dir/.zshrc" && -f "$source_dir/.zshenv" && -f "$system_source" ]] || {
+		ui_error "Zsh configuration is incomplete: $source_dir"
+		return 1
+	}
+
+	if check_existing "$source_dir" "$HOME/.config/zsh"; then
+		:
+	else
+		status=$?
+		((status == 2)) && return 0
+		return 1
+	fi
+
+	case "$PLATFORM" in
+		freebsd) system_target="/usr/local/etc/zshenv"; legacy_system_target="/etc/zshenv" ;;
+		arch) system_target="/etc/zshenv" ;;
+		termux) system_target="${PREFIX:-/data/data/com.termux/files/usr}/etc/zshenv" ;;
+		*) ui_error "Zsh startup linking is unsupported on $PLATFORM"; return 1 ;;
+	esac
+
+	mkdir -p -- "$state_dir" "$cache_dir" || return 1
+
+	# Preserve existing history and completion data when migrating to XDG paths.
+	if [[ -f "$legacy_history" && ! -e "$state_dir/history" ]]; then
+		mv -- "$legacy_history" "$state_dir/history" || return 1
+		ui_info "Moved Zsh history to $state_dir/history"
+	elif [[ -f "$legacy_history" ]]; then
+		ui_warn "Keeping existing $legacy_history; $state_dir/history already exists"
+	fi
+	if [[ -f "$legacy_compdump" && ! -e "$cache_dir/zcompdump" ]]; then
+		mv -- "$legacy_compdump" "$cache_dir/zcompdump" || return 1
+		ui_info "Moved Zsh completion cache to $cache_dir/zcompdump"
+	fi
+
+	# Set ZDOTDIR before Zsh looks for user startup files.
+	if ! grep -Fq '# BEGIN dotfiles: Zsh XDG config' "$system_target" 2>/dev/null; then
+		mkdir -p -- "$(dirname -- "$system_target")" || return 1
+		temp_file="$(mktemp)" || return 1
+		if [[ -s "$system_target" ]]; then printf '\n' >"$temp_file"; else : >"$temp_file"; fi
+		cat "$system_source" >>"$temp_file" || { rm -f -- "$temp_file"; return 1; }
+
+		if [[ -w "$system_target" || ( ! -e "$system_target" && -w "$(dirname -- "$system_target")" ) ]]; then
+			tee -a "$system_target" <"$temp_file" >/dev/null || { rm -f -- "$temp_file"; return 1; }
+		else
+			if command -v doas >/dev/null 2>&1; then privilege=doas
+			elif command -v sudo >/dev/null 2>&1; then privilege=sudo
+			else rm -f -- "$temp_file"; ui_error "doas or sudo is required to configure $system_target"; return 1
+			fi
+			"$privilege" tee -a "$system_target" <"$temp_file" >/dev/null || { rm -f -- "$temp_file"; return 1; }
+		fi
+		rm -f -- "$temp_file"
+		ui_success "Configured Zsh XDG startup directory in $system_target"
+	else
+		ui_success "Zsh XDG startup directory already configured in $system_target"
+	fi
+
+	# Remove only the obsolete managed block previously written to /etc/zshenv.
+	if [[ -n "$legacy_system_target" ]] && grep -Fq '# BEGIN dotfiles: Zsh XDG config' "$legacy_system_target" 2>/dev/null; then
+		temp_file="$(mktemp)" || return 1
+		awk '
+			/^# BEGIN dotfiles: Zsh XDG config$/ { skip=1; next }
+			/^# END dotfiles: Zsh XDG config$/ { skip=0; next }
+			!skip { print }
+		' "$legacy_system_target" >"$temp_file" || { rm -f -- "$temp_file"; return 1; }
+		if [[ -w "$legacy_system_target" ]]; then
+			cat "$temp_file" >"$legacy_system_target" || { rm -f -- "$temp_file"; return 1; }
+		else
+			[[ -n "$privilege" ]] || {
+				if command -v doas >/dev/null 2>&1; then privilege=doas
+				elif command -v sudo >/dev/null 2>&1; then privilege=sudo
+				else rm -f -- "$temp_file"; return 1
+				fi
+			}
+			"$privilege" tee "$legacy_system_target" <"$temp_file" >/dev/null || { rm -f -- "$temp_file"; return 1; }
+		fi
+		rm -f -- "$temp_file"
+		ui_info "Removed obsolete Zsh startup block from $legacy_system_target"
+	fi
+
+	# Remove only links created by earlier dotfiles versions; preserve real files.
+	if [[ -L "$HOME/.zshrc" ]] && [[ "$(readlink -- "$HOME/.zshrc")" == "$source_dir/.zshrc" ]]; then
+		rm -- "$HOME/.zshrc" || return 1
+		ui_info "Removed legacy Zsh startup link: $HOME/.zshrc"
+	elif [[ -e "$HOME/.zshrc" || -L "$HOME/.zshrc" ]]; then
+		ui_warn "Leaving existing $HOME/.zshrc untouched; Zsh reads ~/.config/zsh/.zshrc"
+	fi
+	if [[ -L "$HOME/.zshenv" ]] && [[ "$(readlink -- "$HOME/.zshenv")" == "$source_dir/.zshenv" ]]; then
+		rm -- "$HOME/.zshenv" || return 1
+		ui_info "Removed legacy Zsh startup link: $HOME/.zshenv"
+	elif [[ -e "$HOME/.zshenv" || -L "$HOME/.zshenv" ]]; then
+		ui_warn "Leaving existing $HOME/.zshenv untouched; system zshenv selects ~/.config/zsh"
+	fi
+}
+
+link() {
 	detect_platform
 	ui_heading "Linking configuration"
 
