@@ -43,7 +43,7 @@ setopt numeric_glob_sort no_beep
 # Shared CLI tools
 # ==========================================
 
-DOTFILES_TOOLS_DIR="$HOME/.config/dotfiles/tools"
+DOTFILES_TOOLS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools"
 if [[ -d "$DOTFILES_TOOLS_DIR" ]]; then
     for module in "$DOTFILES_TOOLS_DIR"/*/shared.sh(N); do
         source "$module"
@@ -70,7 +70,6 @@ export DEJA_TOGGLE_EMPTY_KEY=
 source "$ZDOTDIR/bindings.zsh"
 source "$ZDOTDIR/plugins.zsh"
 
-source "$ZDOTDIR/prompt.zsh"
 [[ -r "$ZDOTDIR/local.zsh" ]] && source "$ZDOTDIR/local.zsh"
 
 # zsh-syntax-highlighting must be loaded after all other plugins and widgets.
