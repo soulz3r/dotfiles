@@ -7,7 +7,7 @@ return {
 	},
 	config = function()
 		require("yap").setup({
-			projects_dir = vim.fn.expand("~/Projects"),
+			projects_dir = vim.env.PROJECTS_DIR or vim.fn.expand("~/Projects"),
 			keymaps = true,
 			tests = {
 				enabled = true,
