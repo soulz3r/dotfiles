@@ -1,11 +1,11 @@
 # User environment settings for Zsh.
 # The platform system zshenv selects this XDG directory before this file loads.
 
-# XDG Base Directory defaults.
-export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
-export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
-export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+# XDG Base Directory defaults. Relative values are invalid and fall back.
+[[ "${XDG_CONFIG_HOME:-}" == /* ]] || export XDG_CONFIG_HOME="$HOME/.config"
+[[ "${XDG_CACHE_HOME:-}" == /* ]] || export XDG_CACHE_HOME="$HOME/.cache"
+[[ "${XDG_DATA_HOME:-}" == /* ]] || export XDG_DATA_HOME="$HOME/.local/share"
+[[ "${XDG_STATE_HOME:-}" == /* ]] || export XDG_STATE_HOME="$HOME/.local/state"
 
 # Zsh-specific runtime directories.
 export ZSH_CACHE_DIR="$XDG_CACHE_HOME/zsh"
