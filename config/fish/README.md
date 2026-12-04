@@ -10,6 +10,7 @@ configuration lives in `config/tools/<tool>` and is linked to
 - `conf.d/`: Fish startup configuration, loaded automatically.
 - `tools/`: Fish-only workflows such as navigation, project search, process
   selection, the action menu, and the cheatsheet.
+- Git branch and commit pickers are owned by `config/tools/git/fish-ui.fish`.
 - `../tools/<tool>/fish.fish`: each shared CLI tool's Fish adapter.
 - `../tools/<tool>/config/`: native application configuration, linked to the
   application's XDG directory by the installer.

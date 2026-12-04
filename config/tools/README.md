@@ -19,6 +19,7 @@ Examples:
 - Git's Fish branch/commit picker is `git/fish-ui.fish`; the one-time color
   setup helper is `git/setup.sh`.
 - The Neovim adapter exposes `v` while leaving the system `vim` command alone.
+- Docker's `dai` helper is available in Bash, Zsh, and Fish.
 - `termux/` is inert outside Termux.
 
 Desktop applications and editor configurations remain in their own

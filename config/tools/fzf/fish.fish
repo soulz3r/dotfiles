@@ -21,6 +21,12 @@ if command -q fzf; and not set -q __fish_fzf_initialized
         set -q FZF_CTRL_T_COMMAND; or set -gx FZF_CTRL_T_COMMAND "$FZF_DEFAULT_COMMAND"
     end
 
+    if command -q bat
+        set -gx FZF_CTRL_T_OPTS "--preview 'bat --color=always --style=plain,numbers --line-range=:500 {}'"
+    else if command -q batcat
+        set -gx FZF_CTRL_T_OPTS "--preview 'batcat --color=always --style=plain,numbers --line-range=:500 {}'"
+    end
+
     # Native Fish integration: Ctrl-R history, Ctrl-T files, and Alt-C dirs.
     fzf --fish | source
 

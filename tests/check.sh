@@ -129,6 +129,11 @@ grep -Fq 'termux) system_target="${PREFIX:-/data/data/com.termux/files/usr}/etc/
 grep -Fq "ZVM_VI_INSERT_ESCAPE_BINDKEY='^G'" config/zsh/plugins.zsh || fail "Zsh Ctrl-G insert escape is missing"
 ! grep -Fq 'abbr --add vim nvim' config/tools/neovim/fish.fish || fail "Neovim adapter must not override raw Vim"
 grep -Fq 'dotfiles/tools' config/fish/conf.d/tools.fish || fail "Fish must load central tool adapters"
+for tool in bat cargo docker fastfetch fd fzf git lsd neovim oh-my-posh packages ripgrep termux visuals yap zoxide; do
+	[[ -d "config/tools/$tool" ]] || fail "Missing central tool directory: $tool"
+done
+grep -Fq 'zsh-autosuggestions' config/zsh/plugins.zsh || fail "Portable Zsh autosuggestions fallback is missing"
+grep -Fq 'zsh-syntax-highlighting' config/zsh/plugins.zsh || fail "Portable Zsh syntax-highlighting fallback is missing"
 
 pass "Platform package and dotfile manifests"
 
@@ -258,12 +263,16 @@ for path in ("config/tools/bat/shared.sh", "config/tools/environment/fish.fish")
     if 'BAT_THEME "Minmax Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax Phosphor"' not in (root / path).read_text():
         raise SystemExit(f"bat theme is not selected in {path}")
 
-for path in ("config/tools/fzf/defaults", "config/tools/fzf/shared.sh", "config/tools/fzf/fish.fish", "config/launcher/config/fzf/theme.sh", "config/zplay/zplay"):
+for path in ("config/tools/fzf/defaults", "config/launcher/config/fzf/theme.sh", "config/zplay/zplay"):
     source = (root / path).read_text()
     if "#9acb78" not in source or "#c4e6a0" not in source or "#344b32" not in source:
         raise SystemExit(f"Minmax Phosphor fzf colors are incomplete in {path}")
     if "bg:#202A21" not in source or "bg:-1" in source:
         raise SystemExit(f"fzf surface does not match the Neovim background in {path}")
+
+for path in ("config/tools/fzf/shared.sh", "config/tools/fzf/fish.fish"):
+    if "tools/fzf/defaults" not in (root / path).read_text():
+        raise SystemExit(f"FZF shell adapter does not read the shared defaults file: {path}")
 
 launcherctl = (root / "config/launcher/bin/launcherctl").read_text()
 launcher_kitty = (root / "config/launcher/kitty.conf").read_text()
