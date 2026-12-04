@@ -3,4 +3,4 @@
 --color=hl:bold:#d6a45d,hl+:bold:#efc477
 --color=info:#c4e6a0,prompt:bold:#c4e6a0,pointer:bold:#c4e6a0
 --color=marker:bold:#c4e6a0,spinner:#9acb78,header:#9acb78
---color=border:#58734a,label:#9acb78,query:#c4e6a0,gutter:-1
+--color=border:#58734a,label:#9acb78,query:#c4e6a0,gutter:#202A21
