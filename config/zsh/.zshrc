@@ -26,7 +26,7 @@ compinit
 # History
 # ==========================================
 
-HISTFILE="$HOME/.config/zsh/histfile"
+HISTFILE="$ZDOTDIR/histfile"
 HISTSIZE=10000
 SAVEHIST=10000
 
@@ -57,8 +57,6 @@ source "$SHELL_CONFIG/visuals"
 source "$SHELL_CONFIG/fzf"
 source "$SHELL_CONFIG/git/init"
 source "$SHELL_CONFIG/termux"
-source "$SHELL_CONFIG/functions"
-
 source "$SHELL_CONFIG/functions"
 unset SHELL_CONFIG
 
