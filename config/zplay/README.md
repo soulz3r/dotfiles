@@ -77,5 +77,6 @@ Kitty displays the original thumbnail scaled into the preview area.
 - History, queues, subscriptions, and persistent library are future milestones.
 - Thumbnail rendering requires Kitty; other terminals still show metadata.
 
-This is an isolated prototype. It does not modify the existing launcher,
-global fzf configuration, mpv configuration, or package installation flow.
+This is an isolated prototype. It reads the shared Minmax FZF defaults for its
+own child process, but does not modify the user's global FZF configuration,
+the existing launcher, mpv configuration, or package installation flow.
