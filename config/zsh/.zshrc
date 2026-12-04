@@ -1,5 +1,5 @@
 # ==========================================
-# Zsh Completion
+# Completion
 # ==========================================
 
 zstyle ':completion:*' completer _expand _complete _ignored _approximate
@@ -20,8 +20,9 @@ zstyle ':completion:*' squeeze-slashes true
 zstyle ':completion:*' use-compctl false
 
 autoload -Uz compinit
-[[ -d "$ZSH_CACHE_DIR" ]] || mkdir -p "$ZSH_CACHE_DIR"
+mkdir -p "$ZSH_CACHE_DIR"
 compinit -d "$ZSH_CACHE_DIR/zcompdump"
+_comp_options+=(globdots)
 
 # ==========================================
 # History
@@ -43,18 +44,14 @@ setopt extended_history
 setopt numeric_glob_sort
 setopt no_beep
 
-# ==========================================
-# Shell Options & Keybindings
-# ==========================================
-
-bindkey -e
+# GPG pinentry needs the current interactive terminal.
+[[ -n "$TTY" ]] && export GPG_TTY="$TTY"
 
 # ==========================================
-# Shared Shell Configuration
+# Shared shell configuration
 # ==========================================
 
 SHELL_CONFIG="$HOME/.config/bash"
-
 source "$SHELL_CONFIG/essential"
 source "$SHELL_CONFIG/visuals"
 source "$SHELL_CONFIG/fzf"
@@ -63,35 +60,36 @@ source "$SHELL_CONFIG/termux"
 source "$SHELL_CONFIG/functions"
 unset SHELL_CONFIG
 
-
-# ==========================================
-# Deja Suggestions
-# ==========================================
-
+# Existing Deja suggestions are retained instead of adding a second
+# autosuggestion engine.
 if [[ -r "$HOME/.local/share/deja/init.zsh" ]]; then
     source "$HOME/.local/share/deja/init.zsh"
-else
+elif command -v deja >/dev/null 2>&1; then
     eval "$(deja init zsh)"
 fi
-
 export DEJA_ACCEPT_KEY=^Y
 export DEJA_CYCLE_KEY=^N
 export DEJA_CYCLE_FUZZY=
 export DEJA_CYCLE_FUZZY_BACK_KEY=
 export DEJA_TOGGLE_EMPTY_KEY=
 
-# ==========================================
-# Syntax Highlighting
-# ==========================================
+# Existing FreeBSD package-provided syntax highlighter is retained.
+if [[ -r /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+    source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+fi
 
-source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+# Upstream-style modular configuration, adapted to existing tools.
+source "$ZDOTDIR/fzf.zsh"
+source "$ZDOTDIR/aliases.zsh"
+source "$ZDOTDIR/plugins.zsh"
+source "$ZDOTDIR/bindings.zsh"
+source "$ZDOTDIR/prompt.zsh"
 
-# ==========================================
-# Automatic tmux (VTE terminals)
-# ==========================================
-#
-# Start or attach to the main tmux session in XFCE Terminal and other VTE
-# terminals. Do not start nested sessions, non-terminal shells, or SSH shells.
-if [[ -o interactive     && -n ${VTE_VERSION:-}     && -z ${TMUX:-}     && -z ${SSH_TTY:-}     && -t 0     && -t 1 ]]     && command -v tmux >/dev/null 2>&1; then
+# Optional machine-local settings.
+[[ -r "$ZDOTDIR/local.zsh" ]] && source "$ZDOTDIR/local.zsh"
+
+# Automatic tmux for XFCE Terminal / VTE. Avoid nested and SSH sessions.
+if [[ -o interactive && -n ${VTE_VERSION:-} && -z ${TMUX:-} && -z ${SSH_TTY:-} && -t 0 && -t 1 ]] &&
+    command -v tmux >/dev/null 2>&1; then
     exec tmux new-session -A -s main
 fi
