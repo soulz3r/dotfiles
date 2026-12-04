@@ -26,6 +26,12 @@ zplugin-update() {
     done
 }
 
+# Configure zsh-vi-mode before sourcing it. Its config hook is the
+# supported way to customize the insert-mode escape sequence.
+zvm_config() {
+    ZVM_VI_INSERT_ESCAPE_BINDKEY=jj
+}
+
 # zsh-vi-mode must load before custom keybindings.
 if _zsh_plugin_clone jeffreytse/zsh-vi-mode zsh-vi-mode; then
     source "$ZPLUGINDIR/zsh-vi-mode/zsh-vi-mode.plugin.zsh"
