@@ -11,7 +11,6 @@ ZVM_VI_HIGHLIGHT_EXTRASTYLE=none
 zvm_after_init() {
     bindkey '^[[1;5C' forward-word
     bindkey '^[[1;5D' backward-word
-    bindkey -M viins 'jj' vi-cmd-mode
     bindkey '^F' _fzf_file_no_hidden
     bindkey '^[[A' history-substring-search-up
     bindkey '^[[B' history-substring-search-down
