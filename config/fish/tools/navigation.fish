@@ -94,7 +94,7 @@ function cproj --description "Fuzzy-select a project directory"
 
     set -l root "$PROJECTS_DIR"
     if test -z "$root"
-        set root "$HOME/projects"
+        set root "$HOME/Projects"
     end
     if not test -d "$root"
         printf "cproj: project directory not found: %s\\n" "$root" >&2
