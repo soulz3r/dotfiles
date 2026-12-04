@@ -96,7 +96,7 @@ for required in hyprlock; do
 	((found == 1)) || fail "Arch package list is missing: $required"
 done
 
-for required in bash fish oh-my-posh less termux-api fastfetch fzf chafa imagemagick neovim; do
+for required in bash fish oh-my-posh less termux-api fastfetch fzf chafa imagemagick neovim tmux; do
 	found=0
 	for package in "${TERMUX_PACKAGES[@]}"; do
 		[[ "$package" == "$required" ]] && found=1
@@ -151,6 +151,14 @@ grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf ||
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
 grep -A 8 '^TERMUX_PACKAGES=' utils/packages | grep -Fq 'tmux' || fail "Termux tmux package is missing"
 grep -Fq 'CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"' utils/symlinks || fail "Installer links must honor XDG_CONFIG_HOME"
+grep -Fq '# BEGIN dotfiles: Bash login shell' utils/symlinks || fail "Bash login shells must load .bashrc"
+grep -Fq 'prepare_tool_config_dir "$source_dir" "$dest_dir" "$source_dir" || return 1' utils/symlinks || fail "tmux must not write through an unmanaged config symlink"
+grep -Fq 'Skipping standalone Vim configuration; Vim is not installed' utils/symlinks || fail "Termux must skip the uninstalled standalone Vim config"
+grep -Fq 'PROJECTS_DIR="$HOME/Projects"' config/tools/environment/shared.sh || fail "Shared shells must prefer the existing Projects directory"
+grep -Fq 'set -gx PROJECTS_DIR "$HOME/Projects"' config/tools/environment/fish.fish || fail "Fish must prefer the existing Projects directory"
+grep -Fq 'PROJECTS_DIR:-$HOME/Projects}/yap/bin/yap' config/tools/yap/shared.sh || fail "YAP fallback must use PROJECTS_DIR"
+grep -Fq '$PROJECTS_DIR/yap/bin/yap' config/tools/yap/fish.fish || fail "Fish YAP fallback must use PROJECTS_DIR"
+grep -Fq 'Bash, Fish, and Zsh configuration' config/termux/README.md || fail "Termux documentation must include Zsh"
 [[ ! -e config/fish/conf.d/environment.fish ]] || fail "Fish environment must have a single tool-owned loader"
 [[ ! -e config/fish/conf.d/launcher-material-fzf.fish ]] || fail "Legacy Fish FZF palette must not override Minmax defaults"
 [[ ! -e config/fish/conf.d/launcher-material-lazygit.fish ]] || fail "Stale Termux-only lazygit path must not load globally"
