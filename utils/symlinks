@@ -575,7 +575,9 @@ link_nvim() {
 link_vim() {
 	local source_dir="$CONFIG_DIR/vim"
 	local dest_dir="$CONFIG_HOME/vim"
-	local legacy_path legacy_target
+	local state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/vim"
+	local launcher="$HOME/.vimrc"
+	local legacy_path legacy_target temp_file
 
 	if ! command -v vim >/dev/null 2>&1; then
 		ui_info "Skipping standalone Vim configuration; Vim is not installed"
@@ -587,47 +589,87 @@ link_vim() {
 		return 1
 	}
 
-	# Remove only the exact legacy symlinks created by previous dotfiles
-	# versions. Real files/directories may contain user data, so leave them
-	# untouched and stop rather than silently bypassing or deleting them.
-	for legacy_path in "$HOME/.vimrc" "$HOME/.vim"; do
-		if [[ -L "$legacy_path" ]]; then
-			legacy_target="$(readlink -- "$legacy_path")"
-			case "$legacy_path:$legacy_target" in
-				"$HOME/.vimrc:$source_dir/vimrc"|"$HOME/.vim:$source_dir")
-					rm -- "$legacy_path" || return 1
-					ui_info "Removed legacy Vim config link: $legacy_path"
-					;;
-				*)
-					ui_error "Refusing to replace unmanaged Vim path: $legacy_path -> $legacy_target"
-					return 1
-					;;
-			esac
-		elif [[ -e "$legacy_path" ]]; then
-			ui_error "Legacy Vim path contains user data: $legacy_path. Move it aside before enabling XDG Vim config."
+	# Remove only the exact legacy config symlinks created by older versions.
+	if [[ -L "$launcher" ]]; then
+		legacy_target="$(readlink -- "$launcher")"
+		if [[ "$legacy_target" == "$source_dir/vimrc" ]]; then
+			rm -- "$launcher" || return 1
+			ui_info "Removed legacy Vim config link: $launcher"
+		elif ! grep -Fqx '" managed by dotfiles: Vim XDG launcher' "$launcher" 2>/dev/null; then
+			ui_error "Refusing to replace unmanaged Vim startup link: $launcher -> $legacy_target"
 			return 1
 		fi
-	done
-
-	if [[ -L "$dest_dir" ]] && [[ "$(readlink -- "$dest_dir")" == "$source_dir" ]]; then
-		ui_success "Already linked: $dest_dir"
-		return 0
-	fi
-
-	if [[ -e "$dest_dir" || -L "$dest_dir" ]]; then
-		ui_error "Refusing to replace existing Vim config path: $dest_dir"
+	elif [[ -e "$launcher" ]] &&
+		! grep -Fqx '" managed by dotfiles: Vim XDG launcher' "$launcher"; then
+		ui_error "Existing Vim startup file contains user configuration: $launcher"
+		ui_info "Move your existing settings into $dest_dir/vimrc before enabling the managed launcher"
 		return 1
 	fi
 
-	link_dot "$source_dir" "$dest_dir"
-}
+	# ~/.vim is still a valid runtime/state directory. Remove only the old
+	# whole-directory symlink; never delete or replace a real user directory.
+	if [[ -L "$HOME/.vim" ]]; then
+		legacy_target="$(readlink -- "$HOME/.vim")"
+		if [[ "$legacy_target" == "$source_dir" ]]; then
+			rm -- "$HOME/.vim" || return 1
+			ui_info "Removed legacy Vim config link: $HOME/.vim"
+		fi
+	elif [[ -e "$HOME/.vim" && ! -d "$HOME/.vim" ]]; then
+		ui_error "Refusing to replace non-directory Vim runtime path: $HOME/.vim"
+		return 1
+	fi
 
+	if [[ -e "$HOME/.vim/vimrc" || -L "$HOME/.vim/vimrc" ]]; then
+		ui_error "Legacy Vim startup file takes precedence over XDG: $HOME/.vim/vimrc"
+		return 1
+	fi
+
+	if [[ -L "$dest_dir" ]] && [[ "$(readlink -- "$dest_dir")" == "$source_dir" ]]; then
+		ui_success "Already linked: $dest_dir"
+	elif [[ -e "$dest_dir" || -L "$dest_dir" ]]; then
+		ui_error "Refusing to replace existing Vim config path: $dest_dir"
+		return 1
+	else
+		link_dot "$source_dir" "$dest_dir" || return 1
+	fi
+
+	# Keep all persistent Vim data under XDG_STATE_HOME.
+	mkdir -p -- "$state_dir/undo" "$state_dir/swap" "$state_dir/backup" || return 1
+	if [[ -e "$HOME/.viminfo" || -L "$HOME/.viminfo" ]]; then
+		if [[ ! -e "$state_dir/viminfo" && ! -L "$state_dir/viminfo" ]]; then
+			mv -- "$HOME/.viminfo" "$state_dir/viminfo" || return 1
+			ui_info "Moved legacy Vim info file to $state_dir/viminfo"
+		else
+			ui_warn "Keeping $HOME/.viminfo because $state_dir/viminfo already exists"
+		fi
+	fi
+
+	# Remove only empty state directories left by the previous configuration.
+	for legacy_path in "$HOME/.vim/undo" "$HOME/.vim/swap" "$HOME/.vim/backup"; do
+		rmdir -- "$legacy_path" 2>/dev/null || true
+	done
+	rmdir -- "$HOME/.vim" 2>/dev/null || true
+
+	# FreeBSD Vim advertises XDG startup support but does not discover the
+	# configured file reliably. This tiny launcher makes startup deterministic.
+	temp_file="$(mktemp)" || return 1
+	cat >"$temp_file" <<'EOF'
+" managed by dotfiles: Vim XDG launcher
+let s:vim_config_home = empty($XDG_CONFIG_HOME) ? expand('$HOME/.config') : $XDG_CONFIG_HOME
+execute 'source' fnameescape(s:vim_config_home . '/vim/vimrc')
+unlet s:vim_config_home
+EOF
+	chmod 644 "$temp_file" || { rm -f -- "$temp_file"; return 1; }
+	mv -- "$temp_file" "$launcher" || { rm -f -- "$temp_file"; return 1; }
+	ui_success "Configured Vim XDG startup through $launcher"
+}
 
 link_tmux() {
 	local source_dir="$CONFIG_DIR/tmux"
 	local source_file="$source_dir/tmux.conf"
 	local dest_dir="$CONFIG_HOME/tmux"
-	local file dest_file status
+	local launcher="$HOME/.tmux.conf"
+	local file dest_file status legacy_target temp_file
 
 	[[ -f "$source_file" && -f "$source_dir/copy.sh" ]] || {
 		ui_error "tmux configuration is incomplete: $source_dir"
@@ -648,13 +690,31 @@ link_tmux() {
 		fi
 	done
 
-	if check_existing "$source_file" "$HOME/.tmux.conf"; then
-		return 0
-	else
-		status=$?
-		((status == 2)) && return 0
+	# Replace only the old direct config symlink or our own managed launcher.
+	if [[ -L "$launcher" ]]; then
+		legacy_target="$(readlink -- "$launcher")"
+		if [[ "$legacy_target" == "$source_file" ]]; then
+			rm -- "$launcher" || return 1
+			ui_info "Removed legacy tmux config link: $launcher"
+		elif ! grep -Fqx '# managed by dotfiles: tmux XDG launcher' "$launcher" 2>/dev/null; then
+			ui_error "Refusing to replace unmanaged tmux startup link: $launcher -> $legacy_target"
+			return 1
+		fi
+	elif [[ -e "$launcher" ]] &&
+		! grep -Fqx '# managed by dotfiles: tmux XDG launcher' "$launcher"; then
+		ui_error "Existing tmux startup file contains user configuration: $launcher"
+		ui_info "Move your existing settings into $dest_dir/tmux.conf before enabling the managed launcher"
 		return 1
 	fi
+
+	temp_file="$(mktemp)" || return 1
+	cat >"$temp_file" <<EOF
+# managed by dotfiles: tmux XDG launcher
+source-file "$dest_dir/tmux.conf"
+EOF
+	chmod 644 "$temp_file" || { rm -f -- "$temp_file"; return 1; }
+	mv -- "$temp_file" "$launcher" || { rm -f -- "$temp_file"; return 1; }
+	ui_success "Configured tmux XDG startup through $launcher"
 }
 
 link_zsh() {
