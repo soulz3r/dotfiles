@@ -116,7 +116,7 @@ grep -Fq 'XDG_STATE_HOME:-$HOME/.local/state' utils/symlinks || fail "Zsh state 
 grep -Fq 'XDG_CACHE_HOME:-$HOME/.cache' utils/symlinks || fail "Zsh cache directory must respect XDG_CACHE_HOME"
 grep -Fq 'link_tmux' utils/symlinks || fail "tmux config linking is missing"
 grep -Fq '"$source_dir/logo.txt" "$dest_dir/logo.txt"' utils/symlinks || fail "Fastfetch ASCII logo linking is missing"
-grep -Fq '~/.config/fastfetch/logo.txt' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch ASCII logo source is missing"
+grep -Fq '$XDG_CONFIG_HOME/fastfetch/logo.txt' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch ASCII logo source is missing"
 grep -Fq '"type": "os"' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch native OS module is missing"
 grep -Fq '"keys": "#9acb78"' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch keys must use Minmax Phosphor"
 ! grep -Eq '"(magenta|blue)"' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch must not use the old blue/magenta palette"
