@@ -8,21 +8,26 @@ Android. Run the installer from the cloned repository inside Termux.
 ```bash
 pkg update
 pkg upgrade -y
-pkg install git
+pkg install -y git bash
 git clone https://github.com/soulz3r/dotfiles.git ~/Projects/dotfiles
 cd ~/Projects/dotfiles
 ./install i
 ./install l
 ```
 
-The installer detects Termux through `TERMUX_VERSION`. The package set includes
+The installer detects Termux through `TERMUX_VERSION`, uses only Termux's `pkg` wrapper, and never invokes pacman, AUR helpers, or sudo. The package set includes
 Fish, Bash, Zsh, Neovim, tmux, fzf, ripgrep, fd, bat, lsd, lazygit, Yazi, Fastfetch,
 Chafa, ImageMagick, Clang/LLDB, CMake, Node.js, Python, yt-dlp with its EJS
 challenge solver, FFmpeg, and mpv.
 
 Termux packages are installed through `pkg`, not pacman or AUR. The installer
-does not attempt to install Arch desktop components or run the Arch-only
-application setup.
+checks package-manager availability and fails the package stage if an update,
+upgrade, or package installation fails. It does not attempt to install Arch
+desktop components or run the Arch-only application setup.
+
+See [PLATFORMS.md](../../PLATFORMS.md) for the cross-platform feature matrix,
+clipboard fallback behavior, and the distinction between automated CI checks
+and a real Android device test.
 
 ## What works
 
