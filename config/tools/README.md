@@ -1,8 +1,9 @@
 # Shared CLI tools
 
-Each CLI tool owns one directory here. Native application configuration lives in
-`<tool>/config/`; shell integration lives beside it as `shared.sh`,
-`bash.sh`, `zsh.zsh`, and/or `fish.fish`.
+Each CLI tool owns exactly one directory here. Native application configuration
+lives in `<tool>/config/`; shell integration lives beside it as `shared.sh`,
+`bash.sh`, `zsh.zsh`, and/or `fish.fish`. Tool-specific setup scripts and Fish
+functions also stay with their owning tool.
 
 The installer links this directory to `$XDG_CONFIG_HOME/dotfiles/tools`
 (default: `~/.config/dotfiles/tools`). Bash login profiles load `.bashrc`;
@@ -32,9 +33,12 @@ so startup never dirties the linked dotfiles checkout. The shared environment
 adapter selects an existing
 `~/Projects` or `~/projects` directory for `PROJECTS_DIR`, preferring
 `~/Projects`.
-Desktop applications and editor configurations remain in their own
-application directories, such as `config/tmux`, `config/kitty`, `config/vim`,
-and `config/nvim`. Compatibility links at the top level of `config/` point to
-the canonical tool-owned config where older paths are still useful. Fish-only
-workflows such as project navigation, process selection, and the action menu
-remain under `config/fish/tools`.
+Shell directories contain only shell startup and shell-native behavior:
+`config/bash`, `config/zsh`, and `config/fish`. They do not contain copies or
+wrappers for individual CLI tools. Desktop applications and editor
+configurations remain in their own application directories, such as
+`config/tmux`, `config/kitty`, `config/vim`, and `config/nvim`. There are no
+compatibility symlinks at the top level of `config/`; the canonical tool
+configuration is always under `config/tools/<tool>`. Fish-only workflows such
+as project navigation, process selection, and the action menu remain under
+`config/fish/tools` because they are Fish shell functions, not standalone CLI tools.
