@@ -16,14 +16,14 @@ doas pkg install -y git bash
 mkdir -p ~/Projects
 git clone --branch beta https://github.com/soulz3r/dotfiles.git ~/Projects/dotfiles
 cd ~/Projects/dotfiles
-bash ./install
+./install
 ```
 
 The default run installs the FreeBSD package manifest, downloads the official
 FreeBSD amd64 Oh My Posh binary when missing, installs the checksum-verified
 Maple Mono NF CN v7.9 hinted font, and links supported dotfiles.
 
-Use `bash ./install i` for packages only or `bash ./install l` to link configs.
+Use `./install i` for packages only or `./install l` to link configs. See [PLATFORMS.md](PLATFORMS.md) for the support matrix, clipboard behavior, and validation details.
 
 ## Configuration layout
 
