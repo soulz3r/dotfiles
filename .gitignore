@@ -5,6 +5,7 @@ config/vim/.netrwhist
 
 config/zsh/histfile
 config/zsh/plugins/
+config/zsh/local.zsh
 
 
 # Local symlinks
