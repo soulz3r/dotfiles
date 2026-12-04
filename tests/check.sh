@@ -142,6 +142,7 @@ grep -Fq 'termux) system_target="${PREFIX:-/data/data/com.termux/files/usr}/etc/
 grep -Fq "ZVM_VI_INSERT_ESCAPE_BINDKEY='^G'" config/zsh/plugins.zsh || fail "Zsh Ctrl-G insert escape is missing"
 grep -Fq 'XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins' config/zsh/plugins.zsh || fail "Zsh plugins must live outside the dotfiles checkout"
 grep -Fq 'config/zsh/plugins/' .gitignore || fail "Legacy in-repo Zsh plugin checkouts must be ignored"
+grep -Fq 'config/zsh/local.zsh' .gitignore || fail "Machine-local Zsh overrides must not dirty the checkout"
 ! grep -Fq 'abbr --add vim nvim' config/tools/neovim/fish.fish || fail "Neovim adapter must not override raw Vim"
 grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools' config/fish/conf.d/tools.fish || fail "Fish must load central tool adapters through XDG"
 grep -Fq 'source "$__dotfiles_tools/environment/fish.fish"' config/fish/conf.d/tools.fish || fail "Fish must load shared environment in non-interactive sessions"
