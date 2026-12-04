@@ -574,7 +574,8 @@ link_nvim() {
 
 link_vim() {
 	local source_dir="$CONFIG_DIR/vim"
-	local status
+	local dest_dir="$CONFIG_HOME/vim"
+	local legacy_path legacy_target
 
 	if ! command -v vim >/dev/null 2>&1; then
 		ui_info "Skipping standalone Vim configuration; Vim is not installed"
@@ -586,19 +587,39 @@ link_vim() {
 		return 1
 	}
 
-	if check_existing "$source_dir" "$HOME/.vim"; then
-		:
-	else
-		status=$?
-		((status == 2)) || return 1
+	# Remove only the exact legacy symlinks created by previous dotfiles
+	# versions. Real files/directories may contain user data, so leave them
+	# untouched and stop rather than silently bypassing or deleting them.
+	for legacy_path in "$HOME/.vimrc" "$HOME/.vim"; do
+		if [[ -L "$legacy_path" ]]; then
+			legacy_target="$(readlink -- "$legacy_path")"
+			case "$legacy_path:$legacy_target" in
+				"$HOME/.vimrc:$source_dir/vimrc"|"$HOME/.vim:$source_dir")
+					rm -- "$legacy_path" || return 1
+					ui_info "Removed legacy Vim config link: $legacy_path"
+					;;
+				*)
+					ui_error "Refusing to replace unmanaged Vim path: $legacy_path -> $legacy_target"
+					return 1
+					;;
+			esac
+		elif [[ -e "$legacy_path" ]]; then
+			ui_error "Legacy Vim path contains user data: $legacy_path. Move it aside before enabling XDG Vim config."
+			return 1
+		fi
+	done
+
+	if [[ -L "$dest_dir" ]] && [[ "$(readlink -- "$dest_dir")" == "$source_dir" ]]; then
+		ui_success "Already linked: $dest_dir"
+		return 0
 	fi
 
-	if check_existing "$source_dir/vimrc" "$HOME/.vimrc"; then
-		:
-	else
-		status=$?
-		((status == 2)) || return 1
+	if [[ -e "$dest_dir" || -L "$dest_dir" ]]; then
+		ui_error "Refusing to replace existing Vim config path: $dest_dir"
+		return 1
 	fi
+
+	link_dot "$source_dir" "$dest_dir"
 }
 
 
