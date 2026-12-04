@@ -27,9 +27,9 @@ zplugin-update() {
 }
 
 # zsh-vi-mode must load before custom keybindings.
-if _zsh_plugin_clone jeffreytse zsh-vi-mode; then
+if _zsh_plugin_clone jeffreytse/zsh-vi-mode zsh-vi-mode; then
     source "$ZPLUGINDIR/zsh-vi-mode/zsh-vi-mode.plugin.zsh"
 fi
 
 # History substring search is cloned here and sourced after the highlighter in .zshrc.
-_zsh_plugin_clone zsh-users zsh-history-substring-search
+_zsh_plugin_clone zsh-users/zsh-history-substring-search zsh-history-substring-search
