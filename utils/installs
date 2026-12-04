@@ -1,23 +1,28 @@
 #!/usr/bin/env bash
 
 install_paru() {
-	local build_dir="/tmp/paru-$$"
-	local status
+	local build_dir status
 
 	if command -v paru >/dev/null 2>&1; then
 		ui_success 'Paru already installed'
 		return 0
 	fi
+	for command_name in git makepkg; do
+		if ! command -v "$command_name" >/dev/null 2>&1; then
+			ui_error "Cannot build Paru: $command_name is not installed"
+			return 1
+		fi
+	done
 
+	build_dir="$(mktemp -d "${TMPDIR:-/tmp}/paru.XXXXXX")" || return 1
 	ui_step "Cloning the Paru build files"
-	git clone https://aur.archlinux.org/paru.git "$build_dir" || {
+	if ! git clone https://aur.archlinux.org/paru.git "$build_dir"; then
 		rm -rf -- "$build_dir"
 		return 1
-	}
+	fi
 
 	(cd "$build_dir" && makepkg -si)
 	status=$?
-
 	rm -rf -- "$build_dir"
 	return "$status"
 }
@@ -25,6 +30,10 @@ install_paru() {
 install_aur_packages() {
 	if ! command -v paru >/dev/null 2>&1; then
 		ui_error 'Paru is not installed'
+		return 1
+	fi
+	if ! command -v pacman >/dev/null 2>&1; then
+		ui_error 'pacman is not installed; cannot inspect AUR package state'
 		return 1
 	fi
 
@@ -202,10 +211,17 @@ install_freebsd_packages() {
 	local package_failures=0
 
 	for package in "${FREEBSD_PACKAGES[@]}"; do
-		if pkg search -U -S name -e "$package" >/dev/null 2>&1; then
+		local search_result
+		if ! search_result="$(pkg search -U -S name -e "$package" 2>&1)"; then
+			ui_warn "Could not query the FreeBSD repository for package: $package"
+			package_failures=1
+			continue
+		fi
+		if [[ -n "${search_result//[[:space:]]/}" ]]; then
 			available_packages+=("$package")
 		else
-			ui_warn "Skipping package not present in this FreeBSD repository: $package"
+			ui_warn "Required package is unavailable in the configured FreeBSD repositories: $package"
+			package_failures=1
 		fi
 	done
 
@@ -223,7 +239,7 @@ install_freebsd_packages() {
 			output=$(pkg install -U -n -y "$package" 2>&1)
 			status=$?
 			if [ "$status" -ne 0 ]; then
-				printf "FAIL|%s\\n" "$package" >&2
+				printf "FAIL|%s\\n" "$package"
 			elif printf "%s\\n" "$output" | grep -Eq "linux_base-rl9([[:space:]-]|$)"; then
 				printf "LINUX|%s\\n" "$package"
 			else
@@ -241,8 +257,12 @@ install_freebsd_packages() {
 		LINUX)
 			ui_warn "Skipping $package because its dependencies require linux_base-rl9 (Linux compatibility is not enabled)"
 			;;
+		FAIL)
+			ui_warn "FreeBSD could not resolve dependencies for required package: $package"
+			package_failures=1
+			;;
 		*)
-			ui_warn "Skipping $package because pkg could not resolve its dependency plan"
+			ui_warn "Unexpected FreeBSD package preflight result: $package_status $package"
 			package_failures=1
 			;;
 		esac
@@ -291,22 +311,35 @@ install_tools() {
 
 	case "$PLATFORM" in
 	freebsd)
+		command -v pkg >/dev/null 2>&1 || {
+			ui_error "FreeBSD pkg is unavailable"
+			return 1
+		}
 		install_freebsd_packages || return 1
 		;;
 	arch)
+		command -v pacman >/dev/null 2>&1 || {
+			ui_error "pacman is unavailable; this does not look like a usable Arch installation"
+			return 1
+		}
 		ui_heading "Arch Linux packages"
 		ui_step "Installing official repository packages"
-		sudo pacman -Syu --needed "${ARCH_PACKAGES[@]}" || return 1
+		run_privileged pacman -Syu --needed "${ARCH_PACKAGES[@]}" || return 1
 		install_paru || return 1
 		install_aur_packages || return 1
 		ui_success "Arch package installation complete"
 		;;
 	termux)
-		ui_step 'Updating Termux packages'
+		command -v pkg >/dev/null 2>&1 || {
+			ui_error "Termux pkg is unavailable; run the installer inside the Termux app"
+			return 1
+		}
+		ui_step 'Updating Termux package metadata'
 		pkg update || return 1
+		ui_step 'Upgrading installed Termux packages'
 		pkg upgrade -y || return 1
 		ui_step 'Installing Termux packages'
-		pkg install "${TERMUX_PACKAGES[@]}" || return 1
+		pkg install -y "${TERMUX_PACKAGES[@]}" || return 1
 		ui_success "Termux package installation complete"
 		;;
 	windows)
