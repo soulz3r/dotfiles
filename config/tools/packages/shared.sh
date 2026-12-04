@@ -1,14 +1,27 @@
 #!/usr/bin/env sh
 
 if command -v pkg >/dev/null 2>&1; then
-    pki() { pkg install "$@"; }
-    pkr() { pkg uninstall "$@"; }
+    _pkg_privileged() {
+        if [ -n "${TERMUX_VERSION:-}" ] || [ "$(id -u)" -eq 0 ]; then
+            pkg "$@"
+        elif command -v doas >/dev/null 2>&1; then
+            doas pkg "$@"
+        elif command -v sudo >/dev/null 2>&1; then
+            sudo pkg "$@"
+        else
+            printf "Package changes require root, doas, or sudo.\n" >&2
+            return 1
+        fi
+    }
+
+    pki() { _pkg_privileged install "$@"; }
+    pkr() { _pkg_privileged uninstall "$@"; }
     pks() { pkg search "$@"; }
-    pku() { pkg update "$@"; }
-    pkup() { pkg upgrade "$@"; }
+    pku() { _pkg_privileged update "$@"; }
+    pkup() { _pkg_privileged upgrade "$@"; }
     pkl() { pkg list-installed "$@"; }
     pkinfo() { pkg show "$@"; }
-    pkc() { pkg clean "$@"; }
+    pkc() { _pkg_privileged clean "$@"; }
 fi
 
 if command -v pacman >/dev/null 2>&1; then
