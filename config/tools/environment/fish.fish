@@ -16,7 +16,15 @@ else if command -q batcat
 end
 set -gx GROFF_NO_SGR 1
 set -gx BAT_THEME "Minmax Phosphor"
-set -q PROJECTS_DIR; or set -gx PROJECTS_DIR "$HOME/projects"
+if not set -q PROJECTS_DIR
+    if test -d "$HOME/Projects"
+        set -gx PROJECTS_DIR "$HOME/Projects"
+    else if test -d "$HOME/projects"
+        set -gx PROJECTS_DIR "$HOME/projects"
+    else
+        set -gx PROJECTS_DIR "$HOME/Projects"
+    end
+end
 fish_add_path --global --prepend "$HOME/.local/bin"
 
 if test (uname -s) = FreeBSD; and test -d /usr/local/llvm19/bin
