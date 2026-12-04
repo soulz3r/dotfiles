@@ -1,6 +1,22 @@
 # Self-managed plugins. Prefer Deja and system packages, with portable
 # plugin fallbacks for platforms where those tools are not packaged.
-ZPLUGINDIR="$ZDOTDIR/plugins"
+# Keep downloaded plugins out of the dotfiles checkout.
+ZPLUGINDIR="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"
+
+# Migrate plugin checkouts created by older versions under the linked ZDOTDIR.
+_ZSH_LEGACY_PLUGIN_DIR="$ZDOTDIR/plugins"
+if [[ -d "$_ZSH_LEGACY_PLUGIN_DIR" ]]; then
+    mkdir -p "$ZPLUGINDIR"
+    for _plugin in "$_ZSH_LEGACY_PLUGIN_DIR"/*(/N); do
+        _plugin_name="${_plugin:t}"
+        if [[ ! -e "$ZPLUGINDIR/$_plugin_name" ]]; then
+            mv -- "$_plugin" "$ZPLUGINDIR/$_plugin_name" || \
+                print -u2 -r -- "Could not migrate Zsh plugin: $_plugin_name"
+        fi
+    done
+    rmdir "$_ZSH_LEGACY_PLUGIN_DIR" 2>/dev/null
+fi
+unset _ZSH_LEGACY_PLUGIN_DIR _plugin _plugin_name
 
 _zsh_plugin_clone() {
     local repository="$1"
