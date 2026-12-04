@@ -1,7 +1,7 @@
 # Fish
 
 Fish keeps its shell-native startup and interactive workflows. Shared CLI tool
-configuration lives in `config/tools/<tool>` and is linked to
+configuration lives exclusively in `config/tools/<tool>` and is linked to
 `$XDG_CONFIG_HOME/dotfiles/tools` (default: `~/.config/dotfiles/tools`).
 
 ## Structure
@@ -18,9 +18,8 @@ configuration lives in `config/tools/<tool>` and is linked to
 Fish loads the shared environment adapter in every session, then loads tool
 adapters and Fish-only workflows in interactive sessions. Bash login profiles
 forward to `.bashrc`; Bash and Zsh use the same tool directories through
-`shared.sh` and their respective shell adapters. This keeps fzf colors, tool defaults, Git helpers,
-and prompt configuration in one place rather than maintaining three unrelated
-copies.
+`shared.sh` and their respective shell adapters. This keeps fzf colors, tool defaults, Git helpers, and prompt configuration
+in one place rather than maintaining three unrelated copies.
 
 ## Everyday workflow
 
