@@ -1,24 +1,24 @@
 # Native package-manager abbreviations. Register only commands available on this platform.
 
 if command -q pkg
-    set -l __pkg_prefix ""
+    set -l __pkg_command "pkg"
     if not set -q TERMUX_VERSION; and test (uname -s) = FreeBSD; and test (id -u) -ne 0
         if command -q doas
-            set __pkg_prefix "doas "
+            set __pkg_command "doas pkg"
         else if command -q sudo
-            set __pkg_prefix "sudo "
+            set __pkg_command "sudo pkg"
         end
     end
 
-    abbr --add pki "$__pkg_prefix"pkg install
-    abbr --add pkr "$__pkg_prefix"pkg uninstall
+    abbr --add pki "$__pkg_command install"
+    abbr --add pkr "$__pkg_command uninstall"
     abbr --add pks 'pkg search'
-    abbr --add pku "$__pkg_prefix"pkg update
-    abbr --add pkup "$__pkg_prefix"pkg upgrade
+    abbr --add pku "$__pkg_command update"
+    abbr --add pkup "$__pkg_command upgrade"
     abbr --add pkl 'pkg list-installed'
     abbr --add pkinfo 'pkg show'
-    abbr --add pkc "$__pkg_prefix"pkg clean
-    set -e __pkg_prefix
+    abbr --add pkc "$__pkg_command clean"
+    set -e __pkg_command
 end
 
 if set -q TERMUX_VERSION
