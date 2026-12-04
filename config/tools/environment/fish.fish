@@ -16,7 +16,7 @@ else if command -q batcat
 end
 set -gx GROFF_NO_SGR 1
 set -gx BAT_THEME "Minmax Phosphor"
-if not set -q PROJECTS_DIR
+if not set -q PROJECTS_DIR; or test -z "$PROJECTS_DIR"
     if test -d "$HOME/Projects"
         set -gx PROJECTS_DIR "$HOME/Projects"
     else if test -d "$HOME/projects"
