@@ -197,7 +197,9 @@ install_freebsd_packages() {
 	run_privileged pkg update || return 1
 
 	local -a available_packages=()
-	local package
+	local -a safe_packages=()
+	local package package_status package_plan
+	local package_failures=0
 
 	for package in "${FREEBSD_PACKAGES[@]}"; do
 		if pkg search -U -S name -e "$package" >/dev/null 2>&1; then
@@ -212,11 +214,75 @@ install_freebsd_packages() {
 		return 1
 	}
 
-	ui_step "Installing available FreeBSD packages"
-	run_privileged pkg install -y "${available_packages[@]}" || return 1
+	# Resolve each requested package without installing it. Some ports pull in
+	# linux_base-rl9 even though this dotfiles setup does not use Linux binaries.
+	# Check all packages in one privileged shell so doas/sudo is only requested once.
+	ui_step "Checking FreeBSD package dependencies"
+	package_plan="$(run_privileged sh -c '
+		for package do
+			output=$(pkg install -n -y "$package" 2>&1)
+			status=$?
+			if [ "$status" -ne 0 ]; then
+				printf "FAIL|%s\\n" "$package"
+			elif printf "%s\\n" "$output" | grep -Eq "linux_base-rl9([[:space:]-]|$)"; then
+				printf "LINUX|%s\\n" "$package"
+			else
+				printf "OK|%s\\n" "$package"
+			fi
+		done
+	' sh "${available_packages[@]}")" || return 1
 
-	install_oh_my_posh_freebsd || return 1
-	install_maple_font_freebsd || return 1
+	while IFS='|' read -r package_status package; do
+		[[ -n "$package" ]] || continue
+		case "$package_status" in
+		OK)
+			safe_packages+=("$package")
+			;;
+		LINUX)
+			ui_warn "Skipping $package because its dependencies require linux_base-rl9 (Linux compatibility is not enabled)"
+			;;
+		*)
+			ui_warn "Skipping $package because pkg could not resolve its dependency plan"
+			package_failures=1
+			;;
+		esac
+	done <<< "$package_plan"
+
+	if (("${#safe_packages[@]}" > 0)); then
+		ui_step "Installing ${#safe_packages[@]} supported FreeBSD packages"
+		if ! run_privileged pkg install -y "${safe_packages[@]}"; then
+			ui_warn "Batch installation failed; retrying packages separately so one failure cannot block the rest"
+			local install_report
+			install_report="$(run_privileged sh -c '
+				failed=0
+				for package do
+					if ! pkg install -y "$package"; then
+						printf "FAIL|%s\\n" "$package"
+						failed=1
+					fi
+				done
+				exit "$failed"
+			' sh "${safe_packages[@]}" 2>&1)" || {
+					printf '%s\\n' "$install_report"
+					ui_warn "One or more individual FreeBSD package installations failed"
+					package_failures=1
+				}
+		fi
+	else
+		ui_warn "No supported FreeBSD packages remain after dependency checks"
+		package_failures=1
+	fi
+
+	# These user-level installs are independent of pkg. Attempt both even if
+	# package installation had a partial failure.
+	install_oh_my_posh_freebsd || package_failures=1
+	install_maple_font_freebsd || package_failures=1
+
+	if ((package_failures)); then
+		ui_warn "FreeBSD setup completed with package or optional-tool warnings"
+		return 1
+	fi
+
 	ui_success "FreeBSD package installation complete"
 }
 
