@@ -7,13 +7,13 @@
             "top": 1
         },
         "color": {
-            "1": "green"
+            "1": "#79a85b"
         }
     },
     "display": {
         "separator": "  ",
         "color": {
-            "keys": "magenta"
+            "keys": "#9acb78"
         },
         "size": {
             "ndigits": 0,
@@ -27,9 +27,9 @@
         {
             "type": "title",
             "color": {
-                "user": "green",
-                "at": "red",
-                "host": "blue"
+                "user": "#c4e6a0",
+                "at": "#d97968",
+                "host": "#79a85b"
             }
         },
         {
