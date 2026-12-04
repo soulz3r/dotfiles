@@ -810,7 +810,7 @@ grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fa
 grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"
 
 grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
-if grep -Eq '^[[:space:]]*vim[[:space:]]+kitty([[:space:]]|$)' utils/packages; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
+if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
 \t\tlink\n\t\tinstall_neovim_plugins' install || fail "Running ./install without arguments must link shell configuration"
 bash tests/bash-linking.sh || fail "Bash XDG linking and startup"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
@@ -1139,7 +1139,7 @@ grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fa
 grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"
 
 grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
-if grep -Eq '^[[:space:]]*vim[[:space:]]+kitty([[:space:]]|$)' utils/packages; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
+if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
 # Duplicate installer assertion is covered by the check near the top of this file.
 bash tests/bash-linking.sh || fail "Bash XDG linking and startup"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
@@ -1468,7 +1468,7 @@ grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fa
 grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"
 
 grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
-if grep -Eq '^[[:space:]]*vim[[:space:]]+kitty([[:space:]]|$)' utils/packages; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
+if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
 \t\tlink\n\t\tinstall_neovim_plugins' install || fail "Running ./install without arguments must link shell configuration"\nbash tests/bash-linking.sh || fail "Bash XDG linking and startup"\ngrep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
 grep -Fq '/*/fish*.fish' config/fish/conf.d/tools.fish || fail "Fish must load tool-owned Fish adapters"
 [[ $(grep -Fc 'link_zsh || return 1' utils/symlinks) -eq 3 ]] || fail "Zsh must be linked on FreeBSD, Arch, and Termux"
@@ -1795,7 +1795,7 @@ grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fa
 grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"
 
 grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
-if grep -Eq '^[[:space:]]*vim[[:space:]]+kitty([[:space:]]|$)' utils/packages; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
+if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
 # Duplicate installer assertion is covered by the check near the top of this file.
 bash tests/bash-linking.sh || fail "Bash XDG linking and startup"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
@@ -2124,7 +2124,7 @@ grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fa
 grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"
 
 grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
-if grep -Eq '^[[:space:]]*vim[[:space:]]+kitty([[:space:]]|$)' utils/packages; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
+if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
 \t\tlink\n\t\tinstall_neovim_plugins' install || fail "Running ./install without arguments must link shell configuration"
 bash tests/bash-linking.sh || fail "Bash XDG linking and startup"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
@@ -2453,7 +2453,7 @@ grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fa
 grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"
 
 grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
-if grep -Eq '^[[:space:]]*vim[[:space:]]+kitty([[:space:]]|$)' utils/packages; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
+if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
 # Duplicate installer assertion is covered by the check near the top of this file.
 bash tests/bash-linking.sh || fail "Bash XDG linking and startup"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
@@ -2782,4 +2782,4 @@ grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fa
 grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"
 
 grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
-if grep -Eq '^[[:space:]]*vim[[:space:]]+kitty([[:space:]]|$)' utils/packages; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
+if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
