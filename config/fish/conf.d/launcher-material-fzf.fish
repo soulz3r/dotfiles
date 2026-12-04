@@ -1,1 +1,0 @@
-set -gx FZF_DEFAULT_OPTS '--color=fg:#9acb78,bg:#202a21,hl:#ffd166,fg+:#9acb78,bg+:#192713,hl+:#ffd166,info:#70e8a1,prompt:#baff68,pointer:#baff68,marker:#ffd166,spinner:#70e8a1,header:#64884f,border:#344a2b,gutter:#202a21'
