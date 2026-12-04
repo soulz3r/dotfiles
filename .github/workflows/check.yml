@@ -53,8 +53,10 @@ jobs:
         with:
           release: "15.1"
           prepare: |
+            pkg update -f
             pkg install -y bash fish zsh tmux python3
           run: |
+            bash tests/freebsd-package-catalogue.sh
             bash tests/check.sh
             bash tests/codex-linking.sh
             tmux -f config/tmux/tmux.conf -L dotfiles-freebsd-ci new-session -d -s smoke
