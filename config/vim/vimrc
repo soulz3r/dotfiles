@@ -46,6 +46,7 @@ let s:vim_state_dir = s:vim_state_home . '/vim'
 let &undodir = s:vim_state_dir . '/undo'
 let &directory = s:vim_state_dir . '/swap//'
 let &backupdir = s:vim_state_dir . '/backup//'
+let &viminfofile = s:vim_state_dir . '/viminfo'
 
 for s:vim_data_dir in ['undo', 'swap', 'backup']
     let s:vim_data_path = s:vim_state_dir . '/' . s:vim_data_dir
@@ -83,17 +84,6 @@ let g:netrw_banner=0       " hides the banner
 let g:netrw_browse_split=0 " open in prior window
 " let g:netrw_altv=1         " open splits to right
 let g:netrw_liststyle=3    " tree view
-
-" Create runtime directories when needed.
-if !isdirectory(expand('$HOME/.vim/undo'))
-    call mkdir(expand('$HOME/.vim/undo'), 'p')
-endif
-if !isdirectory(expand('$HOME/.vim/swap'))
-    call mkdir(expand('$HOME/.vim/swap'), 'p')
-endif
-if !isdirectory(expand('$HOME/.vim/backup'))
-    call mkdir(expand('$HOME/.vim/backup'), 'p')
-endif
 
 " Leader
 let mapleader = " "
