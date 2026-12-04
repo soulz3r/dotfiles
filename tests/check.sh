@@ -27,12 +27,19 @@ done < <(find config/tools -type f -name '*.sh' -print0)
 
 pass "Bash syntax"
 
+if command -v zsh >/dev/null 2>&1; then
+	for script in config/tools/*/shared.sh; do
+		[[ -f "$script" ]] || continue
+		zsh -n "$script" || fail "Bash/Zsh shared module syntax: $script"
+	done
+fi
+
 
 python3 -c 'import ast, pathlib; ast.parse(pathlib.Path("config/launcher/bin/desktop-launch.py").read_text())' || fail "Python syntax: desktop-launch.py"
 pass "Python syntax"
 
 if command -v zsh >/dev/null 2>&1; then
-	for script in config/zsh/.zshenv config/zsh/.zshrc config/zsh/system.zshenv config/zsh/*.zsh config/tools/*/zsh.zsh; do
+	for script in config/zsh/.zshenv config/zsh/.zshrc config/zsh/system.zshenv config/zsh/*.zsh config/tools/*/zsh.zsh config/tools/*/shared.sh; do
 		[[ -f "$script" ]] || continue
 		zsh -n "$script" || fail "Zsh syntax: $script"
 	done
@@ -110,6 +117,8 @@ grep -Fq 'link_tmux' utils/symlinks || fail "tmux config linking is missing"
 grep -Fq '"$source_dir/logo.txt" "$dest_dir/logo.txt"' utils/symlinks || fail "Fastfetch ASCII logo linking is missing"
 grep -Fq '~/.config/fastfetch/logo.txt' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch ASCII logo source is missing"
 grep -Fq '"type": "os"' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch native OS module is missing"
+grep -Fq '"keys": "#9acb78"' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch keys must use Minmax Phosphor"
+! grep -Eq '"(magenta|blue)"' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch must not use the old blue/magenta palette"
 grep -Fq '"type": "chafa"' config/tools/fastfetch/config/config.termux.jsonc || fail "Termux Fastfetch must use the Chafa backend"
 grep -Fq 'config/tools/cargo/shared.sh' config/tools/README.md || grep -Fq 'Cargo' config/tools/README.md || fail "Cargo adapter documentation is missing"
 grep -Fq 'config/tools/neovim/shared.sh' config/tools/README.md || grep -Fq 'Neovim' config/tools/README.md || fail "Neovim adapter documentation is missing"
@@ -118,9 +127,9 @@ grep -Fq 'copy-pipe-and-cancel' config/tmux/tmux.conf || fail "tmux desktop clip
 bash -n config/tmux/copy.sh || fail "tmux clipboard helper syntax"
 grep -Fq 'set-window-option -g mode-keys vi' config/tmux/tmux.conf || fail "tmux Vim copy mode is missing"
 grep -Fq 'set-option -g default-shell /usr/local/bin/zsh' config/tmux/tmux.conf || fail "tmux FreeBSD Zsh default is missing"
-grep -Fq 'DOTFILES_TOOLS_DIR="$HOME/.config/dotfiles/tools"' config/zsh/.zshrc || fail "Zsh must load central tool adapters"
+grep -Fq 'DOTFILES_TOOLS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools"' config/zsh/.zshrc || fail "Zsh must load central tool adapters through XDG"
 grep -Fq '/usr/local/llvm19/bin' config/tools/environment/shared.sh || fail "Shared shell environment is missing the FreeBSD LLVM PATH"
-grep -Fq 'DOTFILES_TOOLS_DIR="$HOME/.config/dotfiles/tools"' config/bash/main || fail "Bash must load central tool adapters"
+grep -Fq 'DOTFILES_TOOLS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools"' config/bash/main || fail "Bash must load central tool adapters through XDG"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/shared.sh' config/bash/main || fail "Bash must load shared tool modules"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/bash.sh' config/bash/main || fail "Bash must load Bash tool adapters"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
@@ -131,8 +140,15 @@ grep -Fq 'arch) system_target="/etc/zshenv"' utils/symlinks || fail "Arch Zsh sy
 grep -Fq 'termux) system_target="${PREFIX:-/data/data/com.termux/files/usr}/etc/zshenv"' utils/symlinks || fail "Termux Zsh system startup path is missing"
 grep -Fq "ZVM_VI_INSERT_ESCAPE_BINDKEY='^G'" config/zsh/plugins.zsh || fail "Zsh Ctrl-G insert escape is missing"
 ! grep -Fq 'abbr --add vim nvim' config/tools/neovim/fish.fish || fail "Neovim adapter must not override raw Vim"
-grep -Fq 'dotfiles/tools' config/fish/conf.d/tools.fish || fail "Fish must load central tool adapters"
-for tool in bat cargo docker fastfetch fd fzf git lsd neovim oh-my-posh packages ripgrep termux visuals yap zoxide; do
+grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools' config/fish/conf.d/tools.fish || fail "Fish must load central tool adapters through XDG"
+grep -Fq 'CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"' utils/symlinks || fail "Installer links must honor XDG_CONFIG_HOME"
+[[ ! -e config/fish/conf.d/environment.fish ]] || fail "Fish environment must have a single tool-owned loader"
+[[ ! -e config/fish/conf.d/launcher-material-fzf.fish ]] || fail "Legacy Fish FZF palette must not override Minmax defaults"
+[[ ! -e config/fish/conf.d/launcher-material-lazygit.fish ]] || fail "Stale Termux-only lazygit path must not load globally"
+[[ ! -e config/zsh/prompt.zsh ]] || fail "Zsh prompt setup must have one tool-owned implementation"
+[[ ! -e config/vim/.netrwhist ]] || fail "Generated netrw history must not be tracked"
+[[ ! -d config/vim/undo || -z "$(find config/vim/undo -type f -print -quit)" ]] || fail "Generated Vim undo files must not be tracked"
+for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim oh-my-posh packages ripgrep termux visuals yap zoxide; do
 	[[ -d "config/tools/$tool" ]] || fail "Missing central tool directory: $tool"
 done
 grep -Fq 'zsh-autosuggestions' config/zsh/plugins.zsh || fail "Portable Zsh autosuggestions fallback is missing"
