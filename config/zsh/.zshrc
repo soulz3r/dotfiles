@@ -20,6 +20,7 @@ zstyle ':completion:*' squeeze-slashes true
 zstyle ':completion:*' use-compctl false
 
 autoload -Uz compinit
+[[ -d "$ZSH_CACHE_DIR" ]] || mkdir -p "$ZSH_CACHE_DIR"
 compinit -d "$ZSH_CACHE_DIR/zcompdump"
 
 # ==========================================
@@ -31,15 +32,16 @@ HISTSIZE=100000
 SAVEHIST=100000
 
 setopt autocd extendedglob notify
-setopt append_history
 setopt share_history
 setopt hist_ignore_dups
 setopt hist_expire_dups_first
 setopt hist_find_no_dups
 setopt hist_reduce_blanks
-setopt hist_ignore_space numeric_glob_sort
+setopt hist_ignore_space
+setopt hist_verify
+setopt extended_history
+setopt numeric_glob_sort
 setopt no_beep
-setopt inc_append_history
 
 # ==========================================
 # Shell Options & Keybindings
