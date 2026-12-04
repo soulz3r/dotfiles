@@ -62,7 +62,7 @@ FREEBSD_PACKAGES=(
 )
 
 FREEBSD_DOTS=(
-	"$CONFIG_DIR/bash" "$CONFIG_DIR/zsh" "$CONFIG_DIR/fish"
+	"$CONFIG_DIR/bash" "$CONFIG_DIR/fish"
 	"$CONFIG_DIR/git" "$CONFIG_DIR/nvim" "$CONFIG_DIR/lsd" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux"
 	"$CONFIG_DIR/oh-my-posh"
 )
