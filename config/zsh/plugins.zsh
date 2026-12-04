@@ -29,7 +29,7 @@ zplugin-update() {
 # Configure zsh-vi-mode before sourcing it. Its config hook is the
 # supported way to customize the insert-mode escape sequence.
 zvm_config() {
-    ZVM_VI_INSERT_ESCAPE_BINDKEY=jj
+    ZVM_VI_INSERT_ESCAPE_BINDKEY='^G'
 }
 
 # zsh-vi-mode must load before custom keybindings.
