@@ -307,16 +307,23 @@ for path in ("config/tools/bat/shared.sh", "config/tools/environment/fish.fish")
     if 'BAT_THEME "Minmax Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax Phosphor"' not in (root / path).read_text():
         raise SystemExit(f"bat theme is not selected in {path}")
 
-for path in ("config/tools/fzf/defaults", "config/launcher/config/fzf/theme.sh", "config/zplay/zplay"):
-    source = (root / path).read_text()
-    if "#9acb78" not in source or "#c4e6a0" not in source or "#344b32" not in source:
-        raise SystemExit(f"Minmax Phosphor fzf colors are incomplete in {path}")
-    if "bg:#202A21" not in source or "bg:-1" in source:
-        raise SystemExit(f"fzf surface does not match the Neovim background in {path}")
+fzf_defaults = (root / "config/tools/fzf/defaults").read_text()
+for color in ("#9acb78", "#c4e6a0", "#344b32", "bg:#202A21", "gutter:#202A21"):
+    if color not in fzf_defaults:
+        raise SystemExit(f"Canonical FZF defaults are missing {color}")
+if "gutter:-1" in fzf_defaults:
+    raise SystemExit("Canonical FZF gutter must use the opaque Minmax background")
 
 for path in ("config/tools/fzf/shared.sh", "config/tools/fzf/fish.fish"):
     if "tools/fzf/defaults" not in (root / path).read_text():
         raise SystemExit(f"FZF shell adapter does not read the shared defaults file: {path}")
+
+for path in ("config/launcher/config/fzf/theme.sh", "config/zplay/zplay"):
+    source = (root / path).read_text()
+    if "dotfiles/tools/fzf/defaults" not in source or "FZF_DEFAULT_OPTS" not in source:
+        raise SystemExit(f"{path} must load the canonical FZF defaults")
+    if "--color=" in source:
+        raise SystemExit(f"{path} must not duplicate the canonical FZF color palette")
 
 launcherctl = (root / "config/launcher/bin/launcherctl").read_text()
 launcher_kitty = (root / "config/launcher/kitty.conf").read_text()
@@ -329,9 +336,8 @@ if "--override background_opacity=1.0" not in launcherctl or "background_opacity
     raise SystemExit("Launcher Kitty window must be fully opaque")
 if "background_opacity 1.0" not in launcher_kitty or "background_opacity 1.0" not in kitty_config:
     raise SystemExit("Launcher and main Kitty configurations must use opaque backgrounds")
-for name, source in (("launcher", launcher_fzf), ("zplay", zplay)):
-    if "gutter:#202A21" not in source or "gutter:-1" in source:
-        raise SystemExit(f"{name} fzf gutter must use the opaque Minmax background")
+if "gutter:#202A21" not in fzf_defaults or "gutter:-1" in fzf_defaults:
+    raise SystemExit("Shared FZF defaults must use the opaque Minmax gutter")
 
 preview = (root / "config/zplay/preview.sh").read_text()
 if "38;2;196;230;160" not in preview or "38;2;214;164;93" not in preview or "1;36m" in preview:
