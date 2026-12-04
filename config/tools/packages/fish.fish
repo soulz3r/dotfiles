@@ -11,6 +11,12 @@ if command -q pkg
     abbr --add pkc 'pkg clean'
 end
 
+if set -q TERMUX_VERSION
+    abbr --add pud 'pkg update'
+    abbr --add pul 'apt list --upgradable'
+    abbr --add pug 'pkg upgrade -y'
+end
+
 if command -q apt
     abbr --add apti 'apt install'
     abbr --add aptr 'apt remove'

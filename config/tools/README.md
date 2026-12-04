@@ -9,7 +9,8 @@ load shared Bash/Zsh modules first, then their own adapters. Fish loads
 each tool's Fish adapter and then its Fish-only interactive workflows.
 
 Examples:
-- `bat/config/themes` is linked to `~/.config/bat`.
+- `bat/config/themes` is linked to `~/.config/bat`; its theme, man pager,
+  and `cat` wrapper are wired into the shells.
 - `fastfetch/config` is selected per platform and linked to `~/.config/fastfetch`.
 - `git/config` is linked to `~/.config/git`.
 - `fzf/shared.sh` owns shared defaults; shell adapters initialize native key
