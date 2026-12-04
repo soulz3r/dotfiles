@@ -1,3 +1,2 @@
-# Set Zsh's user startup directory before it looks for .zprofile and .zshrc.
-# Keep all user Zsh configuration under ~/.config/zsh.
-export ZDOTDIR="$HOME/.config/zsh"
+# User environment settings for Zsh.
+# ZDOTDIR is set system-wide by the dotfiles installer in /etc/zshenv.
