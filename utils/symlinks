@@ -411,11 +411,30 @@ prepare_tool_config_dir() {
 }
 
 link_git() {
-	local source_dir="$CONFIG_DIR/tools/git/config"
+	local source_dir="$CONFIG_DIR/git"
 	local dest_dir="$CONFIG_HOME/git"
+	local legacy_source="$CONFIG_DIR/tools/git/config"
 	local name status
 
-	prepare_tool_config_dir "$source_dir" "$dest_dir" "$CONFIG_DIR/git" || return 1
+	# Migrate the old whole-directory link, but never replace an unrelated link.
+	prepare_tool_config_dir "$source_dir" "$dest_dir" "$legacy_source" || return 1
+
+	# Move the user's old global config out of $HOME without committing
+	# personal identity or credential-helper settings into the dotfiles repo.
+	if [[ -e "$HOME/.gitconfig" || -L "$HOME/.gitconfig" ]]; then
+		if [[ -e "$dest_dir/config.local" || -L "$dest_dir/config.local" ]]; then
+			ui_error "Both ~/.gitconfig and ~/.config/git/config.local exist; refusing to overwrite either"
+			return 1
+		fi
+		mv -- "$HOME/.gitconfig" "$dest_dir/config.local" || return 1
+		ui_success "Migrated personal Git settings to $dest_dir/config.local"
+	fi
+
+	# The included local file is intentionally untracked and machine-specific.
+	if [[ ! -e "$dest_dir/config.local" && ! -L "$dest_dir/config.local" ]]; then
+		: > "$dest_dir/config.local" || return 1
+	fi
+
 	for name in config ignore; do
 		if check_existing "$source_dir/$name" "$dest_dir/$name"; then
 			:

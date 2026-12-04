@@ -183,8 +183,13 @@ done
 # Tool configuration must have one canonical home, not shell-specific copies
 # or top-level compatibility symlinks.
 [[ ! -e config/bash/git ]] || fail "Git must not be stored under config/bash"
+[[ -f config/git/config ]] || fail "Canonical Git config must live in config/git/config"
+grep -Fq 'path = ~/.config/git/config.local' config/git/config || fail "Git must include the untracked machine-local config"
+grep -Fq 'local source_dir="$CONFIG_DIR/git"' utils/symlinks || fail "Git config linker must use config/git"
+grep -Fq 'mv -- "$HOME/.gitconfig" "$dest_dir/config.local"' utils/symlinks || fail "Git linker must migrate the old home config safely"
+grep -Fq 'local source_dir="$CONFIG_DIR/tools/git"' utils/symlinks || fail "Git shell adapters must remain under the shared tool integration tree"
 [[ ! -e config/bash/git/setup ]] || fail "Obsolete Bash Git setup wrapper must be removed"
-for legacy in bat fastfetch git lsd oh-my-posh; do
+for legacy in bat fastfetch lsd oh-my-posh; do
 	[[ ! -e "config/$legacy" && ! -L "config/$legacy" ]] || fail "Duplicate config/$legacy path must be removed"
 done
 grep -Fq 'Each CLI tool owns exactly one directory here' config/tools/README.md || fail "Canonical tool ownership must be documented"

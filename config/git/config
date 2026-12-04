@@ -1,5 +1,4 @@
-# Git user configuration.
-# This file is loaded automatically from ~/.config/git/config.
+# Git defaults. Personal identity and credentials belong in config.local.
 
 [core]
 editor = nvim
@@ -92,3 +91,6 @@ unstage = restore --staged
 last = log -1 --stat
 lg = log --graph --oneline --decorate --all
 who = shortlog -sne
+
+[include]
+	path = ~/.config/git/config.local
