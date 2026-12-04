@@ -549,6 +549,29 @@ link_bat() {
 	fi
 }
 
+link_nvim() {
+	local source_dir="$CONFIG_DIR/nvim"
+	local status
+
+	if ! command -v nvim >/dev/null 2>&1; then
+		ui_info "Skipping Neovim configuration; Neovim is not installed"
+		return 0
+	fi
+
+	[[ -f "$source_dir/init.lua" ]] || {
+		ui_error "Neovim config not found: $source_dir/init.lua"
+		return 1
+	}
+
+	if check_existing "$source_dir" "$CONFIG_HOME/nvim"; then
+		return 0
+	else
+		status=$?
+		((status == 2)) && return 0
+		return 1
+	fi
+}
+
 link_vim() {
 	local source_dir="$CONFIG_DIR/vim"
 	local status
@@ -731,6 +754,7 @@ link() {
 		link_lsd || return 1
 		link_oh_my_posh || return 1
 		link_vim || return 1
+		link_nvim || return 1
 		link_bat || return 1
 		link_fastfetch || return 1
 		link_fontconfig || return 1
@@ -748,6 +772,7 @@ link() {
 		link_lsd || return 1
 		link_oh_my_posh || return 1
 		link_vim || return 1
+		link_nvim || return 1
 		link_zplay || return 1
 		link_bat || return 1
 		remove_legacy_codex_launcher || return 1
@@ -766,6 +791,7 @@ link() {
 		link_lsd || return 1
 		link_oh_my_posh || return 1
 		link_vim || return 1
+		link_nvim || return 1
 		link_codex || return 1
 		link_bat || return 1
 		link_fastfetch || return 1
