@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 
-export BAT_THEME="Minmax Phosphor"
+export BAT_THEME="Minmax-Phosphor"
 
 if command -v bat >/dev/null 2>&1; then
     export MANPAGER="sh -c 'col -bx | bat --language man --style=plain'"
