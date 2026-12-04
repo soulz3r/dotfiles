@@ -39,7 +39,6 @@ check_existing() {
 link_bash() {
 	local source_dir="$CONFIG_DIR/bash"
 	local dest_dir="$CONFIG_HOME/bash"
-	local source_line='source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/bashrc"'
 	local legacy_main_line='source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/main"'
 	local legacy_home_line='source "$HOME/.config/bash/main"'
 	local broken_legacy_line='source \"$HOME/.config/bash/main\"'
