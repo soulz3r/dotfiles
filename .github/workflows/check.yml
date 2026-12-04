@@ -1,0 +1,39 @@
+name: Dotfiles checks
+
+on:
+  push:
+    branches: [beta, main]
+  pull_request:
+    branches: [beta, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out dotfiles
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install shell parsers and tmux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fish zsh tmux
+
+      - name: Validate shell syntax, platform manifests, and themes
+        run: bash tests/check.sh
+
+      - name: Validate Codex config linking
+        run: bash tests/codex-linking.sh
+
+      - name: Smoke-test tmux configuration
+        run: |
+          tmux -f config/tmux/tmux.conf -L dotfiles-ci new-session -d -s smoke
+          tmux -L dotfiles-ci kill-server
