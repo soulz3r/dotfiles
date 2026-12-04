@@ -4,7 +4,7 @@ Each CLI tool owns one directory here. Native application configuration lives in
 `<tool>/config/`; shell integration lives beside it as `shared.sh`,
 `bash.sh`, `zsh.zsh`, and/or `fish.fish`.
 
-The installer links this directory to `~/.config/dotfiles/tools`. Bash and Zsh
+The installer links this directory to `$XDG_CONFIG_HOME/dotfiles/tools` (default: `~/.config/dotfiles/tools`). Bash and Zsh
 load shared Bash/Zsh modules first, then their own adapters. Fish loads
 each tool's Fish adapter and then its Fish-only interactive workflows.
 
@@ -24,6 +24,9 @@ Examples:
 - Docker's `dai` helper is available in Bash, Zsh, and Fish.
 - `termux/` is inert outside Termux.
 
+The same XDG config home is used by all shell loaders and installer links.
 Desktop applications and editor configurations remain in their own
-application directories. Fish-only workflows such as project navigation,
+application directories, such as `config/tmux`, `config/kitty`, `config/vim`,
+and `config/nvim`. Compatibility links at the top level of `config/` point to
+the canonical tool-owned config where older paths are still useful. Fish-only workflows such as project navigation,
 process selection, and the action menu remain under `config/fish/tools`.
