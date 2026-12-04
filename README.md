@@ -1,0 +1,51 @@
+# dotfiles
+
+A modular, platform-aware shell and terminal configuration. Each CLI tool owns
+its configuration under `config/tools/<tool>`; shell directories contain only
+shell startup and shell-native behavior.
+
+## Supported platforms
+
+| Platform | Support | Profile |
+| --- | --- | --- |
+| Arch Linux | Full | Desktop and terminal setup, including Hyprland, Waybar, Kitty, and AUR tools |
+| FreeBSD 15.x amd64 | Supported terminal profile | Bash, Zsh, Fish, Vim, Neovim, tmux, CLI tools, and X11 clipboard integration |
+| Termux (Android) | Supported terminal profile | Bash, Zsh, Fish, Neovim, tmux, Android integrations, and CLI tools |
+| Windows | Not implemented | Package installation and configuration linking are not supported |
+
+See [PLATFORMS.md](PLATFORMS.md) for the feature matrix, platform limitations,
+clipboard behavior, and what CI can actually verify. Platform-specific setup
+notes live in [FREEBSD.md](FREEBSD.md) and [config/termux/README.md](config/termux/README.md).
+
+## Install
+
+Install Git and Bash using the platform's package manager, then clone the
+repository and run the installer:
+
+```sh
+git clone --branch beta https://github.com/soulz3r/dotfiles.git ~/Projects/dotfiles
+cd ~/Projects/dotfiles
+./install
+```
+
+The default command installs the platform's package set, links supported
+configurations, and synchronizes Neovim plugins on Arch Linux.
+
+Use the explicit stages when needed:
+
+- `./install i` installs packages only.
+- `./install l` links configurations only.
+
+The installer detects Arch Linux, FreeBSD, and Termux. It refuses unsupported
+platforms instead of pretending that their setup succeeded. Existing
+unmanaged configuration paths are preserved or require confirmation before
+replacement.
+
+## Repository layout
+
+- `config/tools/<tool>`: canonical CLI tool configuration and shell adapters.
+- `config/bash`, `config/zsh`, `config/fish`: shell startup and shell-native behavior.
+- `config/nvim`, `config/vim`, `config/tmux`, and other application directories:
+  native application configuration.
+- `utils/`: platform detection, package manifests, installation, and linking.
+- `tests/`: syntax, manifest, linking, and platform-behavior checks.
