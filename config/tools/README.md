@@ -27,7 +27,9 @@ Examples:
 - `termux/` is inert outside Termux.
 
 The same XDG config home is used by all shell loaders, tool adapters, and
-installer links. The shared environment adapter selects an existing
+installer links. Zsh plugin checkouts live under `$XDG_DATA_HOME/zsh/plugins`
+so startup never dirties the linked dotfiles checkout. The shared environment
+adapter selects an existing
 `~/Projects` or `~/projects` directory for `PROJECTS_DIR`, preferring
 `~/Projects`.
 Desktop applications and editor configurations remain in their own
