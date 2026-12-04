@@ -200,7 +200,7 @@ install_freebsd_packages() {
 	local package
 
 	for package in "${FREEBSD_PACKAGES[@]}"; do
-		if pkg search -e "$package" >/dev/null 2>&1; then
+		if pkg search -U -S name -e "$package" >/dev/null 2>&1; then
 			available_packages+=("$package")
 		else
 			ui_warn "Skipping package not present in this FreeBSD repository: $package"
