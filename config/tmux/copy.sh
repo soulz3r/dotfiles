@@ -1,7 +1,9 @@
 #!/bin/sh
 
-# Send tmux selections to the desktop clipboard when a provider is available.
-if command -v wl-copy >/dev/null 2>&1; then
+# Send tmux selections to the platform clipboard when a provider is available.
+if command -v termux-clipboard-set >/dev/null 2>&1; then
+	exec termux-clipboard-set
+elif command -v wl-copy >/dev/null 2>&1; then
 	exec wl-copy
 elif command -v xclip >/dev/null 2>&1; then
 	exec xclip -selection clipboard -in
