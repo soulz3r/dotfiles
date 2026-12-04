@@ -5,8 +5,9 @@ Each CLI tool owns one directory here. Native application configuration lives in
 `bash.sh`, `zsh.zsh`, and/or `fish.fish`.
 
 The installer links this directory to `$XDG_CONFIG_HOME/dotfiles/tools` (default: `~/.config/dotfiles/tools`). Bash and Zsh
-load shared Bash/Zsh modules first, then their own adapters. Fish loads
-each tool's Fish adapter and then its Fish-only interactive workflows.
+load shared Bash/Zsh modules first, then their own adapters. Fish loads its
+environment adapter in every session, then tool adapters and Fish-only
+interactive workflows in interactive sessions.
 
 Examples:
 - `bat/config/themes` is linked to `~/.config/bat`; its theme, man pager,
