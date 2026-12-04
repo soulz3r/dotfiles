@@ -359,12 +359,38 @@ link_tools() {
 	fi
 	link_dot "$source_path" "$dest_path"
 }
+
+prepare_tool_config_dir() {
+	local source_dir="$1"
+	local dest_dir="$2"
+	local legacy_source="$3"
+	local current_target
+
+	# Older dotfiles versions linked the whole XDG directory. Remove only
+	# that known managed link before creating a real directory for file links.
+	if [[ -L "$dest_dir" ]]; then
+		current_target="$(readlink -- "$dest_dir")"
+		if [[ "$current_target" == "$source_dir" || "$current_target" == "$legacy_source" ]]; then
+			rm -- "$dest_dir" || return 1
+			ui_info "Migrated legacy tool config link: $dest_dir"
+		else
+			ui_error "Refusing to write through unmanaged config symlink: $dest_dir -> $current_target"
+			return 1
+		fi
+	elif [[ -e "$dest_dir" && ! -d "$dest_dir" ]]; then
+		ui_error "Tool config destination is not a directory: $dest_dir"
+		return 1
+	fi
+
+	mkdir -p -- "$dest_dir"
+}
+
 link_git() {
 	local source_dir="$CONFIG_DIR/tools/git/config"
 	local dest_dir="$HOME/.config/git"
 	local name status
 
-	mkdir -p -- "$dest_dir" || return 1
+	prepare_tool_config_dir "$source_dir" "$dest_dir" "$CONFIG_DIR/git" || return 1
 	for name in config ignore; do
 		if check_existing "$source_dir/$name" "$dest_dir/$name"; then
 			:
@@ -375,11 +401,13 @@ link_git() {
 	done
 }
 link_lsd() {
-	local source_path="$CONFIG_DIR/tools/lsd/config/config.yaml"
-	local dest_path="$HOME/.config/lsd/config.yaml"
+	local source_dir="$CONFIG_DIR/tools/lsd/config"
+	local source_path="$source_dir/config.yaml"
+	local dest_dir="$HOME/.config/lsd"
+	local dest_path="$dest_dir/config.yaml"
 	local status
 
-	mkdir -p -- "$(dirname -- "$dest_path")" || return 1
+	prepare_tool_config_dir "$source_dir" "$dest_dir" "$CONFIG_DIR/lsd" || return 1
 	if check_existing "$source_path" "$dest_path"; then
 		return 0
 	else
@@ -389,11 +417,13 @@ link_lsd() {
 	fi
 }
 link_oh_my_posh() {
-	local source_path="$CONFIG_DIR/tools/oh-my-posh/config/minmax-phosphor.toml"
-	local dest_path="$HOME/.config/oh-my-posh/minmax-phosphor.toml"
+	local source_dir="$CONFIG_DIR/tools/oh-my-posh/config"
+	local source_path="$source_dir/minmax-phosphor.toml"
+	local dest_dir="$HOME/.config/oh-my-posh"
+	local dest_path="$dest_dir/minmax-phosphor.toml"
 	local status
 
-	mkdir -p -- "$(dirname -- "$dest_path")" || return 1
+	prepare_tool_config_dir "$source_dir" "$dest_dir" "$CONFIG_DIR/oh-my-posh" || return 1
 	if check_existing "$source_path" "$dest_path"; then
 		return 0
 	else
