@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-source "$HOME/.config/dotfiles/tools/git/setup.sh"
+source "${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools/git/setup.sh"

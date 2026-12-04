@@ -431,10 +431,13 @@ link_oh_my_posh() {
 	fi
 }
 link_bat() {
-	local source_path="$CONFIG_DIR/tools/bat/config/themes/Minmax-Phosphor.tmTheme"
-	local dest_path="$CONFIG_HOME/bat/themes/Minmax-Phosphor.tmTheme"
+	local source_dir="$CONFIG_DIR/tools/bat/config"
+	local source_path="$source_dir/themes/Minmax-Phosphor.tmTheme"
+	local dest_dir="$CONFIG_HOME/bat"
+	local dest_path="$dest_dir/themes/Minmax-Phosphor.tmTheme"
 	local status
 
+	prepare_tool_config_dir "$source_dir" "$dest_dir" "$CONFIG_DIR/bat" || return 1
 	mkdir -p -- "$(dirname -- "$dest_path")" || return 1
 	if check_existing "$source_path" "$dest_path"; then
 		:

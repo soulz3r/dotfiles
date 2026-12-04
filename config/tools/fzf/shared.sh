@@ -8,7 +8,7 @@ if command -v fzf >/dev/null 2>&1; then
         case "${PREFIX:-}" in *com.termux/files/usr*) _DOTFILES_FZF_HEIGHT=65% ;; esac
     fi
 
-    _DOTFILES_FZF_DEFAULTS="$(command cat "$HOME/.config/dotfiles/tools/fzf/defaults")"
+    _DOTFILES_FZF_DEFAULTS="$(command cat "${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools/fzf/defaults")"
     _DOTFILES_FZF_DEFAULTS="$_DOTFILES_FZF_DEFAULTS --height=$_DOTFILES_FZF_HEIGHT"
     export FZF_DEFAULT_OPTS="$_DOTFILES_FZF_DEFAULTS ${FZF_DEFAULT_OPTS:-}"
 

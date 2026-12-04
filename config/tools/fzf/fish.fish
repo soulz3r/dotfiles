@@ -1,7 +1,7 @@
 # FZF integration. Preserve user options and make this module safe to source repeatedly.
 if command -q fzf; and not set -q __fish_fzf_initialized
     set -g __fish_fzf_initialized true
-    set -l common_opts (string collect < "$HOME/.config/dotfiles/tools/fzf/defaults")
+    set -l common_opts (string collect < "$XDG_CONFIG_HOME/dotfiles/tools/fzf/defaults")
     if set -q TERMUX_VERSION; or string match -q '*com.termux/files/usr' -- "$PREFIX"
         set common_opts "$common_opts --height=65%"
     else
