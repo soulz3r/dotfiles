@@ -52,7 +52,11 @@ do_stuff() {
 	if (($# == 0)); then
 		run_stage "Package installation" install_tools || return 1
 		run_stage "Configuration linking" link || return 1
-		run_stage "Neovim plugin synchronization" install_neovim_plugins || return 1
+		if [[ "$PLATFORM" == "arch" ]]; then
+			run_stage "Neovim plugin synchronization" install_neovim_plugins || return 1
+		else
+			ui_info "Skipping Neovim plugin synchronization outside Arch; plugins are managed by the editor on these platforms"
+		fi
 		return 0
 	fi
 
@@ -67,6 +71,7 @@ do_stuff() {
 			;;
 		*)
 			ui_error "Unknown option: $action"
+			INSTALL_FAILED+=("Unknown option: $action")
 			return 1
 			;;
 		esac
