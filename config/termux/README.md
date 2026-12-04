@@ -16,7 +16,7 @@ cd ~/Projects/dotfiles
 ```
 
 The installer detects Termux through `TERMUX_VERSION`. The package set includes
-Fish, Bash, Zsh, Neovim, fzf, ripgrep, fd, bat, lsd, lazygit, Yazi, Fastfetch,
+Fish, Bash, Zsh, Neovim, tmux, fzf, ripgrep, fd, bat, lsd, lazygit, Yazi, Fastfetch,
 Chafa, ImageMagick, Clang/LLDB, CMake, Node.js, Python, yt-dlp with its EJS
 challenge solver, FFmpeg, and mpv.
 
@@ -28,7 +28,8 @@ application setup.
 
 - Bash and Fish configuration, including Termux:API helper functions.
 - Neovim configuration and its terminal-based plugin workflow.
-- Git, lazygit, fzf, ripgrep, fd, bat, lsd, and Yazi.
+- Git, lazygit, tmux, fzf, ripgrep, fd, bat, lsd, and Yazi.
+- tmux uses the shared Minmax Phosphor configuration and Termux clipboard when the Termux:API companion app is installed.
 - Yazi uses a Termux-specific ANSI theme that follows
   `config/termux/colors.properties`, plus Android's `termux-open` handler
   and Neovim for text files.
