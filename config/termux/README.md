@@ -26,7 +26,7 @@ application setup.
 
 ## What works
 
-- Bash and Fish configuration, including Termux:API helper functions.
+- Bash, Fish, and Zsh configuration, including Termux:API helper functions.
 - Neovim configuration and its terminal-based plugin workflow.
 - Git, lazygit, tmux, fzf, ripgrep, fd, bat, lsd, and Yazi.
 - tmux uses the shared Minmax Phosphor configuration and Termux clipboard when the Termux:API companion app is installed.
