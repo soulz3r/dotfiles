@@ -479,13 +479,29 @@ link_vim() {
 
 
 link_tmux() {
-	local source_file="$CONFIG_DIR/tmux/tmux.conf"
-	local status
+	local source_dir="$CONFIG_DIR/tmux"
+	local source_file="$source_dir/tmux.conf"
+	local dest_dir="$CONFIG_HOME/tmux"
+	local file dest_file status
 
-	[[ -f "$source_file" ]] || {
-		ui_error "tmux config not found: $source_file"
+	[[ -f "$source_file" && -f "$source_dir/copy.sh" ]] || {
+		ui_error "tmux configuration is incomplete: $source_dir"
 		return 1
 	}
+
+	# Link the helper files individually so an existing user's tmux directory
+	# is preserved instead of replacing the whole directory.
+	mkdir -p -- "$dest_dir" || return 1
+	for file in "$source_dir"/*; do
+		[[ -f "$file" ]] || continue
+		dest_file="$dest_dir/${file##*/}"
+		if check_existing "$file" "$dest_file"; then
+			:
+		else
+			status=$?
+			((status == 2)) || return 1
+		fi
+	done
 
 	if check_existing "$source_file" "$HOME/.tmux.conf"; then
 		return 0
@@ -655,6 +671,7 @@ link() {
 		link_zsh || return 1
 		link_termux_colors || return 1
 		link_bash || return 1
+		link_tmux || return 1
 		;;
 	*)
 		ui_error "Symlink installation is not configured for platform: $PLATFORM"
