@@ -106,7 +106,7 @@ done
 grep -Fq 'PLATFORM="freebsd"' utils/common || fail "FreeBSD platform detection is missing"
 grep -Fq 'install_freebsd_packages' utils/installs || fail "FreeBSD package installer is missing"
 grep -Fq 'doas pkg "$@"' config/tools/packages/shared.sh || fail "FreeBSD package helpers must use doas when needed"
-grep -Fq 'set __pkg_prefix "doas "' config/tools/packages/fish.fish || fail "FreeBSD Fish package abbreviations must use doas"
+grep -Fq 'set __pkg_command "doas pkg"' config/tools/packages/fish.fish || fail "FreeBSD Fish package abbreviations must use doas"
 grep -Fq 'link_zsh' utils/symlinks || fail "Cross-platform Zsh linking is missing"
 grep -Fq 'link_tools' utils/symlinks || fail "Shared tool tree linking is missing"
 grep -Fq 'link_git' utils/symlinks || fail "Git tool config linking is missing"
