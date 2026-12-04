@@ -3,7 +3,7 @@
 
 DOTFILES_TOOLS_DIR="$HOME/.config/dotfiles/tools"
 
-# Shared POSIX-compatible tool setup first, then Bash-native integrations.
+# Shared Bash/Zsh tool setup first, then Bash-native integrations.
 if [[ -d "$DOTFILES_TOOLS_DIR" ]]; then
     for module in "$DOTFILES_TOOLS_DIR"/*/shared.sh; do
         [[ -r "$module" ]] && source "$module"

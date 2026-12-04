@@ -21,6 +21,10 @@ while IFS= read -r -d '' script; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done < <(find config/launcher/integrations/hyprland -type f -name '*.sh' -print0)
 
+while IFS= read -r -d '' script; do
+	bash -n "$script" || fail "Bash syntax: $script"
+done < <(find config/tools -type f -name '*.sh' -print0)
+
 pass "Bash syntax"
 
 
@@ -114,6 +118,16 @@ grep -Fq 'set-option -g default-shell /usr/local/bin/zsh' config/tmux/tmux.conf 
 grep -Fq 'DOTFILES_TOOLS_DIR="$HOME/.config/dotfiles/tools"' config/zsh/.zshrc || fail "Zsh must load central tool adapters"
 grep -Fq '/usr/local/llvm19/bin' config/tools/environment/shared.sh || fail "Shared shell environment is missing the FreeBSD LLVM PATH"
 grep -Fq 'DOTFILES_TOOLS_DIR="$HOME/.config/dotfiles/tools"' config/bash/main || fail "Bash must load central tool adapters"
+grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/shared.sh' config/bash/main || fail "Bash must load shared tool modules"
+grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/bash.sh' config/bash/main || fail "Bash must load Bash tool adapters"
+grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
+grep -Fq '/*/fish*.fish' config/fish/conf.d/tools.fish || fail "Fish must load tool-owned Fish adapters"
+[[ $(grep -Fc 'link_zsh || return 1' utils/symlinks) -eq 3 ]] || fail "Zsh must be linked on FreeBSD, Arch, and Termux"
+grep -Fq 'freebsd) system_target="/usr/local/etc/zshenv"' utils/symlinks || fail "FreeBSD Zsh system startup path is missing"
+grep -Fq 'arch) system_target="/etc/zshenv"' utils/symlinks || fail "Arch Zsh system startup path is missing"
+grep -Fq 'termux) system_target="${PREFIX:-/data/data/com.termux/files/usr}/etc/zshenv"' utils/symlinks || fail "Termux Zsh system startup path is missing"
+grep -Fq "ZVM_VI_INSERT_ESCAPE_BINDKEY='^G'" config/zsh/plugins.zsh || fail "Zsh Ctrl-G insert escape is missing"
+! grep -Fq 'abbr --add vim nvim' config/tools/neovim/fish.fish || fail "Neovim adapter must not override raw Vim"
 grep -Fq 'dotfiles/tools' config/fish/conf.d/tools.fish || fail "Fish must load central tool adapters"
 
 pass "Platform package and dotfile manifests"
@@ -244,7 +258,7 @@ for path in ("config/tools/bat/shared.sh", "config/tools/environment/fish.fish")
     if 'BAT_THEME "Minmax Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax Phosphor"' not in (root / path).read_text():
         raise SystemExit(f"bat theme is not selected in {path}")
 
-for path in ("config/tools/fzf/shared.sh", "config/tools/fzf/fish.fish", "config/launcher/config/fzf/theme.sh", "config/zplay/zplay"):
+for path in ("config/tools/fzf/defaults", "config/tools/fzf/shared.sh", "config/tools/fzf/fish.fish", "config/launcher/config/fzf/theme.sh", "config/zplay/zplay"):
     source = (root / path).read_text()
     if "#9acb78" not in source or "#c4e6a0" not in source or "#344b32" not in source:
         raise SystemExit(f"Minmax Phosphor fzf colors are incomplete in {path}")

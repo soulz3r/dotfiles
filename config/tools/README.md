@@ -5,7 +5,7 @@ Each CLI tool owns one directory here. Native application configuration lives in
 `bash.sh`, `zsh.zsh`, and/or `fish.fish`.
 
 The installer links this directory to `~/.config/dotfiles/tools`. Bash and Zsh
-load shared POSIX-compatible modules first, then their own adapters. Fish loads
+load shared Bash/Zsh modules first, then their own adapters. Fish loads
 each tool's Fish adapter and then its Fish-only interactive workflows.
 
 Examples:
