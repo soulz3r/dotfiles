@@ -294,10 +294,14 @@ link_termux_colors() {
 }
 
 link_fontconfig() {
-	local source_path="$CONFIG_DIR/fontconfig/60-maple-mono.conf"
-	local dest_path="$CONFIG_HOME/fontconfig/conf.d/60-maple-mono.conf"
+	local source_dir="$CONFIG_DIR/fontconfig"
+	local source_path="$source_dir/60-maple-mono.conf"
+	local dest_dir="$CONFIG_HOME/fontconfig"
+	local dest_path="$dest_dir/conf.d/60-maple-mono.conf"
 	local status
 
+	prepare_tool_config_dir "$source_dir" "$dest_dir" "$source_dir" || return 1
+	mkdir -p -- "$dest_dir/conf.d" || return 1
 	if check_existing "$source_path" "$dest_path"; then
 		return 0
 	else
