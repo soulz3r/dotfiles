@@ -465,3 +465,6 @@ grep -Fq 'pkg install -U -n -y "$package"' utils/installs || fail "FreeBSD depen
 grep -Fq 'pkg install -U -y "${safe_packages[@]}"' utils/installs || fail "FreeBSD batch install must reuse the refreshed repository catalogue"
 grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fail "FreeBSD package list must not request the unrelated fmt development library"
 grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"
+
+grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
+if grep -Eq '^[[:space:]]*vim[[:space:]]+kitty([[:space:]]|$)' utils/packages; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi

@@ -54,7 +54,7 @@ TERMUX_DOTS=(
 FREEBSD_PACKAGES=(
 	git git-delta curl wget unzip zip jq less
 	bash fish zsh zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt
-	vim kitty tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit
+	vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit
 	chafa ImageMagick7 lsd btop neovim
 	llvm19 cmake gmake ninja pkgconf tree-sitter-cli
 	python3 node npm fontconfig
