@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 [[ $- == *i* ]] || return 0
 
-DOTFILES_TOOLS_DIR="$HOME/.config/dotfiles/tools"
+DOTFILES_TOOLS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools"
 
 # Shared Bash/Zsh tool setup first, then Bash-native integrations.
 if [[ -d "$DOTFILES_TOOLS_DIR" ]]; then
