@@ -1,6 +1,6 @@
 # BEGIN dotfiles: Zsh XDG config
-# FreeBSD's packaged Zsh reads its system startup files from /usr/local/etc.
-# Set ZDOTDIR before Zsh searches for any user startup files.
+# Set ZDOTDIR before Zsh searches for user startup files on FreeBSD, Arch,
+# and Termux. The installer appends this block to the platform's zshenv.
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 if [ -f "$XDG_CONFIG_HOME/zsh/.zshrc" ]; then
     export ZDOTDIR="$XDG_CONFIG_HOME/zsh"

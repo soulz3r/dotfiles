@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 [[ $- == *i* ]] || return 0
 
-# Load shared shell modules.
-_bash_config_dir="${BASH_SOURCE[0]%/*}"
+DOTFILES_TOOLS_DIR="$HOME/.config/dotfiles/tools"
 
-source "$_bash_config_dir/essential"
-source "$_bash_config_dir/visuals"
-source "$_bash_config_dir/fzf"
-source "$_bash_config_dir/git/init"
-source "$_bash_config_dir/termux"
-source "$_bash_config_dir/functions"
+# Shared POSIX-compatible tool setup first, then Bash-native integrations.
+if [[ -d "$DOTFILES_TOOLS_DIR" ]]; then
+    for module in "$DOTFILES_TOOLS_DIR"/*/shared.sh; do
+        [[ -r "$module" ]] && source "$module"
+    done
+    for module in "$DOTFILES_TOOLS_DIR"/*/bash.sh; do
+        [[ -r "$module" ]] && source "$module"
+    done
+fi
 
-unset _bash_config_dir
+unset DOTFILES_TOOLS_DIR

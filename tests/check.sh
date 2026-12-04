@@ -11,10 +11,10 @@ for script in install debug; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
-for dir in config/bash config/zplay utils config/launcher/bin config/launcher/lib config/hypr/scripts; do
+for dir in config/bash config/tools config/zplay utils config/launcher/bin config/launcher/lib config/hypr/scripts; do
 	while IFS= read -r -d '' script; do
 		bash -n "$script" || fail "Bash syntax: $script"
-	done < <(find "$dir" -type f ! -name '*.py' ! -name '*.md' -print0)
+	done < <(find "$dir" -type f \( -name '*.sh' -o ! -name '*.*' \) ! -name '*.py' ! -name '*.md' -print0)
 done
 
 while IFS= read -r -d '' script; do
@@ -30,7 +30,7 @@ pass "Python syntax"
 if command -v fish >/dev/null 2>&1; then
 	while IFS= read -r -d '' script; do
 		fish --no-execute "$script" || fail "Fish syntax: $script"
-	done < <(find config/fish -type f -name '*.fish' -print0)
+	done < <(find config/fish config/tools -type f -name '*.fish' -print0)
 	pass "Fish syntax"
 else
 	printf 'SKIP Fish syntax (fish is not installed)\n'
@@ -43,7 +43,7 @@ for dot in "${ARCH_DOTS[@]}" "${TERMUX_DOTS[@]}"; do
 	[[ -d "$dot" ]] || fail "Missing dotfile source: $dot"
 done
 
-for required in bash fish git nvim; do
+for required in bash fish nvim-termux; do
 	found=0
 	for dot in "${TERMUX_DOTS[@]}"; do
 		[[ "$dot" == "$CONFIG_DIR/$required" ]] && found=1
@@ -59,7 +59,7 @@ for required in bash zsh zsh-completions git kitty tmux xclip fastfetch llvm19 n
 	((found == 1)) || fail "FreeBSD package list is missing: $required"
 done
 
-for required in bash zsh fish git nvim kitty tmux oh-my-posh; do
+for required in bash fish nvim kitty tmux; do
 	found=0
 	for dot in "${FREEBSD_DOTS[@]}"; do
 		[[ "$dot" == "$CONFIG_DIR/$required" ]] && found=1
@@ -84,18 +84,24 @@ for required in bash fish oh-my-posh less termux-api fastfetch fzf chafa imagema
 done
 grep -Fq 'PLATFORM="freebsd"' utils/common || fail "FreeBSD platform detection is missing"
 grep -Fq 'install_freebsd_packages' utils/installs || fail "FreeBSD package installer is missing"
-grep -Fq 'link_zsh' utils/symlinks || fail "FreeBSD Zsh linking is missing"
+grep -Fq 'link_zsh' utils/symlinks || fail "Cross-platform Zsh linking is missing"
+grep -Fq 'link_tools' utils/symlinks || fail "Shared tool tree linking is missing"
+grep -Fq 'link_git' utils/symlinks || fail "Git tool config linking is missing"
+grep -Fq 'link_lsd' utils/symlinks || fail "LSD tool config linking is missing"
+grep -Fq 'link_oh_my_posh' utils/symlinks || fail "Oh My Posh tool config linking is missing"
 grep -Fq 'link_tmux' utils/symlinks || fail "tmux config linking is missing"
 grep -Fq '"$source_dir/logo.txt" "$dest_dir/logo.txt"' utils/symlinks || fail "Fastfetch ASCII logo linking is missing"
-grep -Fq '~/.config/fastfetch/logo.txt' config/fastfetch/config.jsonc || fail "Fastfetch ASCII logo source is missing"
+grep -Fq '~/.config/fastfetch/logo.txt' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch ASCII logo source is missing"
 grep -Fq '"type": "os"' config/fastfetch/config.jsonc || fail "Fastfetch native OS module is missing"
-grep -Fq 'set-option -g status off' config/tmux/tmux.conf || fail "tmux status bar must be disabled"
+grep -Fq 'set-option -g status on' config/tmux/tmux.conf || fail "tmux status bar must be enabled"
 grep -Fq 'copy-pipe-and-cancel' config/tmux/tmux.conf || fail "tmux desktop clipboard binding is missing"
 bash -n config/tmux/copy.sh || fail "tmux clipboard helper syntax"
 grep -Fq 'set-window-option -g mode-keys vi' config/tmux/tmux.conf || fail "tmux Vim copy mode is missing"
 grep -Fq 'set-option -g default-shell /usr/local/bin/zsh' config/tmux/tmux.conf || fail "tmux FreeBSD Zsh default is missing"
-grep -Fq 'SHELL_CONFIG="$HOME/.config/bash"' config/zsh/.zshrc || fail "Zsh must source shared Bash modules through ~/.config/bash"
-grep -Fq '/usr/local/llvm19/bin' config/bash/essential || fail "Shared shell environment is missing the FreeBSD LLVM PATH"
+grep -Fq 'DOTFILES_TOOLS_DIR="$HOME/.config/dotfiles/tools"' config/zsh/.zshrc || fail "Zsh must load central tool adapters"
+grep -Fq '/usr/local/llvm19/bin' config/tools/environment/shared.sh || fail "Shared shell environment is missing the FreeBSD LLVM PATH"
+grep -Fq 'DOTFILES_TOOLS_DIR="$HOME/.config/dotfiles/tools"' config/bash/main || fail "Bash must load central tool adapters"
+grep -Fq 'dotfiles/tools' config/fish/conf.d/tools.fish || fail "Fish must load central tool adapters"
 
 pass "Platform package and dotfile manifests"
 
@@ -200,13 +206,13 @@ def strip_jsonc_comments(source):
     return "".join(output)
 
 fastfetch = json.loads(
-    strip_jsonc_comments((root / "config/fastfetch/config.termux.jsonc").read_text())
+    strip_jsonc_comments((root / "config/tools/fastfetch/config/config.termux.jsonc").read_text())
 )
 logo = fastfetch.get("logo", {})
 
 if logo.get("type") != "chafa":
     raise SystemExit("Termux Fastfetch must use the Chafa logo backend")
-if not logo.get("source") or not (root / "config/fastfetch/logo-ez.gif").is_file():
+if not logo.get("source") or not (root / "config/tools/fastfetch/config/logo-ez.gif").is_file():
     raise SystemExit("Termux Fastfetch logo source is missing")
 if "chafa" not in logo:
     raise SystemExit("Termux Fastfetch Chafa options are missing")
@@ -214,18 +220,18 @@ if "chafa" not in logo:
 # Verify the Minmax Phosphor port is installed and selected by each app.
 import plistlib
 
-bat_theme = plistlib.loads((root / "config/bat/themes/Minmax-Phosphor.tmTheme").read_bytes())
+bat_theme = plistlib.loads((root / "config/tools/bat/config/themes/Minmax-Phosphor.tmTheme").read_bytes())
 if bat_theme.get("name") != "Minmax Phosphor":
     raise SystemExit("bat theme is not named Minmax Phosphor")
 bat_base = bat_theme["settings"][0]["settings"]
 if bat_base.get("foreground") != "#9acb78" or bat_base.get("background") != "#202A21":
     raise SystemExit("bat base colors do not match Minmax Phosphor")
 
-for path in ("config/bash/main", "config/fish/conf.d/environment.fish"):
+for path in ("config/tools/bat/shared.sh", "config/tools/environment/fish.fish"):
     if 'BAT_THEME "Minmax Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax Phosphor"' not in (root / path).read_text():
         raise SystemExit(f"bat theme is not selected in {path}")
 
-for path in ("config/bash/fzf", "config/fish/tools/fzf.fish", "config/launcher/config/fzf/theme.sh", "config/zplay/zplay"):
+for path in ("config/tools/fzf/shared.sh", "config/tools/fzf/fish.fish", "config/launcher/config/fzf/theme.sh", "config/zplay/zplay"):
     source = (root / path).read_text()
     if "#9acb78" not in source or "#c4e6a0" not in source or "#344b32" not in source:
         raise SystemExit(f"Minmax Phosphor fzf colors are incomplete in {path}")
@@ -290,7 +296,7 @@ for color in ("#202A21", "#090d08", "#9acb78", "#c4e6a0", "#79a85b",
 
 # Other terminal tools must retain the same canonical palette mapping.
 kitty = (root / "config/kitty/minmax-phosphor.conf").read_text()
-omp = (root / "config/oh-my-posh/minmax-phosphor.toml").read_text()
+omp = (root / "config/tools/oh-my-posh/config/minmax-phosphor.toml").read_text()
 launcher_yazi = (root / "config/launcher/yazi/theme.toml").read_text()
 if "background #202A21" not in kitty or "tab_bar_background      #202A21" not in kitty or "foreground #9acb78" not in kitty:
     raise SystemExit("Kitty surface does not match the Neovim Minmax background")

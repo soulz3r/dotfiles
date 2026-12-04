@@ -1,7 +1,16 @@
 if status is-interactive
-    # Tool modules are kept separate so each tool owns its abbreviations.
-    # Keep the config path quoted separately from the glob so Fish expands it
-    # reliably, including when the config directory contains spaces.
+    # Load the central tool adapters first. Every tool owns its own Fish module.
+    set -l __dotfiles_tools "$HOME/.config/dotfiles/tools"
+    if test -d "$__dotfiles_tools"
+        for file in "$__dotfiles_tools"/*/fish.fish
+            if test -f "$file"
+                source "$file"
+            end
+        end
+    end
+    set -e __dotfiles_tools
+
+    # Fish-only workflows stay local to Fish: navigation, menus, search, etc.
     for file in "$__fish_config_dir"/tools/*.fish
         if test -f "$file"
             source "$file"

@@ -1,16 +1,11 @@
 #!/usr/bin/env sh
 
-# Minmax Phosphor terminal palette, matching the upstream fzf port.
 if command -v fzf >/dev/null 2>&1; then
-    if [ -n "${ZSH_VERSION:-}" ]; then
-        eval "$(fzf --zsh)"
-    else
-        eval "$(fzf --bash)"
-    fi
-
     fzf_height=60%
-    if [ -n "${TERMUX_VERSION:-}" ] || [ "${PREFIX:-}" != "${PREFIX#*com.termux/files/usr}" ]; then
+    if [ -n "${TERMUX_VERSION:-}" ]; then
         fzf_height=65%
+    else
+        case "${PREFIX:-}" in *com.termux/files/usr*) fzf_height=65% ;; esac
     fi
 
     fzf_defaults="
@@ -21,8 +16,6 @@ if command -v fzf >/dev/null 2>&1; then
   --color=marker:bold:#c4e6a0,spinner:#9acb78,header:#9acb78
   --color=border:#58734a,label:#9acb78,query:#c4e6a0,gutter:-1
   "
-
-    # User-supplied options come last and can override repository defaults.
     export FZF_DEFAULT_OPTS="$fzf_defaults ${FZF_DEFAULT_OPTS:-}"
 
     if command -v fd >/dev/null 2>&1; then

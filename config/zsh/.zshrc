@@ -33,35 +33,28 @@ HISTSIZE=100000
 SAVEHIST=100000
 
 setopt autocd extendedglob notify
-setopt share_history
-setopt hist_ignore_dups
-setopt hist_expire_dups_first
-setopt hist_find_no_dups
-setopt hist_reduce_blanks
-setopt hist_ignore_space
-setopt hist_verify
-setopt extended_history
-setopt numeric_glob_sort
-setopt no_beep
+setopt share_history hist_ignore_dups hist_expire_dups_first hist_find_no_dups
+setopt hist_reduce_blanks hist_ignore_space hist_verify extended_history
+setopt numeric_glob_sort no_beep
 
-# GPG pinentry needs the current interactive terminal.
 [[ -n "$TTY" ]] && export GPG_TTY="$TTY"
 
 # ==========================================
-# Shared shell configuration
+# Shared CLI tools
 # ==========================================
 
-SHELL_CONFIG="$HOME/.config/bash"
-source "$SHELL_CONFIG/essential"
-source "$SHELL_CONFIG/visuals"
-source "$SHELL_CONFIG/fzf"
-source "$SHELL_CONFIG/git/init"
-source "$SHELL_CONFIG/termux"
-source "$SHELL_CONFIG/functions"
-unset SHELL_CONFIG
+DOTFILES_TOOLS_DIR="$HOME/.config/dotfiles/tools"
+if [[ -d "$DOTFILES_TOOLS_DIR" ]]; then
+    for module in "$DOTFILES_TOOLS_DIR"/*/shared.sh(N); do
+        source "$module"
+    done
+    for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N); do
+        source "$module"
+    done
+fi
+unset DOTFILES_TOOLS_DIR
 
-# Existing Deja suggestions are retained instead of adding a second
-# autosuggestion engine.
+# Existing Deja suggestions are retained instead of adding a second engine.
 if [[ -r "$HOME/.local/share/deja/init.zsh" ]]; then
     source "$HOME/.local/share/deja/init.zsh"
 elif command -v deja >/dev/null 2>&1; then
@@ -73,29 +66,20 @@ export DEJA_CYCLE_FUZZY=
 export DEJA_CYCLE_FUZZY_BACK_KEY=
 export DEJA_TOGGLE_EMPTY_KEY=
 
-
-# Upstream-style modular configuration, adapted to existing tools.
-source "$ZDOTDIR/fzf.zsh"
-source "$ZDOTDIR/aliases.zsh"
 source "$ZDOTDIR/plugins.zsh"
 
-# Load the system highlighter after zsh-vi-mode has initialized.
 if [[ -r /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
     source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 fi
-
-# History substring search must load after the syntax highlighter.
 if [[ -r "$ZDOTDIR/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh" ]]; then
     source "$ZDOTDIR/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh"
 fi
 
 source "$ZDOTDIR/bindings.zsh"
 source "$ZDOTDIR/prompt.zsh"
-
-# Optional machine-local settings.
 [[ -r "$ZDOTDIR/local.zsh" ]] && source "$ZDOTDIR/local.zsh"
 
-# Automatic tmux for XFCE Terminal / VTE. Avoid nested and SSH sessions.
+# Automatic tmux for VTE terminals. Avoid nested and SSH sessions.
 if [[ -o interactive && -n ${VTE_VERSION:-} && -z ${TMUX:-} && -z ${SSH_TTY:-} && -t 0 && -t 1 ]] &&
     command -v tmux >/dev/null 2>&1; then
     exec tmux new-session -A -s main

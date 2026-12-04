@@ -40,12 +40,12 @@ WINDOWS_PACKAGES=(
 )
 
 ARCH_DOTS=(
-	"$CONFIG_DIR/bash" "$CONFIG_DIR/fish" "$CONFIG_DIR/git"
-	"$CONFIG_DIR/nvim" "$CONFIG_DIR/lsd" "$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux" "$CONFIG_DIR/waybar" "$CONFIG_DIR/oh-my-posh"
+	"$CONFIG_DIR/bash" "$CONFIG_DIR/fish"
+	"$CONFIG_DIR/nvim" "$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux" "$CONFIG_DIR/waybar"
 )
 TERMUX_DOTS=(
-	"$CONFIG_DIR/bash" "$CONFIG_DIR/fish" "$CONFIG_DIR/git"
-	"$CONFIG_DIR/nvim-termux" "$CONFIG_DIR/lsd" "$CONFIG_DIR/yazi" "$CONFIG_DIR/oh-my-posh"
+	"$CONFIG_DIR/bash" "$CONFIG_DIR/fish"
+	"$CONFIG_DIR/nvim-termux" "$CONFIG_DIR/yazi"
 )
 
 
@@ -63,6 +63,5 @@ FREEBSD_PACKAGES=(
 
 FREEBSD_DOTS=(
 	"$CONFIG_DIR/bash" "$CONFIG_DIR/fish"
-	"$CONFIG_DIR/git" "$CONFIG_DIR/nvim" "$CONFIG_DIR/lsd" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux"
-	"$CONFIG_DIR/oh-my-posh"
+	"$CONFIG_DIR/nvim" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux"
 )

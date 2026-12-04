@@ -1,18 +1,15 @@
 # FreeBSD setup
 
-The installer supports FreeBSD amd64 with the native `pkg` package manager.
+The installer supports FreeBSD 15.x amd64 with the native `pkg` package manager.
 
 ## Requirements
 
 - FreeBSD 15.x amd64
 - Network access to the configured FreeBSD package repository
 - Bash and Git for the initial clone
-- `doas` or `sudo` for package installation, or run the installer as root
+- `doas` or `sudo` for package installation and system Zsh startup setup, or run as root
 
 ## Install
-
-Bootstrap the two tools needed to clone and run the installer. Use your configured
-privilege tool, or run these commands from a root shell:
 
 ```sh
 doas pkg install -y git bash
@@ -22,38 +19,34 @@ cd ~/Projects/dotfiles
 bash ./install
 ```
 
-The default run installs the FreeBSD package manifest, downloads the official FreeBSD
-amd64 Oh My Posh binary when missing, installs the checksum-verified Maple Mono NF CN
-v7.9 hinted font into the user's font directory, and links supported dotfiles. It does
-not install or reconfigure a desktop environment.
+The default run installs the FreeBSD package manifest, downloads the official
+FreeBSD amd64 Oh My Posh binary when missing, installs the checksum-verified
+Maple Mono NF CN v7.9 hinted font, and links supported dotfiles.
 
-To install packages only:
+Use `bash ./install i` for packages only or `bash ./install l` to link configs.
 
-```sh
-bash ./install i
-```
+## Configuration layout
 
-To link configurations only:
+Shared CLI tools live under `config/tools/<tool>`. Each tool owns its native
+configuration and shell adapters. The installer links the tool tree to
+`~/.config/dotfiles/tools`; Bash, Zsh, and Fish load only the adapter written
+for that shell. Native configs such as Git, bat, Fastfetch, lsd, and Oh My Posh
+are linked to their normal XDG locations.
 
-```sh
-bash ./install l
-```
+The FreeBSD profile also links Bash, Zsh, Fish, Neovim, Kitty, tmux, standalone
+Vim, Fontconfig, and Codex configuration. Zsh's system startup file is configured
+at `/usr/local/etc/zshenv` so its user configuration lives under
+`~/.config/zsh`.
 
-## Installed configuration
+LLVM 19 is installed under `/usr/local/llvm19/bin`; the shared environment
+adapter adds it to PATH for Bash, Zsh, and Fish.
 
-The FreeBSD profile links the shared Bash modules, Zsh, Fish, Git, Neovim, Kitty,
-Oh My Posh, standalone Vim, Fastfetch, bat theme, Fontconfig, and Codex configuration.
-Bash and Zsh reuse the same aliases and functions through `~/.config/bash`; shell-specific
-initialization remains conditional inside the shared modules.
-
-LLVM 19 is installed with its tools under `/usr/local/llvm19/bin`, which the Zsh
-configuration adds to PATH.
-
-The installer checks existing configuration destinations and asks before replacing
-unmanaged files or directories. It is safe to run again after successful installation.
+The installer checks existing destinations and asks before replacing unmanaged
+files or directories. It preserves existing Zsh history and completion cache
+when migrating them to XDG state/cache locations.
 
 ## Deliberately left to the user
 
-The installer does not change the login shell, enable system services, configure audio,
-install or configure XFCE, load kernel modules, or change system startup settings.
-Those choices depend on the machine and should remain explicit.
+The installer does not change the login shell, enable system services, configure
+audio, install or configure XFCE, load kernel modules, or change unrelated
+system startup settings.
