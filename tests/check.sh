@@ -179,6 +179,16 @@ grep -Fq 'Bash, Fish, and Zsh configuration' config/termux/README.md || fail "Te
 for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim oh-my-posh packages ripgrep termux visuals yap zoxide; do
 	[[ -d "config/tools/$tool" ]] || fail "Missing central tool directory: $tool"
 done
+
+# Tool configuration must have one canonical home, not shell-specific copies
+# or top-level compatibility symlinks.
+[[ ! -e config/bash/git ]] || fail "Git must not be stored under config/bash"
+[[ ! -e config/bash/git/setup ]] || fail "Obsolete Bash Git setup wrapper must be removed"
+for legacy in bat fastfetch git lsd oh-my-posh; do
+	[[ ! -e "config/$legacy" && ! -L "config/$legacy" ]] || fail "Duplicate config/$legacy path must be removed"
+done
+grep -Fq 'Each CLI tool owns exactly one directory here' config/tools/README.md || fail "Canonical tool ownership must be documented"
+grep -Fq 'There are no' config/tools/README.md || fail "Legacy compatibility paths must be documented as removed"
 grep -Fq 'zsh-autosuggestions' config/zsh/plugins.zsh || fail "Portable Zsh autosuggestions fallback is missing"
 grep -Fq 'zsh-syntax-highlighting' config/zsh/plugins.zsh || fail "Portable Zsh syntax-highlighting fallback is missing"
 
