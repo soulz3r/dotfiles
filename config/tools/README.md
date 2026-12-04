@@ -14,6 +14,9 @@ Examples:
 - `git/config` is linked to `~/.config/git`.
 - `fzf/shared.sh` owns shared defaults; shell adapters initialize native key
   bindings without duplicating the palette.
+- Cargo, Neovim, YAP, and package-manager adapters also live in their own
+  directories; Fish-only interactive workflows remain Fish-specific.
+- Git's Fish branch/commit picker is `git/fish-ui.fish`.
 - `termux/` is inert outside Termux.
 
 Desktop applications and editor configurations remain in their own

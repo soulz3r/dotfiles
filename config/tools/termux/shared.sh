@@ -9,10 +9,4 @@ if [ -n "${TERMUX_VERSION:-}" ]; then
         . "$HOME/.termux/shell-integration/termux-launcher.bash"
     fi
 
-    alias pud='pkg update'
-    alias pul='apt list --upgradable'
-    alias pug='pkg upgrade -y'
-
-    pki() { pkg install "$@"; }
-    pks() { pkg search "$@"; }
 fi

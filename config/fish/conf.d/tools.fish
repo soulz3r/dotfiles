@@ -2,7 +2,7 @@ if status is-interactive
     # Load the central tool adapters first. Every tool owns its own Fish module.
     set -l __dotfiles_tools "$HOME/.config/dotfiles/tools"
     if test -d "$__dotfiles_tools"
-        for file in "$__dotfiles_tools"/*/fish.fish
+        for file in "$__dotfiles_tools"/*/fish*.fish
             if test -f "$file"
                 source "$file"
             end

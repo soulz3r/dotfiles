@@ -27,6 +27,16 @@ pass "Bash syntax"
 python3 -c 'import ast, pathlib; ast.parse(pathlib.Path("config/launcher/bin/desktop-launch.py").read_text())' || fail "Python syntax: desktop-launch.py"
 pass "Python syntax"
 
+if command -v zsh >/dev/null 2>&1; then
+	for script in config/zsh/.zshenv config/zsh/.zshrc config/zsh/*.zsh config/tools/*/zsh.zsh; do
+		[[ -f "$script" ]] || continue
+		zsh -n "$script" || fail "Zsh syntax: $script"
+	done
+	pass "Zsh syntax"
+else
+	printf 'SKIP Zsh syntax (zsh is not installed)\n'
+fi
+
 if command -v fish >/dev/null 2>&1; then
 	while IFS= read -r -d '' script; do
 		fish --no-execute "$script" || fail "Fish syntax: $script"
@@ -92,7 +102,10 @@ grep -Fq 'link_oh_my_posh' utils/symlinks || fail "Oh My Posh tool config linkin
 grep -Fq 'link_tmux' utils/symlinks || fail "tmux config linking is missing"
 grep -Fq '"$source_dir/logo.txt" "$dest_dir/logo.txt"' utils/symlinks || fail "Fastfetch ASCII logo linking is missing"
 grep -Fq '~/.config/fastfetch/logo.txt' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch ASCII logo source is missing"
-grep -Fq '"type": "os"' config/fastfetch/config.jsonc || fail "Fastfetch native OS module is missing"
+grep -Fq '"type": "os"' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch native OS module is missing"
+grep -Fq '"type": "chafa"' config/tools/fastfetch/config/config.termux.jsonc || fail "Termux Fastfetch must use the Chafa backend"
+grep -Fq 'config/tools/cargo/shared.sh' config/tools/README.md || grep -Fq 'Cargo' config/tools/README.md || fail "Cargo adapter documentation is missing"
+grep -Fq 'config/tools/neovim/shared.sh' config/tools/README.md || grep -Fq 'Neovim' config/tools/README.md || fail "Neovim adapter documentation is missing"
 grep -Fq 'set-option -g status on' config/tmux/tmux.conf || fail "tmux status bar must be enabled"
 grep -Fq 'copy-pipe-and-cancel' config/tmux/tmux.conf || fail "tmux desktop clipboard binding is missing"
 bash -n config/tmux/copy.sh || fail "tmux clipboard helper syntax"

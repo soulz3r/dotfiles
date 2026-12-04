@@ -68,16 +68,25 @@ export DEJA_TOGGLE_EMPTY_KEY=
 
 source "$ZDOTDIR/plugins.zsh"
 
-if [[ -r /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
-    source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-fi
-if [[ -r "$ZDOTDIR/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh" ]]; then
-    source "$ZDOTDIR/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh"
+if [[ -r "$ZPLUGINDIR/zsh-history-substring-search/zsh-history-substring-search.zsh" ]]; then
+    source "$ZPLUGINDIR/zsh-history-substring-search/zsh-history-substring-search.zsh"
 fi
 
 source "$ZDOTDIR/bindings.zsh"
 source "$ZDOTDIR/prompt.zsh"
 [[ -r "$ZDOTDIR/local.zsh" ]] && source "$ZDOTDIR/local.zsh"
+
+# zsh-syntax-highlighting must be loaded after all other plugins and widgets.
+for highlighter in \
+    /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+    /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+    /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+    "$ZPLUGINDIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"; do
+    if [[ -r "$highlighter" ]]; then
+        source "$highlighter"
+        break
+    fi
+done
 
 # Automatic tmux for VTE terminals. Avoid nested and SSH sessions.
 if [[ -o interactive && -n ${VTE_VERSION:-} && -z ${TMUX:-} && -z ${SSH_TTY:-} && -t 0 && -t 1 ]] &&

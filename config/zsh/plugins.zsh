@@ -1,5 +1,5 @@
-# Self-managed plugins. Deja and the system syntax highlighter already
-# provide autosuggestions and highlighting, so avoid duplicate engines.
+# Self-managed plugins. Prefer Deja and system packages, with portable
+# plugin fallbacks for platforms where those tools are not packaged.
 ZPLUGINDIR="$ZDOTDIR/plugins"
 
 _zsh_plugin_clone() {
