@@ -7,7 +7,7 @@ cd "$ROOT"
 pass() { printf 'PASS %s\n' "$*"; }
 fail() { printf 'FAIL %s\n' "$*" >&2; exit 1; }
 
-for script in install debug tests/freebsd-installer.sh tests/termux-smoke.sh; do
+for script in install debug tests/freebsd-installer.sh tests/freebsd-package-catalogue.sh tests/termux-smoke.sh; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
