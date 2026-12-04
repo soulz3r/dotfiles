@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 install_paru() {
-	local build_dir status
+	local build_dir status command_name
 
 	if command -v paru >/dev/null 2>&1; then
 		ui_success 'Paru already installed'
