@@ -2,7 +2,7 @@
 
 Fish keeps its shell-native startup and interactive workflows. Shared CLI tool
 configuration lives in `config/tools/<tool>` and is linked to
-`~/.config/dotfiles/tools`.
+`$XDG_CONFIG_HOME/dotfiles/tools` (default: `~/.config/dotfiles/tools`).
 
 ## Structure
 
@@ -15,8 +15,10 @@ configuration lives in `config/tools/<tool>` and is linked to
 - `../tools/<tool>/config/`: native application configuration, linked to the
   application's XDG directory by the installer.
 
-Bash and Zsh use the same tool directories through `shared.sh` and their
-respective shell adapters. This keeps fzf colors, tool defaults, Git helpers,
+Fish loads the shared environment adapter in every session, then loads tool
+adapters and Fish-only workflows in interactive sessions. Bash login profiles
+forward to `.bashrc`; Bash and Zsh use the same tool directories through
+`shared.sh` and their respective shell adapters. This keeps fzf colors, tool defaults, Git helpers,
 and prompt configuration in one place rather than maintaining three unrelated
 copies.
 
@@ -26,6 +28,8 @@ copies.
 - Fish keeps its standard Emacs-style key bindings.
 - Native fzf Fish integration provides history, file, and directory search.
 - zoxide backs `cd`, with `z` and interactive `zi`.
+- `PROJECTS_DIR` prefers an existing `~/Projects`, falls back to `~/projects`,
+  and can be overridden in the environment.
 - Fuzzy navigation: `fcd`, `cproj`, `fopen`, `tfiles`, `frg`, `fkill`,
   `mkcd`, and `croot`.
 - `fmenu` opens the interactive shell action palette.
