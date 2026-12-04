@@ -50,14 +50,17 @@ do_stuff() {
 	ui_rule
 
 	if (($# == 0)); then
-		run_stage "Package installation" install_tools || return 1
-		run_stage "Configuration linking" link || return 1
+		local status=0
+		run_stage "Package installation" install_tools || status=1
+		# Linking is independent of package installation. Continue so a missing
+		# optional package does not prevent the user's configs from being applied.
+		run_stage "Configuration linking" link || status=1
 		if [[ "$PLATFORM" == "arch" ]]; then
-			run_stage "Neovim plugin synchronization" install_neovim_plugins || return 1
+			run_stage "Neovim plugin synchronization" install_neovim_plugins || status=1
 		else
 			ui_info "Skipping Neovim plugin synchronization outside Arch; plugins are managed by the editor on these platforms"
 		fi
-		return 0
+		return "$status"
 	fi
 
 	local action
