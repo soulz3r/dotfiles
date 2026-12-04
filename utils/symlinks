@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+
 link_dot() {
 	local source_path="$1"
 	local dest_path="$2"
@@ -36,8 +38,9 @@ check_existing() {
 
 link_bash() {
 	local source_path="$CONFIG_DIR/bash"
-	local dest_path="$HOME/.config/bash"
-	local source_line='source "$HOME/.config/bash/main"'
+	local dest_path="$CONFIG_HOME/bash"
+	local source_line='source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/main"'
+	local legacy_source_line='source "$HOME/.config/bash/main"'
 	local broken_source_line='source \"$HOME/.config/bash/main\"'
 	local temp_file="$HOME/.bashrc.tmp.$$"
 	local status
@@ -55,23 +58,18 @@ link_bash() {
 
 	touch "$HOME/.bashrc" || return 1
 
-	# Remove the malformed line written by earlier installer versions.
-	if grep -Fqx "$broken_source_line" "$HOME/.bashrc"; then
-		if grep -Fvx "$broken_source_line" "$HOME/.bashrc" >"$temp_file"; then
-			:
-		else
-			status=$?
-			((status == 1)) || {
-				rm -f -- "$temp_file"
-				return 1
+	# Remove only obsolete installer-managed source lines.
+	local obsolete_line
+	for obsolete_line in "$legacy_source_line" "$broken_source_line"; do
+		if grep -Fqx "$obsolete_line" "$HOME/.bashrc"; then
+			grep -Fvx "$obsolete_line" "$HOME/.bashrc" >"$temp_file" || {
+				status=$?
+				((status == 1)) || { rm -f -- "$temp_file"; return 1; }
 			}
-		fi
-		cat "$temp_file" >"$HOME/.bashrc" || {
+			cat "$temp_file" >"$HOME/.bashrc" || { rm -f -- "$temp_file"; return 1; }
 			rm -f -- "$temp_file"
-			return 1
-		}
-		rm -f -- "$temp_file"
-	fi
+		fi
+	done
 
 	if ! grep -Fqx "$source_line" "$HOME/.bashrc"; then
 		printf '%s\n' "$source_line" >>"$HOME/.bashrc" || return 1
@@ -86,7 +84,7 @@ link_array() {
 
 	for dot in "${arr[@]}"; do
 		tool_name="${dot#*config/}"
-		destination="$HOME/.config/$tool_name"
+		destination="$CONFIG_HOME/$tool_name"
 
 		if [[ -e "$dot" || -L "$dot" ]]; then
 			if check_existing "$dot" "$destination"; then
@@ -173,7 +171,7 @@ link_codex() {
 
 link_cliamp() {
 	local source_path="$CONFIG_DIR/cliamp/config.toml"
-	local dest_dir="$HOME/.config/cliamp"
+	local dest_dir="$CONFIG_HOME/cliamp"
 	local dest_path="$dest_dir/config.toml"
 	local status
 
@@ -199,7 +197,7 @@ link_cliamp() {
 
 link_fastfetch() {
 	local source_dir="$CONFIG_DIR/tools/fastfetch/config"
-	local dest_dir="$HOME/.config/fastfetch"
+	local dest_dir="$CONFIG_HOME/fastfetch"
 	local config_source
 	local status
 
@@ -274,7 +272,7 @@ link_termux_colors() {
 
 link_fontconfig() {
 	local source_path="$CONFIG_DIR/fontconfig/60-maple-mono.conf"
-	local dest_path="$HOME/.config/fontconfig/conf.d/60-maple-mono.conf"
+	local dest_path="$CONFIG_HOME/fontconfig/conf.d/60-maple-mono.conf"
 	local status
 
 	if check_existing "$source_path" "$dest_path"; then
@@ -287,7 +285,7 @@ link_fontconfig() {
 }
 
 remove_legacy_yazi_link() {
-	local legacy_link="$HOME/.config/yazi"
+	local legacy_link="$CONFIG_HOME/yazi"
 	local old_source="$CONFIG_DIR/yazi"
 
 	# Remove only the old installer-created symlink, never a real user config.
@@ -331,7 +329,7 @@ install_gpp0_wakeup_fix() {
 
 link_zplay() {
 	local source_path="$CONFIG_DIR/zplay"
-	local dest_path="$HOME/.config/zplay"
+	local dest_path="$CONFIG_HOME/zplay"
 	local status
 
 	if check_existing "$source_path" "$dest_path"; then
@@ -345,7 +343,7 @@ link_zplay() {
 
 link_tools() {
 	local source_path="$CONFIG_DIR/tools"
-	local dest_parent="$HOME/.config/dotfiles"
+	local dest_parent="$CONFIG_HOME/dotfiles"
 	local dest_path="$dest_parent/tools"
 
 	mkdir -p -- "$dest_parent" || return 1
@@ -387,7 +385,7 @@ prepare_tool_config_dir() {
 
 link_git() {
 	local source_dir="$CONFIG_DIR/tools/git/config"
-	local dest_dir="$HOME/.config/git"
+	local dest_dir="$CONFIG_HOME/git"
 	local name status
 
 	prepare_tool_config_dir "$source_dir" "$dest_dir" "$CONFIG_DIR/git" || return 1
@@ -403,7 +401,7 @@ link_git() {
 link_lsd() {
 	local source_dir="$CONFIG_DIR/tools/lsd/config"
 	local source_path="$source_dir/config.yaml"
-	local dest_dir="$HOME/.config/lsd"
+	local dest_dir="$CONFIG_HOME/lsd"
 	local dest_path="$dest_dir/config.yaml"
 	local status
 
@@ -419,7 +417,7 @@ link_lsd() {
 link_oh_my_posh() {
 	local source_dir="$CONFIG_DIR/tools/oh-my-posh/config"
 	local source_path="$source_dir/minmax-phosphor.toml"
-	local dest_dir="$HOME/.config/oh-my-posh"
+	local dest_dir="$CONFIG_HOME/oh-my-posh"
 	local dest_path="$dest_dir/minmax-phosphor.toml"
 	local status
 
@@ -434,7 +432,7 @@ link_oh_my_posh() {
 }
 link_bat() {
 	local source_path="$CONFIG_DIR/tools/bat/config/themes/Minmax-Phosphor.tmTheme"
-	local dest_path="$HOME/.config/bat/themes/Minmax-Phosphor.tmTheme"
+	local dest_path="$CONFIG_HOME/bat/themes/Minmax-Phosphor.tmTheme"
 	local status
 
 	mkdir -p -- "$(dirname -- "$dest_path")" || return 1
@@ -512,7 +510,7 @@ link_zsh() {
 		return 1
 	}
 
-	if check_existing "$source_dir" "$HOME/.config/zsh"; then
+	if check_existing "$source_dir" "$CONFIG_HOME/zsh"; then
 		:
 	else
 		status=$?
