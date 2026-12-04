@@ -34,12 +34,26 @@ set hlsearch
 
 " Editing
 set undofile
-set undodir=$HOME/.vim/undo
-set directory=$HOME/.vim/swap//
-set backupdir=$HOME/.vim/backup//
 set noswapfile
 set updatetime=300
 set timeoutlen=500
+
+" Keep persistent Vim data outside the home directory clutter.
+let s:vim_state_home = empty($XDG_STATE_HOME)
+    \ ? expand('$HOME/.local/state')
+    \ : expand('$XDG_STATE_HOME')
+let s:vim_state_dir = s:vim_state_home . '/vim'
+let &undodir = s:vim_state_dir . '/undo'
+let &directory = s:vim_state_dir . '/swap//'
+let &backupdir = s:vim_state_dir . '/backup//'
+
+for s:vim_data_dir in ['undo', 'swap', 'backup']
+    let s:vim_data_path = s:vim_state_dir . '/' . s:vim_data_dir
+    if !isdirectory(s:vim_data_path)
+        call mkdir(s:vim_data_path, 'p')
+    endif
+endfor
+unlet s:vim_data_dir s:vim_data_path s:vim_state_home s:vim_state_dir
 
 " Wayland system clipboard
 set clipboard=unnamedplus
