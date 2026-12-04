@@ -201,7 +201,7 @@ grep -Fq 'mv -- "$HOME/.gitconfig" "$dest_dir/config.local"' utils/symlinks || f
 grep -Fq 'delta --version' utils/symlinks || fail "Git linker must validate the Delta executable before enabling it"
 grep -Fq 'git config --file "$dest_dir/config.local" core.pager delta' utils/symlinks || fail "Git linker must configure the verified Git Delta pager"
 grep -Fq 'git-delta' utils/packages || fail "Git Delta package must be included in supported package manifests"
-grep -Fq 'local source_dir="$CONFIG_DIR/tools/git"' utils/symlinks || fail "Git shell adapters must remain under the shared tool integration tree"
+grep -Fq 'local source_path="$CONFIG_DIR/tools"' utils/symlinks || fail "Git shell adapters must remain under the shared tool integration tree"
 [[ ! -e config/bash/git/setup ]] || fail "Obsolete Bash Git setup wrapper must be removed"
 for legacy in bat fastfetch lsd oh-my-posh; do
 	[[ ! -e "config/$legacy" && ! -L "config/$legacy" ]] || fail "Duplicate config/$legacy path must be removed"
