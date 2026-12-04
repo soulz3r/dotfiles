@@ -184,7 +184,7 @@ done
 # or top-level compatibility symlinks.
 [[ ! -e config/bash/git ]] || fail "Git must not be stored under config/bash"
 [[ -f config/git/config ]] || fail "Canonical Git config must live in config/git/config"
-grep -Fq 'path = ~/.config/git/config.local' config/git/config || fail "Git must include the untracked machine-local config"
+grep -Fq 'path = config.local' config/git/config || fail "Git must include the untracked machine-local config"
 grep -Fq 'local source_dir="$CONFIG_DIR/git"' utils/symlinks || fail "Git config linker must use config/git"
 grep -Fq 'mv -- "$HOME/.gitconfig" "$dest_dir/config.local"' utils/symlinks || fail "Git linker must migrate the old home config safely"
 grep -Fq 'local source_dir="$CONFIG_DIR/tools/git"' utils/symlinks || fail "Git shell adapters must remain under the shared tool integration tree"

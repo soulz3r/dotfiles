@@ -93,4 +93,4 @@ lg = log --graph --oneline --decorate --all
 who = shortlog -sne
 
 [include]
-	path = ~/.config/git/config.local
+	path = config.local
