@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Interactive Bash configuration. Keep startup files in XDG_CONFIG_HOME.
+[[ $- == *i* ]] || return 0
+
+_DOTFILES_BASH_DIR="${BASH_SOURCE[0]%/*}"
+
+# Shared tool defaults and Bash-specific application integrations.
+_DOTFILES_TOOLS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools"
+if [[ -d "$_DOTFILES_TOOLS_DIR" ]]; then
+    for _module in "$_DOTFILES_TOOLS_DIR"/*/shared.sh; do
+        [[ -r "$_module" ]] && source "$_module"
+    done
+    for _module in "$_DOTFILES_TOOLS_DIR"/*/bash.sh; do
+        [[ -r "$_module" ]] && source "$_module"
+    done
+fi
+
+# User-owned Bash settings are loaded after shared defaults.
+[[ -r "$_DOTFILES_BASH_DIR/environment" ]] && source "$_DOTFILES_BASH_DIR/environment"
+[[ -r "$_DOTFILES_BASH_DIR/aliases" ]] && source "$_DOTFILES_BASH_DIR/aliases"
+
+for _function_file in "$_DOTFILES_BASH_DIR"/functions/*.bash; do
+    [[ -r "$_function_file" ]] && source "$_function_file"
+done
+
+# Machine-local settings live outside the repository's managed files.
+[[ -r "$_DOTFILES_BASH_DIR/local" ]] && source "$_DOTFILES_BASH_DIR/local"
+
+unset _DOTFILES_BASH_DIR _DOTFILES_TOOLS_DIR _module _function_file

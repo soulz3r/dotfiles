@@ -1,0 +1,3 @@
+# User-specific environment overrides for Bash.
+# Shared cross-shell defaults (XDG paths, PATH, EDITOR, PROJECTS_DIR) are
+# loaded from config/tools/environment/shared.sh before this file.

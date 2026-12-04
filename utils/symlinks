@@ -37,30 +37,38 @@ check_existing() {
 }
 
 link_bash() {
-	local source_path="$CONFIG_DIR/bash"
-	local dest_path="$CONFIG_HOME/bash"
-	local source_line='source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/main"'
-	local legacy_source_line='source "$HOME/.config/bash/main"'
-	local broken_source_line='source \"$HOME/.config/bash/main\"'
+	local source_dir="$CONFIG_DIR/bash"
+	local dest_dir="$CONFIG_HOME/bash"
+	local source_line='source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/bashrc"'
+	local legacy_main_line='source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/main"'
+	local legacy_home_line='source "$HOME/.config/bash/main"'
+	local broken_legacy_line='source \"$HOME/.config/bash/main\"'
 	local temp_file="$HOME/.bashrc.tmp.$$"
-	local status
+	local status file obsolete_line
 
-	if check_existing "$source_path" "$dest_path"; then
-		:
-	else
-		status=$?
+	[[ -f "$source_dir/bashrc" && -f "$source_dir/environment" && -f "$source_dir/aliases" ]] || {
+		ui_error "Bash configuration is incomplete: $source_dir"
+		return 1
+	}
 
-		case "$status" in
-		2) return 0 ;;
-		*) return 1 ;;
-		esac
-	fi
+	# Convert the previous whole-directory symlink into a real XDG directory.
+	# This leaves room for machine-local files without putting them in the repo.
+	prepare_tool_config_dir "$source_dir" "$dest_dir" "$source_dir" || return 1
+	mkdir -p -- "$dest_dir/functions" || return 1
+
+	for file in bashrc environment aliases; do
+		if check_existing "$source_dir/$file" "$dest_dir/$file"; then
+			:
+		else
+			status=$?
+			((status == 2)) || return 1
+		fi
+	done
 
 	touch "$HOME/.bashrc" || return 1
 
-	# Remove only obsolete installer-managed source lines.
-	local obsolete_line
-	for obsolete_line in "$legacy_source_line" "$broken_source_line"; do
+	# Replace only source lines written by older dotfiles versions.
+	for obsolete_line in "$legacy_main_line" "$legacy_home_line" "$broken_legacy_line"; do
 		if grep -Fqx "$obsolete_line" "$HOME/.bashrc"; then
 			grep -Fvx "$obsolete_line" "$HOME/.bashrc" >"$temp_file" || {
 				status=$?
@@ -71,11 +79,19 @@ link_bash() {
 		fi
 	done
 
-	if ! grep -Fqx "$source_line" "$HOME/.bashrc"; then
-		printf '%s\n' "$source_line" >>"$HOME/.bashrc" || return 1
+	if ! grep -Fq '# BEGIN dotfiles: Bash XDG config' "$HOME/.bashrc"; then
+		cat >>"$HOME/.bashrc" <<'EOF'
+
+# BEGIN dotfiles: Bash XDG config
+if [[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/bash/bashrc" ]]; then
+    source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/bashrc"
+fi
+# END dotfiles: Bash XDG config
+EOF
+		ui_success "Configured Bash XDG startup in $HOME/.bashrc"
 	fi
 
-	# Bash login shells do not read .bashrc unless a login profile sources it.
+	# Bash reads only the first available login profile in this order.
 	local login_profile=""
 	local profile
 	for profile in "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile"; do
@@ -85,7 +101,9 @@ link_bash() {
 		fi
 	done
 	[[ -n "$login_profile" ]] || login_profile="$HOME/.bash_profile"
-	if ! grep -Fq '.bashrc' "$login_profile" 2>/dev/null; then
+
+	if ! grep -Fq '# BEGIN dotfiles: Bash login shell' "$login_profile" 2>/dev/null &&
+		! grep -Fq '.bashrc' "$login_profile" 2>/dev/null; then
 		cat >>"$login_profile" <<'EOF'
 
 # BEGIN dotfiles: Bash login shell
