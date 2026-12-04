@@ -7,7 +7,7 @@
 
   "logo": {
     "type": "chafa",
-    "source": "~/.config/fastfetch/logo-ez.gif",
+    "source": "$XDG_CONFIG_HOME/fastfetch/logo-ez.gif",
     "width": 16,
     "animationFrame": 0,
     "printRemaining": false,
