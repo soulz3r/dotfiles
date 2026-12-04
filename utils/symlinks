@@ -170,12 +170,13 @@ link_codex() {
 }
 
 link_cliamp() {
-	local source_path="$CONFIG_DIR/cliamp/config.toml"
+	local source_dir="$CONFIG_DIR/cliamp"
+	local source_path="$source_dir/config.toml"
 	local dest_dir="$CONFIG_HOME/cliamp"
 	local dest_path="$dest_dir/config.toml"
 	local status
 
-	mkdir -p -- "$dest_dir" || return 1
+	prepare_tool_config_dir "$source_dir" "$dest_dir" "$source_dir" || return 1
 
 	if check_existing "$source_path" "$dest_path"; then
 		:
@@ -457,6 +458,11 @@ link_vim() {
 	local source_dir="$CONFIG_DIR/vim"
 	local status
 
+	if ! command -v vim >/dev/null 2>&1; then
+		ui_info "Skipping standalone Vim configuration; Vim is not installed"
+		return 0
+	fi
+
 	[[ -f "$source_dir/vimrc" ]] || {
 		ui_error "Vim config not found: $source_dir/vimrc"
 		return 1
@@ -489,9 +495,9 @@ link_tmux() {
 		return 1
 	}
 
-	# Link the helper files individually so an existing user's tmux directory
-	# is preserved instead of replacing the whole directory.
-	mkdir -p -- "$dest_dir" || return 1
+	# Preserve an existing real directory, but refuse to write through an
+	# unrelated symlink. Migrate only a known legacy dotfiles link.
+	prepare_tool_config_dir "$source_dir" "$dest_dir" "$source_dir" || return 1
 	for file in "$source_dir"/*; do
 		[[ -f "$file" ]] || continue
 		dest_file="$dest_dir/${file##*/}"
