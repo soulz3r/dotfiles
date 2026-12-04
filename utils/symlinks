@@ -409,14 +409,17 @@ link_tmux() {
 link_zsh() {
 	local source_dir="$CONFIG_DIR/zsh"
 	local system_source="$source_dir/system.zshenv"
-	local system_target="/etc/zshenv"
-	local legacy_rc="$HOME/.zshrc"
-	local legacy_env="$HOME/.zshenv"
+	local system_target="/usr/local/etc/zshenv"
+	local legacy_system_target="/etc/zshenv"
+	local state_dir="$HOME/.local/state/zsh"
+	local cache_dir="$HOME/.cache/zsh"
+	local legacy_history="$HOME/.histfile"
+	local legacy_compdump="$HOME/.zcompdump"
 	local privilege
 	local temp_file
 	local status
 
-	[[ -f "$source_dir/.zshrc" && -f "$system_source" ]] || {
+	[[ -f "$source_dir/.zshrc" && -f "$source_dir/.zshenv" && -f "$system_source" ]] || {
 		ui_error "Zsh configuration is incomplete: $source_dir"
 		return 1
 	}
@@ -429,8 +432,26 @@ link_zsh() {
 		return 1
 	fi
 
-	# /etc/zshenv is read before every user startup file. Set ZDOTDIR there
-	# so Zsh loads all user startup files directly from ~/.config/zsh.
+	# FreeBSD's packaged Zsh uses /usr/local/etc for system startup files.
+	# Keep /etc/zshenv support out of this path: that file is not read by the
+	# default ports package unless Zsh was rebuilt with ETCDIR enabled.
+	mkdir -p -- "$state_dir" "$cache_dir" || return 1
+
+	# Move existing user history and completion cache into their XDG locations.
+	# Never overwrite an existing destination.
+	if [[ -f "$legacy_history" && ! -e "$state_dir/history" ]]; then
+		mv -- "$legacy_history" "$state_dir/history" || return 1
+		ui_info "Moved Zsh history to $state_dir/history"
+	elif [[ -f "$legacy_history" ]]; then
+		ui_warn "Keeping existing $legacy_history; $state_dir/history already exists"
+	fi
+
+	if [[ -f "$legacy_compdump" && ! -e "$cache_dir/zcompdump" ]]; then
+		mv -- "$legacy_compdump" "$cache_dir/zcompdump" || return 1
+		ui_info "Moved Zsh completion cache to $cache_dir/zcompdump"
+	fi
+
+	# Configure ZDOTDIR before Zsh reads any user startup files.
 	if ! grep -Fq '# BEGIN dotfiles: Zsh XDG config' "$system_target" 2>/dev/null; then
 		if command -v doas >/dev/null 2>&1; then
 			privilege=doas
@@ -469,21 +490,38 @@ link_zsh() {
 		ui_success "Zsh XDG startup directory already configured"
 	fi
 
-	# Remove only legacy links created by the previous dotfiles installer.
-	if [[ -L "$legacy_rc" ]] &&
-		[[ "$(readlink -- "$legacy_rc")" == "$source_dir/.zshrc" ]]; then
-		rm -- "$legacy_rc" || return 1
-		ui_info "Removed legacy Zsh startup link: $legacy_rc"
-	elif [[ -e "$legacy_rc" || -L "$legacy_rc" ]]; then
-		ui_warn "Leaving existing $legacy_rc untouched; Zsh now reads ~/.config/zsh/.zshrc"
+	# Remove only the old managed block written to the wrong location by the
+	# previous installer. Preserve every other line in /etc/zshenv.
+	if grep -Fq '# BEGIN dotfiles: Zsh XDG config' "$legacy_system_target" 2>/dev/null; then
+		if [[ -z "$privilege" ]]; then
+			if command -v doas >/dev/null 2>&1; then
+				privilege=doas
+			elif command -v sudo >/dev/null 2>&1; then
+				privilege=sudo
+			else
+				ui_error "doas or sudo is required to clean up $legacy_system_target"
+				return 1
+			fi
+		fi
+		"$privilege" sed -i '' '/^# BEGIN dotfiles: Zsh XDG config$/,/^# END dotfiles: Zsh XDG config$/d' "$legacy_system_target" || return 1
+		ui_info "Removed the obsolete dotfiles Zsh block from $legacy_system_target"
 	fi
 
-	if [[ -L "$legacy_env" ]] &&
-		[[ "$(readlink -- "$legacy_env")" == "$source_dir/.zshenv" ]]; then
-		rm -- "$legacy_env" || return 1
-		ui_info "Removed temporary Zsh bootstrap link: $legacy_env"
-	elif [[ -e "$legacy_env" || -L "$legacy_env" ]]; then
-		ui_warn "Leaving existing $legacy_env untouched; Zsh uses ~/.config/zsh/.zshenv"
+	# Remove only legacy links created by previous dotfiles installer versions.
+	if [[ -L "$HOME/.zshrc" ]] &&
+		[[ "$(readlink -- "$HOME/.zshrc")" == "$source_dir/.zshrc" ]]; then
+		rm -- "$HOME/.zshrc" || return 1
+		ui_info "Removed legacy Zsh startup link: $HOME/.zshrc"
+	elif [[ -e "$HOME/.zshrc" || -L "$HOME/.zshrc" ]]; then
+		ui_warn "Leaving existing $HOME/.zshrc untouched; Zsh now reads ~/.config/zsh/.zshrc"
+	fi
+
+	if [[ -L "$HOME/.zshenv" ]] &&
+		[[ "$(readlink -- "$HOME/.zshenv")" == "$source_dir/.zshenv" ]]; then
+		rm -- "$HOME/.zshenv" || return 1
+		ui_info "Removed legacy Zsh startup link: $HOME/.zshenv"
+	elif [[ -e "$HOME/.zshenv" || -L "$HOME/.zshenv" ]]; then
+		ui_warn "Leaving existing $HOME/.zshenv untouched; Zsh uses ~/.config/zsh/.zshenv"
 	fi
 }
 
