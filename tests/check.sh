@@ -162,6 +162,7 @@ grep -Fq 'alias yap="${PROJECTS_DIR:-$HOME/Projects}/yap/bin/yap"' config/tools/
 grep -Fq 'alias y="${PROJECTS_DIR:-$HOME/Projects}/yap/bin/yap"' config/tools/yap/shared.sh || fail "YAP shortcut must use PROJECTS_DIR"
 grep -Fq 'abbr --add yap "$PROJECTS_DIR/yap/bin/yap"' config/tools/yap/fish.fish || fail "Fish YAP abbreviation must use PROJECTS_DIR"
 grep -Fq 'abbr --add y "$PROJECTS_DIR/yap/bin/yap"' config/tools/yap/fish.fish || fail "Fish YAP shortcut must use PROJECTS_DIR"
+grep -Fq 'projects_dir = vim.env.PROJECTS_DIR or vim.fn.expand("~/Projects")' config/nvim/lua/plugins/yap.lua || fail "Neovim YAP must use the shared PROJECTS_DIR"
 grep -Fq 'freellmapi/docker-compose.yml' config/tools/docker/shared.sh || fail "Docker helper must use the shared projects directory"
 grep -Fq 'freellmapi/docker-compose.yml' config/tools/docker/fish.fish || fail "Fish Docker helper must use the shared projects directory"
 grep -Fq 'Bash, Fish, and Zsh configuration' config/termux/README.md || fail "Termux documentation must include Zsh"
