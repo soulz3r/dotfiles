@@ -1,5 +1,7 @@
 # Set XDG and common environment in every Fish session, including scripts.
-set -q XDG_CONFIG_HOME; or set -gx XDG_CONFIG_HOME "$HOME/.config"
+if not set -q XDG_CONFIG_HOME; or not string match -rq '^/' -- "$XDG_CONFIG_HOME"
+    set -gx XDG_CONFIG_HOME "$HOME/.config"
+end
 set -l __dotfiles_tools "$XDG_CONFIG_HOME/dotfiles/tools"
 
 if test -r "$__dotfiles_tools/environment/fish.fish"
