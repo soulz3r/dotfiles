@@ -11,6 +11,15 @@ if command -v pkg >/dev/null 2>&1; then
     pkc() { pkg clean "$@"; }
 fi
 
+if command -v pacman >/dev/null 2>&1; then
+    alias paci='sudo pacman -S'
+    alias pacr='sudo pacman -Rns'
+    alias pacs='pacman -Ss'
+    alias pacu='sudo pacman -Syu'
+    alias paclist='pacman -Qe'
+    alias pacinfo='pacman -Si'
+fi
+
 if command -v apt >/dev/null 2>&1; then
     alias apti='apt install'
     alias aptr='apt remove'

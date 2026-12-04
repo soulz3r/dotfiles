@@ -17,6 +17,15 @@ if set -q TERMUX_VERSION
     abbr --add pug 'pkg upgrade -y'
 end
 
+if command -q pacman
+    abbr --add paci 'sudo pacman -S'
+    abbr --add pacr 'sudo pacman -Rns'
+    abbr --add pacs 'pacman -Ss'
+    abbr --add pacu 'sudo pacman -Syu'
+    abbr --add paclist 'pacman -Qe'
+    abbr --add pacinfo 'pacman -Si'
+end
+
 if command -q apt
     abbr --add apti 'apt install'
     abbr --add aptr 'apt remove'

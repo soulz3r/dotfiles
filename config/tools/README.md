@@ -16,7 +16,8 @@ Examples:
 - `fzf/shared.sh` owns shared defaults; shell adapters initialize native key
   bindings without duplicating the palette.
 - Cargo, Neovim, YAP, and package-manager adapters also live in their own
-  directories; Fish-only interactive workflows remain Fish-specific.
+  directories. Package shortcuts adapt to FreeBSD/Termux `pkg`, Arch
+  `pacman`, and Termux `apt`; Fish-only workflows remain Fish-specific.
 - Git's Fish branch/commit picker is `git/fish-ui.fish`; the one-time color
   setup helper is `git/setup.sh`.
 - The Neovim adapter exposes `v` while leaving the system `vim` command alone.
