@@ -12,6 +12,7 @@ for script in install debug; do
 done
 
 for dir in config/bash config/zplay utils config/launcher/bin config/launcher/lib config/hypr/scripts; do
+	[[ -d "$dir" ]] || continue
 	while IFS= read -r -d '' script; do
 		bash -n "$script" || fail "Bash syntax: $script"
 	done < <(find "$dir" -type f \( -name '*.sh' -o ! -name '*.*' \) ! -name '*.py' ! -name '*.md' -print0)
