@@ -7,7 +7,7 @@ cd "$ROOT"
 pass() { printf 'PASS %s\n' "$*"; }
 fail() { printf 'FAIL %s\n' "$*" >&2; exit 1; }
 
-for script in install debug; do
+for script in install debug tests/freebsd-installer.sh tests/termux-smoke.sh; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
@@ -27,6 +27,10 @@ while IFS= read -r -d '' script; do
 done < <(find config/tools -type f -name '*.sh' -print0)
 
 pass "Bash syntax"
+
+bash tests/freebsd-installer.sh || fail "FreeBSD installer regression tests"
+bash tests/termux-smoke.sh || fail "Termux installer regression tests"
+pass "FreeBSD and Termux installer smoke tests"
 
 if command -v zsh >/dev/null 2>&1; then
 	for script in config/tools/*/shared.sh; do
