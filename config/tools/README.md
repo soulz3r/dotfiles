@@ -25,7 +25,7 @@ Examples:
 - Docker's `dai` helper is available in Bash, Zsh, and Fish.
 - `termux/` is inert outside Termux.
 
-The same XDG config home is used by all shell loaders, tool adapters, and installer links.
+The same XDG config home is used by all shell loaders, tool adapters, and installer links. The shared environment adapter selects an existing `~/Projects` or `~/projects` directory for `PROJECTS_DIR`, preferring `~/Projects`.
 Desktop applications and editor configurations remain in their own
 application directories, such as `config/tmux`, `config/kitty`, `config/vim`,
 and `config/nvim`. Compatibility links at the top level of `config/` point to
