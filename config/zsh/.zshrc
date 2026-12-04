@@ -73,15 +73,22 @@ export DEJA_CYCLE_FUZZY=
 export DEJA_CYCLE_FUZZY_BACK_KEY=
 export DEJA_TOGGLE_EMPTY_KEY=
 
-# Existing FreeBSD package-provided syntax highlighter is retained.
-if [[ -r /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
-    source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-fi
 
 # Upstream-style modular configuration, adapted to existing tools.
 source "$ZDOTDIR/fzf.zsh"
 source "$ZDOTDIR/aliases.zsh"
 source "$ZDOTDIR/plugins.zsh"
+
+# Load the system highlighter after zsh-vi-mode has initialized.
+if [[ -r /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+    source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+fi
+
+# History substring search must load after the syntax highlighter.
+if [[ -r "$ZDOTDIR/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh" ]]; then
+    source "$ZDOTDIR/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh"
+fi
+
 source "$ZDOTDIR/bindings.zsh"
 source "$ZDOTDIR/prompt.zsh"
 
