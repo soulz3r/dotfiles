@@ -4,6 +4,11 @@
 " ==========================================
 
 set nocompatible
+
+" Include this XDG config directory in Vim's runtime path so its colors/
+" directory and other runtime assets are discoverable.
+let s:vim_config_dir = fnamemodify(resolve(expand('<sfile>:p')), ':h')
+let &runtimepath = s:vim_config_dir . ',' . &runtimepath
 set encoding=utf-8
 set hidden
 set number
@@ -100,5 +105,4 @@ nnoremap <C-d> <C-d>zz
 nnoremap <C-u> <C-u>zz
 
 " External configuration
-let s:vim_config_dir = fnamemodify(resolve(expand('<sfile>:p')), ':h')
 execute 'source' fnameescape(s:vim_config_dir . '/clipboard.vim')
