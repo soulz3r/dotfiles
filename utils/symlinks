@@ -408,12 +408,16 @@ link_tmux() {
 
 link_zsh() {
 	local source_dir="$CONFIG_DIR/zsh"
-	local bootstrap="$source_dir/.zshenv"
+	local system_source="$source_dir/system.zshenv"
+	local system_target="/etc/zshenv"
 	local legacy_rc="$HOME/.zshrc"
+	local legacy_env="$HOME/.zshenv"
+	local privilege
+	local temp_file
 	local status
 
-	[[ -f "$bootstrap" ]] || {
-		ui_error "Zsh startup bootstrap not found: $bootstrap"
+	[[ -f "$source_dir/.zshrc" && -f "$system_source" ]] || {
+		ui_error "Zsh configuration is incomplete: $source_dir"
 		return 1
 	}
 
@@ -425,23 +429,61 @@ link_zsh() {
 		return 1
 	fi
 
-	# Zsh reads ~/.zshenv first. It sets ZDOTDIR, so all remaining startup
-	# files are loaded directly from ~/.config/zsh without a ~/.zshrc link.
-	if check_existing "$bootstrap" "$HOME/.zshenv"; then
-		:
+	# /etc/zshenv is read before every user startup file. Set ZDOTDIR there
+	# so Zsh loads all user startup files directly from ~/.config/zsh.
+	if ! grep -Fq '# BEGIN dotfiles: Zsh XDG config' "$system_target" 2>/dev/null; then
+		if command -v doas >/dev/null 2>&1; then
+			privilege=doas
+		elif command -v sudo >/dev/null 2>&1; then
+			privilege=sudo
+		else
+			ui_error "doas or sudo is required to configure $system_target"
+			return 1
+		fi
+
+		temp_file="$(mktemp)" || return 1
+		if [[ -e "$system_target" ]]; then
+			printf '\n' >"$temp_file" || {
+				rm -f -- "$temp_file"
+				return 1
+			}
+		else
+			: >"$temp_file" || {
+				rm -f -- "$temp_file"
+				return 1
+			}
+		fi
+
+		cat "$system_source" >>"$temp_file" || {
+			rm -f -- "$temp_file"
+			return 1
+		}
+
+		if ! "$privilege" tee -a "$system_target" <"$temp_file" >/dev/null; then
+			rm -f -- "$temp_file"
+			return 1
+		fi
+		rm -f -- "$temp_file"
+		ui_success "Configured Zsh XDG startup directory in $system_target"
 	else
-		status=$?
-		((status == 2)) && return 0
-		return 1
+		ui_success "Zsh XDG startup directory already configured"
 	fi
 
-	# Remove only the legacy .zshrc symlink created by this installer.
+	# Remove only legacy links created by the previous dotfiles installer.
 	if [[ -L "$legacy_rc" ]] &&
 		[[ "$(readlink -- "$legacy_rc")" == "$source_dir/.zshrc" ]]; then
 		rm -- "$legacy_rc" || return 1
 		ui_info "Removed legacy Zsh startup link: $legacy_rc"
 	elif [[ -e "$legacy_rc" || -L "$legacy_rc" ]]; then
 		ui_warn "Leaving existing $legacy_rc untouched; Zsh now reads ~/.config/zsh/.zshrc"
+	fi
+
+	if [[ -L "$legacy_env" ]] &&
+		[[ "$(readlink -- "$legacy_env")" == "$source_dir/.zshenv" ]]; then
+		rm -- "$legacy_env" || return 1
+		ui_info "Removed temporary Zsh bootstrap link: $legacy_env"
+	elif [[ -e "$legacy_env" || -L "$legacy_env" ]]; then
+		ui_warn "Leaving existing $legacy_env untouched; Zsh uses ~/.config/zsh/.zshenv"
 	fi
 }
 
