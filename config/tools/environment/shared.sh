@@ -20,7 +20,15 @@ case ":$PATH:" in
 esac
 export PATH
 
-: "${PROJECTS_DIR:=$HOME/projects}"
+if [ -z "${PROJECTS_DIR:-}" ]; then
+    if [ -d "$HOME/Projects" ]; then
+        PROJECTS_DIR="$HOME/Projects"
+    elif [ -d "$HOME/projects" ]; then
+        PROJECTS_DIR="$HOME/projects"
+    else
+        PROJECTS_DIR="$HOME/Projects"
+    fi
+fi
 : "${EDITOR:=nvim --wait}"
 : "${VISUAL:=$EDITOR}"
 export PROJECTS_DIR EDITOR VISUAL
