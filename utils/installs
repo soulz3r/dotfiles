@@ -220,10 +220,10 @@ install_freebsd_packages() {
 	ui_step "Checking FreeBSD package dependencies"
 	package_plan="$(run_privileged sh -c '
 		for package do
-			output=$(pkg install -n -y "$package" 2>&1)
+			output=$(pkg install -U -n -y "$package" 2>&1)
 			status=$?
 			if [ "$status" -ne 0 ]; then
-				printf "FAIL|%s\\n" "$package"
+				printf "FAIL|%s\\n" "$package" >&2
 			elif printf "%s\\n" "$output" | grep -Eq "linux_base-rl9([[:space:]-]|$)"; then
 				printf "LINUX|%s\\n" "$package"
 			else
@@ -250,13 +250,13 @@ install_freebsd_packages() {
 
 	if (("${#safe_packages[@]}" > 0)); then
 		ui_step "Installing ${#safe_packages[@]} supported FreeBSD packages"
-		if ! run_privileged pkg install -y "${safe_packages[@]}"; then
+		if ! run_privileged pkg install -U -y "${safe_packages[@]}"; then
 			ui_warn "Batch installation failed; retrying packages separately so one failure cannot block the rest"
 			local install_report
 			install_report="$(run_privileged sh -c '
 				failed=0
 				for package do
-					if ! pkg install -y "$package"; then
+					if ! pkg install -U -y "$package"; then
 						printf "FAIL|%s\\n" "$package"
 						failed=1
 					fi

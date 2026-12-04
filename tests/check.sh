@@ -107,7 +107,7 @@ done
 grep -Fq 'PLATFORM="freebsd"' utils/common || fail "FreeBSD platform detection is missing"
 grep -Fq 'install_freebsd_packages' utils/installs || fail "FreeBSD package installer is missing"
 grep -Fq 'pkg search -U -S name -e "$package"' utils/installs || fail "FreeBSD package detection must match package names without version suffixes"
-grep -Fq 'pkg install -n -y "$package"' utils/installs || fail "FreeBSD installer must preflight package dependencies before installing"
+grep -Fq 'pkg install -U -n -y "$package"' utils/installs || fail "FreeBSD installer must preflight package dependencies without refreshing the catalogue repeatedly"
 grep -Fq 'linux_base-rl9' utils/installs || fail "FreeBSD installer must detect unsupported Linux compatibility dependencies"
 grep -Fq 'retrying packages separately so one failure cannot block the rest' utils/installs || fail "FreeBSD installer must retry package failures individually"
 grep -Fq 'install_maple_font_freebsd || package_failures=1' utils/installs || fail "FreeBSD font setup must run independently of package installation failures"
@@ -460,3 +460,8 @@ PY
 
 bash tests/codex-linking.sh || fail "Codex linking and state-preservation tests"
 pass "Codex config and linking"
+
+grep -Fq 'pkg install -U -n -y "$package"' utils/installs || fail "FreeBSD dependency checks must not refresh the repository for every package"
+grep -Fq 'pkg install -U -y "${safe_packages[@]}"' utils/installs || fail "FreeBSD batch install must reuse the refreshed repository catalogue"
+grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fail "FreeBSD package list must not request the unrelated fmt development library"
+grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"

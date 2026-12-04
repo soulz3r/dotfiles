@@ -56,7 +56,7 @@ FREEBSD_PACKAGES=(
 	bash fish zsh zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt
 	vim kitty tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit
 	chafa ImageMagick7 lsd btop neovim
-	llvm19 cmake gmake ninja fmt pkgconf tree-sitter-cli
+	llvm19 cmake gmake ninja pkgconf tree-sitter-cli
 	python3 node npm fontconfig
 	ffmpeg yt-dlp mpv aria2
 )
