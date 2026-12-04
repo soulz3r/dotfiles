@@ -811,7 +811,7 @@ grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' 
 
 grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
 if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
-\t\tlink\n\t\tinstall_neovim_plugins' install || fail "Running ./install without arguments must link shell configuration"
+# Duplicate installer/shell checks are covered by the canonical assertions near the top of this file.
 bash tests/bash-linking.sh || fail "Bash XDG linking and startup"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
 grep -Fq '/*/fish*.fish' config/fish/conf.d/tools.fish || fail "Fish must load tool-owned Fish adapters"
@@ -1469,7 +1469,7 @@ grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' 
 
 grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
 if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
-\t\tlink\n\t\tinstall_neovim_plugins' install || fail "Running ./install without arguments must link shell configuration"\nbash tests/bash-linking.sh || fail "Bash XDG linking and startup"\ngrep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
+# Duplicate installer/shell checks are covered by the canonical assertions near the top of this file.
 grep -Fq '/*/fish*.fish' config/fish/conf.d/tools.fish || fail "Fish must load tool-owned Fish adapters"
 [[ $(grep -Fc 'link_zsh || return 1' utils/symlinks) -eq 3 ]] || fail "Zsh must be linked on FreeBSD, Arch, and Termux"
 grep -Fq 'freebsd) system_target="/usr/local/etc/zshenv"' utils/symlinks || fail "FreeBSD Zsh system startup path is missing"
@@ -2125,7 +2125,7 @@ grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' 
 
 grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
 if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
-\t\tlink\n\t\tinstall_neovim_plugins' install || fail "Running ./install without arguments must link shell configuration"
+# Duplicate installer/shell checks are covered by the canonical assertions near the top of this file.
 bash tests/bash-linking.sh || fail "Bash XDG linking and startup"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
 grep -Fq '/*/fish*.fish' config/fish/conf.d/tools.fish || fail "Fish must load tool-owned Fish adapters"
