@@ -38,6 +38,14 @@ The installer does not silently convert a failed package lookup or dependency
 preflight into a successful installation. Its final report lists completed
 and failed stages.
 
+## XDG directory handling
+
+The installer and shell entrypoints require XDG base-directory values to be
+absolute paths. Empty or relative values fall back to the standard locations
+under `$HOME` (`.config`, `.cache`, `.local/share`, and `.local/state`).
+This validation happens before the shell startup files use the config path to
+locate the shared tool adapters.
+
 ## Clipboard behavior
 
 tmux's copy helper selects the first available provider in this order:
