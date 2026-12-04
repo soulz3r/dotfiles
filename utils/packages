@@ -27,7 +27,7 @@ TERMUX_PACKAGES=(
 	git curl wget unzip zip openssh jq
 	bash fish zsh zoxide shfmt oh-my-posh less
 	termux-api
-	fastfetch fzf ripgrep fd bat chafa imagemagick lsd lazygit yazi
+	fastfetch fzf ripgrep fd bat chafa imagemagick lsd lazygit yazi tmux
 	ffmpeg mpv python-yt-dlp yt-dlp-ejs
 	neovim clang lldb make cmake pkg-config nodejs python
 )
