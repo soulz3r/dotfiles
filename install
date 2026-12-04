@@ -10,30 +10,60 @@ source "$PROJECT_ROOT/utils/symlinks"
 
 detect_platform
 
+INSTALL_COMPLETED=()
+INSTALL_FAILED=()
+
+run_stage() {
+	local name="$1"
+	shift
+	ui_step "$name"
+	if "$@"; then
+		INSTALL_COMPLETED+=("$name")
+		ui_success "$name completed"
+		return 0
+	fi
+	INSTALL_FAILED+=("$name")
+	ui_error "$name failed"
+	return 1
+}
+
+print_install_report() {
+	local item
+	printf '\nInstallation report\n'
+	printf '%s\n' '-------------------'
+	for item in "${INSTALL_COMPLETED[@]}"; do
+		printf '  [OK]   %s\n' "$item"
+	done
+	for item in "${INSTALL_FAILED[@]}"; do
+		printf '  [FAIL] %s\n' "$item"
+	done
+	if (("${#INSTALL_FAILED[@]}" == 0)); then
+		ui_success "All requested stages completed"
+	else
+		ui_error "${#INSTALL_FAILED[@]} stage(s) failed; see the report above"
+	fi
+}
+
 do_stuff() {
 	ui_heading "dotfiles installer"
 	ui_info "Platform detected: $PLATFORM"
 	ui_rule
 
 	if (($# == 0)); then
-		ui_step "Installing tools and linking dotfiles"
-		install_tools
-		link
-		install_neovim_plugins
-		return
+		run_stage "Package installation" install_tools || return 1
+		run_stage "Configuration linking" link || return 1
+		run_stage "Neovim plugin synchronization" install_neovim_plugins || return 1
+		return 0
 	fi
 
 	local action
-
 	for action in "$@"; do
 		case "$action" in
 		i)
-			ui_step "Installing tools only"
-			install_tools
+			run_stage "Package installation" install_tools || return 1
 			;;
 		l)
-			ui_step "Linking dotfiles only"
-			link
+			run_stage "Configuration linking" link || return 1
 			;;
 		*)
 			ui_error "Unknown option: $action"
@@ -43,5 +73,9 @@ do_stuff() {
 	done
 }
 
-do_stuff "$@"
-ui_success "Installation finished"
+if do_stuff "$@"; then
+	print_install_report
+else
+	print_install_report
+	exit 1
+fi
