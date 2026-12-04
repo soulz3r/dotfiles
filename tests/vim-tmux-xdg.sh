@@ -10,6 +10,8 @@ tmux="config/tmux/tmux.conf"
 
 grep -Fq "let &viminfofile = s:vim_state_dir . '/viminfo'" "$vimrc" || fail "Vim info file must live under XDG state"
 grep -Fq "let &undodir = s:vim_state_dir . '/undo'" "$vimrc" || fail "Vim undo files must live under XDG state"
+grep -Fq "let &runtimepath = s:vim_config_dir . ',' . &runtimepath" "$vimrc" || fail "Vim XDG config directory must be in runtimepath"
+[[ -f config/vim/colors/minmax-phosphor.vim ]] || fail "Native Minmax Phosphor colorscheme must exist"
 ! grep -Fq 'HOME/.vim/' "$vimrc" || fail "Vim config must not create state under ~/.vim"
 
 grep -Fq 'managed by dotfiles: Vim XDG launcher' "$symlinks" || fail "Vim must install an XDG startup launcher"
