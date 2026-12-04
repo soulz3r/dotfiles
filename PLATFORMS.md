@@ -1,0 +1,68 @@
+# Platform support and validation
+
+This repository has three supported Unix-like targets. Support means the
+installer has an explicit package manifest and configuration-linking profile;
+it does not mean every application is available on every operating system.
+
+## Feature matrix
+
+| Feature | Arch Linux | FreeBSD 15.x amd64 | Termux |
+| --- | --- | --- | --- |
+| Bash, Zsh, Fish | Yes | Yes | Yes |
+| Shared CLI tool adapters | Yes | Yes | Yes |
+| Git, fzf, ripgrep, fd, bat, lsd | Yes | Yes, subject to repository package availability | Yes, subject to the active Termux repository |
+| tmux | Yes | Yes | Yes |
+| Neovim | Yes, with Lazy.nvim sync | Yes | Yes, Termux profile |
+| Standalone Vim config | Yes | Yes | Skipped when Vim is absent |
+| Clang/LLVM toolchain | Arch packages | LLVM 19 package | Termux packages |
+| Hyprland, Waybar, Kitty desktop profile | Yes | No | No |
+| Termux:API integration | No | No | Optional companion Android app |
+| Native package manager | pacman + AUR helper | pkg | pkg |
+| Installer package/link stages | Yes | Yes | Yes |
+
+## Package-manager behavior
+
+- Arch uses `pacman` for official packages and `paru` for the AUR. Privileged
+  pacman operations use the available `doas` or `sudo` helper.
+- FreeBSD refreshes the configured `pkg` catalogue once, checks each requested
+  package, and preflights dependency plans before installing. Missing required
+  packages and failed dependency checks make the install stage fail. Packages
+  whose dependency plan pulls in `linux_base-rl9` are intentionally skipped,
+  because this profile does not enable Linux compatibility.
+- Termux uses its own `pkg` wrapper. It does not invoke pacman, AUR helpers,
+  sudo, or desktop package setup. Package names still depend on the active
+  Termux repository and device architecture; a failed package installation is
+  reported as a failed stage.
+
+The installer does not silently convert a failed package lookup or dependency
+preflight into a successful installation. Its final report lists completed
+and failed stages.
+
+## Clipboard behavior
+
+tmux's copy helper selects the first available provider in this order:
+
+1. Termux: `termux-clipboard-set`.
+2. Wayland: `wl-copy`.
+3. X11: `xclip`.
+4. X11 fallback: `xsel`.
+
+If none exists, the selection remains available in tmux's own buffer; no
+system clipboard is claimed. On Termux, install the separate Termux:API
+Android companion app to enable Android clipboard commands. On FreeBSD, the
+configured `xclip` package requires an X11 session for a desktop clipboard.
+A text console has no system clipboard provider by default.
+
+## Validation
+
+GitHub Actions runs the repository's shell/configuration tests on Ubuntu and
+runs the same checks inside a FreeBSD 15.x virtual machine. Termux-specific
+platform detection, package command selection, manifests, and configuration
+assumptions are covered by tests on the Linux runner, but those tests are not a
+substitute for running the installer on a physical Android device inside
+Termux. A final device check is still required for Android package availability,
+Termux:API permissions, and device-specific behavior.
+
+Windows is intentionally marked unsupported. The presence of a Windows
+package list does not imply that the installer currently implements Windows
+installation or configuration linking.
