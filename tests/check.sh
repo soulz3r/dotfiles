@@ -156,7 +156,7 @@ grep -Fq 'functions/*.bash' config/bash/bashrc || fail "Bash must load user func
 grep -Fq 'bash/bashrc' utils/symlinks || fail "Bash startup must point to the XDG bashrc"
 [[ ! -e config/bash/main ]] || fail "Obsolete Bash main loader must be removed"
 [[ $(grep -Fc 'link_bash || return 1' utils/symlinks) -eq 3 ]] || fail "Bash must be linked on FreeBSD, Arch, and Termux"
-python3 -c 'from pathlib import Path; s=Path("install").read_text(); d=s.split("if (($# == 0)); then", 1)[1].split("\n\tfi", 1)[0]; assert "\n\t\tlink\n" in d' || fail "Running ./install without arguments must link shell configuration"
+python3 -c 'from pathlib import Path; s=Path("install").read_text(); d=s.split("if (($# == 0)); then", 1)[1].split("\n\tfi", 1)[0]; assert \'run_stage "Configuration linking" link\' in d' || fail "Running ./install without arguments must link shell configuration"
 bash tests/bash-linking.sh || fail "Bash XDG linking and startup"
 bash tests/vim-tmux-xdg.sh || fail "Vim and tmux XDG startup/state"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
