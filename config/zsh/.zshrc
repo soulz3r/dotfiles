@@ -19,16 +19,16 @@ zstyle ':completion:*' select-prompt '%SScrolling active: current selection at %
 zstyle ':completion:*' squeeze-slashes true
 zstyle ':completion:*' use-compctl false
 
-autoload -Uz compinit
+autoload -Uz compinit -d "$ZSH_CACHE_DIR/zcompdump"
 compinit
 
 # ==========================================
 # History
 # ==========================================
 
-HISTFILE="$ZDOTDIR/histfile"
-HISTSIZE=10000
-SAVEHIST=10000
+HISTFILE="$ZSH_STATE_DIR/history"
+HISTSIZE=100000
+SAVEHIST=100000
 
 setopt autocd extendedglob notify
 setopt append_history
@@ -37,6 +37,7 @@ setopt hist_ignore_dups
 setopt hist_expire_dups_first
 setopt hist_find_no_dups
 setopt hist_reduce_blanks
+setopt hist_ignore_space numeric_glob_sort
 setopt no_beep
 setopt inc_append_history
 
