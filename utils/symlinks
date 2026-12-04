@@ -408,11 +408,12 @@ link_tmux() {
 
 link_zsh() {
 	local source_dir="$CONFIG_DIR/zsh"
-	local source_file="$source_dir/.zshrc"
+	local bootstrap="$source_dir/.zshenv"
+	local legacy_rc="$HOME/.zshrc"
 	local status
 
-	[[ -f "$source_file" ]] || {
-		ui_error "Zsh config not found: $source_file"
+	[[ -f "$bootstrap" ]] || {
+		ui_error "Zsh startup bootstrap not found: $bootstrap"
 		return 1
 	}
 
@@ -424,12 +425,23 @@ link_zsh() {
 		return 1
 	fi
 
-	if check_existing "$source_file" "$HOME/.zshrc"; then
+	# Zsh reads ~/.zshenv first. It sets ZDOTDIR, so all remaining startup
+	# files are loaded directly from ~/.config/zsh without a ~/.zshrc link.
+	if check_existing "$bootstrap" "$HOME/.zshenv"; then
 		:
 	else
 		status=$?
 		((status == 2)) && return 0
 		return 1
+	fi
+
+	# Remove only the legacy .zshrc symlink created by this installer.
+	if [[ -L "$legacy_rc" ]] &&
+		[[ "$(readlink -- "$legacy_rc")" == "$source_dir/.zshrc" ]]; then
+		rm -- "$legacy_rc" || return 1
+		ui_info "Removed legacy Zsh startup link: $legacy_rc"
+	elif [[ -e "$legacy_rc" || -L "$legacy_rc" ]]; then
+		ui_warn "Leaving existing $legacy_rc untouched; Zsh now reads ~/.config/zsh/.zshrc"
 	fi
 }
 
