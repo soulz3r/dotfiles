@@ -114,6 +114,8 @@ grep -Fq 'install_maple_font_freebsd || package_failures=1' utils/installs || fa
 grep -Fq 'doas pkg "$@"' config/tools/packages/shared.sh || fail "FreeBSD package helpers must use doas when needed"
 grep -Fq 'set __pkg_command "doas pkg"' config/tools/packages/fish.fish || fail "FreeBSD Fish package abbreviations must use doas"
 grep -Fq 'link_zsh' utils/symlinks || fail "Cross-platform Zsh linking is missing"
+grep -Fq 'link_nvim' utils/symlinks || fail "Cross-platform Neovim linking is missing"
+[[ $(grep -Fc 'link_nvim || return 1' utils/symlinks) -eq 3 ]] || fail "Neovim must be linked on FreeBSD, Arch, and Termux"
 grep -Fq 'link_tools' utils/symlinks || fail "Shared tool tree linking is missing"
 grep -Fq 'link_git' utils/symlinks || fail "Git tool config linking is missing"
 grep -Fq 'link_lsd' utils/symlinks || fail "LSD tool config linking is missing"
