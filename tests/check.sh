@@ -73,7 +73,7 @@ for required in bash fish nvim-termux; do
 	((found == 1)) || fail "Termux is missing shared config: $required"
 done
 
-for required in bash zsh zsh-completions git kitty tmux xclip fastfetch llvm19 neovim; do
+for required in bash zsh zsh-completions git git-delta kitty tmux xclip fastfetch llvm19 neovim; do
 	found=0
 	for package in "${FREEBSD_PACKAGES[@]}"; do
 		[[ "$package" == "$required" ]] && found=1
@@ -89,7 +89,7 @@ for required in bash fish nvim kitty tmux; do
 	((found == 1)) || fail "FreeBSD is missing shared config: $required"
 done
 
-for required in hyprlock; do
+for required in hyprlock git-delta; do
 	found=0
 	for package in "${ARCH_PACKAGES[@]}"; do
 		[[ "$package" == "$required" ]] && found=1
@@ -187,6 +187,9 @@ done
 grep -Fq 'path = config.local' config/git/config || fail "Git must include the untracked machine-local config"
 grep -Fq 'local source_dir="$CONFIG_DIR/git"' utils/symlinks || fail "Git config linker must use config/git"
 grep -Fq 'mv -- "$HOME/.gitconfig" "$dest_dir/config.local"' utils/symlinks || fail "Git linker must migrate the old home config safely"
+grep -Fq 'delta --version' utils/symlinks || fail "Git linker must validate the Delta executable before enabling it"
+grep -Fq 'git config --file "$dest_dir/config.local" core.pager delta' utils/symlinks || fail "Git linker must configure the verified Git Delta pager"
+grep -Fq 'git-delta' utils/packages || fail "Git Delta package must be included in supported package manifests"
 grep -Fq 'local source_dir="$CONFIG_DIR/tools/git"' utils/symlinks || fail "Git shell adapters must remain under the shared tool integration tree"
 [[ ! -e config/bash/git/setup ]] || fail "Obsolete Bash Git setup wrapper must be removed"
 for legacy in bat fastfetch lsd oh-my-posh; do

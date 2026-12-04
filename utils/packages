@@ -2,7 +2,7 @@
 CONFIG_DIR="$PROJECT_ROOT/config"
 
 ARCH_PACKAGES=(
-	git curl wget unzip zip jq less openssh base-devel util-linux
+	git git-delta curl wget unzip zip jq less openssh base-devel util-linux
 	bash fish zsh zoxide shfmt
 	vim kitty tmux xclip fastfetch fzf ripgrep fd bat wl-clipboard yazi lazygit gtk3
 	chafa imagemagick lsd btop neovim
@@ -52,7 +52,7 @@ TERMUX_DOTS=(
 # FreeBSD packages from the configured pkg repositories.
 # LLVM 19 provides clang, clangd, lldb, and the matching toolchain.
 FREEBSD_PACKAGES=(
-	git curl wget unzip zip jq less
+	git git-delta curl wget unzip zip jq less
 	bash fish zsh zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt
 	vim kitty tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit
 	chafa ImageMagick7 lsd btop neovim

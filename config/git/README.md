@@ -12,7 +12,7 @@ settings stay out of the public dotfiles repository.
 
 - `config`: portable Git defaults, aliases, colors, diff and merge behavior.
 - `ignore`: global excludes for common OS and editor-generated files.
-- `config.local`: generated locally by the installer; never commit it.
+- `config.local`: generated locally by the installer; never commit it. The linker enables `delta` only when `delta --version` identifies the Git Delta pager, and removes stale Git-Delta pager entries when the executable is incompatible.
 
 Git shell aliases and shell-specific integrations remain under
 `config/tools/git/` for now. They are loaded by the shared shell adapter

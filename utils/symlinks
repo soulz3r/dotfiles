@@ -443,6 +443,31 @@ link_git() {
 			((status == 2)) || return 1
 		fi
 	done
+
+	# Only enable Git Delta after verifying the executable is the Rust pager.
+	# FreeBSD also ships an unrelated Perl program named "delta".
+	local delta_version current_pager current_filter
+	delta_version="$(command delta --version 2>/dev/null || true)"
+	current_pager="$(command git config --file "$dest_dir/config.local" --get core.pager 2>/dev/null || true)"
+	current_filter="$(command git config --file "$dest_dir/config.local" --get interactive.diffFilter 2>/dev/null || true)"
+
+	if [[ "$delta_version" =~ ^delta[[:space:]][0-9] ]]; then
+		if [[ -z "$current_pager" || "$current_pager" == "delta" ]]; then
+			command git config --file "$dest_dir/config.local" core.pager delta || return 1
+		fi
+		if [[ -z "$current_filter" || "$current_filter" == "delta --color-only" ]]; then
+			command git config --file "$dest_dir/config.local" interactive.diffFilter "delta --color-only" || return 1
+		fi
+		ui_success "Git Delta detected; Git pager configured"
+	else
+		if [[ "$current_pager" == "delta" ]]; then
+			command git config --file "$dest_dir/config.local" --unset-all core.pager || return 1
+		fi
+		if [[ "$current_filter" == "delta --color-only" ]]; then
+			command git config --file "$dest_dir/config.local" --unset-all interactive.diffFilter || return 1
+		fi
+		ui_info "Git Delta not detected; keeping Git's default pager"
+	fi
 }
 link_lsd() {
 	local source_dir="$CONFIG_DIR/tools/lsd/config"

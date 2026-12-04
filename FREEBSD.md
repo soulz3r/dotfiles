@@ -41,6 +41,8 @@ at `/usr/local/etc/zshenv` so its user configuration lives under
 LLVM 19 is installed under `/usr/local/llvm19/bin`; the shared environment
 adapter adds it to PATH for Bash, Zsh, and Fish.
 
+Git's syntax-highlighting pager is the `git-delta` package (executable `delta`). Do not install FreeBSD's unrelated `delta` package; it conflicts with `git-delta`. If that package is already installed, remove it with `doas pkg delete delta` before installing the dotfiles packages. The linker only enables the pager after validating the executable.
+
 The installer checks existing destinations and asks before replacing unmanaged
 files or directories. It preserves existing Zsh history and completion cache
 when migrating them to XDG state/cache locations.
