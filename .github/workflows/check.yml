@@ -33,7 +33,31 @@ jobs:
       - name: Validate Codex config linking
         run: bash tests/codex-linking.sh
 
+      - name: Exercise Termux installer with a mocked pkg command
+        run: bash tests/termux-smoke.sh
+
       - name: Smoke-test tmux configuration
         run: |
           tmux -f config/tmux/tmux.conf -L dotfiles-ci new-session -d -s smoke
           tmux -L dotfiles-ci kill-server
+
+  freebsd:
+    name: FreeBSD 15.x validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out dotfiles
+        uses: actions/checkout@v4
+
+      - name: Run checks in a FreeBSD 15.1 VM
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: "15.1"
+          prepare: |
+            pkg update -f
+            pkg install -y bash fish zsh tmux python3
+          run: |
+            bash tests/freebsd-package-catalogue.sh
+            bash tests/check.sh
+            bash tests/codex-linking.sh
+            tmux -f config/tmux/tmux.conf -L dotfiles-freebsd-ci new-session -d -s smoke
+            tmux -L dotfiles-freebsd-ci kill-server

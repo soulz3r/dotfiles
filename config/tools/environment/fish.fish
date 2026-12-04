@@ -1,8 +1,16 @@
 # Shared Fish environment.
-set -q XDG_CONFIG_HOME; or set -gx XDG_CONFIG_HOME "$HOME/.config"
-set -q XDG_CACHE_HOME; or set -gx XDG_CACHE_HOME "$HOME/.cache"
-set -q XDG_DATA_HOME; or set -gx XDG_DATA_HOME "$HOME/.local/share"
-set -q XDG_STATE_HOME; or set -gx XDG_STATE_HOME "$HOME/.local/state"
+if not set -q XDG_CONFIG_HOME; or not string match -rq '^/' -- "$XDG_CONFIG_HOME"
+    set -gx XDG_CONFIG_HOME "$HOME/.config"
+end
+if not set -q XDG_CACHE_HOME; or not string match -rq '^/' -- "$XDG_CACHE_HOME"
+    set -gx XDG_CACHE_HOME "$HOME/.cache"
+end
+if not set -q XDG_DATA_HOME; or not string match -rq '^/' -- "$XDG_DATA_HOME"
+    set -gx XDG_DATA_HOME "$HOME/.local/share"
+end
+if not set -q XDG_STATE_HOME; or not string match -rq '^/' -- "$XDG_STATE_HOME"
+    set -gx XDG_STATE_HOME "$HOME/.local/state"
+end
 set -q EDITOR; or set -gx EDITOR "nvim --wait"
 set -q VISUAL; or set -gx VISUAL "$EDITOR"
 set -q PAGER; or set -gx PAGER less

@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+PROJECT_ROOT="$ROOT"
+source "$ROOT/utils/common"
+source "$ROOT/utils/packages"
+source "$ROOT/utils/installs"
+
+ui_heading() { :; }
+ui_step() { :; }
+ui_success() { :; }
+ui_info() { :; }
+ui_warn() { :; }
+ui_error() { :; }
+run_privileged() {
+	if [[ "$1" == "sh" ]]; then
+		printf '%s\n' "$MOCK_PLAN"
+		return 0
+	fi
+	"$@"
+}
+pkg() {
+	case "$1" in
+		update) return 0 ;;
+		search)
+			[[ "${MOCK_MISSING:-}" == "$6" ]] && return 0
+			printf '%s-1.0\n' "$6"
+			;;
+		install) return 0 ;;
+		*) return 1 ;;
+	esac
+}
+install_oh_my_posh_freebsd() { return 0; }
+install_maple_font_freebsd() { return 0; }
+
+PLATFORM="freebsd"
+FREEBSD_PACKAGES=(git)
+
+MOCK_PLAN="OK|git"
+unset MOCK_MISSING
+install_freebsd_packages || {
+	echo "FAIL valid FreeBSD package plan was rejected" >&2
+	exit 1
+}
+
+MOCK_PLAN="FAIL|git"
+if install_freebsd_packages >/dev/null 2>&1; then
+	echo "FAIL FreeBSD dependency preflight errors must propagate" >&2
+	exit 1
+fi
+
+MOCK_PLAN="OK|git"
+MOCK_MISSING="git"
+if install_freebsd_packages >/dev/null 2>&1; then
+	echo "FAIL missing FreeBSD packages must not be reported as success" >&2
+	exit 1
+fi
+
+echo "PASS FreeBSD package discovery and dependency failure handling"

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
-CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+CONFIG_HOME="${XDG_CONFIG_HOME:-}"
+[[ "$CONFIG_HOME" == /* ]] || CONFIG_HOME="$HOME/.config"
 
 link_dot() {
 	local source_path="$1"
@@ -721,8 +722,12 @@ link_zsh() {
 	local source_dir="$CONFIG_DIR/zsh"
 	local system_source="$source_dir/system.zshenv"
 	local system_target legacy_system_target=""
-	local state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/zsh"
-	local cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+	local state_home="${XDG_STATE_HOME:-}"
+	local cache_home="${XDG_CACHE_HOME:-}"
+	[[ "$state_home" == /* ]] || state_home="$HOME/.local/state"
+	[[ "$cache_home" == /* ]] || cache_home="$HOME/.cache"
+	local state_dir="$state_home/zsh"
+	local cache_dir="$cache_home/zsh"
 	local legacy_history="$HOME/.histfile"
 	local legacy_compdump="$HOME/.zcompdump"
 	local privilege=""

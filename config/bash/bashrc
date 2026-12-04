@@ -2,6 +2,9 @@
 # Interactive Bash configuration. Keep startup files in XDG_CONFIG_HOME.
 [[ $- == *i* ]] || return 0
 
+# XDG base-directory variables must be absolute paths.
+[[ "${XDG_CONFIG_HOME:-}" == /* ]] || export XDG_CONFIG_HOME="$HOME/.config"
+
 _DOTFILES_BASH_DIR="${BASH_SOURCE[0]%/*}"
 
 # Shared tool defaults and Bash-specific application integrations.

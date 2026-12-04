@@ -7,7 +7,7 @@ cd "$ROOT"
 pass() { printf 'PASS %s\n' "$*"; }
 fail() { printf 'FAIL %s\n' "$*" >&2; exit 1; }
 
-for script in install debug; do
+for script in install debug tests/freebsd-installer.sh tests/freebsd-package-catalogue.sh tests/termux-smoke.sh tests/xdg-paths.sh; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
@@ -27,6 +27,11 @@ while IFS= read -r -d '' script; do
 done < <(find config/tools -type f -name '*.sh' -print0)
 
 pass "Bash syntax"
+
+bash tests/freebsd-installer.sh || fail "FreeBSD installer regression tests"
+bash tests/termux-smoke.sh || fail "Termux installer regression tests"
+bash tests/xdg-paths.sh || fail "XDG path normalization tests"
+pass "FreeBSD and Termux installer smoke tests"
 
 if command -v zsh >/dev/null 2>&1; then
 	for script in config/tools/*/shared.sh; do
@@ -122,8 +127,12 @@ grep -Fq 'link_lsd' utils/symlinks || fail "LSD tool config linking is missing"
 grep -Fq 'link_oh_my_posh' utils/symlinks || fail "Oh My Posh tool config linking is missing"
 grep -Fq 'prepare_tool_config_dir' utils/symlinks || fail "Legacy whole-directory tool links are not migrated safely"
 grep -Fq 'prepare_tool_config_dir "$source_dir" "$dest_dir" "$CONFIG_DIR/bat"' utils/symlinks || fail "Legacy bat directory links are not migrated safely"
-grep -Fq 'XDG_STATE_HOME:-$HOME/.local/state' utils/symlinks || fail "Zsh state directory must respect XDG_STATE_HOME"
-grep -Fq 'XDG_CACHE_HOME:-$HOME/.cache' utils/symlinks || fail "Zsh cache directory must respect XDG_CACHE_HOME"
+grep -Fq 'state_home="$HOME/.local/state"' utils/symlinks || fail "Zsh state directory must fall back to the XDG default"
+grep -Fq 'cache_home="$HOME/.cache"' utils/symlinks || fail "Zsh cache directory must fall back to the XDG default"
+grep -Fq '[[ "$CONFIG_HOME" == /* ]] || CONFIG_HOME="$HOME/.config"' utils/symlinks || fail "Installer must reject relative XDG_CONFIG_HOME values"
+grep -Fq 'case "${XDG_CONFIG_HOME:-}" in /*)' config/tools/environment/shared.sh || fail "POSIX shell environment must normalize XDG_CONFIG_HOME"
+grep -Fq "string match -rq '^/'" config/tools/environment/fish.fish || fail "Fish environment must reject relative XDG paths"
+grep -Fq '== /* ]] || export XDG_CONFIG_HOME' config/zsh/system.zshenv || fail "System Zsh startup must normalize XDG_CONFIG_HOME"
 grep -Fq 'link_tmux' utils/symlinks || fail "tmux config linking is missing"
 grep -Fq '"$source_dir/logo.txt" "$dest_dir/logo.txt"' utils/symlinks || fail "Fastfetch ASCII logo linking is missing"
 grep -Fq '$XDG_CONFIG_HOME/fastfetch/logo.txt' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch ASCII logo source is missing"
@@ -147,7 +156,7 @@ grep -Fq 'functions/*.bash' config/bash/bashrc || fail "Bash must load user func
 grep -Fq 'bash/bashrc' utils/symlinks || fail "Bash startup must point to the XDG bashrc"
 [[ ! -e config/bash/main ]] || fail "Obsolete Bash main loader must be removed"
 [[ $(grep -Fc 'link_bash || return 1' utils/symlinks) -eq 3 ]] || fail "Bash must be linked on FreeBSD, Arch, and Termux"
-python3 -c 'from pathlib import Path; s=Path("install").read_text(); d=s.split("if (($# == 0)); then", 1)[1].split("\n\tfi", 1)[0]; assert "\n\t\tlink\n" in d' || fail "Running ./install without arguments must link shell configuration"
+python3 -c 'from pathlib import Path; s=Path("install").read_text(); d=s.split("if (($# == 0)); then", 1)[1].split("\n\tfi", 1)[0]; assert "Configuration linking" in d and "run_stage" in d and "link" in d' || fail "Running ./install without arguments must link shell configuration"
 bash tests/bash-linking.sh || fail "Bash XDG linking and startup"
 bash tests/vim-tmux-xdg.sh || fail "Vim and tmux XDG startup/state"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
@@ -170,7 +179,7 @@ grep -Fq '$XDG_CONFIG_HOME/oh-my-posh/minmax-phosphor.toml' config/tools/oh-my-p
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
 grep -A 8 '^TERMUX_PACKAGES=' utils/packages | grep -Fq 'tmux' || fail "Termux tmux package is missing"
-grep -Fq 'CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"' utils/symlinks || fail "Installer links must honor XDG_CONFIG_HOME"
+grep -Fq '[[ "$CONFIG_HOME" == /* ]] || CONFIG_HOME="$HOME/.config"' utils/symlinks || fail "Installer must normalize XDG_CONFIG_HOME"
 grep -Fq '# BEGIN dotfiles: Bash login shell' utils/symlinks || fail "Bash login shells must load .bashrc"
 grep -Fq 'prepare_tool_config_dir "$source_dir" "$dest_dir" "$source_dir" || return 1' utils/symlinks || fail "tmux must not write through an unmanaged config symlink"
 grep -Fq 'Skipping standalone Vim configuration; Vim is not installed' utils/symlinks || fail "Termux must skip the uninstalled standalone Vim config"
@@ -504,7 +513,7 @@ grep -Fq '$XDG_CONFIG_HOME/oh-my-posh/minmax-phosphor.toml' config/tools/oh-my-p
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
 grep -A 8 '^TERMUX_PACKAGES=' utils/packages | grep -Fq 'tmux' || fail "Termux tmux package is missing"
-grep -Fq 'CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"' utils/symlinks || fail "Installer links must honor XDG_CONFIG_HOME"
+grep -Fq '[[ "$CONFIG_HOME" == /* ]] || CONFIG_HOME="$HOME/.config"' utils/symlinks || fail "Installer must normalize XDG_CONFIG_HOME"
 grep -Fq '# BEGIN dotfiles: Bash login shell' utils/symlinks || fail "Bash login shells must load .bashrc"
 grep -Fq 'prepare_tool_config_dir "$source_dir" "$dest_dir" "$source_dir" || return 1' utils/symlinks || fail "tmux must not write through an unmanaged config symlink"
 grep -Fq 'Skipping standalone Vim configuration; Vim is not installed' utils/symlinks || fail "Termux must skip the uninstalled standalone Vim config"
@@ -833,7 +842,7 @@ grep -Fq '$XDG_CONFIG_HOME/oh-my-posh/minmax-phosphor.toml' config/tools/oh-my-p
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
 grep -A 8 '^TERMUX_PACKAGES=' utils/packages | grep -Fq 'tmux' || fail "Termux tmux package is missing"
-grep -Fq 'CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"' utils/symlinks || fail "Installer links must honor XDG_CONFIG_HOME"
+grep -Fq '[[ "$CONFIG_HOME" == /* ]] || CONFIG_HOME="$HOME/.config"' utils/symlinks || fail "Installer must normalize XDG_CONFIG_HOME"
 grep -Fq '# BEGIN dotfiles: Bash login shell' utils/symlinks || fail "Bash login shells must load .bashrc"
 grep -Fq 'prepare_tool_config_dir "$source_dir" "$dest_dir" "$source_dir" || return 1' utils/symlinks || fail "tmux must not write through an unmanaged config symlink"
 grep -Fq 'Skipping standalone Vim configuration; Vim is not installed' utils/symlinks || fail "Termux must skip the uninstalled standalone Vim config"
@@ -1162,7 +1171,7 @@ grep -Fq '$XDG_CONFIG_HOME/oh-my-posh/minmax-phosphor.toml' config/tools/oh-my-p
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
 grep -A 8 '^TERMUX_PACKAGES=' utils/packages | grep -Fq 'tmux' || fail "Termux tmux package is missing"
-grep -Fq 'CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"' utils/symlinks || fail "Installer links must honor XDG_CONFIG_HOME"
+grep -Fq '[[ "$CONFIG_HOME" == /* ]] || CONFIG_HOME="$HOME/.config"' utils/symlinks || fail "Installer must normalize XDG_CONFIG_HOME"
 grep -Fq '# BEGIN dotfiles: Bash login shell' utils/symlinks || fail "Bash login shells must load .bashrc"
 grep -Fq 'prepare_tool_config_dir "$source_dir" "$dest_dir" "$source_dir" || return 1' utils/symlinks || fail "tmux must not write through an unmanaged config symlink"
 grep -Fq 'Skipping standalone Vim configuration; Vim is not installed' utils/symlinks || fail "Termux must skip the uninstalled standalone Vim config"
@@ -1489,7 +1498,7 @@ grep -Fq '$XDG_CONFIG_HOME/oh-my-posh/minmax-phosphor.toml' config/tools/oh-my-p
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
 grep -A 8 '^TERMUX_PACKAGES=' utils/packages | grep -Fq 'tmux' || fail "Termux tmux package is missing"
-grep -Fq 'CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"' utils/symlinks || fail "Installer links must honor XDG_CONFIG_HOME"
+grep -Fq '[[ "$CONFIG_HOME" == /* ]] || CONFIG_HOME="$HOME/.config"' utils/symlinks || fail "Installer must normalize XDG_CONFIG_HOME"
 grep -Fq '# BEGIN dotfiles: Bash login shell' utils/symlinks || fail "Bash login shells must load .bashrc"
 grep -Fq 'prepare_tool_config_dir "$source_dir" "$dest_dir" "$source_dir" || return 1' utils/symlinks || fail "tmux must not write through an unmanaged config symlink"
 grep -Fq 'Skipping standalone Vim configuration; Vim is not installed' utils/symlinks || fail "Termux must skip the uninstalled standalone Vim config"
@@ -1818,7 +1827,7 @@ grep -Fq '$XDG_CONFIG_HOME/oh-my-posh/minmax-phosphor.toml' config/tools/oh-my-p
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
 grep -A 8 '^TERMUX_PACKAGES=' utils/packages | grep -Fq 'tmux' || fail "Termux tmux package is missing"
-grep -Fq 'CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"' utils/symlinks || fail "Installer links must honor XDG_CONFIG_HOME"
+grep -Fq '[[ "$CONFIG_HOME" == /* ]] || CONFIG_HOME="$HOME/.config"' utils/symlinks || fail "Installer must normalize XDG_CONFIG_HOME"
 grep -Fq '# BEGIN dotfiles: Bash login shell' utils/symlinks || fail "Bash login shells must load .bashrc"
 grep -Fq 'prepare_tool_config_dir "$source_dir" "$dest_dir" "$source_dir" || return 1' utils/symlinks || fail "tmux must not write through an unmanaged config symlink"
 grep -Fq 'Skipping standalone Vim configuration; Vim is not installed' utils/symlinks || fail "Termux must skip the uninstalled standalone Vim config"
@@ -2147,7 +2156,7 @@ grep -Fq '$XDG_CONFIG_HOME/oh-my-posh/minmax-phosphor.toml' config/tools/oh-my-p
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
 grep -A 8 '^TERMUX_PACKAGES=' utils/packages | grep -Fq 'tmux' || fail "Termux tmux package is missing"
-grep -Fq 'CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"' utils/symlinks || fail "Installer links must honor XDG_CONFIG_HOME"
+grep -Fq '[[ "$CONFIG_HOME" == /* ]] || CONFIG_HOME="$HOME/.config"' utils/symlinks || fail "Installer must normalize XDG_CONFIG_HOME"
 grep -Fq '# BEGIN dotfiles: Bash login shell' utils/symlinks || fail "Bash login shells must load .bashrc"
 grep -Fq 'prepare_tool_config_dir "$source_dir" "$dest_dir" "$source_dir" || return 1' utils/symlinks || fail "tmux must not write through an unmanaged config symlink"
 grep -Fq 'Skipping standalone Vim configuration; Vim is not installed' utils/symlinks || fail "Termux must skip the uninstalled standalone Vim config"
@@ -2476,7 +2485,7 @@ grep -Fq '$XDG_CONFIG_HOME/oh-my-posh/minmax-phosphor.toml' config/tools/oh-my-p
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
 grep -A 8 '^TERMUX_PACKAGES=' utils/packages | grep -Fq 'tmux' || fail "Termux tmux package is missing"
-grep -Fq 'CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"' utils/symlinks || fail "Installer links must honor XDG_CONFIG_HOME"
+grep -Fq '[[ "$CONFIG_HOME" == /* ]] || CONFIG_HOME="$HOME/.config"' utils/symlinks || fail "Installer must normalize XDG_CONFIG_HOME"
 grep -Fq '# BEGIN dotfiles: Bash login shell' utils/symlinks || fail "Bash login shells must load .bashrc"
 grep -Fq 'prepare_tool_config_dir "$source_dir" "$dest_dir" "$source_dir" || return 1' utils/symlinks || fail "tmux must not write through an unmanaged config symlink"
 grep -Fq 'Skipping standalone Vim configuration; Vim is not installed' utils/symlinks || fail "Termux must skip the uninstalled standalone Vim config"
