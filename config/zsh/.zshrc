@@ -19,8 +19,8 @@ zstyle ':completion:*' select-prompt '%SScrolling active: current selection at %
 zstyle ':completion:*' squeeze-slashes true
 zstyle ':completion:*' use-compctl false
 
-autoload -Uz compinit -d "$ZSH_CACHE_DIR/zcompdump"
-compinit
+autoload -Uz compinit
+compinit -d "$ZSH_CACHE_DIR/zcompdump"
 
 # ==========================================
 # History
