@@ -15,8 +15,8 @@ Examples:
   and `cat` wrapper are wired into the shells.
 - `fastfetch/config` is selected per platform and linked to `~/.config/fastfetch`.
 - `git/config` is linked to `~/.config/git`.
-- `fzf/defaults` is the canonical palette; `shared.sh` and Fish load it, while
-  shell adapters initialize native key bindings.
+- `fzf/defaults` is the canonical palette; Bash, Zsh, Fish, the Hyprland
+  launcher, and zplay all read it. Shell adapters initialize native key bindings.
 - Cargo, Neovim, YAP, and package-manager adapters also live in their own
   directories. Package shortcuts adapt to FreeBSD/Termux `pkg`, Arch
   `pacman`, and Termux `apt`; Fish-only workflows remain Fish-specific.
