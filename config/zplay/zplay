@@ -16,6 +16,12 @@ for command in yt-dlp jq fzf mpv curl; do
   require_command "$command"
 done
 
+# Reuse the shared FZF palette without changing the user's global config.
+fzf_defaults_file="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools/fzf/defaults"
+if [[ -r "$fzf_defaults_file" && "${FZF_DEFAULT_OPTS:-}" != *'fg:#9acb78'* ]]; then
+  export FZF_DEFAULT_OPTS="$(<"$fzf_defaults_file") ${FZF_DEFAULT_OPTS:-}"
+fi
+
 if ! command -v kitten >/dev/null 2>&1; then
   printf 'zplay: kitten was not found; thumbnail previews will show metadata only\n' >&2
 fi
