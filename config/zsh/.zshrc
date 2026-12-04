@@ -66,13 +66,10 @@ export DEJA_CYCLE_FUZZY=
 export DEJA_CYCLE_FUZZY_BACK_KEY=
 export DEJA_TOGGLE_EMPTY_KEY=
 
+# Define the post-initialization hook before zsh-vi-mode loads.
+source "$ZDOTDIR/bindings.zsh"
 source "$ZDOTDIR/plugins.zsh"
 
-if [[ -r "$ZPLUGINDIR/zsh-history-substring-search/zsh-history-substring-search.zsh" ]]; then
-    source "$ZPLUGINDIR/zsh-history-substring-search/zsh-history-substring-search.zsh"
-fi
-
-source "$ZDOTDIR/bindings.zsh"
 source "$ZDOTDIR/prompt.zsh"
 [[ -r "$ZDOTDIR/local.zsh" ]] && source "$ZDOTDIR/local.zsh"
 

@@ -2,10 +2,16 @@
 
 # Shared environment for Bash and Zsh.
 if [ "$(uname -s)" = "FreeBSD" ] && [ -d /usr/local/llvm19/bin ]; then
-    PATH="/usr/local/llvm19/bin:$PATH"
+    case ":$PATH:" in
+        *:/usr/local/llvm19/bin:*) ;;
+        *) PATH="/usr/local/llvm19/bin:$PATH" ;;
+    esac
 fi
 
-PATH="$HOME/.local/bin:$PATH"
+case ":$PATH:" in
+    *:"$HOME/.local/bin":*) ;;
+    *) PATH="$HOME/.local/bin:$PATH" ;;
+esac
 export PATH
 
 : "${PROJECTS_DIR:=$HOME/projects}"

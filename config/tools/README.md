@@ -16,7 +16,9 @@ Examples:
   bindings without duplicating the palette.
 - Cargo, Neovim, YAP, and package-manager adapters also live in their own
   directories; Fish-only interactive workflows remain Fish-specific.
-- Git's Fish branch/commit picker is `git/fish-ui.fish`.
+- Git's Fish branch/commit picker is `git/fish-ui.fish`; the one-time color
+  setup helper is `git/setup.sh`.
+- The Neovim adapter exposes `v` while leaving the system `vim` command alone.
 - `termux/` is inert outside Termux.
 
 Desktop applications and editor configurations remain in their own

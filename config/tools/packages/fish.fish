@@ -1,5 +1,4 @@
-# Termux package-manager abbreviations.
-# Keep pkg shortcuts limited to Termux; apt shortcuts work wherever apt exists.
+# Native package-manager abbreviations. Register only commands available on this platform.
 
 if command -q pkg
     abbr --add pki 'pkg install'

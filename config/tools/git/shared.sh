@@ -1,5 +1,7 @@
 # Git helpers
 
+alias g='git'
+
 # Add
 alias gaa='git add --all'
 alias gap='git add --patch'

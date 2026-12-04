@@ -26,16 +26,36 @@ zplugin-update() {
     done
 }
 
-# Configure zsh-vi-mode before sourcing it. Its config hook is the
-# supported way to customize the insert-mode escape sequence.
+# Deja is preferred; use zsh-autosuggestions when Deja is not installed.
+if [[ ! -r "$HOME/.local/share/deja/init.zsh" ]] && ! command -v deja >/dev/null 2>&1; then
+    if _zsh_plugin_clone zsh-users/zsh-autosuggestions zsh-autosuggestions; then
+        source "$ZPLUGINDIR/zsh-autosuggestions/zsh-autosuggestions.zsh"
+    fi
+fi
+
+# History search is loaded before zsh-vi-mode initializes its keymaps.
+if _zsh_plugin_clone zsh-users/zsh-history-substring-search zsh-history-substring-search; then
+    source "$ZPLUGINDIR/zsh-history-substring-search/zsh-history-substring-search.zsh"
+fi
+
+# Clone a syntax highlighter only when no system copy is available.
+if [[ ! -r /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh &&
+      ! -r /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh &&
+      ! -r /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+    _zsh_plugin_clone zsh-users/zsh-syntax-highlighting zsh-syntax-highlighting
+fi
+
+# Configure vi mode before sourcing the plugin.
 zvm_config() {
     ZVM_VI_INSERT_ESCAPE_BINDKEY='^G'
+    ZVM_INSERT_MODE_CURSOR=$ZVM_CURSOR_BEAM
+    ZVM_NORMAL_MODE_CURSOR=$ZVM_CURSOR_BLOCK
+    ZVM_VISUAL_MODE_CURSOR=$ZVM_CURSOR_BLOCK
+    ZVM_VI_HIGHLIGHT_BACKGROUND=none
+    ZVM_VI_HIGHLIGHT_FOREGROUND=none
+    ZVM_VI_HIGHLIGHT_EXTRASTYLE=none
 }
 
-# zsh-vi-mode must load before custom keybindings.
 if _zsh_plugin_clone jeffreytse/zsh-vi-mode zsh-vi-mode; then
     source "$ZPLUGINDIR/zsh-vi-mode/zsh-vi-mode.plugin.zsh"
 fi
-
-# History substring search is cloned here and sourced after the highlighter in .zshrc.
-_zsh_plugin_clone zsh-users/zsh-history-substring-search zsh-history-substring-search

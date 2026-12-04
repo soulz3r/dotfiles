@@ -1,5 +1,5 @@
 # User environment settings for Zsh.
-# /usr/local/etc/zshenv sets ZDOTDIR before this file is loaded.
+# The platform system zshenv selects this XDG directory before this file loads.
 
 # XDG Base Directory defaults.
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -16,8 +16,8 @@ typeset -U path PATH
 path=("$HOME/.local/bin" $path)
 
 # Shared editor defaults.
-export EDITOR="nvim --wait"
-export VISUAL="nvim --wait"
+export EDITOR="${EDITOR:-nvim --wait}"
+export VISUAL="${VISUAL:-$EDITOR}"
 
 # Use bat for man pages when available; otherwise retain the shared less setup.
 if command -v bat >/dev/null 2>&1; then

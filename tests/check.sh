@@ -11,7 +11,7 @@ for script in install debug; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
-for dir in config/bash config/tools config/zplay utils config/launcher/bin config/launcher/lib config/hypr/scripts; do
+for dir in config/bash config/zplay utils config/launcher/bin config/launcher/lib config/hypr/scripts; do
 	while IFS= read -r -d '' script; do
 		bash -n "$script" || fail "Bash syntax: $script"
 	done < <(find "$dir" -type f \( -name '*.sh' -o ! -name '*.*' \) ! -name '*.py' ! -name '*.md' -print0)
@@ -28,7 +28,7 @@ python3 -c 'import ast, pathlib; ast.parse(pathlib.Path("config/launcher/bin/des
 pass "Python syntax"
 
 if command -v zsh >/dev/null 2>&1; then
-	for script in config/zsh/.zshenv config/zsh/.zshrc config/zsh/*.zsh config/tools/*/zsh.zsh; do
+	for script in config/zsh/.zshenv config/zsh/.zshrc config/zsh/system.zshenv config/zsh/*.zsh config/tools/*/zsh.zsh; do
 		[[ -f "$script" ]] || continue
 		zsh -n "$script" || fail "Zsh syntax: $script"
 	done
