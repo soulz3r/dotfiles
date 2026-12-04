@@ -74,6 +74,28 @@ link_bash() {
 	if ! grep -Fqx "$source_line" "$HOME/.bashrc"; then
 		printf '%s\n' "$source_line" >>"$HOME/.bashrc" || return 1
 	fi
+
+	# Bash login shells do not read .bashrc unless a login profile sources it.
+	local login_profile=""
+	local profile
+	for profile in "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile"; do
+		if [[ -f "$profile" ]]; then
+			login_profile="$profile"
+			break
+		fi
+	done
+	[[ -n "$login_profile" ]] || login_profile="$HOME/.bash_profile"
+	if ! grep -Fq '.bashrc' "$login_profile" 2>/dev/null; then
+		cat >>"$login_profile" <<'EOF'
+
+# BEGIN dotfiles: Bash login shell
+if [ -n "${BASH_VERSION:-}" ] && [ -f "$HOME/.bashrc" ]; then
+    . "$HOME/.bashrc"
+fi
+# END dotfiles: Bash login shell
+EOF
+		ui_success "Configured Bash login startup in $login_profile"
+	fi
 }
 
 link_array() {
