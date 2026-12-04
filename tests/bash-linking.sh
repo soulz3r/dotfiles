@@ -35,7 +35,7 @@ for file in bashrc environment aliases; do
         exit 1
     }
 done
-[[ -d "$XDG_CONFIG_HOME/bash/functions" ]] || exit 1
+[[ -d "$XDG_CONFIG_HOME/bash/functions" && -L "$XDG_CONFIG_HOME/bash/functions" ]] || exit 1
 grep -Fq 'USER_BASHRC_MARKER=preserved' "$HOME/.bashrc" || exit 1
 grep -Fq '# BEGIN dotfiles: Bash XDG config' "$HOME/.bashrc" || exit 1
 grep -Fq 'USER_PROFILE_MARKER=preserved' "$HOME/.profile" || exit 1

@@ -53,7 +53,6 @@ link_bash() {
 	# Convert the previous whole-directory symlink into a real XDG directory.
 	# This leaves room for machine-local files without putting them in the repo.
 	prepare_tool_config_dir "$source_dir" "$dest_dir" "$source_dir" || return 1
-	mkdir -p -- "$dest_dir/functions" || return 1
 
 	for file in bashrc environment aliases; do
 		if check_existing "$source_dir/$file" "$dest_dir/$file"; then
@@ -63,6 +62,15 @@ link_bash() {
 			((status == 2)) || return 1
 		fi
 	done
+
+	# Keep tracked user functions in the repository; local overrides remain in
+	# the untracked ~/.config/bash/local file.
+	if check_existing "$source_dir/functions" "$dest_dir/functions"; then
+		:
+	else
+		status=$?
+		((status == 2)) || return 1
+	fi
 
 	touch "$HOME/.bashrc" || return 1
 
