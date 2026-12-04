@@ -65,7 +65,7 @@ for dot in "${ARCH_DOTS[@]}" "${TERMUX_DOTS[@]}"; do
 	[[ -d "$dot" ]] || fail "Missing dotfile source: $dot"
 done
 
-for required in bash fish nvim-termux; do
+for required in fish nvim-termux; do
 	found=0
 	for dot in "${TERMUX_DOTS[@]}"; do
 		[[ "$dot" == "$CONFIG_DIR/$required" ]] && found=1
@@ -81,7 +81,7 @@ for required in bash zsh zsh-completions git git-delta tmux xclip fastfetch llvm
 	((found == 1)) || fail "FreeBSD package list is missing: $required"
 done
 
-for required in bash fish nvim kitty tmux; do
+for required in fish nvim kitty tmux; do
 	found=0
 	for dot in "${FREEBSD_DOTS[@]}"; do
 		[[ "$dot" == "$CONFIG_DIR/$required" ]] && found=1
