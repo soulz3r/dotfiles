@@ -1,0 +1,164 @@
+palette = "minmax"
+
+command_timeout = 1000
+add_newline = true
+
+format = """
+$directory\
+$git_branch\
+$git_status\
+$fill\
+${custom.languages}\
+$cmd_duration\
+$shell\
+$line_break\
+$character"""
+
+[palettes.minmax]
+green = "#A6E3A1"
+cyan = "#89DCEB"
+blue = "#89B4FA"
+amber = "#F9E2AF"
+orange = "#FAB387"
+red = "#F38BA8"
+purple = "#CBA6F7"
+muted = "#6C7086"
+
+[directory]
+style = "bold blue"
+format = "[$path]($style) "
+truncation_length = 3
+truncate_to_repo = false
+truncation_symbol = "…/"
+home_symbol = "~"
+
+[git_branch]
+symbol = " "
+style = "bold cyan"
+format = "on [$symbol$branch]($style) "
+
+[git_status]
+style = "bold red"
+format = '([$all_status$ahead_behind]($style) )'
+conflicted = "=${count}"
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕"
+untracked = "?${count}"
+stashed = ""
+modified = "!${count}"
+staged = "+${count}"
+renamed = "»${count}"
+deleted = "✘${count}"
+
+[fill]
+symbol = " "
+style = "muted"
+
+# Recursively detect languages in the current Git repository.
+[custom.languages]
+description = "Project language icons"
+when = "git rev-parse --is-inside-work-tree >/dev/null 2>&1"
+shell = ["/bin/sh"]
+command = '''
+root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+
+find "$root" \
+    -type d \( \
+        -name .git -o \
+        -name .hg -o \
+        -name .svn -o \
+        -name build -o \
+        -name target -o \
+        -name node_modules -o \
+        -name vendor -o \
+        -name .venv -o \
+        -name venv -o \
+        -name dist -o \
+        -name .cache -o \
+        -name .next -o \
+        -name .gradle -o \
+        -name coverage -o \
+        -name Pods \
+    \) -prune -o \
+    -type f -print |
+awk '
+{
+    name = $0
+    sub(/^.*\//, "", name)
+
+    if (name !~ /\./)
+        next
+
+    ext = name
+    sub(/^.*\./, "", ext)
+    ext = tolower(ext)
+
+    if (ext == "c" || ext == "h")
+        c = 1
+    else if (ext == "cc" || ext == "cpp" || ext == "cxx" || ext == "c++" || ext == "hpp" || ext == "hh" || ext == "hxx" || ext == "h++" || ext == "tcc")
+        cpp = 1
+    else if (ext == "lua")
+        lua = 1
+    else if (ext == "py" || ext == "pyw" || ext == "pyi" || ext == "pyx")
+        python = 1
+    else if (ext == "js" || ext == "jsx" || ext == "mjs" || ext == "cjs" || ext == "ts" || ext == "tsx" || ext == "mts" || ext == "cts")
+        nodejs = 1
+    else if (ext == "go")
+        golang = 1
+    else if (ext == "rs")
+        rust = 1
+    else if (ext == "rb")
+        ruby = 1
+    else if (ext == "hs" || ext == "lhs")
+        haskell = 1
+    else if (ext == "java")
+        java = 1
+    else if (ext == "kt" || ext == "kts")
+        kotlin = 1
+    else if (ext == "swift")
+        swift = 1
+    else if (ext == "zig")
+        zig = 1
+}
+
+END {
+    if (c)       printf " "
+    if (cpp)     printf " "
+    if (lua)     printf " "
+    if (python)  printf " "
+    if (nodejs)  printf " "
+    if (golang)  printf " "
+    if (rust)    printf " "
+    if (ruby)    printf " "
+    if (haskell) printf " "
+    if (java)    printf " "
+    if (kotlin)  printf " "
+    if (swift)   printf " "
+    if (zig)     printf " "
+}
+'
+'''
+style = "bold green"
+format = "[$output]($style) "
+
+[cmd_duration]
+min_time = 2000
+style = "bold amber"
+format = "[󱎫 $duration]($style) "
+
+[shell]
+disabled = false
+format = "[$indicator]($style) "
+style = "bold muted"
+zsh_indicator = ""
+bash_indicator = ""
+fish_indicator = "󰈺"
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold cyan)"
+vimcmd_replace_one_symbol = "[❮](bold purple)"
+vimcmd_replace_symbol = "[❮](bold purple)"
+vimcmd_visual_symbol = "[❮](bold amber)"

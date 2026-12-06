@@ -66,11 +66,13 @@ export DEJA_CYCLE_FUZZY=
 export DEJA_CYCLE_FUZZY_BACK_KEY=
 export DEJA_TOGGLE_EMPTY_KEY=
 
-# Define the post-initialization hook before zsh-vi-mode loads.
-source "$ZDOTDIR/bindings.zsh"
 source "$ZDOTDIR/plugins.zsh"
-
 [[ -r "$ZDOTDIR/local.zsh" ]] && source "$ZDOTDIR/local.zsh"
+
+# Use standard Emacs-style line editing, regardless of plugin/local settings.
+bindkey -e
+source "$ZDOTDIR/bindings.zsh"
+dotfiles_bindings
 
 # zsh-syntax-highlighting must be loaded after all other plugins and widgets.
 for highlighter in \
