@@ -24,7 +24,7 @@ pkg() {
 	case "$1" in
 		update) return 0 ;;
 		search)
-			[[ "${MOCK_MISSING:-}" == "$7" ]] && return 0
+			[[ "${MOCK_MISSING:-}" == "$6" ]] && return 0
 			printf '%s-1.0\n' "$6"
 			;;
 		install) return 0 ;;
