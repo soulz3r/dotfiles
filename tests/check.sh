@@ -102,7 +102,7 @@ for required in hyprlock git-delta; do
 	((found == 1)) || fail "Arch package list is missing: $required"
 done
 
-for required in bash fish oh-my-posh less termux-api fastfetch fzf chafa imagemagick neovim tmux; do
+for required in bash fish starship less termux-api fastfetch fzf chafa imagemagick neovim tmux; do
 	found=0
 	for package in "${TERMUX_PACKAGES[@]}"; do
 		[[ "$package" == "$required" ]] && found=1
@@ -124,7 +124,7 @@ grep -Fq 'link_nvim' utils/symlinks || fail "Cross-platform Neovim linking is mi
 grep -Fq 'link_tools' utils/symlinks || fail "Shared tool tree linking is missing"
 grep -Fq 'link_git' utils/symlinks || fail "Git tool config linking is missing"
 grep -Fq 'link_lsd' utils/symlinks || fail "LSD tool config linking is missing"
-grep -Fq 'link_oh_my_posh' utils/symlinks || fail "Oh My Posh tool config linking is missing"
+grep -Fq 'link_starship' utils/symlinks || fail "Starship tool config linking is missing"
 grep -Fq 'prepare_tool_config_dir' utils/symlinks || fail "Legacy whole-directory tool links are not migrated safely"
 grep -Fq 'prepare_tool_config_dir "$source_dir" "$dest_dir" "$CONFIG_DIR/bat"' utils/symlinks || fail "Legacy bat directory links are not migrated safely"
 grep -Fq 'state_home="$HOME/.local/state"' utils/symlinks || fail "Zsh state directory must fall back to the XDG default"
@@ -174,7 +174,7 @@ grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools' config/fish/conf.d/tools.fish || fail 
 grep -Fq 'source "$__dotfiles_tools/environment/fish.fish"' config/fish/conf.d/tools.fish || fail "Fish must load shared environment in non-interactive sessions"
 grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools/fzf/defaults' config/tools/fzf/fish.fish || fail "Fish FZF must use the shared XDG palette path"
 grep -Fq '${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools/fzf/defaults' config/tools/fzf/shared.sh || fail "Bash/Zsh FZF must use the shared XDG palette path"
-grep -Fq '$XDG_CONFIG_HOME/oh-my-posh/minmax-phosphor.toml' config/tools/oh-my-posh/fish.fish || fail "Fish prompt must use the XDG Oh My Posh config"
+grep -Fq 'starship init fish' config/tools/starship/fish.fish || fail "Fish prompt must initialize Starship"
 [[ $(grep -Fc 'link_tmux || return 1' utils/symlinks) -eq 3 ]] || fail "tmux must be linked on FreeBSD, Arch, and Termux"
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
@@ -204,7 +204,7 @@ grep -Fq 'Bash, Fish, and Zsh configuration' config/termux/README.md || fail "Te
 [[ ! -e config/zsh/prompt.zsh ]] || fail "Zsh prompt setup must have one tool-owned implementation"
 [[ ! -e config/vim/.netrwhist ]] || fail "Generated netrw history must not be tracked"
 [[ ! -d config/vim/undo || -z "$(find config/vim/undo -type f -print -quit)" ]] || fail "Generated Vim undo files must not be tracked"
-for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim oh-my-posh packages ripgrep termux visuals yap zoxide; do
+for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim packages ripgrep starship termux visuals yap zoxide; do
 	[[ -d "config/tools/$tool" ]] || fail "Missing central tool directory: $tool"
 done
 
@@ -220,7 +220,7 @@ grep -Fq 'git config --file "$dest_dir/config.local" core.pager delta' utils/sym
 grep -Fq 'git-delta' utils/packages || fail "Git Delta package must be included in supported package manifests"
 grep -Fq 'local source_path="$CONFIG_DIR/tools"' utils/symlinks || fail "Git shell adapters must remain under the shared tool integration tree"
 [[ ! -e config/bash/git/setup ]] || fail "Obsolete Bash Git setup wrapper must be removed"
-for legacy in bat fastfetch lsd oh-my-posh; do
+for legacy in bat fastfetch lsd; do
 	[[ ! -e "config/$legacy" && ! -L "config/$legacy" ]] || fail "Duplicate config/$legacy path must be removed"
 done
 grep -Fq 'Each CLI tool owns exactly one directory here' config/tools/README.md || fail "Canonical tool ownership must be documented"
@@ -431,12 +431,12 @@ for color in ("#202A21", "#090d08", "#9acb78", "#c4e6a0", "#79a85b",
 
 # Other terminal tools must retain the same canonical palette mapping.
 kitty = (root / "config/kitty/minmax-phosphor.conf").read_text()
-omp = (root / "config/tools/oh-my-posh/config/minmax-phosphor.toml").read_text()
+starship = (root / "config/tools/starship/starship.toml").read_text()
 launcher_yazi = (root / "config/launcher/yazi/theme.toml").read_text()
 if "background #202A21" not in kitty or "tab_bar_background      #202A21" not in kitty or "foreground #9acb78" not in kitty:
     raise SystemExit("Kitty surface does not match the Neovim Minmax background")
-if "#9acb78" not in omp or "#d97968" not in omp:
-    raise SystemExit("Oh My Posh does not use Minmax Phosphor")
+if "#9acb78" not in starship or "#d97968" not in starship:
+    raise SystemExit("Starship does not use Minmax Phosphor")
 if "#202A21" not in launcher_yazi or "#9acb78" not in launcher_yazi:
     raise SystemExit("Launcher Yazi does not use Minmax Phosphor")
 if 'inactive = { fg = "#58734a", bg = "#202A21" }' not in launcher_yazi or 'overall = { fg = "#9acb78", bg = "#202A21" }' not in launcher_yazi:
@@ -508,7 +508,7 @@ grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools' config/fish/conf.d/tools.fish || fail 
 grep -Fq 'source "$__dotfiles_tools/environment/fish.fish"' config/fish/conf.d/tools.fish || fail "Fish must load shared environment in non-interactive sessions"
 grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools/fzf/defaults' config/tools/fzf/fish.fish || fail "Fish FZF must use the shared XDG palette path"
 grep -Fq '${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools/fzf/defaults' config/tools/fzf/shared.sh || fail "Bash/Zsh FZF must use the shared XDG palette path"
-grep -Fq '$XDG_CONFIG_HOME/oh-my-posh/minmax-phosphor.toml' config/tools/oh-my-posh/fish.fish || fail "Fish prompt must use the XDG Oh My Posh config"
+grep -Fq 'starship init fish' config/tools/starship/fish.fish || fail "Fish prompt must initialize Starship"
 [[ $(grep -Fc 'link_tmux || return 1' utils/symlinks) -eq 3 ]] || fail "tmux must be linked on FreeBSD, Arch, and Termux"
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
@@ -533,7 +533,7 @@ grep -Fq 'Bash, Fish, and Zsh configuration' config/termux/README.md || fail "Te
 [[ ! -e config/zsh/prompt.zsh ]] || fail "Zsh prompt setup must have one tool-owned implementation"
 [[ ! -e config/vim/.netrwhist ]] || fail "Generated netrw history must not be tracked"
 [[ ! -d config/vim/undo || -z "$(find config/vim/undo -type f -print -quit)" ]] || fail "Generated Vim undo files must not be tracked"
-for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim oh-my-posh packages ripgrep termux visuals yap zoxide; do
+for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim packages ripgrep starship termux visuals yap zoxide; do
 	[[ -d "config/tools/$tool" ]] || fail "Missing central tool directory: $tool"
 done
 
@@ -549,7 +549,7 @@ grep -Fq 'git config --file "$dest_dir/config.local" core.pager delta' utils/sym
 grep -Fq 'git-delta' utils/packages || fail "Git Delta package must be included in supported package manifests"
 grep -Fq 'local source_path="$CONFIG_DIR/tools"' utils/symlinks || fail "Git shell adapters must remain under the shared tool integration tree"
 [[ ! -e config/bash/git/setup ]] || fail "Obsolete Bash Git setup wrapper must be removed"
-for legacy in bat fastfetch lsd oh-my-posh; do
+for legacy in bat fastfetch lsd; do
 	[[ ! -e "config/$legacy" && ! -L "config/$legacy" ]] || fail "Duplicate config/$legacy path must be removed"
 done
 grep -Fq 'Each CLI tool owns exactly one directory here' config/tools/README.md || fail "Canonical tool ownership must be documented"
@@ -760,12 +760,12 @@ for color in ("#202A21", "#090d08", "#9acb78", "#c4e6a0", "#79a85b",
 
 # Other terminal tools must retain the same canonical palette mapping.
 kitty = (root / "config/kitty/minmax-phosphor.conf").read_text()
-omp = (root / "config/tools/oh-my-posh/config/minmax-phosphor.toml").read_text()
+starship = (root / "config/tools/starship/starship.toml").read_text()
 launcher_yazi = (root / "config/launcher/yazi/theme.toml").read_text()
 if "background #202A21" not in kitty or "tab_bar_background      #202A21" not in kitty or "foreground #9acb78" not in kitty:
     raise SystemExit("Kitty surface does not match the Neovim Minmax background")
-if "#9acb78" not in omp or "#d97968" not in omp:
-    raise SystemExit("Oh My Posh does not use Minmax Phosphor")
+if "#9acb78" not in starship or "#d97968" not in starship:
+    raise SystemExit("Starship does not use Minmax Phosphor")
 if "#202A21" not in launcher_yazi or "#9acb78" not in launcher_yazi:
     raise SystemExit("Launcher Yazi does not use Minmax Phosphor")
 if 'inactive = { fg = "#58734a", bg = "#202A21" }' not in launcher_yazi or 'overall = { fg = "#9acb78", bg = "#202A21" }' not in launcher_yazi:
@@ -837,7 +837,7 @@ grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools' config/fish/conf.d/tools.fish || fail 
 grep -Fq 'source "$__dotfiles_tools/environment/fish.fish"' config/fish/conf.d/tools.fish || fail "Fish must load shared environment in non-interactive sessions"
 grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools/fzf/defaults' config/tools/fzf/fish.fish || fail "Fish FZF must use the shared XDG palette path"
 grep -Fq '${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools/fzf/defaults' config/tools/fzf/shared.sh || fail "Bash/Zsh FZF must use the shared XDG palette path"
-grep -Fq '$XDG_CONFIG_HOME/oh-my-posh/minmax-phosphor.toml' config/tools/oh-my-posh/fish.fish || fail "Fish prompt must use the XDG Oh My Posh config"
+grep -Fq 'starship init fish' config/tools/starship/fish.fish || fail "Fish prompt must initialize Starship"
 [[ $(grep -Fc 'link_tmux || return 1' utils/symlinks) -eq 3 ]] || fail "tmux must be linked on FreeBSD, Arch, and Termux"
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
@@ -862,7 +862,7 @@ grep -Fq 'Bash, Fish, and Zsh configuration' config/termux/README.md || fail "Te
 [[ ! -e config/zsh/prompt.zsh ]] || fail "Zsh prompt setup must have one tool-owned implementation"
 [[ ! -e config/vim/.netrwhist ]] || fail "Generated netrw history must not be tracked"
 [[ ! -d config/vim/undo || -z "$(find config/vim/undo -type f -print -quit)" ]] || fail "Generated Vim undo files must not be tracked"
-for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim oh-my-posh packages ripgrep termux visuals yap zoxide; do
+for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim packages ripgrep starship termux visuals yap zoxide; do
 	[[ -d "config/tools/$tool" ]] || fail "Missing central tool directory: $tool"
 done
 
@@ -878,7 +878,7 @@ grep -Fq 'git config --file "$dest_dir/config.local" core.pager delta' utils/sym
 grep -Fq 'git-delta' utils/packages || fail "Git Delta package must be included in supported package manifests"
 grep -Fq 'local source_path="$CONFIG_DIR/tools"' utils/symlinks || fail "Git shell adapters must remain under the shared tool integration tree"
 [[ ! -e config/bash/git/setup ]] || fail "Obsolete Bash Git setup wrapper must be removed"
-for legacy in bat fastfetch lsd oh-my-posh; do
+for legacy in bat fastfetch lsd; do
 	[[ ! -e "config/$legacy" && ! -L "config/$legacy" ]] || fail "Duplicate config/$legacy path must be removed"
 done
 grep -Fq 'Each CLI tool owns exactly one directory here' config/tools/README.md || fail "Canonical tool ownership must be documented"
@@ -1089,12 +1089,12 @@ for color in ("#202A21", "#090d08", "#9acb78", "#c4e6a0", "#79a85b",
 
 # Other terminal tools must retain the same canonical palette mapping.
 kitty = (root / "config/kitty/minmax-phosphor.conf").read_text()
-omp = (root / "config/tools/oh-my-posh/config/minmax-phosphor.toml").read_text()
+starship = (root / "config/tools/starship/starship.toml").read_text()
 launcher_yazi = (root / "config/launcher/yazi/theme.toml").read_text()
 if "background #202A21" not in kitty or "tab_bar_background      #202A21" not in kitty or "foreground #9acb78" not in kitty:
     raise SystemExit("Kitty surface does not match the Neovim Minmax background")
-if "#9acb78" not in omp or "#d97968" not in omp:
-    raise SystemExit("Oh My Posh does not use Minmax Phosphor")
+if "#9acb78" not in starship or "#d97968" not in starship:
+    raise SystemExit("Starship does not use Minmax Phosphor")
 if "#202A21" not in launcher_yazi or "#9acb78" not in launcher_yazi:
     raise SystemExit("Launcher Yazi does not use Minmax Phosphor")
 if 'inactive = { fg = "#58734a", bg = "#202A21" }' not in launcher_yazi or 'overall = { fg = "#9acb78", bg = "#202A21" }' not in launcher_yazi:
@@ -1166,7 +1166,7 @@ grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools' config/fish/conf.d/tools.fish || fail 
 grep -Fq 'source "$__dotfiles_tools/environment/fish.fish"' config/fish/conf.d/tools.fish || fail "Fish must load shared environment in non-interactive sessions"
 grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools/fzf/defaults' config/tools/fzf/fish.fish || fail "Fish FZF must use the shared XDG palette path"
 grep -Fq '${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools/fzf/defaults' config/tools/fzf/shared.sh || fail "Bash/Zsh FZF must use the shared XDG palette path"
-grep -Fq '$XDG_CONFIG_HOME/oh-my-posh/minmax-phosphor.toml' config/tools/oh-my-posh/fish.fish || fail "Fish prompt must use the XDG Oh My Posh config"
+grep -Fq 'starship init fish' config/tools/starship/fish.fish || fail "Fish prompt must initialize Starship"
 [[ $(grep -Fc 'link_tmux || return 1' utils/symlinks) -eq 3 ]] || fail "tmux must be linked on FreeBSD, Arch, and Termux"
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
@@ -1191,7 +1191,7 @@ grep -Fq 'Bash, Fish, and Zsh configuration' config/termux/README.md || fail "Te
 [[ ! -e config/zsh/prompt.zsh ]] || fail "Zsh prompt setup must have one tool-owned implementation"
 [[ ! -e config/vim/.netrwhist ]] || fail "Generated netrw history must not be tracked"
 [[ ! -d config/vim/undo || -z "$(find config/vim/undo -type f -print -quit)" ]] || fail "Generated Vim undo files must not be tracked"
-for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim oh-my-posh packages ripgrep termux visuals yap zoxide; do
+for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim packages ripgrep starship termux visuals yap zoxide; do
 	[[ -d "config/tools/$tool" ]] || fail "Missing central tool directory: $tool"
 done
 
@@ -1207,7 +1207,7 @@ grep -Fq 'git config --file "$dest_dir/config.local" core.pager delta' utils/sym
 grep -Fq 'git-delta' utils/packages || fail "Git Delta package must be included in supported package manifests"
 grep -Fq 'local source_path="$CONFIG_DIR/tools"' utils/symlinks || fail "Git shell adapters must remain under the shared tool integration tree"
 [[ ! -e config/bash/git/setup ]] || fail "Obsolete Bash Git setup wrapper must be removed"
-for legacy in bat fastfetch lsd oh-my-posh; do
+for legacy in bat fastfetch lsd; do
 	[[ ! -e "config/$legacy" && ! -L "config/$legacy" ]] || fail "Duplicate config/$legacy path must be removed"
 done
 grep -Fq 'Each CLI tool owns exactly one directory here' config/tools/README.md || fail "Canonical tool ownership must be documented"
@@ -1418,12 +1418,12 @@ for color in ("#202A21", "#090d08", "#9acb78", "#c4e6a0", "#79a85b",
 
 # Other terminal tools must retain the same canonical palette mapping.
 kitty = (root / "config/kitty/minmax-phosphor.conf").read_text()
-omp = (root / "config/tools/oh-my-posh/config/minmax-phosphor.toml").read_text()
+starship = (root / "config/tools/starship/starship.toml").read_text()
 launcher_yazi = (root / "config/launcher/yazi/theme.toml").read_text()
 if "background #202A21" not in kitty or "tab_bar_background      #202A21" not in kitty or "foreground #9acb78" not in kitty:
     raise SystemExit("Kitty surface does not match the Neovim Minmax background")
-if "#9acb78" not in omp or "#d97968" not in omp:
-    raise SystemExit("Oh My Posh does not use Minmax Phosphor")
+if "#9acb78" not in starship or "#d97968" not in starship:
+    raise SystemExit("Starship does not use Minmax Phosphor")
 if "#202A21" not in launcher_yazi or "#9acb78" not in launcher_yazi:
     raise SystemExit("Launcher Yazi does not use Minmax Phosphor")
 if 'inactive = { fg = "#58734a", bg = "#202A21" }' not in launcher_yazi or 'overall = { fg = "#9acb78", bg = "#202A21" }' not in launcher_yazi:
@@ -1493,7 +1493,7 @@ grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools' config/fish/conf.d/tools.fish || fail 
 grep -Fq 'source "$__dotfiles_tools/environment/fish.fish"' config/fish/conf.d/tools.fish || fail "Fish must load shared environment in non-interactive sessions"
 grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools/fzf/defaults' config/tools/fzf/fish.fish || fail "Fish FZF must use the shared XDG palette path"
 grep -Fq '${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools/fzf/defaults' config/tools/fzf/shared.sh || fail "Bash/Zsh FZF must use the shared XDG palette path"
-grep -Fq '$XDG_CONFIG_HOME/oh-my-posh/minmax-phosphor.toml' config/tools/oh-my-posh/fish.fish || fail "Fish prompt must use the XDG Oh My Posh config"
+grep -Fq 'starship init fish' config/tools/starship/fish.fish || fail "Fish prompt must initialize Starship"
 [[ $(grep -Fc 'link_tmux || return 1' utils/symlinks) -eq 3 ]] || fail "tmux must be linked on FreeBSD, Arch, and Termux"
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
@@ -1518,7 +1518,7 @@ grep -Fq 'Bash, Fish, and Zsh configuration' config/termux/README.md || fail "Te
 [[ ! -e config/zsh/prompt.zsh ]] || fail "Zsh prompt setup must have one tool-owned implementation"
 [[ ! -e config/vim/.netrwhist ]] || fail "Generated netrw history must not be tracked"
 [[ ! -d config/vim/undo || -z "$(find config/vim/undo -type f -print -quit)" ]] || fail "Generated Vim undo files must not be tracked"
-for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim oh-my-posh packages ripgrep termux visuals yap zoxide; do
+for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim packages ripgrep starship termux visuals yap zoxide; do
 	[[ -d "config/tools/$tool" ]] || fail "Missing central tool directory: $tool"
 done
 
@@ -1534,7 +1534,7 @@ grep -Fq 'git config --file "$dest_dir/config.local" core.pager delta' utils/sym
 grep -Fq 'git-delta' utils/packages || fail "Git Delta package must be included in supported package manifests"
 grep -Fq 'local source_path="$CONFIG_DIR/tools"' utils/symlinks || fail "Git shell adapters must remain under the shared tool integration tree"
 [[ ! -e config/bash/git/setup ]] || fail "Obsolete Bash Git setup wrapper must be removed"
-for legacy in bat fastfetch lsd oh-my-posh; do
+for legacy in bat fastfetch lsd; do
 	[[ ! -e "config/$legacy" && ! -L "config/$legacy" ]] || fail "Duplicate config/$legacy path must be removed"
 done
 grep -Fq 'Each CLI tool owns exactly one directory here' config/tools/README.md || fail "Canonical tool ownership must be documented"
@@ -1745,12 +1745,12 @@ for color in ("#202A21", "#090d08", "#9acb78", "#c4e6a0", "#79a85b",
 
 # Other terminal tools must retain the same canonical palette mapping.
 kitty = (root / "config/kitty/minmax-phosphor.conf").read_text()
-omp = (root / "config/tools/oh-my-posh/config/minmax-phosphor.toml").read_text()
+starship = (root / "config/tools/starship/starship.toml").read_text()
 launcher_yazi = (root / "config/launcher/yazi/theme.toml").read_text()
 if "background #202A21" not in kitty or "tab_bar_background      #202A21" not in kitty or "foreground #9acb78" not in kitty:
     raise SystemExit("Kitty surface does not match the Neovim Minmax background")
-if "#9acb78" not in omp or "#d97968" not in omp:
-    raise SystemExit("Oh My Posh does not use Minmax Phosphor")
+if "#9acb78" not in starship or "#d97968" not in starship:
+    raise SystemExit("Starship does not use Minmax Phosphor")
 if "#202A21" not in launcher_yazi or "#9acb78" not in launcher_yazi:
     raise SystemExit("Launcher Yazi does not use Minmax Phosphor")
 if 'inactive = { fg = "#58734a", bg = "#202A21" }' not in launcher_yazi or 'overall = { fg = "#9acb78", bg = "#202A21" }' not in launcher_yazi:
@@ -1822,7 +1822,7 @@ grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools' config/fish/conf.d/tools.fish || fail 
 grep -Fq 'source "$__dotfiles_tools/environment/fish.fish"' config/fish/conf.d/tools.fish || fail "Fish must load shared environment in non-interactive sessions"
 grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools/fzf/defaults' config/tools/fzf/fish.fish || fail "Fish FZF must use the shared XDG palette path"
 grep -Fq '${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools/fzf/defaults' config/tools/fzf/shared.sh || fail "Bash/Zsh FZF must use the shared XDG palette path"
-grep -Fq '$XDG_CONFIG_HOME/oh-my-posh/minmax-phosphor.toml' config/tools/oh-my-posh/fish.fish || fail "Fish prompt must use the XDG Oh My Posh config"
+grep -Fq 'starship init fish' config/tools/starship/fish.fish || fail "Fish prompt must initialize Starship"
 [[ $(grep -Fc 'link_tmux || return 1' utils/symlinks) -eq 3 ]] || fail "tmux must be linked on FreeBSD, Arch, and Termux"
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
@@ -1847,7 +1847,7 @@ grep -Fq 'Bash, Fish, and Zsh configuration' config/termux/README.md || fail "Te
 [[ ! -e config/zsh/prompt.zsh ]] || fail "Zsh prompt setup must have one tool-owned implementation"
 [[ ! -e config/vim/.netrwhist ]] || fail "Generated netrw history must not be tracked"
 [[ ! -d config/vim/undo || -z "$(find config/vim/undo -type f -print -quit)" ]] || fail "Generated Vim undo files must not be tracked"
-for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim oh-my-posh packages ripgrep termux visuals yap zoxide; do
+for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim packages ripgrep starship termux visuals yap zoxide; do
 	[[ -d "config/tools/$tool" ]] || fail "Missing central tool directory: $tool"
 done
 
@@ -1863,7 +1863,7 @@ grep -Fq 'git config --file "$dest_dir/config.local" core.pager delta' utils/sym
 grep -Fq 'git-delta' utils/packages || fail "Git Delta package must be included in supported package manifests"
 grep -Fq 'local source_path="$CONFIG_DIR/tools"' utils/symlinks || fail "Git shell adapters must remain under the shared tool integration tree"
 [[ ! -e config/bash/git/setup ]] || fail "Obsolete Bash Git setup wrapper must be removed"
-for legacy in bat fastfetch lsd oh-my-posh; do
+for legacy in bat fastfetch lsd; do
 	[[ ! -e "config/$legacy" && ! -L "config/$legacy" ]] || fail "Duplicate config/$legacy path must be removed"
 done
 grep -Fq 'Each CLI tool owns exactly one directory here' config/tools/README.md || fail "Canonical tool ownership must be documented"
@@ -2074,12 +2074,12 @@ for color in ("#202A21", "#090d08", "#9acb78", "#c4e6a0", "#79a85b",
 
 # Other terminal tools must retain the same canonical palette mapping.
 kitty = (root / "config/kitty/minmax-phosphor.conf").read_text()
-omp = (root / "config/tools/oh-my-posh/config/minmax-phosphor.toml").read_text()
+starship = (root / "config/tools/starship/starship.toml").read_text()
 launcher_yazi = (root / "config/launcher/yazi/theme.toml").read_text()
 if "background #202A21" not in kitty or "tab_bar_background      #202A21" not in kitty or "foreground #9acb78" not in kitty:
     raise SystemExit("Kitty surface does not match the Neovim Minmax background")
-if "#9acb78" not in omp or "#d97968" not in omp:
-    raise SystemExit("Oh My Posh does not use Minmax Phosphor")
+if "#9acb78" not in starship or "#d97968" not in starship:
+    raise SystemExit("Starship does not use Minmax Phosphor")
 if "#202A21" not in launcher_yazi or "#9acb78" not in launcher_yazi:
     raise SystemExit("Launcher Yazi does not use Minmax Phosphor")
 if 'inactive = { fg = "#58734a", bg = "#202A21" }' not in launcher_yazi or 'overall = { fg = "#9acb78", bg = "#202A21" }' not in launcher_yazi:
@@ -2151,7 +2151,7 @@ grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools' config/fish/conf.d/tools.fish || fail 
 grep -Fq 'source "$__dotfiles_tools/environment/fish.fish"' config/fish/conf.d/tools.fish || fail "Fish must load shared environment in non-interactive sessions"
 grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools/fzf/defaults' config/tools/fzf/fish.fish || fail "Fish FZF must use the shared XDG palette path"
 grep -Fq '${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools/fzf/defaults' config/tools/fzf/shared.sh || fail "Bash/Zsh FZF must use the shared XDG palette path"
-grep -Fq '$XDG_CONFIG_HOME/oh-my-posh/minmax-phosphor.toml' config/tools/oh-my-posh/fish.fish || fail "Fish prompt must use the XDG Oh My Posh config"
+grep -Fq 'starship init fish' config/tools/starship/fish.fish || fail "Fish prompt must initialize Starship"
 [[ $(grep -Fc 'link_tmux || return 1' utils/symlinks) -eq 3 ]] || fail "tmux must be linked on FreeBSD, Arch, and Termux"
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
@@ -2176,7 +2176,7 @@ grep -Fq 'Bash, Fish, and Zsh configuration' config/termux/README.md || fail "Te
 [[ ! -e config/zsh/prompt.zsh ]] || fail "Zsh prompt setup must have one tool-owned implementation"
 [[ ! -e config/vim/.netrwhist ]] || fail "Generated netrw history must not be tracked"
 [[ ! -d config/vim/undo || -z "$(find config/vim/undo -type f -print -quit)" ]] || fail "Generated Vim undo files must not be tracked"
-for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim oh-my-posh packages ripgrep termux visuals yap zoxide; do
+for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim packages ripgrep starship termux visuals yap zoxide; do
 	[[ -d "config/tools/$tool" ]] || fail "Missing central tool directory: $tool"
 done
 
@@ -2192,7 +2192,7 @@ grep -Fq 'git config --file "$dest_dir/config.local" core.pager delta' utils/sym
 grep -Fq 'git-delta' utils/packages || fail "Git Delta package must be included in supported package manifests"
 grep -Fq 'local source_path="$CONFIG_DIR/tools"' utils/symlinks || fail "Git shell adapters must remain under the shared tool integration tree"
 [[ ! -e config/bash/git/setup ]] || fail "Obsolete Bash Git setup wrapper must be removed"
-for legacy in bat fastfetch lsd oh-my-posh; do
+for legacy in bat fastfetch lsd; do
 	[[ ! -e "config/$legacy" && ! -L "config/$legacy" ]] || fail "Duplicate config/$legacy path must be removed"
 done
 grep -Fq 'Each CLI tool owns exactly one directory here' config/tools/README.md || fail "Canonical tool ownership must be documented"
@@ -2403,12 +2403,12 @@ for color in ("#202A21", "#090d08", "#9acb78", "#c4e6a0", "#79a85b",
 
 # Other terminal tools must retain the same canonical palette mapping.
 kitty = (root / "config/kitty/minmax-phosphor.conf").read_text()
-omp = (root / "config/tools/oh-my-posh/config/minmax-phosphor.toml").read_text()
+starship = (root / "config/tools/starship/starship.toml").read_text()
 launcher_yazi = (root / "config/launcher/yazi/theme.toml").read_text()
 if "background #202A21" not in kitty or "tab_bar_background      #202A21" not in kitty or "foreground #9acb78" not in kitty:
     raise SystemExit("Kitty surface does not match the Neovim Minmax background")
-if "#9acb78" not in omp or "#d97968" not in omp:
-    raise SystemExit("Oh My Posh does not use Minmax Phosphor")
+if "#9acb78" not in starship or "#d97968" not in starship:
+    raise SystemExit("Starship does not use Minmax Phosphor")
 if "#202A21" not in launcher_yazi or "#9acb78" not in launcher_yazi:
     raise SystemExit("Launcher Yazi does not use Minmax Phosphor")
 if 'inactive = { fg = "#58734a", bg = "#202A21" }' not in launcher_yazi or 'overall = { fg = "#9acb78", bg = "#202A21" }' not in launcher_yazi:
@@ -2480,7 +2480,7 @@ grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools' config/fish/conf.d/tools.fish || fail 
 grep -Fq 'source "$__dotfiles_tools/environment/fish.fish"' config/fish/conf.d/tools.fish || fail "Fish must load shared environment in non-interactive sessions"
 grep -Fq 'XDG_CONFIG_HOME/dotfiles/tools/fzf/defaults' config/tools/fzf/fish.fish || fail "Fish FZF must use the shared XDG palette path"
 grep -Fq '${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools/fzf/defaults' config/tools/fzf/shared.sh || fail "Bash/Zsh FZF must use the shared XDG palette path"
-grep -Fq '$XDG_CONFIG_HOME/oh-my-posh/minmax-phosphor.toml' config/tools/oh-my-posh/fish.fish || fail "Fish prompt must use the XDG Oh My Posh config"
+grep -Fq 'starship init fish' config/tools/starship/fish.fish || fail "Fish prompt must initialize Starship"
 [[ $(grep -Fc 'link_tmux || return 1' utils/symlinks) -eq 3 ]] || fail "tmux must be linked on FreeBSD, Arch, and Termux"
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
@@ -2505,7 +2505,7 @@ grep -Fq 'Bash, Fish, and Zsh configuration' config/termux/README.md || fail "Te
 [[ ! -e config/zsh/prompt.zsh ]] || fail "Zsh prompt setup must have one tool-owned implementation"
 [[ ! -e config/vim/.netrwhist ]] || fail "Generated netrw history must not be tracked"
 [[ ! -d config/vim/undo || -z "$(find config/vim/undo -type f -print -quit)" ]] || fail "Generated Vim undo files must not be tracked"
-for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim oh-my-posh packages ripgrep termux visuals yap zoxide; do
+for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim packages ripgrep starship termux visuals yap zoxide; do
 	[[ -d "config/tools/$tool" ]] || fail "Missing central tool directory: $tool"
 done
 
@@ -2521,7 +2521,7 @@ grep -Fq 'git config --file "$dest_dir/config.local" core.pager delta' utils/sym
 grep -Fq 'git-delta' utils/packages || fail "Git Delta package must be included in supported package manifests"
 grep -Fq 'local source_path="$CONFIG_DIR/tools"' utils/symlinks || fail "Git shell adapters must remain under the shared tool integration tree"
 [[ ! -e config/bash/git/setup ]] || fail "Obsolete Bash Git setup wrapper must be removed"
-for legacy in bat fastfetch lsd oh-my-posh; do
+for legacy in bat fastfetch lsd; do
 	[[ ! -e "config/$legacy" && ! -L "config/$legacy" ]] || fail "Duplicate config/$legacy path must be removed"
 done
 grep -Fq 'Each CLI tool owns exactly one directory here' config/tools/README.md || fail "Canonical tool ownership must be documented"
@@ -2732,12 +2732,12 @@ for color in ("#202A21", "#090d08", "#9acb78", "#c4e6a0", "#79a85b",
 
 # Other terminal tools must retain the same canonical palette mapping.
 kitty = (root / "config/kitty/minmax-phosphor.conf").read_text()
-omp = (root / "config/tools/oh-my-posh/config/minmax-phosphor.toml").read_text()
+starship = (root / "config/tools/starship/starship.toml").read_text()
 launcher_yazi = (root / "config/launcher/yazi/theme.toml").read_text()
 if "background #202A21" not in kitty or "tab_bar_background      #202A21" not in kitty or "foreground #9acb78" not in kitty:
     raise SystemExit("Kitty surface does not match the Neovim Minmax background")
-if "#9acb78" not in omp or "#d97968" not in omp:
-    raise SystemExit("Oh My Posh does not use Minmax Phosphor")
+if "#9acb78" not in starship or "#d97968" not in starship:
+    raise SystemExit("Starship does not use Minmax Phosphor")
 if "#202A21" not in launcher_yazi or "#9acb78" not in launcher_yazi:
     raise SystemExit("Launcher Yazi does not use Minmax Phosphor")
 if 'inactive = { fg = "#58734a", bg = "#202A21" }' not in launcher_yazi or 'overall = { fg = "#9acb78", bg = "#202A21" }' not in launcher_yazi:
