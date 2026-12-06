@@ -1,0 +1,29 @@
+# Minmax Phosphor prompt palette.
+# Surface #202A21, foreground #9acb78, bright #c4e6a0, muted #58734a.
+# Accents: green #79a85b, amber #d6a45d, warning #efc477, red #d97968.
+
+add_newline = false
+
+format = """
+$directory$git_branch$git_status
+$character"""
+
+[directory]
+style = "bold #9acb78"
+format = "[$path]($style)"
+truncation_length = 0
+truncate_to_repo = false
+
+[git_branch]
+symbol = ""
+style = "#58734a"
+format = " [$branch]($style)"
+
+[git_status]
+style = "#d97968"
+format = " [$all_status$ahead_behind]($style)"
+
+[character]
+success_symbol = "[❯](bold #79a85b)"
+error_symbol = "[❯](bold #d97968)"
+vimcmd_symbol = "[❮](bold #79a85b)"
