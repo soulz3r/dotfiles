@@ -104,52 +104,6 @@ run_privileged() {
 	fi
 }
 
-install_oh_my_posh_freebsd() {
-	local arch asset temp_dir
-
-	if command -v oh-my-posh >/dev/null 2>&1; then
-		ui_success "Oh My Posh already installed"
-		return 0
-	fi
-
-	arch="$(uname -m)"
-	case "$arch" in
-		amd64|x86_64) asset="posh-freebsd-amd64" ;;
-		*)
-			ui_warn "No configured Oh My Posh binary for FreeBSD architecture: $arch"
-			return 0
-			;;
-	esac
-
-	temp_dir="$(mktemp -d /tmp/oh-my-posh.XXXXXX)"
-	[[ -n "$temp_dir" && -d "$temp_dir" ]] || return 1
-	ui_step "Downloading the official FreeBSD Oh My Posh binary"
-	if ! fetch -o "$temp_dir/oh-my-posh" "https://github.com/JanDeDobbeleer/oh-my-posh/releases/latest/download/$asset" ||
-		! fetch -o "$temp_dir/checksums.txt" "https://github.com/JanDeDobbeleer/oh-my-posh/releases/latest/download/checksums.txt"; then
-		rm -rf "$temp_dir"
-		ui_error "Could not download Oh My Posh or its checksums"
-		return 1
-	fi
-
-	local expected actual
-	expected="$(awk -v asset="$asset" '$2 == asset { print $1; exit }' "$temp_dir/checksums.txt")"
-	actual="$(sha256 -q "$temp_dir/oh-my-posh")"
-	if [[ -z "$expected" || "$actual" != "$expected" ]]; then
-		rm -rf "$temp_dir"
-		ui_error "Oh My Posh checksum verification failed"
-		return 1
-	fi
-
-	if ! run_privileged install -m 755 "$temp_dir/oh-my-posh" /usr/local/bin/oh-my-posh; then
-		rm -rf "$temp_dir"
-		return 1
-	fi
-
-	rm -rf "$temp_dir"
-	ui_success "Oh My Posh installed in /usr/local/bin"
-}
-
-
 install_maple_font_freebsd() {
 	local temp_dir font_dir expected actual
 
@@ -298,7 +252,6 @@ install_freebsd_packages() {
 
 	# These user-level installs are independent of pkg. Attempt both even if
 	# package installation had a partial failure.
-	install_oh_my_posh_freebsd || package_failures=1
 	install_maple_font_freebsd || package_failures=1
 
 	if ((package_failures)); then
