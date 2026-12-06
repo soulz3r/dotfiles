@@ -16,6 +16,7 @@ Examples:
   and `cat` wrapper are wired into the shells.
 - `fastfetch/config` is selected per platform and linked to `~/.config/fastfetch`.
 - `git/config` is linked to `~/.config/git`.
+- `starship/starship.toml` is linked to `~/.config/starship.toml`; Bash, Zsh, and Fish load their native Starship adapters.
 - `fzf/defaults` is the canonical palette; Bash, Zsh, Fish, the Hyprland
   launcher, and zplay all read it. Shell adapters initialize native key bindings.
 - Cargo, Neovim, YAP, and package-manager adapters also live in their own
