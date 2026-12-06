@@ -161,10 +161,9 @@ install_maple_font_freebsd() {
 
 	temp_dir="$(mktemp -d /tmp/maple-mono.XXXXXX)"
 	font_dir="$HOME/.local/share/fonts/MapleMono-NF-CN"
-	expected="c1c6173fcb89fc9aeedecefe63cd619f657603c2bb846e3876b716183260d572"
+	expected="af913b6322905348b3f50e4397fedc35b3a880db5effcce7969003051dcd3e94"
 
 	[[ -n "$temp_dir" && -d "$temp_dir" ]] || return 1
-	mkdir -p "$font_dir" || return 1
 	ui_step "Downloading Maple Mono NF CN v7.9 (hinted)"
 	if ! fetch -o "$temp_dir/MapleMono-NF-CN.zip" "https://github.com/subframe7536/maple-font/releases/download/v7.9/MapleMono-NF-CN.zip"; then
 		rm -rf "$temp_dir"
@@ -179,6 +178,10 @@ install_maple_font_freebsd() {
 		return 1
 	fi
 
+	mkdir -p "$font_dir" || {
+		rm -rf "$temp_dir"
+		return 1
+	}
 	mkdir "$temp_dir/extracted" || {
 		rm -rf "$temp_dir"
 		return 1
