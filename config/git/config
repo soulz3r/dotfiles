@@ -94,3 +94,6 @@ who = shortlog -sne
 
 [include]
 	path = config.local
+[user]
+	email = esoul5131514@gmail.com
+	name = soulz3r
