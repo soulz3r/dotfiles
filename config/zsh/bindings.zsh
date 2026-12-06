@@ -1,19 +1,18 @@
-# This hook is defined before zsh-vi-mode is sourced.
-# zsh-vi-mode runs it after replacing its keymaps.
-zvm_after_init() {
-    bindkey -M viins '^[[1;5C' forward-word
-    bindkey -M viins '^[[1;5D' backward-word
-    bindkey -M viins '^F' _fzf_file_no_hidden
-    bindkey -M viins '^[[A' history-substring-search-up
-    bindkey -M viins '^[[B' history-substring-search-down
+# Custom bindings for the standard Emacs-style Zsh keymap.
+dotfiles_bindings() {
+    bindkey -M emacs '^[[1;5C' forward-word
+    bindkey -M emacs '^[[1;5D' backward-word
+    bindkey -M emacs '^F' _fzf_file_no_hidden
+    bindkey -M emacs '^[[A' history-substring-search-up
+    bindkey -M emacs '^[[B' history-substring-search-down
 
     if zle -l | grep -q fzf-history-widget; then
-        bindkey -M viins '^R' fzf-history-widget
+        bindkey -M emacs '^R' fzf-history-widget
     fi
     if zle -l | grep -q fzf-file-widget; then
-        bindkey -M viins '^T' fzf-file-widget
+        bindkey -M emacs '^T' fzf-file-widget
     fi
     if zle -l | grep -q fzf-cd-widget; then
-        bindkey -M viins '^[c' fzf-cd-widget
+        bindkey -M emacs '^[c' fzf-cd-widget
     fi
 }
