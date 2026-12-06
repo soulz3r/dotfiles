@@ -31,7 +31,6 @@ pkg() {
 		*) return 1 ;;
 	esac
 }
-install_oh_my_posh_freebsd() { return 0; }
 install_maple_font_freebsd() { return 0; }
 
 PLATFORM="freebsd"

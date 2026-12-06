@@ -1,8 +1,7 @@
 local M = {}
 
 -- Keep the UI consistent without owning a palette. Every fallback links to
--- semantic highlight groups supplied by the active colorscheme, so :Theme,
--- Telescope's colorscheme picker, and :colorscheme all use the same colors.
+-- semantic highlight groups supplied by the active colorscheme.
 local links = {
 	-- Neovim windows and built-in completion.
 	FloatBorder = "WinSeparator",
@@ -56,8 +55,7 @@ local links = {
 	MiniIndentscopeSymbol = "NonText",
 	MiniIndentscopeSymbolOff = "Comment",
 
-	-- MiniIcons uses a fixed semantic palette. These are fallbacks only;
-	-- MiniIcons' own theme-aware links take precedence when already defined.
+	-- MiniIcons.
 	MiniIconsAzure = "DiagnosticInfo",
 	MiniIconsBlue = "Function",
 	MiniIconsCyan = "Special",
@@ -79,7 +77,6 @@ local links = {
 	CmpItemAbbrMatchFuzzy = "Search",
 	CmpItemKind = "Type",
 	CmpItemMenu = "Comment",
-
 
 	-- Trouble, Dressing, and debugger UI.
 	TroubleNormal = "NormalFloat",
@@ -132,20 +129,93 @@ local links = {
 }
 
 local function is_unset(group)
-	local ok, current = pcall(vim.api.nvim_get_hl, 0, { name = group, link = true })
+	local ok, current = pcall(vim.api.nvim_get_hl, 0, {
+		name = group,
+		link = true,
+	})
+
 	return not ok or next(current) == nil
 end
 
-local function make_editor_surfaces_opaque()
-	-- Keep the active colorscheme's background, but disable highlight blending
-	-- on editor windows. Float groups are deliberately left untouched.
-	for _, group in ipairs({ "Normal", "NormalNC" }) do
+-- Remove background colors while preserving foregrounds and other attributes.
+local transparent_groups = {
+	-- Editor.
+	"Normal",
+	"NormalNC",
+	"SignColumn",
+	"EndOfBuffer",
+	"FoldColumn",
+	"LineNr",
+	"CursorLineNr",
+	"CursorLine",
+	"CursorColumn",
+	"ColorColumn",
+	"NonText",
+	"Whitespace",
+
+	-- Floating windows.
+	"NormalFloat",
+	"FloatBorder",
+	"FloatTitle",
+	"FloatFooter",
+
+	-- Completion menus.
+	"Pmenu",
+	"PmenuSel",
+	"PmenuSbar",
+	"PmenuThumb",
+
+	-- Status and tab lines.
+	"StatusLine",
+	"StatusLineNC",
+	"WinBar",
+	"WinBarNC",
+	"TabLine",
+	"TabLineFill",
+	"TabLineSel",
+
+	-- Splits.
+	"WinSeparator",
+	"VertSplit",
+
+	-- Which-Key.
+	"WhichKeyNormal",
+
+	-- Telescope.
+	"TelescopeNormal",
+	"TelescopePromptNormal",
+	"TelescopeResultsNormal",
+	"TelescopePreviewNormal",
+
+	-- Mini.nvim.
+	"MiniFilesNormal",
+	"MiniNotifyNormal",
+
+	-- Completion plugins.
+	"CmpPmenu",
+	"CmpDoc",
+
+	-- Trouble and debugger.
+	"TroubleNormal",
+	"TroubleNormalNC",
+	"DapUIFloatNormal",
+
+	-- Dressing.
+	"DressingInput",
+	"DressingSelect",
+}
+
+local function make_backgrounds_transparent()
+	for _, group in ipairs(transparent_groups) do
 		local ok, highlight = pcall(vim.api.nvim_get_hl, 0, {
 			name = group,
 			link = false,
 		})
-		if ok and next(highlight) ~= nil then
-			highlight.blend = 0
+
+		if ok then
+			highlight.bg = nil
+			highlight.ctermbg = nil
+
 			pcall(vim.api.nvim_set_hl, 0, group, highlight)
 		end
 	end
@@ -154,29 +224,33 @@ end
 function M.apply()
 	for group, target in pairs(links) do
 		if is_unset(group) then
-			pcall(vim.api.nvim_set_hl, 0, group, { link = target })
+			pcall(vim.api.nvim_set_hl, 0, group, {
+				link = target,
+			})
 		end
 	end
 
-	make_editor_surfaces_opaque()
-
+	make_backgrounds_transparent()
 end
 
 function M.setup()
-	local group = vim.api.nvim_create_augroup("CVIMThemeHighlights", { clear = true })
+	local group = vim.api.nvim_create_augroup("CVIMThemeHighlights", {
+		clear = true,
+	})
 
-	-- Every colorscheme entry point emits ColorScheme, including :Theme and
-	-- Telescope's built-in colorscheme picker.
+	-- Reapply after every colorscheme change.
 	vim.api.nvim_create_autocmd("ColorScheme", {
 		group = group,
 		callback = M.apply,
 	})
 
-	-- Re-apply fallback links after lazy-loaded UI plugins initialize. Existing
-	-- highlights from the colorscheme or plugin are deliberately left untouched.
+	-- Reapply after lazy-loaded UI plugins initialize.
 	vim.api.nvim_create_autocmd("User", {
 		group = group,
-		pattern = { "VeryLazy", "LazyLoad" },
+		pattern = {
+			"VeryLazy",
+			"LazyLoad",
+		},
 		callback = M.apply,
 	})
 
@@ -184,3 +258,4 @@ function M.setup()
 end
 
 return M
+
