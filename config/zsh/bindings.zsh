@@ -22,8 +22,8 @@ dotfiles_bindings() {
     bindkey -M emacs '^_' undo
     bindkey -M emacs '^[/' redo
 
-    # Transposition
-    bindkey -M emacs '^X^T' transpose-chars
+    # Transposition (Emacs / Readline)
+    bindkey -M emacs '^T' transpose-chars
     bindkey -M emacs '^[t' transpose-words
 
     # History
@@ -44,20 +44,6 @@ dotfiles_bindings() {
     # Word navigation using Ctrl + Arrow
     bindkey -M emacs '^[[1;5C' forward-word
     bindkey -M emacs '^[[1;5D' backward-word
-
-    # fzf integrations
-    if zle -l | grep -q fzf-history-widget; then
-        bindkey -M emacs '^R' fzf-history-widget
-    fi
-
-    if zle -l | grep -q fzf-file-widget; then
-        bindkey -M emacs '^T' fzf-file-widget
-    fi
-
-    if zle -l | grep -q fzf-cd-widget; then
-        bindkey -M emacs '^[c' fzf-cd-widget
-    fi
 }
 
 dotfiles_bindings
-

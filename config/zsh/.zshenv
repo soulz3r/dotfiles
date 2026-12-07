@@ -16,7 +16,7 @@ typeset -U path PATH
 path=("$HOME/.local/bin" $path)
 
 # Shared editor defaults.
-export EDITOR="${EDITOR:-nvim --wait}"
+export EDITOR="${EDITOR:-nvim}"
 export VISUAL="${VISUAL:-$EDITOR}"
 
 # Use bat for man pages when available; otherwise retain the shared less setup.
