@@ -15,7 +15,7 @@ cd ~/Projects/dotfiles
 ./install l
 ```
 
-The installer detects Termux through `TERMUX_VERSION`, uses only Termux's `pkg` wrapper, and never invokes pacman, AUR helpers, or sudo. The package set includes
+The installer detects Termux through `TERMUX_VERSION`, uses only Termux's `pkg` wrapper, and never invokes pacman, AUR helpers, or sudo. The linking stage configures Zsh through Termux's `chsh -s zsh` command, so new Termux sessions start in Zsh. The package set includes
 Fish, Bash, Zsh, Neovim, tmux, fzf, ripgrep, fd, bat, lsd, lazygit, Yazi, Fastfetch,
 Chafa, ImageMagick, Clang/LLDB, CMake, Node.js, Python, yt-dlp with its EJS
 challenge solver, FFmpeg, and mpv.
@@ -31,7 +31,8 @@ and a real Android device test.
 
 ## What works
 
-- Bash, Fish, and Zsh configuration, including Termux:API helper functions.
+- Zsh is the default login shell; Bash and Fish remain available with their own configurations.
+- Shared Zsh configuration, including history, completion, keybindings, and Termux:API-aware shared tools.
 - Neovim configuration and its terminal-based plugin workflow.
 - Git, lazygit, tmux, fzf, ripgrep, fd, bat, lsd, and Yazi.
 - tmux uses the shared Minmax Phosphor configuration and Termux clipboard when the Termux:API companion app is installed.

@@ -41,3 +41,52 @@ fi
 
 echo "PASS Termux detection and pkg command flow"
 echo "PASS Termux package-manager failures propagate"
+
+TEST_ROOT="$(mktemp -d)"
+trap 'rm -rf "$TEST_ROOT"' EXIT
+export HOME="$TEST_ROOT/home"
+export PREFIX="$TEST_ROOT/prefix"
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_CACHE_HOME="$HOME/.cache"
+export XDG_STATE_HOME="$HOME/.local/state"
+export CHSH_LOG="$TEST_ROOT/chsh.log"
+TEST_BIN="$TEST_ROOT/bin"
+mkdir -p "$HOME" "$PREFIX/bin" "$TEST_BIN"
+: > "$PREFIX/bin/zsh"
+chmod +x "$PREFIX/bin/zsh"
+
+cat > "$TEST_BIN/chsh" <<'MOCK_CHSH'
+#!/usr/bin/env bash
+set -e
+[[ "$1" == "-s" && "$2" == "zsh" ]]
+mkdir -p "$HOME/.termux"
+ln -sfn "$PREFIX/bin/zsh" "$HOME/.termux/shell"
+printf '%s\n' "$*" >> "$CHSH_LOG"
+MOCK_CHSH
+chmod +x "$TEST_BIN/chsh"
+export PATH="$TEST_BIN:$PATH"
+
+source "$ROOT/utils/symlinks"
+link_zsh
+[[ -L "$HOME/.config/zsh" ]] || { echo "FAIL Zsh XDG config link"; exit 1; }
+[[ -f "$PREFIX/etc/zshenv" ]] || { echo "FAIL Termux system zshenv"; exit 1; }
+grep -Fq 'export ZDOTDIR="$XDG_CONFIG_HOME/zsh"' "$PREFIX/etc/zshenv" || {
+	echo "FAIL Termux ZDOTDIR setup"
+	exit 1
+}
+[[ "$(readlink "$HOME/.termux/shell")" == "$PREFIX/bin/zsh" ]] || {
+	echo "FAIL Termux default shell target"
+	exit 1
+}
+[[ "$(cat "$CHSH_LOG")" == "-s zsh" ]] || {
+	echo "FAIL Termux chsh invocation"
+	exit 1
+}
+
+link_zsh
+[[ "$(wc -l < "$CHSH_LOG")" -eq 1 ]] || {
+	echo "FAIL Termux Zsh shell selection is not idempotent"
+	exit 1
+}
+
+echo "PASS Termux Zsh XDG linking and default-shell selection"

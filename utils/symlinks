@@ -787,6 +787,32 @@ link_zsh() {
 		ui_success "Zsh XDG startup directory already configured in $system_target"
 	fi
 
+	# Termux selects its login shell through ~/.termux/shell. This is a
+	# user-level setting and chsh accepts a name relative to $PREFIX/bin.
+	if [[ "$PLATFORM" == "termux" ]]; then
+		local shell_link="$HOME/.termux/shell"
+		local expected_shell="${PREFIX:-/data/data/com.termux/files/usr}/bin/zsh"
+
+		if [[ -L "$shell_link" ]] && [[ "$(readlink -- "$shell_link")" == "$expected_shell" ]]; then
+			ui_success "Zsh is already the Termux login shell"
+		else
+			if ! command -v chsh >/dev/null 2>&1; then
+				ui_error "Termux chsh is unavailable; install termux-tools to set Zsh as the login shell"
+				return 1
+			fi
+			ui_step "Setting Zsh as the Termux login shell"
+			chsh -s zsh || {
+				ui_error "Could not set Zsh as the Termux login shell"
+				return 1
+			}
+			if [[ ! -L "$shell_link" ]] || [[ "$(readlink -- "$shell_link")" != "$expected_shell" ]]; then
+				ui_error "Termux did not select the expected Zsh executable: $expected_shell"
+				return 1
+			fi
+			ui_success "Zsh is now the Termux login shell; restart the Termux session to use it"
+		fi
+	fi
+
 	# Remove only the obsolete managed block previously written to /etc/zshenv.
 	if [[ -n "$legacy_system_target" ]] && grep -Fq '# BEGIN dotfiles: Zsh XDG config' "$legacy_system_target" 2>/dev/null; then
 		temp_file="$(mktemp)" || return 1

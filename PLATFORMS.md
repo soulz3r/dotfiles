@@ -8,7 +8,7 @@ it does not mean every application is available on every operating system.
 
 | Feature | Arch Linux | FreeBSD 15.x amd64 | Termux |
 | --- | --- | --- | --- |
-| Bash, Zsh, Fish | Yes | Yes | Yes |
+| Bash, Zsh, Fish | Yes | Yes | Yes (Zsh default) |
 | Shared CLI tool adapters | Yes | Yes | Yes |
 | Git, fzf, ripgrep, fd, bat, lsd | Yes | Yes, subject to repository package availability | Yes, subject to the active Termux repository |
 | tmux | Yes | Yes | Yes |
@@ -30,9 +30,10 @@ it does not mean every application is available on every operating system.
   whose dependency plan pulls in `linux_base-rl9` are intentionally skipped,
   because this profile does not enable Linux compatibility.
 - Termux uses its own `pkg` wrapper. It does not invoke pacman, AUR helpers,
-  sudo, or desktop package setup. Package names still depend on the active
-  Termux repository and device architecture; a failed package installation is
-  reported as a failed stage.
+  sudo, or desktop package setup. The linking stage selects Zsh as the login
+  shell with Termux's user-level `chsh -s zsh` command. Package names still
+  depend on the active Termux repository and device architecture; a failed
+  package installation is reported as a failed stage.
 
 The installer does not silently convert a failed package lookup or dependency
 preflight into a successful installation. Its final report lists completed
