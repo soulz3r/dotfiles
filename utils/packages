@@ -3,7 +3,7 @@ CONFIG_DIR="$PROJECT_ROOT/config"
 
 ARCH_PACKAGES=(
 	git git-delta curl wget unzip zip jq less openssh base-devel util-linux
-	bash fish zsh zoxide starship shfmt
+	bash fish zsh zoxide starship shfmt go
 	vim kitty tmux xclip fastfetch fzf ripgrep fd bat wl-clipboard yazi lazygit gtk3
 	chafa imagemagick lsd btop neovim
 	hyprland waybar hyprlauncher hyprlock hypridle xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire wireplumber brightnessctl playerctl
@@ -25,7 +25,7 @@ AUR_PACKAGES=(cliamp zen-browser maplemono-nf mpvpaper-rs codelldb)
 
 TERMUX_PACKAGES=(
 	git curl wget unzip zip openssh jq
-	bash fish zsh zoxide starship shfmt less
+	bash fish zsh zoxide starship shfmt less golang
 	termux-tools termux-api
 	fastfetch fzf ripgrep fd bat chafa imagemagick lsd lazygit yazi tmux
 	ffmpeg mpv python-yt-dlp yt-dlp-ejs
@@ -53,7 +53,7 @@ TERMUX_DOTS=(
 # LLVM 19 provides clang, clangd, lldb, and the matching toolchain.
 FREEBSD_PACKAGES=(
 	git git-delta curl wget unzip zip jq less
-	bash fish zsh zsh-completions zsh-syntax-highlighting bash-completion zoxide starship shfmt
+	bash fish zsh zsh-completions zsh-syntax-highlighting bash-completion zoxide starship shfmt go
 	vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit
 	chafa ImageMagick7 lsd btop neovim
 	llvm19 cmake gmake ninja pkgconf tree-sitter-cli
