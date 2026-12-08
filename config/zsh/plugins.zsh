@@ -45,12 +45,8 @@ zplugin-update() {
     done
 }
 
-# Deja is preferred; use zsh-autosuggestions when Deja is not installed.
-if [[ ! -r "$HOME/.local/share/deja/init.zsh" ]] && ! command -v deja >/dev/null 2>&1; then
-    if _zsh_plugin_clone zsh-users/zsh-autosuggestions zsh-autosuggestions; then
-        source "$ZPLUGINDIR/zsh-autosuggestions/zsh-autosuggestions.zsh"
-    fi
-fi
+# Deja is the only autosuggestion engine. Its binary and init script are
+# installed by the dotfiles installer; never load zsh-autosuggestions here.
 
 # History substring search works with the standard Emacs keymap.
 if _zsh_plugin_clone zsh-users/zsh-history-substring-search zsh-history-substring-search; then
