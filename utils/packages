@@ -7,9 +7,13 @@ ARCH_PACKAGES=(
 	vim kitty tmux xclip fastfetch fzf ripgrep fd bat wl-clipboard yazi lazygit gtk3
 	chafa imagemagick lsd btop neovim
 	hyprland waybar hyprlauncher hyprlock hypridle xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire wireplumber brightnessctl playerctl
+	# C/C++ toolchain and debugger. clang provides clangd; lldb provides lldb-dap.
 	clang llvm lldb cmake make ninja fmt pkgconf tree-sitter-cli
+	# Neovim providers and language servers.
 	python-pynvim bash-language-server lua-language-server pyright rust-analyzer typescript-language-server
+	# Typst compiler/preview transport and Godot's built-in GDScript language server.
 	typst tinymist websocat godot
+	# Formatters.
 	stylua prettier python-black
 	nodejs npm python
 	docker docker-compose
@@ -44,6 +48,9 @@ TERMUX_DOTS=(
 	"$CONFIG_DIR/nvim-termux" "$CONFIG_DIR/yazi"
 )
 
+
+# FreeBSD packages from the configured pkg repositories.
+# LLVM 19 provides clang, clangd, lldb, and the matching toolchain.
 FREEBSD_PACKAGES=(
 	git git-delta curl wget unzip zip jq less
 	bash fish zsh zsh-completions zsh-syntax-highlighting bash-completion zoxide starship shfmt
