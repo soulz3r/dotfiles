@@ -6,19 +6,8 @@
   // ==========================================================
 
   "logo": {
-    "type": "chafa",
-    "source": "$XDG_CONFIG_HOME/fastfetch/logo-ez.gif",
-    "width": 12,
-    "animationFrame": 0,
-    "printRemaining": false,
-    "cache": false,
-
-    "chafa": {
-      "symbols": "sextant",
-      "canvasMode": "INDEXED_256",
-      "fgOnly": true
-    },
-
+    "type": "file",
+    "source": "$XDG_CONFIG_HOME/fastfetch/logo-termux.txt",
     "padding": {
       "top": 1,
       "left": 0,
