@@ -72,6 +72,9 @@ do_stuff() {
 		l | -l)
 			run_stage "Configuration linking" link || return 1
 			;;
+		d | -d)
+			run_stage "Deja installation" install_deja || return 1
+			;;
 		*)
 			ui_error "Unknown option: $action"
 			INSTALL_FAILED+=("Unknown option: $action")
