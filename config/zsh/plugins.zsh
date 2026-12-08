@@ -1,6 +1,9 @@
 # Self-managed plugins. Prefer Deja and system packages, with portable
 # plugin fallbacks for platforms where those tools are not packaged.
 # Keep downloaded plugins out of the dotfiles checkout.
+
+# Ctrl-G is the insert-mode Escape key when zsh-vi-mode is enabled locally.
+ZVM_VI_INSERT_ESCAPE_BINDKEY='^G'
 ZPLUGINDIR="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"
 
 # Migrate plugin checkouts created by older versions under the linked ZDOTDIR.
