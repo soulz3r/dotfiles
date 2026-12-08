@@ -66,10 +66,10 @@ do_stuff() {
 	local action
 	for action in "$@"; do
 		case "$action" in
-		i)
+		i | -i)
 			run_stage "Package installation" install_tools || return 1
 			;;
-		l)
+		l | -l)
 			run_stage "Configuration linking" link || return 1
 			;;
 		*)
