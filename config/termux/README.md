@@ -31,7 +31,7 @@ and a real Android device test.
 
 ## What works
 
-- Zsh is the default login shell; Bash and Fish remain available with their own configurations.
+- Bash, Fish, and Zsh configuration; Zsh is the default login shell.
 - Shared Zsh configuration, including history, completion, keybindings, and Termux:API-aware shared tools.
 - Neovim configuration and its terminal-based plugin workflow.
 - Git, lazygit, tmux, fzf, ripgrep, fd, bat, lsd, and Yazi.
