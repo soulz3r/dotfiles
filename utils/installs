@@ -74,6 +74,8 @@ install_aur_packages() {
 install_deja() {
 	local version="v0.4.2"
 	local compiler
+	local state_home="${XDG_STATE_HOME:-$HOME/.local/state}"
+	local history_file
 
 	case "$PLATFORM" in
 		termux)
@@ -119,8 +121,14 @@ install_deja() {
 		ui_warn "$HOME/.local/bin is not on PATH; add it before using Deja"
 	fi
 
-	if ! "$HOME/.local/bin/deja" import; then
-		ui_warn "Deja installed, but importing existing Zsh history failed; run 'deja import' manually"
+	[[ "$state_home" == /* ]] || state_home="$HOME/.local/state"
+	history_file="$state_home/zsh/history"
+	if [[ -f "$history_file" ]]; then
+		if ! "$HOME/.local/bin/deja" import --file "$history_file"; then
+			ui_warn "Deja installed, but importing Zsh history failed; run 'deja import --file \"$history_file\"' manually"
+		fi
+	else
+		ui_info "No existing Zsh history file found at $history_file; Deja will learn as you use Zsh"
 	fi
 
 	ui_success "Deja $version installed in $HOME/.local/bin"
