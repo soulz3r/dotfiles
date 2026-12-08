@@ -109,13 +109,37 @@ install_deja() {
 		ui_error "Go and a working C compiler are required to build Deja"
 		return 1
 	fi
+	if ! command -v git >/dev/null 2>&1 || ! command -v make >/dev/null 2>&1; then
+		ui_error "Git and make are required to build Deja from its source repository"
+		return 1
+	fi
 
-	mkdir -p "$HOME/.local/bin" || return 1
+	local build_dir
+	build_dir="$(mktemp -d "${TMPDIR:-/tmp}/deja-build.XXXXXX")" || return 1
+	ui_step "Fetching Deja $version from its current repository"
+	if ! git clone --quiet --depth 1 --branch "$version" https://github.com/geo-fer/deja.git "$build_dir/deja"; then
+		rm -rf -- "$build_dir"
+		ui_error "Could not fetch Deja $version source"
+		return 1
+	fi
+
 	ui_step "Building Deja $version with Go and CGO"
-	if ! (export CGO_ENABLED=1 CC="$compiler" GOBIN="$HOME/.local/bin"; go install "github.com/giammarcoferranti/deja/cmd/deja@$version"); then
+	if ! (cd "$build_dir/deja" && export CGO_ENABLED=1 CC="$compiler" && make build); then
+		rm -rf -- "$build_dir"
 		ui_error "Deja source build failed"
 		return 1
 	fi
+
+	mkdir -p "$HOME/.local/bin" || {
+		rm -rf -- "$build_dir"
+		return 1
+	}
+	if ! cp "$build_dir/deja/bin/deja" "$HOME/.local/bin/deja" || ! chmod 755 "$HOME/.local/bin/deja"; then
+		rm -rf -- "$build_dir"
+		ui_error "Could not install the Deja binary"
+		return 1
+	fi
+	rm -rf -- "$build_dir"
 
 	if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
 		ui_warn "$HOME/.local/bin is not on PATH; add it before using Deja"
