@@ -75,20 +75,36 @@ install_deja() {
 	local version="v0.4.2"
 	local compiler
 
-	if ! command -v go >/dev/null 2>&1; then
-		ui_error "Go is required to build Deja"
-		return 1
-	fi
-
 	case "$PLATFORM" in
-		termux) compiler="clang" ;;
-		freebsd) compiler="cc" ;;
-		arch) compiler="gcc" ;;
-		*) ui_error "Deja source build is not configured for: $PLATFORM"; return 1 ;;
+		termux)
+			compiler="clang"
+			if ! command -v go >/dev/null 2>&1 || ! command -v "$compiler" >/dev/null 2>&1; then
+				ui_step "Installing Deja build dependencies"
+				pkg install -y golang clang || return 1
+			fi
+			;;
+		freebsd)
+			compiler="cc"
+			if ! command -v go >/dev/null 2>&1; then
+				ui_step "Installing Go build dependency"
+				run_privileged pkg install -y go || return 1
+			fi
+			;;
+		arch)
+			compiler="gcc"
+			if ! command -v go >/dev/null 2>&1 || ! command -v "$compiler" >/dev/null 2>&1; then
+				ui_step "Installing Deja build dependencies"
+				run_privileged pacman -S --needed go gcc || return 1
+			fi
+			;;
+		*)
+			ui_error "Deja source build is not configured for: $PLATFORM"
+			return 1
+			;;
 	esac
 
-	if ! command -v "$compiler" >/dev/null 2>&1; then
-		ui_error "C compiler required by Deja's SQLite driver is missing: $compiler"
+	if ! command -v go >/dev/null 2>&1 || ! command -v "$compiler" >/dev/null 2>&1; then
+		ui_error "Go and a working C compiler are required to build Deja"
 		return 1
 	fi
 
