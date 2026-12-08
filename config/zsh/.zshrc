@@ -54,17 +54,18 @@ if [[ -d "$DOTFILES_TOOLS_DIR" ]]; then
 fi
 unset DOTFILES_TOOLS_DIR
 
-# Existing Deja suggestions are retained instead of adding a second engine.
-if [[ -r "$HOME/.local/share/deja/init.zsh" ]]; then
-    source "$HOME/.local/share/deja/init.zsh"
-elif command -v deja >/dev/null 2>&1; then
-    eval "$(deja init zsh)"
-fi
+# Deja replaces zsh-autosuggestions. Configure it before loading its widgets.
 export DEJA_ACCEPT_KEY=^Y
 export DEJA_CYCLE_KEY=^N
 export DEJA_CYCLE_FUZZY=
 export DEJA_CYCLE_FUZZY_BACK_KEY=
 export DEJA_TOGGLE_EMPTY_KEY=
+
+if [[ -r "$HOME/.local/share/deja/init.zsh" ]]; then
+    source "$HOME/.local/share/deja/init.zsh"
+elif command -v deja >/dev/null 2>&1; then
+    eval "$(deja init zsh)"
+fi
 
 source "$ZDOTDIR/plugins.zsh"
 [[ -r "$ZDOTDIR/local.zsh" ]] && source "$ZDOTDIR/local.zsh"
