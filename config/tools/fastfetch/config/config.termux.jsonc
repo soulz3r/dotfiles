@@ -8,7 +8,7 @@
   "logo": {
     "type": "chafa",
     "source": "$XDG_CONFIG_HOME/fastfetch/logo-ez.gif",
-    "width": 16,
+    "width": 12,
     "animationFrame": 0,
     "printRemaining": false,
     "cache": false,
@@ -22,7 +22,7 @@
     "padding": {
       "top": 1,
       "left": 0,
-      "right": 4
+      "right": 2
     }
   },
 
@@ -37,7 +37,7 @@
     "brightColor": false,
 
     "key": {
-      "width": 4,
+      "width": 2,
       "type": "string"
     },
 
@@ -63,7 +63,7 @@
     },
     {
       "type": "custom",
-      "format": "{#light_green}──────────{#light_yellow}──────────{#light_green}──────────{#}"
+      "format": "{#light_green}────────{#light_yellow}────────{#light_green}────────{#}"
     },
     {
       "type": "os",
