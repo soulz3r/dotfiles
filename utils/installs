@@ -71,6 +71,45 @@ install_aur_packages() {
 
 
 
+install_deja() {
+	local version="v0.4.2"
+	local compiler
+
+	if ! command -v go >/dev/null 2>&1; then
+		ui_error "Go is required to build Deja"
+		return 1
+	fi
+
+	case "$PLATFORM" in
+		termux) compiler="clang" ;;
+		freebsd) compiler="cc" ;;
+		arch) compiler="gcc" ;;
+		*) ui_error "Deja source build is not configured for: $PLATFORM"; return 1 ;;
+	esac
+
+	if ! command -v "$compiler" >/dev/null 2>&1; then
+		ui_error "C compiler required by Deja's SQLite driver is missing: $compiler"
+		return 1
+	fi
+
+	mkdir -p "$HOME/.local/bin" || return 1
+	ui_step "Building Deja $version with Go and CGO"
+	if ! (export CGO_ENABLED=1 CC="$compiler" GOBIN="$HOME/.local/bin"; go install "github.com/giammarcoferranti/deja/cmd/deja@$version"); then
+		ui_error "Deja source build failed"
+		return 1
+	fi
+
+	if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
+		ui_warn "$HOME/.local/bin is not on PATH; add it before using Deja"
+	fi
+
+	if ! "$HOME/.local/bin/deja" import; then
+		ui_warn "Deja installed, but importing existing Zsh history failed; run 'deja import' manually"
+	fi
+
+	ui_success "Deja $version installed in $HOME/.local/bin"
+}
+
 install_neovim_plugins() {
 	if [[ "$PLATFORM" != "arch" ]]; then
 		return 0
