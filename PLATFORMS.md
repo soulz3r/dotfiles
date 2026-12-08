@@ -9,6 +9,7 @@ it does not mean every application is available on every operating system.
 | Feature | Arch Linux | FreeBSD 15.x amd64 | Termux |
 | --- | --- | --- | --- |
 | Bash, Zsh, Fish | Yes | Yes | Yes (Zsh default) |
+| Deja Zsh suggestions | Built from source with Go/CGO | Built from source with Go/CGO | Built from source with Go/CGO |
 | Shared CLI tool adapters | Yes | Yes | Yes |
 | Git, fzf, ripgrep, fd, bat, lsd | Yes | Yes, subject to repository package availability | Yes, subject to the active Termux repository |
 | tmux | Yes | Yes | Yes |
@@ -29,6 +30,12 @@ it does not mean every application is available on every operating system.
   packages and failed dependency checks make the install stage fail. Packages
   whose dependency plan pulls in `linux_base-rl9` are intentionally skipped,
   because this profile does not enable Linux compatibility.
+- Deja is built from source at the pinned upstream release with Go and CGO on
+  all three platforms. The installer requires a working C compiler for the
+  SQLite driver, installs the binary into `~/.local/bin`, and imports the
+  existing Zsh history. The upstream prebuilt release installer supports
+  Linux and macOS only, so the dotfiles installer deliberately builds locally
+  for FreeBSD and Android/Termux too.
 - Termux uses its own `pkg` wrapper. It does not invoke pacman, AUR helpers,
   sudo, or desktop package setup. The linking stage selects Zsh as the login
   shell with Termux's user-level `chsh -s zsh` command. Package names still
