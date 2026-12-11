@@ -152,7 +152,20 @@ EOF
 		rm -rf -- "$build_dir"
 		return 1
 	}
-	if ! cp "$build_dir/deja/bin/deja" "$HOME/.local/bin/deja" || ! chmod 755 "$HOME/.local/bin/deja"; then
+	# Install through a temporary file in the destination directory, then rename
+	# it into place. Copying directly over a running executable fails with
+	# ETXTBSY on FreeBSD; rename atomically replaces the directory entry while
+	# any process using the old executable can finish normally.
+	local install_tmp
+	install_tmp="$(mktemp "$HOME/.local/bin/.deja.XXXXXX")" || {
+		rm -rf -- "$build_dir"
+		ui_error "Could not create a temporary Deja installation file"
+		return 1
+	}
+	if ! cp "$build_dir/deja/bin/deja" "$install_tmp" ||
+		! chmod 755 "$install_tmp" ||
+		! mv -f "$install_tmp" "$HOME/.local/bin/deja"; then
+		rm -f -- "$install_tmp"
 		rm -rf -- "$build_dir"
 		ui_error "Could not install the Deja binary"
 		return 1
