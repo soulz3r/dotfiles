@@ -18,6 +18,7 @@ path=("$HOME/.local/bin" $path)
 # Shared editor defaults.
 export EDITOR="${EDITOR:-nvim}"
 export VISUAL="${VISUAL:-$EDITOR}"
+export PATH="$HOME/go/bin:$PATH"
 
 # Use bat for man pages when available; otherwise retain the shared less setup.
 if command -v bat >/dev/null 2>&1; then
