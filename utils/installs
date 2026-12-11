@@ -247,10 +247,18 @@ install_yt_dlp_freebsd() {
 	}
 
 	# Keep a stable executable path for CLIAMP without shadowing or replacing
-	# FreeBSD's pkg-managed /usr/local/bin/yt-dlp.
+	# FreeBSD's pkg-managed /usr/local/bin/yt-dlp or an unrelated user script.
+	if [[ -e "$wrapper" || -L "$wrapper" ]] &&
+		! grep -Fqx '# managed by soulz3r/dotfiles: FreeBSD yt-dlp' "$wrapper" 2>/dev/null; then
+		ui_error "Refusing to replace an unmanaged file at $wrapper"
+		ui_info "Move that file yourself or change ytdlp_path in config/cliamp/config.toml"
+		return 1
+	fi
+
 	wrapper_tmp="$(mktemp "$bin_dir/.yt-dlp.XXXXXX")" || return 1
 	cat >"$wrapper_tmp" <<'EOF'
 #!/bin/sh
+# managed by soulz3r/dotfiles: FreeBSD yt-dlp
 data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
 case "$data_home" in
 	/*) ;;
