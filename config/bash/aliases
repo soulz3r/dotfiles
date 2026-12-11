@@ -1,2 +1,3 @@
 # User Bash aliases.
-# Keep application-specific setup in the corresponding config/tools/<app>/bash.sh.
+#alias nv='nvim'
+alias avim='nvim --appname AstroNvim'

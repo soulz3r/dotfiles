@@ -43,6 +43,15 @@ adapter adds it to PATH for Bash, Zsh, and Fish.
 
 Git's syntax-highlighting pager is the `git-delta` package (executable `delta`). Do not install FreeBSD's unrelated `delta` package; it conflicts with `git-delta`. If that package is already installed, remove it with `doas pkg delete delta` before installing the dotfiles packages. The linker only enables the pager after validating the executable.
 
+CLIAMP is built from its upstream Go module during the package stage and installed
+under `~/.local/bin`. The installer includes FreeBSD's native `alsa-lib` compatibility
+package and the codec development libraries required by the build, then links the
+Minmax Phosphor theme and `config.toml` into `~/.config/cliamp`. YouTube and YouTube
+Music are enabled with Firefox cookie access (`cookies_from = "firefox"`); sign in
+to YouTube in Firefox before launching CLIAMP. No Google OAuth client is needed
+for this cookie-based setup. Other account-backed providers remain user-configured
+through `cliamp setup`.
+
 The installer checks existing destinations and asks before replacing unmanaged
 files or directories. It preserves existing Zsh history and completion cache
 when migrating them to XDG state/cache locations.
