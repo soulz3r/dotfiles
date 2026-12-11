@@ -210,6 +210,11 @@ install_yt_dlp_freebsd() {
 		ui_error "Deno is required for yt-dlp YouTube JavaScript challenge solving"
 		return 1
 	}
+	ui_step "Updating the Deno JavaScript runtime from the configured FreeBSD repository"
+	run_privileged pkg upgrade -y deno || {
+		ui_error "Could not update Deno; yt-dlp's JavaScript challenge solver needs a supported runtime"
+		return 1
+	}
 
 	mkdir -p "$install_dir" "$bin_dir" || return 1
 
