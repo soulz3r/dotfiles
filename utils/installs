@@ -189,14 +189,101 @@ EOF
 	ui_success "Deja $version installed in $HOME/.local/bin"
 }
 
+install_yt_dlp_freebsd() {
+	local data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
+	local install_dir="$data_home/dotfiles/yt-dlp"
+	local venv="$install_dir/venv"
+	local bin_dir="$HOME/.local/bin"
+	local wrapper="$bin_dir/yt-dlp"
+	local wrapper_tmp
+
+	# XDG_DATA_HOME must be absolute. Fall back to the standard location if it is not.
+	[[ "$data_home" == /* ]] || data_home="$HOME/.local/share"
+	install_dir="$data_home/dotfiles/yt-dlp"
+	venv="$install_dir/venv"
+
+	command -v python3 >/dev/null 2>&1 || {
+		ui_error "Python 3 is required to manage the upstream yt-dlp environment"
+		return 1
+	}
+	command -v deno >/dev/null 2>&1 || {
+		ui_error "Deno is required for yt-dlp YouTube JavaScript challenge solving"
+		return 1
+	}
+	ui_step "Updating the Deno JavaScript runtime from the configured FreeBSD repository"
+	run_privileged pkg upgrade -y deno || {
+		ui_error "Could not update Deno; yt-dlp's JavaScript challenge solver needs a supported runtime"
+		return 1
+	}
+
+	mkdir -p "$install_dir" "$bin_dir" || return 1
+
+	# Recreate only our managed venv if its interpreter disappeared after a
+	# Python package upgrade. Never install Python packages into the system.
+	if [[ -e "$venv" ]] && ! "$venv/bin/python" --version >/dev/null 2>&1; then
+		ui_warn "The managed yt-dlp virtual environment is stale; recreating it"
+		rm -rf -- "$venv" || return 1
+	fi
+	if [[ ! -x "$venv/bin/python" ]]; then
+		ui_step "Creating the isolated yt-dlp Python environment"
+		python3 -m venv "$venv" || {
+			ui_error "Could not create the yt-dlp virtual environment"
+			return 1
+		}
+	fi
+
+	ui_step "Installing or updating upstream yt-dlp with its EJS solver"
+	if ! "$venv/bin/python" -m pip install --upgrade "yt-dlp[default]"; then
+		ui_error "Could not install or update upstream yt-dlp"
+		return 1
+	fi
+
+	"$venv/bin/yt-dlp" --version >/dev/null 2>&1 || {
+		ui_error "The managed yt-dlp executable failed its version check"
+		return 1
+	}
+	"$venv/bin/python" -m pip show yt-dlp-ejs >/dev/null 2>&1 || {
+		ui_error "yt-dlp-ejs is missing; the YouTube challenge solver is not complete"
+		return 1
+	}
+	deno --version >/dev/null 2>&1 || {
+		ui_error "Deno failed its runtime check"
+		return 1
+	}
+
+	# Keep a stable executable path for CLIAMP without shadowing or replacing
+	# FreeBSD's pkg-managed /usr/local/bin/yt-dlp or an unrelated user script.
+	if [[ -e "$wrapper" || -L "$wrapper" ]] &&
+		! grep -Fqx '# managed by soulz3r/dotfiles: FreeBSD yt-dlp' "$wrapper" 2>/dev/null; then
+		ui_error "Refusing to replace an unmanaged file at $wrapper"
+		ui_info "Move that file yourself or change ytdlp_path in config/cliamp/config.toml"
+		return 1
+	fi
+
+	wrapper_tmp="$(mktemp "$bin_dir/.yt-dlp.XXXXXX")" || return 1
+	cat >"$wrapper_tmp" <<'EOF'
+#!/bin/sh
+# managed by soulz3r/dotfiles: FreeBSD yt-dlp
+data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
+case "$data_home" in
+	/*) ;;
+	*) data_home="$HOME/.local/share" ;;
+esac
+exec "$data_home/dotfiles/yt-dlp/venv/bin/yt-dlp" "$@"
+EOF
+	chmod 755 "$wrapper_tmp" && mv -f "$wrapper_tmp" "$wrapper" || {
+		rm -f -- "$wrapper_tmp"
+		ui_error "Could not install the managed yt-dlp launcher"
+		return 1
+	}
+
+	ui_success "Managed yt-dlp $("$wrapper" --version) with EJS and Deno is ready"
+	ui_info "CLIAMP will use $wrapper; the pkg-managed yt-dlp remains untouched"
+}
+
 install_cliamp_freebsd() {
 	local install_dir="$HOME/.local/bin"
 	local binary="$install_dir/cliamp"
-
-	if [[ -x "$binary" ]]; then
-		ui_success "CLIAMP already installed: $binary"
-		return 0
-	fi
 
 	command -v go >/dev/null 2>&1 || {
 		ui_error "Go is required to build CLIAMP on FreeBSD"
@@ -429,6 +516,7 @@ install_tools() {
 		}
 		install_freebsd_packages || return 1
 		install_deja || return 1
+		install_yt_dlp_freebsd || return 1
 		install_cliamp_freebsd || return 1
 		;;
 	arch)

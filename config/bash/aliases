@@ -1,3 +1,2 @@
 # User Bash aliases.
 #alias nv='nvim'
-alias avim='nvim --appname AstroNvim'
