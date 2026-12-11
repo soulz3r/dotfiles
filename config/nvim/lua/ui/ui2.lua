@@ -12,6 +12,22 @@ local function get_ui2()
 	return ui2
 end
 
+local function configure_message_timeout(timeout)
+	-- Neovim 0.13 moved UI2's message timeout from its Lua config
+	-- into the global 'messagesopt' option.
+	local items = vim.split(vim.o.messagesopt, ",", { plain = true })
+	local updated = {}
+
+	for _, item in ipairs(items) do
+		if not item:match("^timeout:") then
+			table.insert(updated, item)
+		end
+	end
+
+	table.insert(updated, "timeout:" .. timeout)
+	vim.o.messagesopt = table.concat(updated, ",")
+end
+
 function M.available()
 	return get_ui2() ~= nil
 end
@@ -27,12 +43,20 @@ function M.setup()
 			error(err)
 		end
 
+		local msg_config = { height = 0.35 }
+		if vim.fn.has("nvim-0.13") == 1 then
+			configure_message_timeout(2000)
+		else
+			-- Neovim 0.12 still accepts timeout in the UI2 Lua config.
+			msg_config.timeout = 2000
+		end
+
 		-- UI2 owns the geometry and borders of its special message windows.
 		ui2.enable({
 			enable = true,
 			msg = {
 				targets = "msg",
-				msg = { height = 0.35, timeout = 2000 },
+				msg = msg_config,
 				pager = { height = 0.85 },
 			},
 		})
