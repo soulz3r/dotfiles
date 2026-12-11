@@ -45,13 +45,13 @@ return {
 		opts = {
 			options = {
 				diagnostics = "nvim_lsp",
-				separator_style = "slant",
+				separator_style = { "│", "│" },
 				always_show_bufferline = false,
 			},
 			highlights = {
-				separator = { fg = "NONE", bg = "NONE" },
-				separator_visible = { fg = "NONE", bg = "NONE" },
-				separator_selected = { fg = "NONE", bg = "NONE" },
+				separator = { fg = "NONE" },
+				separator_visible = { fg = "NONE" },
+				separator_selected = { fg = "NONE" },
 			},
 		},
 	},
