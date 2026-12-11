@@ -875,6 +875,7 @@ link() {
 		link_fastfetch || return 1
 		link_fontconfig || return 1
 		link_codex || return 1
+		link_cliamp || return 1
 		link_zsh || return 1
 		link_bash || return 1
 		link_tmux || return 1
