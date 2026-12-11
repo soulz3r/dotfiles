@@ -58,8 +58,8 @@ FREEBSD_PACKAGES=(
 	chafa ImageMagick7 lsd btop neovim
 	llvm19 cmake gmake ninja pkgconf tree-sitter-cli
 	python3 node npm deno fontconfig
-	# Keep the repository yt-dlp package for system compatibility; CLIAMP uses the managed upstream venv below.
-	ffmpeg yt-dlp mpv aria2
+	# yt-dlp is installed separately from upstream in an isolated venv; avoid the stale quarterly package.
+	ffmpeg mpv aria2
 	# Native FreeBSD audio libraries required by CLIAMP's CGO/ALSA output.
 	alsa-lib flac libogg libvorbis mpg123
 )
