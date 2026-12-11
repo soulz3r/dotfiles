@@ -52,8 +52,8 @@ YouTube playback uses an isolated, dotfiles-managed upstream yt-dlp installation
 `~/.local/share/dotfiles/yt-dlp/venv`. The installer creates or repairs this Python
 virtual environment and upgrades `yt-dlp[default]` on every full install or
 `./install i` run. The `default` extra keeps yt-dlp's `yt-dlp-ejs` challenge
-solver in sync with yt-dlp. Deno is installed through `pkg` as the JavaScript
-runtime. A small launcher at `~/.local/bin/yt-dlp` selects this environment without
+solver in sync with yt-dlp. Deno is installed and upgraded through `pkg` as the
+JavaScript runtime. A small launcher at `~/.local/bin/yt-dlp` selects this environment without
 overwriting FreeBSD's package-managed `/usr/local/bin/yt-dlp`.
 
 CLIAMP's `ytdlp_path` points directly to that managed launcher, so it does not
