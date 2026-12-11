@@ -234,6 +234,21 @@ link_cliamp() {
 		return 1
 	fi
 
+	# The shared config points CLIAMP at ~/.local/bin/yt-dlp. On Arch, keep
+	# that stable path mapped to the package-managed executable; FreeBSD's
+	# installer creates its own managed launcher at the same location.
+	if [[ "$PLATFORM" == "arch" ]]; then
+		local ytdlp_link="$HOME/.local/bin/yt-dlp"
+		local system_ytdlp
+		if [[ ! -x "$ytdlp_link" ]]; then
+			system_ytdlp="$(command -v yt-dlp 2>/dev/null || true)"
+			if [[ -n "$system_ytdlp" && "$system_ytdlp" != "$ytdlp_link" ]]; then
+				mkdir -p "$HOME/.local/bin" || return 1
+				ln -sfn "$system_ytdlp" "$ytdlp_link" || return 1
+			fi
+		fi
+	fi
+
 	# Install the repository's custom Minmax Phosphor theme alongside config.toml.
 	if check_existing "$CONFIG_DIR/cliamp/themes" "$dest_dir/themes"; then
 		:
