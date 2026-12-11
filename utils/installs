@@ -189,6 +189,44 @@ EOF
 	ui_success "Deja $version installed in $HOME/.local/bin"
 }
 
+install_cliamp_freebsd() {
+	local install_dir="$HOME/.local/bin"
+	local binary="$install_dir/cliamp"
+
+	if [[ -x "$binary" ]]; then
+		ui_success "CLIAMP already installed: $binary"
+		return 0
+	fi
+
+	command -v go >/dev/null 2>&1 || {
+		ui_error "Go is required to build CLIAMP on FreeBSD"
+		return 1
+	}
+	command -v pkg-config >/dev/null 2>&1 || {
+		ui_error "pkgconf is required to build CLIAMP on FreeBSD"
+		return 1
+	}
+	pkg-config --exists alsa || {
+		ui_error "FreeBSD ALSA compatibility headers are missing; install the alsa-lib package"
+		return 1
+	}
+
+	mkdir -p "$install_dir" || return 1
+	ui_step "Building CLIAMP for native FreeBSD with Go and ALSA compatibility"
+	if ! (export GOTOOLCHAIN=auto GOBIN="$install_dir" CGO_ENABLED=1 CC=cc; \
+		export PKG_CONFIG_PATH="/usr/local/libdata/pkgconfig:/usr/local/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"; \
+		go install github.com/bjarneo/cliamp@latest); then
+		ui_error "CLIAMP build failed; see the Go compiler output above"
+		return 1
+	fi
+
+	[[ -x "$binary" ]] || {
+		ui_error "CLIAMP build completed without creating $binary"
+		return 1
+	}
+	ui_success "CLIAMP installed in $binary"
+}
+
 install_neovim_plugins() {
 	if [[ "$PLATFORM" != "arch" ]]; then
 		return 0
@@ -391,6 +429,7 @@ install_tools() {
 		}
 		install_freebsd_packages || return 1
 		install_deja || return 1
+		install_cliamp_freebsd || return 1
 		;;
 	arch)
 		command -v pacman >/dev/null 2>&1 || {
