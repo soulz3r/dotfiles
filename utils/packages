@@ -57,8 +57,9 @@ FREEBSD_PACKAGES=(
 	vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit
 	chafa ImageMagick7 lsd btop neovim
 	llvm19 cmake gmake ninja pkgconf tree-sitter-cli
-	python3 node npm fontconfig
-	ffmpeg yt-dlp mpv aria2
+	python3 node npm deno fontconfig
+	# yt-dlp is installed separately from upstream in an isolated venv; avoid the stale quarterly package.
+	ffmpeg mpv aria2
 	# Native FreeBSD audio libraries required by CLIAMP's CGO/ALSA output.
 	alsa-lib flac libogg libvorbis mpg123
 )

@@ -1,6 +1,9 @@
 # CLIamp configuration
 # Keep provider credentials and generated runtime data outside this repository.
 
+# Use the dotfiles-managed upstream yt-dlp environment on FreeBSD.
+ytdlp_path = "~/.local/bin/yt-dlp"
+
 # Start at the local music browser.
 initial_directory = "~/Music"
 
