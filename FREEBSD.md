@@ -43,12 +43,25 @@ adapter adds it to PATH for Bash, Zsh, and Fish.
 
 Git's syntax-highlighting pager is the `git-delta` package (executable `delta`). Do not install FreeBSD's unrelated `delta` package; it conflicts with `git-delta`. If that package is already installed, remove it with `doas pkg delete delta` before installing the dotfiles packages. The linker only enables the pager after validating the executable.
 
-CLIAMP is built from its upstream Go module during the package stage and installed
-under `~/.local/bin`. The installer includes FreeBSD's native `alsa-lib` compatibility
-package and the codec development libraries required by the build, then links the
-Minmax Phosphor theme and `config.toml` into `~/.config/cliamp`. YouTube and YouTube
-Music are enabled with Firefox cookie access (`cookies_from = "firefox"`); sign in
-to YouTube in Firefox before launching CLIAMP. No Google OAuth client is needed
+CLIAMP is built from its upstream Go module during each package-install
+stage and installed under `~/.local/bin`. The installer includes FreeBSD's native
+`alsa-lib` compatibility package and the codec development libraries required by
+the build.
+
+YouTube playback uses an isolated, dotfiles-managed upstream yt-dlp installation at
+`~/.local/share/dotfiles/yt-dlp/venv`. The installer creates or repairs this Python
+virtual environment and upgrades `yt-dlp[default]` on every full install or
+`./install i` run. The `default` extra keeps yt-dlp's `yt-dlp-ejs` challenge
+solver in sync with yt-dlp. Deno is installed through `pkg` as the JavaScript
+runtime. A small launcher at `~/.local/bin/yt-dlp` selects this environment without
+overwriting FreeBSD's package-managed `/usr/local/bin/yt-dlp`.
+
+CLIAMP's `ytdlp_path` points directly to that managed launcher, so it does not
+depend on shell PATH ordering. The installer rebuilds CLIAMP from its current
+upstream Go module so the binary understands the configured yt-dlp path. It then
+links the Minmax Phosphor theme and `config.toml` into `~/.config/cliamp`.
+YouTube and YouTube Music use Firefox cookies (`cookies_from = "firefox"`); sign
+in to YouTube in Firefox before launching CLIAMP. No Google OAuth client is needed
 for this cookie-based setup. Other account-backed providers remain user-configured
 through `cliamp setup`.
 
