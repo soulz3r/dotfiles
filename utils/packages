@@ -59,6 +59,8 @@ FREEBSD_PACKAGES=(
 	llvm19 cmake gmake ninja pkgconf tree-sitter-cli
 	python3 node npm fontconfig
 	ffmpeg yt-dlp mpv aria2
+	# Native FreeBSD audio libraries required by CLIAMP's CGO/ALSA output.
+	alsa-lib flac libogg libvorbis mpg123
 )
 
 FREEBSD_DOTS=(
