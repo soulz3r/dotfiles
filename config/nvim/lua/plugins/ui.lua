@@ -42,7 +42,18 @@ return {
 		version = "*",
 		dependencies = { "nvim-tree/nvim-web-devicons" },
 		event = "VeryLazy",
-		opts = { options = { diagnostics = "nvim_lsp", separator_style = "slant", always_show_bufferline = false } },
+		opts = {
+			options = {
+				diagnostics = "nvim_lsp",
+				separator_style = "slant",
+				always_show_bufferline = false,
+			},
+			highlights = {
+				separator = { fg = "NONE", bg = "NONE" },
+				separator_visible = { fg = "NONE", bg = "NONE" },
+				separator_selected = { fg = "NONE", bg = "NONE" },
+			},
+		},
 	},
 	{ "folke/trouble.nvim", cmd = "Trouble", dependencies = { "nvim-tree/nvim-web-devicons" }, opts = {} },
 	{ "stevearc/dressing.nvim", event = "VeryLazy", opts = {} },
