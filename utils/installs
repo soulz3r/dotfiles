@@ -123,6 +123,24 @@ install_deja() {
 		return 1
 	fi
 
+	# Deja v0.4.2 provides dupOnto implementations for Linux and Darwin,
+	# but omits FreeBSD. Supply the equivalent Dup2 wrapper for FreeBSD before
+	# building. This is isolated to the temporary checkout and does not modify
+	# the upstream source or the user's working tree.
+	if [[ "$PLATFORM" == "freebsd" && ! -f "$build_dir/deja/cmd/deja/stdio_freebsd.go" ]]; then
+		cat > "$build_dir/deja/cmd/deja/stdio_freebsd.go" <<'EOF'
+//go:build freebsd
+
+package main
+
+import "syscall"
+
+// dupOnto replaces newfd with a duplicate of oldfd. FreeBSD provides Dup2,
+// which has the same descriptor-replacement behavior needed by stdio.go.
+func dupOnto(oldfd, newfd int) error { return syscall.Dup2(oldfd, newfd) }
+EOF
+	fi
+
 	ui_step "Building Deja $version with Go and CGO"
 	if ! (cd "$build_dir/deja" && export CGO_ENABLED=1 CC="$compiler" && make build); then
 		rm -rf -- "$build_dir"
