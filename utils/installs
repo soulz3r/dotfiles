@@ -439,11 +439,11 @@ install_freebsd_packages() {
 			output=$(pkg install -U -n -y "$package" 2>&1)
 			status=$?
 			if [ "$status" -ne 0 ]; then
-				printf "FAIL|%s\\n" "$package"
-			elif printf "%s\\n" "$output" | grep -Eq "linux_base-rl9([[:space:]-]|$)"; then
-				printf "LINUX|%s\\n" "$package"
+				printf "FAIL|%s\n" "$package"
+			elif printf "%s\n" "$output" | grep -Eq "linux_base-rl9([[:space:]-]|$)"; then
+				printf "LINUX|%s\n" "$package"
 			else
-				printf "OK|%s\\n" "$package"
+				printf "OK|%s\n" "$package"
 			fi
 		done
 	' sh "${available_packages[@]}")" || return 1
@@ -484,7 +484,7 @@ install_freebsd_packages() {
 				failed=0
 				for package do
 					if ! pkg install -U -y "$package"; then
-						printf "FAIL|%s\\n" "$package"
+						printf "FAIL|%s\n" "$package"
 						failed=1
 					fi
 				done
