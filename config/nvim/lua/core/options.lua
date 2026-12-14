@@ -16,6 +16,13 @@ function M.setup()
 	vim.opt.preserveindent = true
 	vim.opt.wrap = false
 	vim.opt.cursorline = true
+	vim.opt.list = true
+	vim.opt.listchars = {
+		tab = "→ ",
+		lead = "·",
+		trail = "·",
+		nbsp = "␣",
+	}
 	vim.opt.background = "dark"
 	vim.opt.signcolumn = "yes"
 	vim.opt.backspace = { "indent", "eol", "start" }
