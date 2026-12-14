@@ -15,7 +15,7 @@ function M.setup()
 	vim.opt.cursorline = true
 	vim.opt.list = true
 	vim.opt.listchars = {
-		tab = "→ ",
+		tab = "  ",
 		lead = "·",
 		trail = "·",
 		nbsp = "␣",

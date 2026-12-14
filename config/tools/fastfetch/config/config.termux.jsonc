@@ -7,7 +7,7 @@
 
   "logo": {
     "type": "file-raw",
-    "source": "~/.config/fastfetch/logo-termux.txt",
+    "source": "~/.config/fastfetch/logo.txt",
     "padding": {
       "top": 1,
       "left": 0,
@@ -48,60 +48,29 @@
   "modules": [
     {
       "type": "custom",
-      "format": "{#bold_light_green}󰆍 termux{#} {#dim_light_black}·{#} {#italic_light_green}minmax phosphor{#}"
+      "format": "{#dim_light_green}󰆍 {#dim_light_black} soulz3r@<$_3>{#}"
     },
     {
       "type": "custom",
       "format": "{#light_green}────────{#light_yellow}────────{#light_green}────────{#}"
     },
     {
-      "type": "os",
-      "key": "{#dim_light_green}󰀲{#}",
-      "format": "{#light_white}{name} {#bold_light_white}{version}{#} {#dim_light_black}->{#} {#italic_light_green}{arch}{#}"
-    },
-    {
-      "type": "host",
-      "key": "{#dim_light_green}󰄜{#}",
-      "outputColor": "light_white"
-    },
-    {
-      "type": "command",
-      "key": "{#dim_light_green}󰌽{#}",
-      "outputColor": "light_white",
-      "text": "uname -r | cut -d- -f1-2",
-      "format": "{}"
-    },
-    {
-      "type": "uptime",
-      "key": "{#dim_light_green}󰥔{#}",
-      "format": "{#light_white}{days}{#}{#dim_light_black}d{#} {#light_white}{hours}{#}{#dim_light_black}h{#} {#light_white}{minutes}{#}{#dim_light_black}m{#}"
-    },
-    {
-      "type": "custom",
-      "format": " "
-    },
-    {
       "type": "cpu",
-      "key": "{#dim_light_green}󰻠{#}",
+      "key": "{#dim_light_green}󰻠 {#}",
       "format": "{#bold_light_white}{cores-logical}{#}{#italic_light_green}x{#} {#dim_light_black}=>{#} {#light_white}{freq-max}{#}",
       "temp": false
     },
     {
       "type": "memory",
-      "key": "{#dim_light_cyan}󰍛{#}",
+      "key": "{#dim_light_cyan}󰍛 {#}",
       "format": "{#light_white}{used}{#} {#dim_light_black}/{#} {#light_white}{total}{#} {#dim_light_black}·{#} {#bold_light_green}{percentage}{#}"
     },
     {
       "type": "command",
-      "key": "{#dim_light_cyan}󰋊{#}",
+      "key": "{#dim_light_cyan}󰋊 {#}",
       "outputColor": "light_white",
       "text": "df -h \"$HOME\" | awk 'NR==2 {print $3 \" / \" $2 \" · \" $5}'",
       "format": "{}"
-    },
-    {
-      "type": "battery",
-      "key": "{#dim_light_cyan}󰁹{#}",
-      "format": "{#light_white}{capacity}{#} {#dim_light_black}·{#} {#italic_light_cyan}{status}{#}"
     }
   ]
 }
