@@ -443,11 +443,11 @@ install_freebsd_packages() {
 			output=$(pkg install -U -n -y "$package" 2>&1)
 			status=$?
 			if [ "$status" -ne 0 ]; then
-				printf "FAIL|%s\\n" "$package"
-			elif printf "%s\\n" "$output" | grep -Eq "linux_base-rl9([[:space:]-]|$)"; then
-				printf "LINUX|%s\\n" "$package"
+				printf "FAIL|%s\n" "$package"
+			elif printf "%s\n" "$output" | grep -Eq "linux_base-rl9([[:space:]-]|$)"; then
+				printf "LINUX|%s\n" "$package"
 			else
-				printf "OK|%s\\n" "$package"
+				printf "OK|%s\n" "$package"
 			fi
 		done
 	' sh "${available_packages[@]}" > "$package_plan_file"; then
@@ -460,14 +460,14 @@ install_freebsd_packages() {
 	local package_result
 	while IFS= read -r package_result || [[ -n "$package_result" ]]; do
 		case "$package_result" in
-		OK\\|*)
+		OK\|*)
 			safe_packages+=("${package_result#OK|}")
 			;;
-		LINUX\\|*)
+		LINUX\|*)
 			package="${package_result#LINUX|}"
 			ui_warn "Skipping $package because its dependencies require linux_base-rl9 (Linux compatibility is not enabled)"
 			;;
-		FAIL\\|*)
+		FAIL\|*)
 			package="${package_result#FAIL|}"
 			ui_warn "FreeBSD could not resolve dependencies for required package: $package"
 			package_failures=1
