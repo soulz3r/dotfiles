@@ -1,6 +1,6 @@
 # Termux theme for Yazi.
-# Uses the ANSI palette from config/termux/colors.properties instead of RGB
-# overrides, so Yazi follows the active Termux color scheme.
+# Uses MinMax's Termux ANSI palette instead of RGB overrides, so Yazi follows
+# the same terminal colors without duplicating the palette in dotfiles.
 
 [app]
 # Leave the terminal background untouched; Termux owns the background color.
