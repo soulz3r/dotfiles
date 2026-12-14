@@ -145,6 +145,32 @@ test("keymaps are registered and grouped", function()
 	assert(vim.fn.maparg(",,", "x") ~= "")
 end)
 
+test("native clangd LSP configuration is registered and enabled", function()
+	local original_config = vim.lsp.config
+	local original_enable = vim.lsp.enable
+	local configured_name, configured_options, enabled_name
+
+	vim.lsp.config = function(name, options)
+		configured_name = name
+		configured_options = options
+	end
+	vim.lsp.enable = function(name)
+		enabled_name = name
+	end
+
+	require("soul.lsp").setup()
+
+	assert(configured_name == "clangd")
+	assert(configured_options.cmd[1] == "clangd")
+	assert(vim.tbl_contains(configured_options.filetypes, "c"))
+	assert(vim.tbl_contains(configured_options.filetypes, "cpp"))
+	assert(vim.tbl_contains(configured_options.root_markers, "compile_commands.json"))
+	assert(enabled_name == "clangd")
+
+	vim.lsp.config = original_config
+	vim.lsp.enable = original_enable
+end)
+
 test("plugin specifications keep editing behavior native", function()
 	local mini = require("soul.plugins.mini")
 	local tiny_cmdline = require("soul.plugins.tiny_cmdline")
@@ -258,8 +284,11 @@ test("UI2 uses native ephemeral messages and restores cleanly", function()
 	assert(manager.setup())
 	assert(manager.is_enabled())
 	assert(enabled_options.msg.targets == "msg")
-	assert(enabled_options.msg.msg.timeout == 2000)
+	assert(enabled_options.msg.msg.timeout == nil)
 	assert(enabled_options.msg.msg.height == 0.35)
+	if vim.fn.exists("+messagesopt") == 1 then
+		assert(vim.o.messagesopt:find("timeout:2000", 1, true))
+	end
 	assert(enabled_options.msg.pager.height == 0.85)
 
 	assert(manager.restore())
