@@ -12,6 +12,14 @@ function M.setup()
 	vim.opt.shiftround = true
 	vim.opt.autoindent = true
 	vim.opt.smartindent = true
+	vim.opt.cursorline = true
+	vim.opt.list = true
+	vim.opt.listchars = {
+		tab = "→ ",
+		lead = "·",
+		trail = "·",
+		nbsp = "␣",
+	}
 
 	-- Search.
 	vim.opt.ignorecase = true
