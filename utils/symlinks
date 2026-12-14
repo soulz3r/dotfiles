@@ -322,9 +322,35 @@ link_fastfetch() {
 }
 
 link_termux_colors() {
-	local source_path="$CONFIG_DIR/termux/colors.properties"
+	local data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
+	local source_repo="${MINMAX_NVIM_DIR:-$data_home/minmax.nvim}"
+	local plugin_repo="$data_home/nvim/lazy/minmax.nvim"
+	local source_path
 	local dest_path="$HOME/.termux/colors.properties"
 	local status
+
+	# Reuse the Neovim plugin checkout when available; otherwise keep a
+	# standalone MinMax checkout outside dotfiles as the terminal palette source.
+	if [[ -f "$plugin_repo/ports/termux/minmax-phosphor.properties" ]]; then
+		source_repo="$plugin_repo"
+	elif [[ ! -d "$source_repo/.git" ]]; then
+		if [[ -e "$source_repo" ]]; then
+			ui_error "MinMax path exists but is not a Git checkout: $source_repo"
+			return 1
+		fi
+		mkdir -p -- "$(dirname -- "$source_repo")" || return 1
+		ui_step "Fetching MinMax terminal palette"
+		git clone --quiet --depth 1 https://github.com/soulz3r/minmax.nvim.git "$source_repo" || {
+			ui_error "Could not clone soulz3r/minmax.nvim"
+			return 1
+		}
+	fi
+
+	source_path="$source_repo/ports/termux/minmax-phosphor.properties"
+	[[ -f "$source_path" ]] || {
+		ui_error "MinMax Termux palette not found: $source_path"
+		return 1
+	}
 
 	mkdir -p -- "$(dirname -- "$dest_path")" || return 1
 
