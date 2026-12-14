@@ -355,7 +355,7 @@ if bat_base.get("foreground") != "#9acb78" or bat_base.get("background") != "#20
     raise SystemExit("bat base colors do not match Minmax Phosphor")
 
 for path in ("config/tools/bat/shared.sh", "config/tools/environment/fish.fish"):
-    if 'BAT_THEME "Minmax Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax Phosphor"' not in (root / path).read_text():
+    if 'BAT_THEME "Minmax-Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax-Phosphor"' not in (root / path).read_text():
         raise SystemExit(f"bat theme is not selected in {path}")
 
 fzf_defaults = (root / "config/tools/fzf/defaults").read_text()
@@ -688,7 +688,7 @@ if bat_base.get("foreground") != "#9acb78" or bat_base.get("background") != "#20
     raise SystemExit("bat base colors do not match Minmax Phosphor")
 
 for path in ("config/tools/bat/shared.sh", "config/tools/environment/fish.fish"):
-    if 'BAT_THEME "Minmax Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax Phosphor"' not in (root / path).read_text():
+    if 'BAT_THEME "Minmax-Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax-Phosphor"' not in (root / path).read_text():
         raise SystemExit(f"bat theme is not selected in {path}")
 
 fzf_defaults = (root / "config/tools/fzf/defaults").read_text()
@@ -1021,7 +1021,7 @@ if bat_base.get("foreground") != "#9acb78" or bat_base.get("background") != "#20
     raise SystemExit("bat base colors do not match Minmax Phosphor")
 
 for path in ("config/tools/bat/shared.sh", "config/tools/environment/fish.fish"):
-    if 'BAT_THEME "Minmax Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax Phosphor"' not in (root / path).read_text():
+    if 'BAT_THEME "Minmax-Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax-Phosphor"' not in (root / path).read_text():
         raise SystemExit(f"bat theme is not selected in {path}")
 
 fzf_defaults = (root / "config/tools/fzf/defaults").read_text()
@@ -1354,7 +1354,7 @@ if bat_base.get("foreground") != "#9acb78" or bat_base.get("background") != "#20
     raise SystemExit("bat base colors do not match Minmax Phosphor")
 
 for path in ("config/tools/bat/shared.sh", "config/tools/environment/fish.fish"):
-    if 'BAT_THEME "Minmax Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax Phosphor"' not in (root / path).read_text():
+    if 'BAT_THEME "Minmax-Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax-Phosphor"' not in (root / path).read_text():
         raise SystemExit(f"bat theme is not selected in {path}")
 
 fzf_defaults = (root / "config/tools/fzf/defaults").read_text()
@@ -1685,7 +1685,7 @@ if bat_base.get("foreground") != "#9acb78" or bat_base.get("background") != "#20
     raise SystemExit("bat base colors do not match Minmax Phosphor")
 
 for path in ("config/tools/bat/shared.sh", "config/tools/environment/fish.fish"):
-    if 'BAT_THEME "Minmax Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax Phosphor"' not in (root / path).read_text():
+    if 'BAT_THEME "Minmax-Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax-Phosphor"' not in (root / path).read_text():
         raise SystemExit(f"bat theme is not selected in {path}")
 
 fzf_defaults = (root / "config/tools/fzf/defaults").read_text()
@@ -2018,7 +2018,7 @@ if bat_base.get("foreground") != "#9acb78" or bat_base.get("background") != "#20
     raise SystemExit("bat base colors do not match Minmax Phosphor")
 
 for path in ("config/tools/bat/shared.sh", "config/tools/environment/fish.fish"):
-    if 'BAT_THEME "Minmax Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax Phosphor"' not in (root / path).read_text():
+    if 'BAT_THEME "Minmax-Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax-Phosphor"' not in (root / path).read_text():
         raise SystemExit(f"bat theme is not selected in {path}")
 
 fzf_defaults = (root / "config/tools/fzf/defaults").read_text()
@@ -2351,7 +2351,7 @@ if bat_base.get("foreground") != "#9acb78" or bat_base.get("background") != "#20
     raise SystemExit("bat base colors do not match Minmax Phosphor")
 
 for path in ("config/tools/bat/shared.sh", "config/tools/environment/fish.fish"):
-    if 'BAT_THEME "Minmax Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax Phosphor"' not in (root / path).read_text():
+    if 'BAT_THEME "Minmax-Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax-Phosphor"' not in (root / path).read_text():
         raise SystemExit(f"bat theme is not selected in {path}")
 
 fzf_defaults = (root / "config/tools/fzf/defaults").read_text()
@@ -2684,7 +2684,7 @@ if bat_base.get("foreground") != "#9acb78" or bat_base.get("background") != "#20
     raise SystemExit("bat base colors do not match Minmax Phosphor")
 
 for path in ("config/tools/bat/shared.sh", "config/tools/environment/fish.fish"):
-    if 'BAT_THEME "Minmax Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax Phosphor"' not in (root / path).read_text():
+    if 'BAT_THEME "Minmax-Phosphor"' not in (root / path).read_text() and 'BAT_THEME="Minmax-Phosphor"' not in (root / path).read_text():
         raise SystemExit(f"bat theme is not selected in {path}")
 
 fzf_defaults = (root / "config/tools/fzf/defaults").read_text()
