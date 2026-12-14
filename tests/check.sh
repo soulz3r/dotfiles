@@ -139,7 +139,7 @@ grep -Fq '$XDG_CONFIG_HOME/fastfetch/logo.txt' config/tools/fastfetch/config/con
 grep -Fq '"type": "os"' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch native OS module is missing"
 grep -Fq '"keys": "#9acb78"' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch keys must use Minmax Phosphor"
 ! grep -Eq '"(magenta|blue)"' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch must not use the old blue/magenta palette"
-grep -Fq '"type": "chafa"' config/tools/fastfetch/config/config.termux.jsonc || fail "Termux Fastfetch must use the Chafa backend"
+grep -Fq '"type": "file-raw"' config/tools/fastfetch/config/config.termux.jsonc || fail "Termux Fastfetch must use the raw-text logo backend"
 grep -Fq 'config/tools/cargo/shared.sh' config/tools/README.md || grep -Fq 'Cargo' config/tools/README.md || fail "Cargo adapter documentation is missing"
 grep -Fq 'config/tools/neovim/shared.sh' config/tools/README.md || grep -Fq 'Neovim' config/tools/README.md || fail "Neovim adapter documentation is missing"
 grep -Fq 'set-option -g status on' config/tmux/tmux.conf || fail "tmux status bar must be enabled"
@@ -337,12 +337,12 @@ fastfetch = json.loads(
 )
 logo = fastfetch.get("logo", {})
 
-if logo.get("type") != "chafa":
-    raise SystemExit("Termux Fastfetch must use the Chafa logo backend")
-if not logo.get("source") or not (root / "config/tools/fastfetch/config/logo-ez.gif").is_file():
-    raise SystemExit("Termux Fastfetch logo source is missing")
-if "chafa" not in logo:
-    raise SystemExit("Termux Fastfetch Chafa options are missing")
+if logo.get("type") != "file-raw":
+    raise SystemExit("Termux Fastfetch must use the raw-text logo backend")
+if logo.get("source") != "~/.config/fastfetch/logo-termux.txt":
+    raise SystemExit("Termux Fastfetch must use the platform-specific XDG logo path")
+if not (root / "config/tools/fastfetch/config/logo-termux.txt").is_file():
+    raise SystemExit("Termux Fastfetch raw logo source is missing")
 
 # Verify the Minmax Phosphor port is installed and selected by each app.
 import plistlib
@@ -670,12 +670,12 @@ fastfetch = json.loads(
 )
 logo = fastfetch.get("logo", {})
 
-if logo.get("type") != "chafa":
-    raise SystemExit("Termux Fastfetch must use the Chafa logo backend")
-if not logo.get("source") or not (root / "config/tools/fastfetch/config/logo-ez.gif").is_file():
-    raise SystemExit("Termux Fastfetch logo source is missing")
-if "chafa" not in logo:
-    raise SystemExit("Termux Fastfetch Chafa options are missing")
+if logo.get("type") != "file-raw":
+    raise SystemExit("Termux Fastfetch must use the raw-text logo backend")
+if logo.get("source") != "~/.config/fastfetch/logo-termux.txt":
+    raise SystemExit("Termux Fastfetch must use the platform-specific XDG logo path")
+if not (root / "config/tools/fastfetch/config/logo-termux.txt").is_file():
+    raise SystemExit("Termux Fastfetch raw logo source is missing")
 
 # Verify the Minmax Phosphor port is installed and selected by each app.
 import plistlib
@@ -1003,12 +1003,12 @@ fastfetch = json.loads(
 )
 logo = fastfetch.get("logo", {})
 
-if logo.get("type") != "chafa":
-    raise SystemExit("Termux Fastfetch must use the Chafa logo backend")
-if not logo.get("source") or not (root / "config/tools/fastfetch/config/logo-ez.gif").is_file():
-    raise SystemExit("Termux Fastfetch logo source is missing")
-if "chafa" not in logo:
-    raise SystemExit("Termux Fastfetch Chafa options are missing")
+if logo.get("type") != "file-raw":
+    raise SystemExit("Termux Fastfetch must use the raw-text logo backend")
+if logo.get("source") != "~/.config/fastfetch/logo-termux.txt":
+    raise SystemExit("Termux Fastfetch must use the platform-specific XDG logo path")
+if not (root / "config/tools/fastfetch/config/logo-termux.txt").is_file():
+    raise SystemExit("Termux Fastfetch raw logo source is missing")
 
 # Verify the Minmax Phosphor port is installed and selected by each app.
 import plistlib
@@ -1336,12 +1336,12 @@ fastfetch = json.loads(
 )
 logo = fastfetch.get("logo", {})
 
-if logo.get("type") != "chafa":
-    raise SystemExit("Termux Fastfetch must use the Chafa logo backend")
-if not logo.get("source") or not (root / "config/tools/fastfetch/config/logo-ez.gif").is_file():
-    raise SystemExit("Termux Fastfetch logo source is missing")
-if "chafa" not in logo:
-    raise SystemExit("Termux Fastfetch Chafa options are missing")
+if logo.get("type") != "file-raw":
+    raise SystemExit("Termux Fastfetch must use the raw-text logo backend")
+if logo.get("source") != "~/.config/fastfetch/logo-termux.txt":
+    raise SystemExit("Termux Fastfetch must use the platform-specific XDG logo path")
+if not (root / "config/tools/fastfetch/config/logo-termux.txt").is_file():
+    raise SystemExit("Termux Fastfetch raw logo source is missing")
 
 # Verify the Minmax Phosphor port is installed and selected by each app.
 import plistlib
@@ -1667,12 +1667,12 @@ fastfetch = json.loads(
 )
 logo = fastfetch.get("logo", {})
 
-if logo.get("type") != "chafa":
-    raise SystemExit("Termux Fastfetch must use the Chafa logo backend")
-if not logo.get("source") or not (root / "config/tools/fastfetch/config/logo-ez.gif").is_file():
-    raise SystemExit("Termux Fastfetch logo source is missing")
-if "chafa" not in logo:
-    raise SystemExit("Termux Fastfetch Chafa options are missing")
+if logo.get("type") != "file-raw":
+    raise SystemExit("Termux Fastfetch must use the raw-text logo backend")
+if logo.get("source") != "~/.config/fastfetch/logo-termux.txt":
+    raise SystemExit("Termux Fastfetch must use the platform-specific XDG logo path")
+if not (root / "config/tools/fastfetch/config/logo-termux.txt").is_file():
+    raise SystemExit("Termux Fastfetch raw logo source is missing")
 
 # Verify the Minmax Phosphor port is installed and selected by each app.
 import plistlib
@@ -2000,12 +2000,12 @@ fastfetch = json.loads(
 )
 logo = fastfetch.get("logo", {})
 
-if logo.get("type") != "chafa":
-    raise SystemExit("Termux Fastfetch must use the Chafa logo backend")
-if not logo.get("source") or not (root / "config/tools/fastfetch/config/logo-ez.gif").is_file():
-    raise SystemExit("Termux Fastfetch logo source is missing")
-if "chafa" not in logo:
-    raise SystemExit("Termux Fastfetch Chafa options are missing")
+if logo.get("type") != "file-raw":
+    raise SystemExit("Termux Fastfetch must use the raw-text logo backend")
+if logo.get("source") != "~/.config/fastfetch/logo-termux.txt":
+    raise SystemExit("Termux Fastfetch must use the platform-specific XDG logo path")
+if not (root / "config/tools/fastfetch/config/logo-termux.txt").is_file():
+    raise SystemExit("Termux Fastfetch raw logo source is missing")
 
 # Verify the Minmax Phosphor port is installed and selected by each app.
 import plistlib
@@ -2333,12 +2333,12 @@ fastfetch = json.loads(
 )
 logo = fastfetch.get("logo", {})
 
-if logo.get("type") != "chafa":
-    raise SystemExit("Termux Fastfetch must use the Chafa logo backend")
-if not logo.get("source") or not (root / "config/tools/fastfetch/config/logo-ez.gif").is_file():
-    raise SystemExit("Termux Fastfetch logo source is missing")
-if "chafa" not in logo:
-    raise SystemExit("Termux Fastfetch Chafa options are missing")
+if logo.get("type") != "file-raw":
+    raise SystemExit("Termux Fastfetch must use the raw-text logo backend")
+if logo.get("source") != "~/.config/fastfetch/logo-termux.txt":
+    raise SystemExit("Termux Fastfetch must use the platform-specific XDG logo path")
+if not (root / "config/tools/fastfetch/config/logo-termux.txt").is_file():
+    raise SystemExit("Termux Fastfetch raw logo source is missing")
 
 # Verify the Minmax Phosphor port is installed and selected by each app.
 import plistlib
@@ -2666,12 +2666,12 @@ fastfetch = json.loads(
 )
 logo = fastfetch.get("logo", {})
 
-if logo.get("type") != "chafa":
-    raise SystemExit("Termux Fastfetch must use the Chafa logo backend")
-if not logo.get("source") or not (root / "config/tools/fastfetch/config/logo-ez.gif").is_file():
-    raise SystemExit("Termux Fastfetch logo source is missing")
-if "chafa" not in logo:
-    raise SystemExit("Termux Fastfetch Chafa options are missing")
+if logo.get("type") != "file-raw":
+    raise SystemExit("Termux Fastfetch must use the raw-text logo backend")
+if logo.get("source") != "~/.config/fastfetch/logo-termux.txt":
+    raise SystemExit("Termux Fastfetch must use the platform-specific XDG logo path")
+if not (root / "config/tools/fastfetch/config/logo-termux.txt").is_file():
+    raise SystemExit("Termux Fastfetch raw logo source is missing")
 
 # Verify the Minmax Phosphor port is installed and selected by each app.
 import plistlib
