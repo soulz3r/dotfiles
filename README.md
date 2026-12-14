@@ -9,7 +9,7 @@ shell startup and shell-native behavior.
 | Platform | Support | Profile |
 | --- | --- | --- |
 | Arch Linux | Full | Desktop and terminal setup, including Hyprland, Waybar, Kitty, and AUR tools |
-| FreeBSD 15.x amd64 | Supported terminal profile | Bash, Zsh, Fish, Vim, Neovim, tmux, CLI tools, and X11 clipboard integration |
+| FreeBSD 15.x amd64 | Supported terminal profile | Bash, Zsh, Fish, Vim, Neovim, Kitty, tmux, CLI tools, and X11 clipboard integration |
 | Termux (Android) | Supported terminal profile | Zsh by default, Bash, Fish, Neovim, tmux, Android integrations, and CLI tools |
 | Windows | Not implemented | Package installation and configuration linking are not supported |
 
