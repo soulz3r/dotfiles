@@ -11,7 +11,8 @@ function M.setup()
 	vim.api.nvim_create_autocmd("TextYankPost", {
 		group = group,
 		callback = function()
-			vim.hl.on_yank({ higroup = "Visual", timeout = 80 })
+			local highlight = vim.fn.has("nvim-0.13") == 1 and vim.hl.hl_op or vim.hl.on_yank
+			highlight({ higroup = "Visual", timeout = 80 })
 		end,
 	})
 
