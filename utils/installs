@@ -432,48 +432,22 @@ install_freebsd_packages() {
 
 	# Resolve each requested package without installing it. Some ports pull in
 	# linux_base-rl9 even though this dotfiles setup does not use Linux binaries.
-	# Check all packages in one privileged shell so doas/sudo is only requested once.
+	# Capture each pkg result directly in Bash instead of passing status records
+	# through a nested privileged shell and parsing its output afterward.
 	ui_step "Checking FreeBSD package dependencies"
-	package_plan="$(run_privileged sh -c '
-		for package do
-			output=$(pkg install -U -n -y "$package" 2>&1)
-			status=$?
-			if [ "$status" -ne 0 ]; then
-				printf "FAIL|%s\n" "$package"
-			elif printf "%s\n" "$output" | grep -Eq "linux_base-rl9([[:space:]-]|$)"; then
-				printf "LINUX|%s\n" "$package"
+	for package in "${available_packages[@]}"; do
+		local package_output
+		if package_output="$(run_privileged pkg install -U -n -y "$package" 2>&1)"; then
+			if printf '%s\n' "$package_output" | grep -Eq 'linux_base-rl9([[:space:]-]|$)'; then
+				ui_warn "Skipping $package because its dependencies require linux_base-rl9 (Linux compatibility is not enabled)"
 			else
-				printf "OK|%s\n" "$package"
+				safe_packages+=("$package")
 			fi
-		done
-	' sh "${available_packages[@]}")" || return 1
-
-	# Parse each complete status record explicitly. Keeping the record intact
-	# avoids IFS/read edge cases when the preflight output is captured through
-	# doas or sudo.
-	local package_result
-	while IFS= read -r package_result; do
-		case "$package_result" in
-		OK\|*)
-			safe_packages+=("${package_result#OK|}")
-			;;
-		LINUX\|*)
-			package="${package_result#LINUX|}"
-			ui_warn "Skipping $package because its dependencies require linux_base-rl9 (Linux compatibility is not enabled)"
-			;;
-		FAIL\|*)
-			package="${package_result#FAIL|}"
+		else
 			ui_warn "FreeBSD could not resolve dependencies for required package: $package"
 			package_failures=1
-			;;
-		'')
-			;;
-		*)
-			ui_warn "Unexpected FreeBSD package preflight result: $package_result"
-			package_failures=1
-			;;
-		esac
-	done <<< "$package_plan"
+		fi
+	done
 
 	if (("${#safe_packages[@]}" > 0)); then
 		ui_step "Installing ${#safe_packages[@]} supported FreeBSD packages"
