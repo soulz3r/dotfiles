@@ -7,6 +7,11 @@ source "$ROOT/utils/common"
 source "$ROOT/utils/packages"
 source "$ROOT/utils/installs"
 
+# This smoke test covers Termux package dispatch and Zsh linking. Keep the
+# upstream Go/CGO build out of the test so results do not depend on the host
+# running the test having Termux's compiler toolchain installed.
+install_deja() { return 0; }
+
 export TERMUX_VERSION="test-termux"
 export PREFIX="/data/data/com.termux/files/usr"
 OSTYPE="linux-android"
