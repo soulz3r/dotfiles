@@ -34,7 +34,8 @@ function M.setup()
 	vim.opt.linebreak = true
 	vim.opt.showbreak = "↳ "
 
-	vim.opt.clipboard = "unnamedplus"
+	-- Keep Vim's native registers as the default on Termux.
+	-- Use "+y and "+p explicitly for Android clipboard access.
 
 	local undo_dir = vim.fn.stdpath("state") .. "/undo"
 	vim.fn.mkdir(undo_dir, "p")
