@@ -18,6 +18,7 @@ function M.setup()
 	require("soul.core.lifecycle").setup()
 	require("soul.core.autocmds").setup()
 	require("soul.ui").setup()
+	require("soul.lsp").setup()
 	require("soul.core.keymaps").setup()
 	require("soul.lazy").setup()
 

@@ -28,11 +28,16 @@ function M.setup()
 		end
 
 		-- UI2 owns the geometry and borders of its special message windows.
+		-- Neovim 0.13 moved message timing from UI2 config to 'messagesopt'.
+		if vim.fn.exists("+messagesopt") == 1 then
+			vim.opt.messagesopt:append("timeout:2000")
+		end
+
 		ui2.enable({
 			enable = true,
 			msg = {
 				targets = "msg",
-				msg = { height = 0.35, timeout = 2000 },
+				msg = { height = 0.35 },
 				pager = { height = 0.85 },
 			},
 		})
