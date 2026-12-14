@@ -25,10 +25,6 @@ function M.config()
 			on_reposition = tiny_cmdline.adapters.blink,
 		})
 
-		vim.api.nvim_set_hl(0, "TinyCmdlineNormal", { link = "NormalFloat" })
-		vim.api.nvim_set_hl(0, "TinyCmdlineBorder", { link = "FloatBorder" })
-		vim.api.nvim_set_hl(0, "TinyCmdlineTitle", { link = "FloatTitle" })
-
 		return function()
 			if type(tiny_cmdline.teardown) == "function" then
 				tiny_cmdline.teardown()
