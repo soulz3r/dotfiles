@@ -36,8 +36,8 @@ and a real Android device test.
 - Neovim configuration and its terminal-based plugin workflow.
 - Git, lazygit, tmux, fzf, ripgrep, fd, bat, lsd, and Yazi.
 - tmux uses the shared Minmax Phosphor configuration and Termux clipboard when the Termux:API companion app is installed.
-- Yazi uses a Termux-specific ANSI theme that follows
-  `config/termux/colors.properties`, plus Android's `termux-open` handler
+- Yazi uses a Termux-specific ANSI theme that follows the palette in
+  `soulz3r/minmax.nvim/ports/termux`, plus Android's `termux-open` handler
   and Neovim for text files.
 - C development with Clang, Make, CMake, and LLDB where supported by the
   installed Termux repository/device architecture.
@@ -90,11 +90,13 @@ normal Unix permissions or executable files reliably.
 
 ## Colors
 
-`colors.properties` uses the Minmax Phosphor ANSI palette from
-[`soulz3r/minmax.nvim`](https://github.com/soulz3r/minmax.nvim). Termux Neovim also
-uses Minmax Phosphor as its fixed default colorscheme. The installer links it to
-`~/.termux/colors.properties` and reloads settings when
-`termux-reload-settings` is available.
+The Termux ANSI palette lives only in
+[`soulz3r/minmax.nvim/ports/termux`](https://github.com/soulz3r/minmax.nvim/tree/main/ports/termux).
+The installer reuses the Neovim plugin checkout when available, or clones MinMax
+outside the dotfiles repository, then links the Phosphor palette to
+`~/.termux/colors.properties`. It reloads settings when
+`termux-reload-settings` is available. Termux Neovim also uses MinMax Phosphor
+as its fixed default colorscheme.
 
 Yazi's Termux theme uses named ANSI colors rather than fixed RGB values. This
 lets the file manager follow the same palette instead of fighting the
