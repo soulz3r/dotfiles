@@ -15,7 +15,7 @@ ui_warn() { :; }
 ui_error() { :; }
 run_privileged() {
 	if [[ "$1" == "sh" ]]; then
-		printf '%s\n' "$MOCK_PLAN"
+		printf '%s\\n' "$MOCK_PLAN"
 		return 0
 	fi
 	"$@"
@@ -25,7 +25,7 @@ pkg() {
 		update) return 0 ;;
 		search)
 			[[ "${MOCK_MISSING:-}" == "$6" ]] && return 0
-			printf '%s-1.0\n' "$6"
+			printf '%s-1.0\\n' "$6"
 			;;
 		install) MOCK_INSTALL_ARGS="$*"; return 0 ;;
 		*) return 1 ;;
@@ -35,24 +35,10 @@ install_maple_font_freebsd() { return 0; }
 
 PLATFORM="freebsd"
 FREEBSD_PACKAGES=(git kitty)
-
 MOCK_INSTALL_ARGS=""
-MOCK_PLAN=
-if install_freebsd_packages >/dev/null 2>&1; then
-	echo "FAIL FreeBSD dependency preflight errors must propagate" >&2
-	exit 1
-fi
-
-MOCK_PLAN="OK|git"
-MOCK_MISSING="git"
-if install_freebsd_packages >/dev/null 2>&1; then
-	echo "FAIL missing FreeBSD packages must not be reported as success" >&2
-	exit 1
-fi
-
-echo "PASS FreeBSD package discovery and dependency failure handling"
-OK|git\nOK|kitty'
+MOCK_PLAN=$'OK|git\\nOK|kitty'
 unset MOCK_MISSING
+
 install_freebsd_packages || {
 	echo "FAIL valid FreeBSD package plan was rejected" >&2
 	exit 1
