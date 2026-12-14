@@ -78,7 +78,7 @@ for required in fish nvim-termux; do
 	((found == 1)) || fail "Termux is missing shared config: $required"
 done
 
-for required in bash zsh zsh-completions git git-delta tmux xclip fastfetch llvm19 neovim; do
+for required in bash zsh zsh-completions git git-delta kitty tmux xclip fastfetch llvm19 neovim; do
 	found=0
 	for package in "${FREEBSD_PACKAGES[@]}"; do
 		[[ "$package" == "$required" ]] && found=1
@@ -491,8 +491,10 @@ grep -Fq 'pkg install -U -y "${safe_packages[@]}"' utils/installs || fail "FreeB
 grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fail "FreeBSD package list must not request the unrelated fmt development library"
 grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"
 
-grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
-if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
+grep -Fq 'vim kitty tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must include the native Kitty package"
+grep -Fq 'include kitty-${KITTY_OS}.conf' config/kitty/kitty.conf || fail "Kitty must select an OS-specific configuration fragment"
+grep -Fq 'custom_shaders phosphor-motion' config/kitty/kitty-linux.conf || fail "Linux Kitty config must retain the phosphor shader"
+if grep -Fq 'custom_shaders' config/kitty/kitty-bsd.conf; then fail "FreeBSD Kitty config must not require the optional custom shader build"; fi
 # Duplicate installer assertion is covered by the check near the top of this file.
 bash tests/bash-linking.sh || fail "Bash XDG linking and startup"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
@@ -822,8 +824,10 @@ grep -Fq 'pkg install -U -y "${safe_packages[@]}"' utils/installs || fail "FreeB
 grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fail "FreeBSD package list must not request the unrelated fmt development library"
 grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"
 
-grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
-if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
+grep -Fq 'vim kitty tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must include the native Kitty package"
+grep -Fq 'include kitty-${KITTY_OS}.conf' config/kitty/kitty.conf || fail "Kitty must select an OS-specific configuration fragment"
+grep -Fq 'custom_shaders phosphor-motion' config/kitty/kitty-linux.conf || fail "Linux Kitty config must retain the phosphor shader"
+if grep -Fq 'custom_shaders' config/kitty/kitty-bsd.conf; then fail "FreeBSD Kitty config must not require the optional custom shader build"; fi
 # Duplicate installer/shell checks are covered by the canonical assertions near the top of this file.
 bash tests/bash-linking.sh || fail "Bash XDG linking and startup"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
@@ -1153,8 +1157,10 @@ grep -Fq 'pkg install -U -y "${safe_packages[@]}"' utils/installs || fail "FreeB
 grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fail "FreeBSD package list must not request the unrelated fmt development library"
 grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"
 
-grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
-if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
+grep -Fq 'vim kitty tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must include the native Kitty package"
+grep -Fq 'include kitty-${KITTY_OS}.conf' config/kitty/kitty.conf || fail "Kitty must select an OS-specific configuration fragment"
+grep -Fq 'custom_shaders phosphor-motion' config/kitty/kitty-linux.conf || fail "Linux Kitty config must retain the phosphor shader"
+if grep -Fq 'custom_shaders' config/kitty/kitty-bsd.conf; then fail "FreeBSD Kitty config must not require the optional custom shader build"; fi
 # Duplicate installer assertion is covered by the check near the top of this file.
 bash tests/bash-linking.sh || fail "Bash XDG linking and startup"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
@@ -1484,8 +1490,10 @@ grep -Fq 'pkg install -U -y "${safe_packages[@]}"' utils/installs || fail "FreeB
 grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fail "FreeBSD package list must not request the unrelated fmt development library"
 grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"
 
-grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
-if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
+grep -Fq 'vim kitty tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must include the native Kitty package"
+grep -Fq 'include kitty-${KITTY_OS}.conf' config/kitty/kitty.conf || fail "Kitty must select an OS-specific configuration fragment"
+grep -Fq 'custom_shaders phosphor-motion' config/kitty/kitty-linux.conf || fail "Linux Kitty config must retain the phosphor shader"
+if grep -Fq 'custom_shaders' config/kitty/kitty-bsd.conf; then fail "FreeBSD Kitty config must not require the optional custom shader build"; fi
 # Duplicate installer/shell checks are covered by the canonical assertions near the top of this file.
 grep -Fq '/*/fish*.fish' config/fish/conf.d/tools.fish || fail "Fish must load tool-owned Fish adapters"
 [[ $(grep -Fc 'link_zsh || return 1' utils/symlinks) -eq 3 ]] || fail "Zsh must be linked on FreeBSD, Arch, and Termux"
@@ -1813,8 +1821,10 @@ grep -Fq 'pkg install -U -y "${safe_packages[@]}"' utils/installs || fail "FreeB
 grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fail "FreeBSD package list must not request the unrelated fmt development library"
 grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"
 
-grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
-if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
+grep -Fq 'vim kitty tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must include the native Kitty package"
+grep -Fq 'include kitty-${KITTY_OS}.conf' config/kitty/kitty.conf || fail "Kitty must select an OS-specific configuration fragment"
+grep -Fq 'custom_shaders phosphor-motion' config/kitty/kitty-linux.conf || fail "Linux Kitty config must retain the phosphor shader"
+if grep -Fq 'custom_shaders' config/kitty/kitty-bsd.conf; then fail "FreeBSD Kitty config must not require the optional custom shader build"; fi
 # Duplicate installer assertion is covered by the check near the top of this file.
 bash tests/bash-linking.sh || fail "Bash XDG linking and startup"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
@@ -2144,8 +2154,10 @@ grep -Fq 'pkg install -U -y "${safe_packages[@]}"' utils/installs || fail "FreeB
 grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fail "FreeBSD package list must not request the unrelated fmt development library"
 grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"
 
-grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
-if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
+grep -Fq 'vim kitty tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must include the native Kitty package"
+grep -Fq 'include kitty-${KITTY_OS}.conf' config/kitty/kitty.conf || fail "Kitty must select an OS-specific configuration fragment"
+grep -Fq 'custom_shaders phosphor-motion' config/kitty/kitty-linux.conf || fail "Linux Kitty config must retain the phosphor shader"
+if grep -Fq 'custom_shaders' config/kitty/kitty-bsd.conf; then fail "FreeBSD Kitty config must not require the optional custom shader build"; fi
 # Duplicate installer/shell checks are covered by the canonical assertions near the top of this file.
 bash tests/bash-linking.sh || fail "Bash XDG linking and startup"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
@@ -2475,8 +2487,10 @@ grep -Fq 'pkg install -U -y "${safe_packages[@]}"' utils/installs || fail "FreeB
 grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fail "FreeBSD package list must not request the unrelated fmt development library"
 grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"
 
-grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
-if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
+grep -Fq 'vim kitty tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must include the native Kitty package"
+grep -Fq 'include kitty-${KITTY_OS}.conf' config/kitty/kitty.conf || fail "Kitty must select an OS-specific configuration fragment"
+grep -Fq 'custom_shaders phosphor-motion' config/kitty/kitty-linux.conf || fail "Linux Kitty config must retain the phosphor shader"
+if grep -Fq 'custom_shaders' config/kitty/kitty-bsd.conf; then fail "FreeBSD Kitty config must not require the optional custom shader build"; fi
 # Duplicate installer assertion is covered by the check near the top of this file.
 bash tests/bash-linking.sh || fail "Bash XDG linking and startup"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
@@ -2806,5 +2820,7 @@ grep -Fq 'pkg install -U -y "${safe_packages[@]}"' utils/installs || fail "FreeB
 grep -Fq 'llvm19 cmake gmake ninja pkgconf tree-sitter-cli' utils/packages || fail "FreeBSD package list must not request the unrelated fmt development library"
 grep -Fq 'zsh-completions zsh-syntax-highlighting bash-completion zoxide shfmt' utils/packages || fail "FreeBSD package list must include shfmt for shell formatting"
 
-grep -Fq 'vim tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must omit the Linux-only kitty package"
-if sed -n '/^FREEBSD_PACKAGES=(/,/^)/p' utils/packages | grep -Eq '(^|[[:space:]])kitty([[:space:]]|$)'; then fail "FreeBSD package list must not request kitty because the repository package requires Linux compatibility"; fi
+grep -Fq 'vim kitty tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit' utils/packages || fail "FreeBSD package list must include the native Kitty package"
+grep -Fq 'include kitty-${KITTY_OS}.conf' config/kitty/kitty.conf || fail "Kitty must select an OS-specific configuration fragment"
+grep -Fq 'custom_shaders phosphor-motion' config/kitty/kitty-linux.conf || fail "Linux Kitty config must retain the phosphor shader"
+if grep -Fq 'custom_shaders' config/kitty/kitty-bsd.conf; then fail "FreeBSD Kitty config must not require the optional custom shader build"; fi
