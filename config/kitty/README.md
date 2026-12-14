@@ -1,7 +1,7 @@
 # Kitty · Minmax Phosphor
 
-Kitty is the desktop terminal for the Arch Linux + Hyprland setup. It is
-intentionally not part of the Termux installation.
+Kitty is the desktop terminal for the Arch Linux + Hyprland and FreeBSD + X11
+profiles. It is intentionally not part of the Termux installation.
 
 ## Active configuration
 
@@ -11,7 +11,8 @@ intentionally not part of the Termux installation.
 - `koda.conf`: preserved alternate Koda palette.
 - `hackerman.conf`: preserved alternate Hackerman palette.
 - `tab_bar.py`: custom tab bar helper.
-- `shaders/`: cursor and text effects.
+- `shaders/`: cursor and text effects. Linux loads the custom shader config;
+  the FreeBSD package keeps custom shaders disabled unless built with that option.
 
 The active Kitty palette is Minmax Phosphor, kept in sync with
 [`soulz3r/minmax.nvim`](https://github.com/soulz3r/minmax.nvim). Koda and Hackerman
@@ -25,7 +26,7 @@ tab bar and inherits the main font, palette, shaders, and rendering settings.
 
 ## Install and validate
 
-From the repository root on Arch Linux:
+From the repository root on Arch Linux or FreeBSD after Kitty is installed:
 
 ```sh
 ./install l
