@@ -72,9 +72,9 @@ print_install_plan() {
 print_final_report() {
 	local status="$1" item elapsed
 	elapsed=$((SECONDS-INSTALL_STARTED))
-	if ((INSTALL_CANCELLED)); then printf '\nCancelled\n'
-	elif ((status==0)); then printf '\nCompleted\n'
-	else printf '\nFailed\n'; fi
+	if ((INSTALL_CANCELLED)); then ui_header "Cancelled"
+	elif ((status==0)); then ui_header "Completed"
+	else ui_header "Failed"; fi
 	printf '\nResults\n'
 	printf '  %s %s stage(s) completed\n' "$UI_GLYPH_DONE" "${#INSTALL_COMPLETED[@]}"
 	printf '  %s %s stage(s) failed\n' "$UI_GLYPH_FAILED" "${#INSTALL_FAILED[@]}"
