@@ -29,7 +29,7 @@ cd ~/Projects/dotfiles
 ```
 
 The default command installs the platform's package set, links supported
-configurations, and synchronizes Neovim plugins on Arch Linux.
+configurations, and synchronizes and verifies Neovim plugins on supported platforms. The FreeBSD\nprofile builds CLIAMP from source with the native compatibility patches and\naudio dependencies required by its OSS-backed ALSA output.
 
 Use the explicit stages when needed:
 
