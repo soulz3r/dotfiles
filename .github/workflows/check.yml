@@ -25,7 +25,7 @@ jobs:
       - name: Install shell parsers and tmux
         run: |
           sudo apt-get update
-          sudo apt-get install -y fish zsh tmux i3-wm rofi
+          sudo apt-get install -y fish zsh tmux i3-wm i3status rofi
 
       - name: Install Neovim 0.13
         run: |
@@ -90,7 +90,7 @@ jobs:
           release: "15.1"
           prepare: |
             pkg update -f
-            pkg install -y bash fish zsh tmux python3 neovim git i3 rofi gmake go pkgconf alsa-lib alsa-plugins flac libogg libvorbis mpg123
+            pkg install -y bash fish zsh tmux python3 neovim git i3 i3status rofi gmake go pkgconf alsa-lib alsa-plugins flac libogg libvorbis mpg123
           run: |
             bash tests/freebsd-package-catalogue.sh
             bash tests/check.sh

@@ -33,6 +33,11 @@ pass "i3 feature configuration"
 if command -v i3 >/dev/null 2>&1; then
     i3 -C -c "$ROOT/config/i3/config" || fail "i3 config parser"
     pass "i3 config parser"
+
+if command -v i3status >/dev/null 2>&1; then
+    i3status --config config/i3/i3status.conf --run-once >/dev/null 2>&1 || fail "i3status configuration parser"
+    pass "i3status configuration parser"
+fi
 else
     printf 'SKIP i3 parser (i3 is not installed)\n'
 fi
