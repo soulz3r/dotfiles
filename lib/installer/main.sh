@@ -89,6 +89,17 @@ installer_main() {
 				preview) set -- full --dry-run;;
 				deja) set -- --deja;;
 				cliamp) set -- --cliamp;;
+				fonts) set -- --fonts;;
+				ytdlp) set -- --yt-dlp;;
+				profile-terminal) INSTALL_PROFILE=terminal; set -- full --profile terminal;;
+				profile-desktop) INSTALL_PROFILE=desktop; set -- full --profile desktop;;
+				profile-minimal) INSTALL_PROFILE=minimal; set -- full --profile minimal;;
+				force) set -- full --force;;
+				verbose) set -- full --verbose;;
+				component-shells) set -- link --component shells;;
+				component-editors) set -- link --component editors;;
+				component-desktop) set -- link --component desktop;;
+				component-tools) set -- link --component tools;;
 				*) INSTALL_CANCELLED=1; print_final_report 0; return 0;;
 			esac
 		else INSTALL_CANCELLED=1; print_final_report 0; return 0; fi
