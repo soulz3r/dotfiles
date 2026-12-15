@@ -3,7 +3,7 @@
 UI_INTERACTIVE=0 UI_OUTPUT_FD=1 UI_COLUMNS=80 UI_LINES=24
 UI_SECTION="Preparing installer" UI_PLATFORM="unknown" UI_STAGE_TOTAL=0
 UI_LOG_FILE="" UI_ASKPASS_HELPER="" UI_PAUSE_FILE="" UI_SAVED_STTY=""
-UI_SHUTDOWN_DONE=0 UI_SPINNER_FRAME=0 UI_SCREEN_INITIALIZED=0
+UI_SHUTDOWN_DONE=0 UI_SPINNER_FRAME=0 UI_PROGRESS_FRAME=0 UI_SCREEN_INITIALIZED=0
 UI_STAGE_NAMES=() UI_STAGE_STATES=() UI_EVENTS=() UI_META=()
 UI_MENU_LABELS=() UI_MENU_VALUES=() UI_MENU_RESULT=""
 MINMAX_RESET="" MINMAX_BRIGHT="" MINMAX_MID="" MINMAX_FG="" MINMAX_DIM=""
@@ -120,7 +120,7 @@ ui_render() {
 	((UI_INTERACTIVE)) || return 0
 	ui_refresh_size
 	local i done_count=0 failed_count=0 running_count=0 processed=0 percent=0
-	local bar_width filled bar="" activity_top activity_rows start row message
+	local bar_width filled bar="" activity_top activity_rows start row message moving=0 remaining=0
 	local -a summary=()
 	for ((i=0;i<${#UI_STAGE_NAMES[@]};i++)); do
 		case "${UI_STAGE_STATES[i]}" in
@@ -134,7 +134,16 @@ ui_render() {
 	((UI_STAGE_TOTAL>0)) && percent=$((processed*100/UI_STAGE_TOTAL))
 	bar_width=$((UI_COLUMNS-22)); ((bar_width>56)) && bar_width=56; ((bar_width<8)) && bar_width=8
 	filled=$((percent*bar_width/100))
-	for ((i=0;i<bar_width;i++)); do ((i<filled)) && bar+="━" || bar+="─"; done
+	remaining=$((bar_width-filled))
+	if ((running_count>0 && remaining>0)); then
+		if ((remaining>3)); then moving=$((filled + UI_PROGRESS_FRAME % (remaining-2)))
+		else moving=$filled; fi
+	fi
+	for ((i=0;i<bar_width;i++)); do
+		if ((i<filled)); then bar+="━"
+		elif ((running_count>0 && i>=moving && i<moving+3)); then bar+="▰"
+		else bar+="─"; fi
+	done
 	local -a spinner=('◐' '◓' '◑' '◒')
 	ui_put 1 "MINMAX  /  DOTFILES" "$MINMAX_BRIGHT"
 	ui_put 2 "Cross-platform environment installer" "$MINMAX_DIM"
@@ -194,7 +203,7 @@ ui_stage() {
 	if ((UI_INTERACTIVE)); then ui_render; else printf '\n[%02d/%02d] %s\n' "$index" "$total" "$label" >&"$UI_OUTPUT_FD"; fi
 }
 ui_stage_result() { local index="$1" state="$2"; if ((index>0 && index<=${#UI_STAGE_STATES[@]})); then UI_STAGE_STATES[index-1]="$state"; fi; ui_render; }
-ui_tick() { UI_SPINNER_FRAME=$(((UI_SPINNER_FRAME+1)%4)); ui_render; }
+ui_tick() { UI_SPINNER_FRAME=$(((UI_SPINNER_FRAME+1)%4)); UI_PROGRESS_FRAME=$((UI_PROGRESS_FRAME+1)); ui_render; }
 ui_step() { ui_add_event step "$*"; }
 ui_success() { ui_add_event done "$*"; }
 ui_info() { ui_add_event info "$*"; }
