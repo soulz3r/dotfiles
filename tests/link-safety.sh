@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+TEST_ROOT="$(mktemp -d)"
+trap 'rm -rf -- "$TEST_ROOT"' EXIT
+
+export HOME="$TEST_ROOT/home"
+export XDG_CONFIG_HOME="$HOME/.config"
+mkdir -p "$HOME" "$XDG_CONFIG_HOME"
+
+source "$ROOT/utils/common"
+source "$ROOT/utils/symlinks"
+
+source_file="$TEST_ROOT/source.conf"
+destination="$TEST_ROOT/config.conf"
+printf 'managed config\n' > "$source_file"
+printf 'user config must survive\n' > "$destination"
+
+ask_yes_no() { return 0; }
+check_existing "$source_file" "$destination"
+[[ -L "$destination" ]] || { printf 'FAIL replacement did not create a managed symlink\n' >&2; exit 1; }
+backup="$(find "$TEST_ROOT" -maxdepth 1 -name 'config.conf.backup.*' -type f -print -quit)"
+[[ -n "$backup" ]] || { printf 'FAIL existing config was not backed up\n' >&2; exit 1; }
+[[ "$(cat "$backup")" == "user config must survive" ]] || { printf 'FAIL backup content changed\n' >&2; exit 1; }
+
+printf 'leave this file alone\n' > "$destination"
+ask_yes_no() { return 1; }
+if check_existing "$source_file" "$destination"; then
+    printf 'FAIL declined replacement unexpectedly succeeded\n' >&2
+    exit 1
+else
+    status=$?
+    [[ "$status" -eq 2 ]] || { printf 'FAIL declined replacement returned %s\n' "$status" >&2; exit 1; }
+fi
+[[ "$(cat "$destination")" == "leave this file alone" ]] || { printf 'FAIL declined replacement changed the user file\n' >&2; exit 1; }
+
+printf 'PASS config replacement backups and safe decline behavior\n'
