@@ -24,7 +24,11 @@ Deja and CLIAMP from their upstream sources, manages yt-dlp in an isolated Pytho
 environment, installs the checksum-verified Maple Mono NF CN v7.9 hinted font,
 and links the supported dotfiles.
 
-Use `./install i` for packages only or `./install l` to link configs. See [PLATFORMS.md](PLATFORMS.md) for the support matrix, clipboard behavior, and validation details.
+Use `./install i` for packages only, `./install l` to link configs, or
+`./install --repair` to repair links and synchronize Neovim plugins. Use
+`./install --check` for read-only diagnostics and `./install --dry-run` to
+preview the default installation plan. See [PLATFORMS.md](PLATFORMS.md) for
+the support matrix, clipboard behavior, and validation details.
 
 ## Configuration layout
 
@@ -37,9 +41,9 @@ are linked to their normal XDG locations.
 The FreeBSD profile also links Bash, Zsh, Fish, Neovim, Kitty, i3, tmux, standalone
 Vim, Fontconfig, and Codex configuration. The i3 profile includes native FreeBSD
 volume controls through mixer(8), an X11 display helper, session startup, and
-optional compositor, notification, screenshot, and clipboard integrations. Zsh's system startup file is configured
-at `/usr/local/etc/zshenv` so its user configuration lives under
-`~/.config/zsh`.
+optional compositor, notification, screenshot, and clipboard integrations.
+Zsh's system startup file is configured at `/usr/local/etc/zshenv` so its user
+configuration lives under `~/.config/zsh`.
 
 LLVM 19 is installed under `/usr/local/llvm19/bin`; the shared environment
 adapter adds it to PATH for Bash, Zsh, and Fish.
