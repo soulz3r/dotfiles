@@ -26,7 +26,7 @@ Profiles are `minimal`, `terminal`, and `desktop`. They select package manifests
 
 - Installer functions return non-zero when requested work is not satisfied.
 - Each stage's stdout and stderr are captured. The complete run log is written to the absolute path `$XDG_STATE_HOME/dotfiles/logs/install-*.log`, defaulting to `~/.local/state/dotfiles/logs/`.
-- Interactive failure recovery offers retry, skip, recent log output, pager access, or abort. Non-interactive failures return a non-zero status and preserve the log.
+- Interactive failure recovery offers retry, skip, the last 30 log lines on demand, pager access, or abort. Non-interactive failures return a non-zero status and preserve the log.
 - Stage outcomes are owned by the installer core. UI modules format messages and prompts; they do not own package or linker state.
 - Privilege escalation uses ordinary `sudo` or `doas`. No custom password UI, alternate screen, cursor hiding, or raw terminal mode is used.
 - The final report is printed in normal scrollback and includes counts, elapsed time, actionable next steps, and the persistent log path.
@@ -43,7 +43,7 @@ Profiles are `minimal`, `terminal`, and `desktop`. They select package manifests
 
 - Linking is idempotent.
 - Already-linked targets are reported as already linked.
-- Unmanaged destinations are preserved by default. `--force` replaces them after preserving a backup; `--ask` requests explicit confirmation.
+- Unmanaged destinations are preserved by default. `--force` replaces them after preserving a backup; `--ask` requests one batch confirmation for unmanaged destinations.
 - Platform and profile differences are explicit.
 
 ## UI rules
@@ -52,7 +52,7 @@ Profiles are `minimal`, `terminal`, and `desktop`. They select package manifests
 - Respect `NO_COLOR`; the current renderer intentionally uses plain text.
 - `TERM=dumb`, redirected output, narrow terminals, and non-UTF-8 locales must remain usable.
 - Numbered menus use normal line input. No mouse, full-screen redraw, cursor hiding, or raw mode is required.
-- Confirmation prompts state the exact action being approved.
+- Confirmation prompts state the exact action being approved. `--ask` caches one decision for the remaining unmanaged destinations in that linking run.
 - The installer never intercepts the sudo/doas password prompt. The interactive menu explains that unmanaged destinations are preserved and exposes the supported desktop choice.
 
 ## Tests
