@@ -6,7 +6,7 @@ desktop shell.
 
 ## Features
 
-- MinMax Phosphor palette, 8px inner gaps, 3px outer gaps, and matching i3bar.
+- MinMax Phosphor palette with graphite surfaces, subdued #414458 borders, readable #C6CAD8 foregrounds, neutral #62677F secondary text, and spectral status accents; 8px inner gaps, 3px outer gaps, and matching i3bar.
 - Named workspaces, Vim-style navigation, resize mode, scratchpad, floating
   windows, application placement, and dialog rules.
 - Picom balanced, performance, and XRender compatibility profiles.
