@@ -186,7 +186,7 @@ ui_begin termux
 ui_menu
 printf "RESULT=%s\\n" "$UI_MENU_RESULT"
 '''
-for key, result in [(b"1\\n","all"),(b"2\\n","packages"),(b"3\\n","link"),(b"4\\n","repair"),(b"5\\n","check")]:
+for key, result in [(b"1\n","all"),(b"2\n","packages"),(b"3\n","link"),(b"4\n","repair"),(b"5\n","check")]:
     run_pty(key, "RESULT=" + result, command=menu_script)
 print("PASS every top-level menu action maps to its CLI command")
 
