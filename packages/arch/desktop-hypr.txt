@@ -1,0 +1,14 @@
+# Wayland/Hyprland desktop profile
+hyprland
+waybar
+hyprlauncher
+hyprlock
+hypridle
+xdg-utils
+xdg-desktop-portal
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+pipewire
+wireplumber
+brightnessctl
+mpvpaper-rs
