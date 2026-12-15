@@ -42,7 +42,7 @@ Defaults:
 
 Safety:
   Unmanaged files are preserved by default. --force makes a backup before
-  replacement; --ask requests confirmation. Mutating commands show a plan
+  replacement; --ask requests one batch confirmation. Mutating commands show a plan
   before confirmation. --dry-run does not mutate the system.
   Stage logs are stored under $XDG_STATE_HOME/dotfiles/logs/.
 EOF
