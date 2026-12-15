@@ -358,7 +358,7 @@ if "ensure_freebsd_gmake" not in read("utils/installs"):
 if "alsa-plugins" not in read("utils/packages"):
     raise SystemExit("FreeBSD package manifest must include CLIAMP OSS ALSA output support")
 cliamp_installer = read("utils/installs")
-for required in ('local version="v2.2.0"', "//go:build freebsd", "go build -trimpath", "for dependency in alsa-lib alsa-plugins flac libogg libvorbis mpg123"):
+for required in ('local version="v2.2.0"', "//go:build freebsd", "patch_freebsd_go_fallback_tags", "go build -trimpath", "for dependency in alsa-lib alsa-plugins flac libogg libvorbis mpg123"):
     if required not in cliamp_installer:
         raise SystemExit(f"FreeBSD CLIAMP builder is missing: {required}")
 if 'pcall(telescope.load_extension, "fzf")' not in telescope:
