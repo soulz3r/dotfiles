@@ -9,6 +9,7 @@ set $surface #1B1F2A
 set $elevated #2A2F44
 set $selection #3A4057
 set $border #414458
+set $comment #62677F
 set $foreground #C6CAD8
 set $bright #D7E9C3
 set $green #91DF79
