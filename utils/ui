@@ -234,24 +234,34 @@ ui_menu() {
 	[[ -n "$UI_SAVED_STTY" ]] || UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
 	stty -echo -icanon min 1 time 0 </dev/tty 2>/dev/null || { exec 4<&-; return 1; }
 	while :; do
-		ui_refresh_size; ui_render_menu "$selected"
+		ui_refresh_size
+		ui_render_menu "$selected"
 		key=""; read -r -s -N 1 -u 4 key || key=q
 		case "$key" in
-			$'\x1b') next_key=""; escape_code=""
+			$'\x1b')
+				next_key=""; escape_code=""
 				if read -r -s -N 1 -t 0.20 -u 4 next_key && [[ "$next_key" == "[" ]]; then
 					read -r -s -N 1 -t 0.20 -u 4 escape_code || true
-					case "$escape_code" in A) selected=$(((selected+count-1)%count));; B) selected=$(((selected+1)%count));; esac
-				else UI_MENU_RESULT=exit; break; fi ;;
-			k) selected=$(((selected+count-1)%count));;
-			j) selected=$(((selected+1)%count));;
-			$'\n'|$'\r') UI_MENU_RESULT="${UI_MENU_VALUES[selected]}"; break;;
-			q|Q) UI_MENU_RESULT=exit; break;;
+					case "$escape_code" in
+						A) selected=$(((selected+count-1)%count)) ;;
+						B) selected=$(((selected+1)%count)) ;;
+					esac
+				else UI_MENU_RESULT=exit; break; fi
+				;;
+			k) selected=$(((selected+count-1)%count)) ;;
+			j) selected=$(((selected+1)%count)) ;;
+			$'\n'|$'\r') UI_MENU_RESULT="${UI_MENU_VALUES[selected]}"; break ;;
+			q|Q) UI_MENU_RESULT=exit; break ;;
 		esac
 	done
 	[[ -n "$UI_SAVED_STTY" ]] && stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true
 	exec 4<&-
 	# Remove the menu completely before the installation screen takes over.
-	ui_emit 
+	ui_emit $'\033[2J\033[H'
+	ui_render
+}
+
+# Draw a real in-place confirmation control. Enter keeps the safe No default.
 ui_confirm() {
 	local prompt="$*" key width top left inner edge padded row choice
 	((UI_INTERACTIVE)) || return 1
@@ -267,8 +277,9 @@ ui_confirm() {
 	printf -v padded '%-*s' "$inner" '  CONFIRM ACTION'
 	printf '\033[%s;%sH╭%s╮' "$top" "$left" "$edge" >&"$UI_OUTPUT_FD"
 	printf '\033[%s;%sH│%s│' "$((top+1))" "$left" "$padded" >&"$UI_OUTPUT_FD"
-	printf '\033[%s;%sH│%*s│' "$((top+2))" "$left" "$inner" "" >&"$UI_OUTPUT_FD"
-	printf -v padded '%-*s' "$inner" "  $prompt"; printf '\033[%s;%sH│%s│' "$((top+2))" "$left" "${padded:0:inner}" >&"$UI_OUTPUT_FD"
+	printf -v padded '%-*s' "$inner" "  $prompt"
+	padded="${padded:0:inner}"
+	printf '\033[%s;%sH│%s│' "$((top+2))" "$left" "$padded" >&"$UI_OUTPUT_FD"
 	if ((inner>=38)); then choice='  [Y] Yes      [N] No      [Esc] Cancel'; else choice='  [y] Yes   [n] No'; fi
 	printf -v padded '%-*s' "$inner" "$choice"; padded="${padded:0:inner}"
 	printf '\033[%s;%sH│%s│' "$((top+3))" "$left" "$padded" >&"$UI_OUTPUT_FD"
@@ -278,7 +289,7 @@ ui_confirm() {
 		case "$key" in
 			y|Y) UI_CONFIRM_RESULT=1; break ;;
 			n|N|$'\x1b'|q|Q) UI_CONFIRM_RESULT=0; break ;;
-			$'\n'|$'\r') UI_CONFIRM_RESULT=1; break ;;
+			$'\n'|$'\r') UI_CONFIRM_RESULT=0; break ;;
 		esac
 	done
 	[[ -n "$UI_SAVED_STTY" ]] && stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true
@@ -287,62 +298,18 @@ ui_confirm() {
 	[[ -n "$UI_PAUSE_FILE" ]] && rm -f -- "$UI_PAUSE_FILE"
 	ui_render
 	((UI_CONFIRM_RESULT))
-}
-ui_shutdown() {
-	((UI_SHUTDOWN_DONE)) && return 0
-	UI_SHUTDOWN_DONE=1
-	[[ -n "$UI_SAVED_STTY" && -r /dev/tty ]] && stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true
-	if ((UI_INTERACTIVE)); then printf '\033[0m\033[?25h\033[?1049l' >&"$UI_OUTPUT_FD"; fi
-	[[ -n "$UI_ASKPASS_HELPER" ]] && rm -f -- "$UI_ASKPASS_HELPER"
-	[[ -n "$UI_PAUSE_FILE" ]] && rm -f -- "$UI_PAUSE_FILE"
-	[[ -n "$UI_LOG_FILE" ]] && rm -f -- "$UI_LOG_FILE"
-	if ((UI_OUTPUT_FD==3)); then exec 3>&-; UI_OUTPUT_FD=1; fi
-}
-\033[2J\033[H'
-	ui_render
 }
 
-# Draw a real in-place confirmation control. Enter keeps the safe No default.
-ui_confirm() {
-	local prompt="$*" key width top left inner edge padded row choice
-	((UI_INTERACTIVE)) || return 1
-	exec 4</dev/tty || return 1
-	[[ -n "$UI_SAVED_STTY" ]] || UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
-	stty -echo -icanon min 1 time 0 </dev/tty 2>/dev/null || { exec 4<&-; return 1; }
-	[[ -n "$UI_PAUSE_FILE" ]] && : >"$UI_PAUSE_FILE"
-	width=$((UI_COLUMNS-8)); ((width>64)) && width=64; ((width<22)) && width=22
-	inner=$((width-2)); left=$(((UI_COLUMNS-width)/2+1)); top=$((UI_LINES/2-2)); ((top<1)) && top=1
-	printf -v edge '%*s' "$inner" ''; edge="${edge// /─}"
-	prompt="${prompt:0:inner}"
-	printf -v padded '%-*s' "$inner" '  CONFIRM ACTION'
-	printf '\033[%s;%sH╭%s╮' "$top" "$left" "$edge" >&"$UI_OUTPUT_FD"
-	printf '\033[%s;%sH│%s│' "$((top+1))" "$left" "$padded" >&"$UI_OUTPUT_FD"
-	printf '\033[%s;%sH│%*s│' "$((top+2))" "$left" "$inner" "" >&"$UI_OUTPUT_FD"
-	printf -v padded '%-*s' "$inner" "  $prompt"; printf '\033[%s;%sH│%s│' "$((top+2))" "$left" "${padded:0:inner}" >&"$UI_OUTPUT_FD"
-	if ((inner>=38)); then choice='  [Y] Yes      [N] No      [Esc] Cancel'; else choice='  [y] Yes   [n] No'; fi
-	printf -v padded '%-*s' "$inner" "$choice"; padded="${padded:0:inner}"
-	printf '\033[%s;%sH│%s│' "$((top+3))" "$left" "$padded" >&"$UI_OUTPUT_FD"
-	printf '\033[%s;%sH╰%s╯' "$((top+4))" "$left" "$edge" >&"$UI_OUTPUT_FD"
-	while :; do
-		key=""; read -r -s -N 1 -u 4 key || key=n
-		case "$key" in
-			y|Y) UI_CONFIRM_RESULT=1; break ;;
-			n|N|$'\x1b'|q|Q) UI_CONFIRM_RESULT=0; break ;;
-			$'\n'|$'\r') UI_CONFIRM_RESULT=1; break ;;
-		esac
-	done
-	[[ -n "$UI_SAVED_STTY" ]] && stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true
-	exec 4<&-
-	for ((row=top;row<=top+4;row++)); do printf '\033[%s;1H\033[2K' "$row" >&"$UI_OUTPUT_FD"; done
-	[[ -n "$UI_PAUSE_FILE" ]] && rm -f -- "$UI_PAUSE_FILE"
-	ui_render
-	((UI_CONFIRM_RESULT))
-}
 ui_shutdown() {
 	((UI_SHUTDOWN_DONE)) && return 0
 	UI_SHUTDOWN_DONE=1
-	[[ -n "$UI_SAVED_STTY" && -r /dev/tty ]] && stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true
-	if ((UI_INTERACTIVE)); then printf '\033[0m\033[?25h\033[?1049l' >&"$UI_OUTPUT_FD"; fi
+	if [[ -n "$UI_SAVED_STTY" && -r /dev/tty ]]; then
+		stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true
+		UI_SAVED_STTY=""
+	fi
+	if ((UI_INTERACTIVE)); then
+		printf '\033[0m\033[?25h\033[?1049l' >&"$UI_OUTPUT_FD"
+	fi
 	[[ -n "$UI_ASKPASS_HELPER" ]] && rm -f -- "$UI_ASKPASS_HELPER"
 	[[ -n "$UI_PAUSE_FILE" ]] && rm -f -- "$UI_PAUSE_FILE"
 	[[ -n "$UI_LOG_FILE" ]] && rm -f -- "$UI_LOG_FILE"
