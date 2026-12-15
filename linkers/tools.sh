@@ -158,12 +158,6 @@ link_fastfetch() {
 		((status == 2)) || return 1
 	fi
 
-	if check_existing "$source_dir/logo-termux.txt" "$dest_dir/logo-termux.txt"; then
-		:
-	else
-		status=$?
-		((status == 2)) || return 1
-	fi
 }
 
 link_termux_colors() {
