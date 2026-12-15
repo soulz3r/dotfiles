@@ -155,7 +155,7 @@ installer_main() {
 	# Re-read declarative manifests after CLI profile selection.
 	source "$PROJECT_ROOT/utils/packages"
 	[[ "$INSTALL_COMMAND" == status ]] && UI_VERBOSE=1
-	prepare_run_log || return 1
+	if ((INSTALL_DRY_RUN)); then INSTALL_RUN_LOG=""; else prepare_run_log || return 1; fi
 	if [[ "$INSTALL_COMMAND" == status ]]; then
 		ui_header "Status"
 		[[ -z "$INSTALL_RUN_LOG" ]] || ui_kv "Log" "$INSTALL_RUN_LOG"
