@@ -626,19 +626,27 @@ link_git() {
 }
 link_lsd() {
 	local source_dir="$CONFIG_DIR/tools/lsd/config"
-	local source_path="$source_dir/config.yaml"
 	local dest_dir="$CONFIG_HOME/lsd"
-	local dest_path="$dest_dir/config.yaml"
-	local status
+	local source_path dest_path status
 
 	prepare_tool_config_dir "$source_dir" "$dest_dir" "$CONFIG_DIR/lsd" || return 1
-	if check_existing "$source_path" "$dest_path"; then
-		return 0
-	else
-		status=$?
-		((status == 2)) && return 0
-		return 1
-	fi
+
+	# Link the complete MinMax theme, not just config.yaml. lsd silently falls
+	# back to its stock palette when colors.yaml is missing.
+	for source_path in "$source_dir/config.yaml" "$source_dir/colors.yaml"; do
+		[[ -f "$source_path" ]] || {
+			ui_error "Required lsd configuration file is missing: $source_path"
+			return 1
+		}
+		dest_path="$dest_dir/${source_path##*/}"
+		if check_existing "$source_path" "$dest_path"; then
+			:
+		else
+			status=$?
+			((status == 2)) && continue
+			return 1
+		fi
+	done
 }
 link_starship() {
 	local source_path="$CONFIG_DIR/tools/starship/starship.toml"
