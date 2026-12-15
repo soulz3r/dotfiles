@@ -20,7 +20,7 @@ The primary commands are `full`, `packages`, `link`, `repair`, and `status`. The
 
 Mutating commands print a plan before confirmation. Non-interactive sessions require `--yes`; `--dry-run` never mutates. `--force` and `--ask` control replacement of unmanaged destinations. `--verbose` displays captured stage output; normal mode keeps it in the run log. `--quiet` suppresses routine progress.
 
-Profiles are `minimal`, `terminal`, and `desktop`. They select package manifests and linked configuration targets. On Arch, `desktop` selects exactly one compositor with `--compositor i3|hyprland` (Hyprland by default); FreeBSD desktop remains i3. Optional builds are separate: `--deja`, `--cliamp`, `--fonts`, and `--yt-dlp`.
+Profiles are `minimal`, `terminal`, and `desktop`. They select package manifests and linked configuration targets. On Arch, `desktop` selects exactly one compositor with `--compositor i3|hyprland` (Hyprland by default); FreeBSD desktop remains i3. Optional builds and system workarounds are separate: `--deja`, `--cliamp`, `--fonts`, `--yt-dlp`, and the Arch-only `--gpp0-wakeup` action.
 
 ## Execution and failure model
 
