@@ -32,7 +32,7 @@ check_existing() {
 			return 2
 		fi
 
-		backup="$dest_path.backup.$(date +%Y%m%d-%H%M%S).$"
+		backup="$dest_path.backup.$(date +%Y%m%d-%H%M%S).$$"
 		mv -- "$dest_path" "$backup" || {
 			ui_error "Could not preserve existing destination: $dest_path"
 			return 1
