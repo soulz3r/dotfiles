@@ -42,7 +42,7 @@ WINDOWS_PACKAGES=(
 
 ARCH_DOTS=(
 	"$CONFIG_DIR/fish"
-	"$CONFIG_DIR/nvim" "$CONFIG_DIR/i3" "$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux" "$CONFIG_DIR/waybar"
+	"$CONFIG_DIR/nvim" "$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux" "$CONFIG_DIR/waybar"
 )
 TERMUX_DOTS=(
 	"$CONFIG_DIR/fish"

@@ -398,7 +398,37 @@ link_fontconfig() {
 	fi
 }
 
-remove_legacy_yazi_link() {
+remove_legacy_yazi_link_i3() {
+	local source_dir="$CONFIG_DIR/i3"
+	local dest_dir="$CONFIG_HOME/i3"
+	local source_file relative dest_file status
+
+	[[ -d "$source_dir" ]] || {
+		ui_error "i3 configuration source not found: $source_dir"
+		return 1
+	}
+
+	# Merge managed files into an existing i3 directory. Never replace the
+	# whole directory: it may contain the user's current config or local files.
+	mkdir -p -- "$dest_dir" || return 1
+
+	while IFS= read -r -d '' source_file; do
+		relative="${source_file#"$source_dir"/}"
+		dest_file="$dest_dir/$relative"
+		mkdir -p -- "$(dirname -- "$dest_file")" || return 1
+
+		if check_existing "$source_file" "$dest_file"; then
+			:
+		else
+			status=$?
+			((status == 2)) || return 1
+		fi
+	done < <(find "$source_dir" -type f -print0)
+
+	ui_success "Merged i3 configuration into $dest_dir"
+}
+
+link() {
 	local legacy_link="$CONFIG_HOME/yazi"
 	local old_source="$CONFIG_DIR/yazi"
 
@@ -922,6 +952,7 @@ link() {
 	case "$PLATFORM" in
 	freebsd)
 		link_tools || return 1
+		link_i3 || return 1
 		link_array FREEBSD_DOTS || return 1
 		link_git || return 1
 		link_lsd || return 1
@@ -939,6 +970,7 @@ link() {
 		;;
 	arch)
 		link_tools || return 1
+		link_i3 || return 1
 		install_gpp0_wakeup_fix || return 1
 		remove_legacy_yazi_link || return 1
 		link_array ARCH_DOTS || return 1
