@@ -1,74 +1,69 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
-
-  // ==========================================================
-  // Logo: compact S3 mark for narrow Termux terminals
-  // ==========================================================
-
   "logo": {
-    "type": "file-raw",
-    "source": "~/.config/fastfetch/logo-termux.txt",
+    "type": "file",
+    "source": "$XDG_CONFIG_HOME/fastfetch/logo.txt",
+    "position": "top",
     "padding": {
       "top": 1,
-      "left": 0,
-      "right": 2
+      "bottom": 1
+    },
+    "color": {
+      "1": "#B8E49B"
     }
   },
-
-  // ==========================================================
-  // Display
-  // ==========================================================
-
   "display": {
     "separator": "  ",
     "disableLinewrap": true,
     "hideCursor": true,
     "brightColor": false,
-
     "key": {
-      "width": 2,
+      "width": 8,
       "type": "string"
     },
-
     "size": {
       "ndigits": 1,
       "maxPrefix": "GB"
     },
-
     "percent": {
       "type": ["num"],
       "ndigits": 0
     }
   },
-
-  // ==========================================================
-  // Modules
-  // ==========================================================
-
   "modules": [
     {
-      "type": "custom",
-      "format": "{#dim_light_green}󰆍 {#dim_light_black} soulz3r@<$_3>{#}"
+      "type": "title",
+      "color": {
+        "user": "#D7E9C3",
+        "at": "#E58D91",
+        "host": "#B8E49B"
+      }
     },
     {
-      "type": "custom",
-      "format": "{#light_green}────────{#light_yellow}────────{#light_green}────────{#}"
+      "type": "separator",
+      "string": "─",
+      "times": 24
     },
+    { "type": "os", "key": "OS" },
+    "kernel",
+    "uptime",
+    "shell",
+    "terminal",
     {
       "type": "cpu",
-      "key": "{#dim_light_green}󰻠 {#}",
-      "format": "{#bold_light_white}{cores-logical}{#}{#italic_light_green}x{#} {#dim_light_black}=>{#} {#light_white}{freq-max}{#}",
+      "key": "CPU",
+      "format": "{cores-logical} cores @ {freq-max}",
       "temp": false
     },
     {
       "type": "memory",
-      "key": "{#dim_light_cyan}󰍛 {#}",
-      "format": "{#light_white}{used}{#} {#dim_light_black}/{#} {#light_white}{total}{#} {#dim_light_black}·{#} {#bold_light_green}{percentage}{#}"
+      "key": "RAM",
+      "format": "{used} / {total} ({percentage})"
     },
     {
       "type": "command",
-      "key": "{#dim_light_cyan}󰋊 {#}",
-      "outputColor": "light_white",
+      "key": "HOME",
+      "outputColor": "#C6CAD8",
       "text": "df -h \"$HOME\" | awk 'NR==2 {print $3 \" / \" $2 \" · \" $5}'",
       "format": "{}"
     }
