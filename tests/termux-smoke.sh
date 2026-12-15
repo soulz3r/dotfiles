@@ -73,6 +73,26 @@ export PATH="$TEST_BIN:$PATH"
 
 source "$ROOT/utils/symlinks"
 link_zsh
+
+# Link both MinMax ports: terminal ANSI colors and the Termux Launcher UI.
+MINMAX_NVIM_DIR="$TEST_ROOT/minmax.nvim"
+mkdir -p "$MINMAX_NVIM_DIR/.git" "$MINMAX_NVIM_DIR/ports/termux"
+printf '%s\n' 'background=#151822' > "$MINMAX_NVIM_DIR/ports/termux/minmax-phosphor.properties"
+printf '%s\n' 'surface = #151822' > "$MINMAX_NVIM_DIR/ports/termux/minmax-phosphor-launcher.properties"
+termux-reload-settings() { return 0; }
+link_termux_colors
+[[ -L "$HOME/.termux/colors.properties" ]] || {
+	echo "FAIL Termux terminal palette was not linked" >&2
+	exit 1
+}
+[[ -L "$HOME/.termux/launcher-theme.properties" ]] || {
+	echo "FAIL Termux Launcher palette was not linked" >&2
+	exit 1
+}
+[[ "$(readlink "$HOME/.termux/launcher-theme.properties")" == "$MINMAX_NVIM_DIR/ports/termux/minmax-phosphor-launcher.properties" ]] || {
+	echo "FAIL Termux Launcher palette points to the wrong source" >&2
+	exit 1
+}
 [[ -L "$HOME/.config/zsh" ]] || { echo "FAIL Zsh XDG config link"; exit 1; }
 [[ -f "$PREFIX/etc/zshenv" ]] || { echo "FAIL Termux system zshenv"; exit 1; }
 grep -Fq 'export ZDOTDIR="$XDG_CONFIG_HOME/zsh"' "$PREFIX/etc/zshenv" || {
