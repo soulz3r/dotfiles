@@ -111,6 +111,11 @@ do_stuff() {
 	done
 }
 
+if (($# == 1)) && [[ "$1" == "-h" || "$1" == "--help" ]]; then
+	show_help
+	exit 0
+fi
+
 if do_stuff "$@"; then
 	print_install_report
 else
