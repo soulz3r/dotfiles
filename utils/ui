@@ -258,12 +258,12 @@ ui_menu() {
 	while :; do
 		ui_refresh_size
 		ui_render_menu "$selected"
-		key=""; read -r -s -N 1 -u 4 key || key=q
+		key=""; read -r -N 1 -u 4 key || key=q
 		case "$key" in
 			$'\x1b')
 				next_key=""; escape_code=""
-				if read -r -s -N 1 -t 0.20 -u 4 next_key && [[ "$next_key" == "[" ]]; then
-					read -r -s -N 1 -t 0.20 -u 4 escape_code || true
+				if read -r -N 1 -t 0.20 -u 4 next_key && [[ "$next_key" == "[" ]]; then
+					read -r -N 1 -t 0.20 -u 4 escape_code || true
 					case "$escape_code" in
 						A) selected=$(((selected+count-1)%count)) ;;
 						B) selected=$(((selected+1)%count)) ;;
@@ -307,7 +307,7 @@ ui_confirm() {
 	printf '\033[%s;%sH│%s│' "$((top+3))" "$left" "$padded" >&"$UI_OUTPUT_FD"
 	printf '\033[%s;%sH╰%s╯' "$((top+4))" "$left" "$edge" >&"$UI_OUTPUT_FD"
 	while :; do
-		key=""; read -r -s -N 1 -u 4 key || key=n
+		key=""; read -r -N 1 -u 4 key || key=n
 		case "$key" in
 			y|Y) UI_CONFIRM_RESULT=1; break ;;
 			n|N|$'\x1b'|q|Q) UI_CONFIRM_RESULT=0; break ;;
