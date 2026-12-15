@@ -157,16 +157,14 @@ ui_render() {
 		stage_rows=2; stage_start=7; activity_top=9
 	else
 		ui_put 1 "MINMAX  /  DOTFILES" "$MINMAX_BRIGHT"
-		ui_put 2 "Cross-platform environment installer" "$MINMAX_DIM"
-		ui_put 3 "$UI_PLATFORM" "$MINMAX_MID"
-		ui_put 5 "INSTALLATION" "$MINMAX_BRIGHT"
-		ui_put 6 "${spinner[UI_SPINNER_FRAME%4]}  $UI_SECTION" "$MINMAX_CYAN"
-		ui_put 8 "[$bar]  $percent%" "$MINMAX_MID"
-		ui_put 9 "$processed/$UI_STAGE_TOTAL stages complete  ·  $running_count running  ·  $failed_count failed" "$MINMAX_DIM"
-		ui_put 11 "STAGES" "$MINMAX_BRIGHT"
-		stage_start=12
-		if ((UI_LINES<22)); then stage_rows=2; activity_top=15
-		else stage_rows=4; activity_top=17; fi
+		ui_put 2 "Cross-platform installer  ·  $UI_PLATFORM" "$MINMAX_DIM"
+		ui_put 4 "${spinner[UI_SPINNER_FRAME%4]}  $UI_SECTION" "$MINMAX_CYAN"
+		ui_put 6 "[$bar]  $percent%" "$MINMAX_MID"
+		ui_put 7 "$processed/$UI_STAGE_TOTAL stages complete  ·  $running_count running  ·  $failed_count failed" "$MINMAX_DIM"
+		ui_put 9 "STAGES" "$MINMAX_BRIGHT"
+		stage_start=10
+		if ((UI_LINES<22)); then stage_rows=2; activity_top=13
+		else stage_rows=4; activity_top=15; fi
 	fi
 
 	for ((i=0;i<stage_rows;i++)); do
