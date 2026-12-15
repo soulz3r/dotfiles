@@ -393,4 +393,16 @@ if "Installation summary" not in installer or "--help" not in installer:
 print("PASS current MinMax palette, Neovim platform configs, and installer UI")
 PY
 
+# Exercise the user-facing installer preview with a supported mocked profile.
+preview="$(mktemp)"
+trap 'rm -f -- "$preview"' EXIT
+NO_COLOR=1 TERMUX_VERSION=test PREFIX=/tmp ./install --dry-run >"$preview" || fail "installer dry-run"
+grep -Fq "Installation plan" "$preview" || fail "installer preview heading"
+grep -Fq "Dry run only" "$preview" || fail "installer preview must clearly state that it made no changes"
+if grep -q 
+\\033' "$preview"; then fail "NO_COLOR must suppress ANSI escape sequences"; fi
+grep -Fq -- "--repair" install || fail "installer repair option is missing"
+grep -Fq -- "--check" install || fail "installer diagnostics option is missing"
+grep -Fq -- "--dry-run" install || fail "installer preview option is missing"
+
 pass "Current palette and Neovim configuration checks"
