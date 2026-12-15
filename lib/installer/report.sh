@@ -4,12 +4,12 @@ prepare_run_log() {
 	local state_home="${XDG_STATE_HOME:-$HOME/.local/state}" log_dir stamp
 	[[ "$state_home" == /* ]] || state_home="$HOME/.local/state"
 	log_dir="$state_home/dotfiles/logs"
-	mkdir -p -- "$log_dir" 2>/dev/null || { INSTALL_RUN_LOG=""; ui_warn "Could not create persistent log directory: $log_dir"; return 0; }
+	mkdir -p -- "$log_dir" 2>/dev/null || { INSTALL_RUN_LOG=""; ui_error "Could not create persistent log directory: $log_dir"; return 1; }
 	stamp="$(date '+%Y-%m-%dT%H-%M-%S')"
 	INSTALL_RUN_LOG="$log_dir/install-$stamp-$$.log"
 	{
 		printf 'dotfiles installer run\nPlatform: %s\nProfile: %s\nStarted: %s\n' "$PLATFORM" "${INSTALL_PROFILE:-desktop}" "$(date)"
-	} >"$INSTALL_RUN_LOG" || { INSTALL_RUN_LOG=""; ui_warn "Could not write the installer log"; }
+	} >"$INSTALL_RUN_LOG" || { INSTALL_RUN_LOG=""; ui_error "Could not write the installer log"; return 1; }
 }
 
 package_installed_count() {
