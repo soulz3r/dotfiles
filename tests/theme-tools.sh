@@ -57,7 +57,9 @@ for value in \
     'theme[main_fg]="#C6CAD8"' \
     'theme[div_line]="#414458"' \
     'theme[cpu_box]="#83D9D0"' \
-    'theme[used_end]="#E58D91"'; do
+    'theme[used_end]="#E58D91"' \\
+    'theme[proc_pause_bg]="#F2AD72"' \\
+    'theme[followed_fg]="#B8E49B"'; do
     grep -Fq "$value" config/tools/btop/config/themes/Minmax-Phosphor.theme ||
         fail "btop theme value missing: $value"
 done

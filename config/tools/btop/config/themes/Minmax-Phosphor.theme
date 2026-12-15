@@ -53,3 +53,11 @@ theme[upload_end]="#E58D91"
 theme[process_start]="#91DF79"
 theme[process_mid]="#83D9D0"
 theme[process_end]="#8DBCF0"
+
+# Process-list pause and follow banners.
+theme[proc_pause_bg]="#F2AD72"
+theme[proc_follow_bg]="#83D9D0"
+theme[proc_banner_bg]="#30384F"
+theme[proc_banner_fg]="#D7E9C3"
+theme[followed_bg]="#22283A"
+theme[followed_fg]="#B8E49B"
