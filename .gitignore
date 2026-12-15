@@ -64,3 +64,8 @@ config/codex/AGENTS.override.md
 # Browser authentication exports (never commit account cookies)
 **/cookies.txt
 **/*cookies*.txt
+
+# Personal Git identity and GitHub CLI authentication state
+config/git/config.local
+config/gh/hosts.yml
+config/gh/state.yml
