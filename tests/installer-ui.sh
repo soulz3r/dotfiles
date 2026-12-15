@@ -158,7 +158,6 @@ def exercise_menu(no_color, input_bytes=b'q', expected_text=None, extra_env=None
     if expected_text and expected_text not in output:
         shutil.rmtree(state_dir, ignore_errors=True)
         raise SystemExit(f"interactive TUI did not execute selected menu action: {expected_text}")
-    shutil.rmtree(state_dir, ignore_errors=True)
     if no_color and "\x1b[38;2;" in output:
         raise SystemExit("NO_COLOR did not disable terminal color sequences")
     if "FINAL REPORT" not in output:
@@ -172,6 +171,7 @@ def exercise_menu(no_color, input_bytes=b'q', expected_text=None, extra_env=None
         log_text = log_files[0].read_text()
         if "Preview installation" not in log_text:
             raise SystemExit("persistent run log did not record the completed stage")
+    shutil.rmtree(state_dir, ignore_errors=True)
 
 exercise_menu(False)
 exercise_menu(True)
