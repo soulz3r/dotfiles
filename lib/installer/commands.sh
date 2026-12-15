@@ -110,14 +110,14 @@ parse_installer_args() {
 	local -a selected_optional=()
 	if [[ "$INSTALL_COMMAND" == --* ]]; then selected_optional=("$INSTALL_COMMAND"); else selected_optional=("${INSTALL_OPTIONAL[@]}"); fi
 	for optional_action in "${selected_optional[@]}"; do
-		case "$optional_action:$PLATFORM" in
+		case "$optional_action:${PLATFORM:-unknown}" in
 			--deja:*) ;;
 			--cliamp:arch|--cliamp:freebsd) ;;
 			--fonts:arch|--fonts:freebsd) ;;
 			--yt-dlp:freebsd) ;;
 			--gpp0-wakeup:arch) ;;
 			--cliamp:*|--fonts:*|--yt-dlp:*|--gpp0-wakeup:*)
-				ui_error "$optional_action is not supported on $PLATFORM"
+				ui_error "$optional_action is not supported on ${PLATFORM:-unknown}"
 				return 2
 				;;
 		esac
