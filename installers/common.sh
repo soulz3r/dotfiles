@@ -187,7 +187,6 @@ install_tools() {
 		}
 		install_freebsd_packages || return 1
 		install_freebsd_gpu_support || return 1
-		install_yt_dlp_freebsd || return 1
 		;;
 	arch)
 		command -v pacman >/dev/null 2>&1 || {
