@@ -5,6 +5,17 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 TEST_ROOT="$(mktemp -d)"
 trap 'rm -rf -- "$TEST_ROOT"' EXIT
 
+# Linking helpers use the shared installer UI in production. Keep these tests
+# independent from terminal rendering and capture only their exit behavior.
+ui_heading() { :; }
+ui_step() { :; }
+ui_success() { :; }
+ui_info() { :; }
+ui_warn() { :; }
+ui_error() { :; }
+ui_kv() { :; }
+ui_divider() { :; }
+
 export HOME="$TEST_ROOT/home"
 export XDG_CONFIG_HOME="$HOME/.config"
 mkdir -p "$HOME" "$XDG_CONFIG_HOME"
