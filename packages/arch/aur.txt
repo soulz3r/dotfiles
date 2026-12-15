@@ -1,0 +1,5 @@
+# AUR packages
+cliamp
+zen-browser
+maplemono-nf
+codelldb
