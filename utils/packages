@@ -1,37 +1,50 @@
 #!/usr/bin/env bash
 CONFIG_DIR="$PROJECT_ROOT/config"
+PACKAGE_MANIFEST_DIR="$PROJECT_ROOT/packages"
 
-ARCH_PACKAGES=(
-	git git-delta curl wget unzip zip jq less openssh base-devel util-linux sudo
-	bash fish zsh zoxide starship shfmt go
-	vim kitty tmux xclip fastfetch fzf ripgrep fd bat wl-clipboard yazi lazygit gtk3
-	chafa imagemagick lsd btop neovim
-	i3-wm i3status i3lock xss-lock rofi dunst picom feh flameshot copyq xsettingsd playerctl polkit-gnome xorg-server xorg-xinit xorg-xset xorg-xrandr network-manager-applet dex
-	hyprland waybar hyprlauncher hyprlock hypridle xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire wireplumber brightnessctl
-	# C/C++ toolchain and debugger. clang provides clangd; lldb provides lldb-dap.
-	clang llvm lldb cmake make ninja fmt pkgconf tree-sitter-cli
-	# Neovim providers and language servers.
-	python-pynvim bash-language-server lua-language-server pyright rust-analyzer typescript-language-server
-	# Typst compiler/preview transport and Godot's built-in GDScript language server.
-	typst tinymist websocat godot
-	# Formatters.
-	stylua prettier python-black
-	nodejs npm python
-	docker docker-compose
-	ffmpeg yt-dlp mpv
-	kdeconnect pass pavucontrol aria2
-)
+# Read package names from plain-text manifests. Blank lines and comments are
+# ignored; package names are data, never evaluated as shell code.
+load_package_manifests() {
+	local destination_name="$1"
+	shift
+	local -n destination="$destination_name"
+	local manifest line
+	for manifest in "$@"; do
+		[[ -f "$manifest" ]] || {
+			printf 'Missing package manifest: %s\n' "$manifest" >&2
+			return 1
+		}
+		while IFS= read -r line || [[ -n "$line" ]]; do
+			line="${line%%#*}"
+			line="${line//[[:space:]]/}"
+			[[ -n "$line" ]] && destination+=("$line")
+		done < "$manifest"
+	done
+}
 
-AUR_PACKAGES=(cliamp zen-browser maplemono-nf mpvpaper-rs codelldb)
+ARCH_PACKAGES=()
+AUR_PACKAGES=()
+FREEBSD_PACKAGES=()
+FREEBSD_AMD_PACKAGES=()
+TERMUX_PACKAGES=()
 
-TERMUX_PACKAGES=(
-	git curl wget unzip zip openssh jq
-	bash fish zsh zoxide starship shfmt less golang
-	termux-tools termux-api
-	fastfetch fzf ripgrep fd bat chafa imagemagick lsd lazygit yazi tmux
-	ffmpeg mpv python-yt-dlp yt-dlp-ejs
-	neovim clang lldb make cmake pkg-config nodejs python
-)
+load_package_manifests ARCH_PACKAGES \
+	"$PACKAGE_MANIFEST_DIR/arch/core.txt" \
+	"$PACKAGE_MANIFEST_DIR/arch/desktop-i3.txt" \
+	"$PACKAGE_MANIFEST_DIR/arch/desktop-hypr.txt" \
+	"$PACKAGE_MANIFEST_DIR/arch/dev.txt" \
+	"$PACKAGE_MANIFEST_DIR/arch/media.txt"
+load_package_manifests AUR_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/aur.txt"
+load_package_manifests FREEBSD_PACKAGES \
+	"$PACKAGE_MANIFEST_DIR/freebsd/core.txt" \
+	"$PACKAGE_MANIFEST_DIR/freebsd/desktop-i3.txt" \
+	"$PACKAGE_MANIFEST_DIR/freebsd/dev.txt" \
+	"$PACKAGE_MANIFEST_DIR/freebsd/media.txt"
+load_package_manifests FREEBSD_AMD_PACKAGES "$PACKAGE_MANIFEST_DIR/freebsd/amd.txt"
+load_package_manifests TERMUX_PACKAGES \
+	"$PACKAGE_MANIFEST_DIR/termux/core.txt" \
+	"$PACKAGE_MANIFEST_DIR/termux/dev.txt" \
+	"$PACKAGE_MANIFEST_DIR/termux/media.txt"
 
 ARCH_DOTS=(
 	"$CONFIG_DIR/fish"
@@ -41,27 +54,6 @@ TERMUX_DOTS=(
 	"$CONFIG_DIR/fish"
 	"$CONFIG_DIR/nvim-termux" "$CONFIG_DIR/yazi"
 )
-
-
-# FreeBSD packages from the configured pkg repositories.
-# LLVM 19 provides clang, clangd, lldb, and the matching toolchain.
-FREEBSD_PACKAGES=(
-	git git-delta curl wget unzip zip jq less sudo
-	bash fish zsh zsh-completions zsh-syntax-highlighting bash-completion zoxide starship shfmt go
-	vim kitty tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit
-	i3 i3status i3lock xss-lock rofi dunst picom feh flameshot copyq xsettingsd playerctl polkit-gnome xorg-server xinit xset xrandr xdg-utils
-	chafa ImageMagick7 lsd btop neovim
-	llvm19 cmake gmake ninja pkgconf tree-sitter-cli
-	python3 node npm deno fontconfig
-	# yt-dlp is installed separately from upstream in an isolated venv; avoid the stale quarterly package.
-	ffmpeg mpv aria2
-	# Native FreeBSD audio libraries required by CLIAMP's CGO/ALSA output.
-	# CLIAMP's FreeBSD port dependencies, including OSS-backed ALSA output.
-	alsa-lib alsa-plugins flac libogg libvorbis mpg123
-)
-
-FREEBSD_AMD_PACKAGES=(xf86-video-amdgpu gpu-firmware-kmod)
-
 FREEBSD_DOTS=(
 	"$CONFIG_DIR/fish"
 	"$CONFIG_DIR/nvim" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux"
