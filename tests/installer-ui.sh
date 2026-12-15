@@ -21,7 +21,7 @@ INSTALL_DRY_RUN=1 INSTALL_YES=0 INSTALL_OPTIONAL=() INSTALL_RUN_LOG=""
 TERMUX_DOTS=(one two)
 print_install_plan
 ' _ "$ROOT")"
-expected_plan="$(printf '\\nPlan\\n  Platform  Termux    Profile  terminal\\n------------------------------------------------------------\\n\\nActions\\n  %-16s %s\\n  %-16s %s\\n  %-16s %s\\n  * Configurations 2 managed targets (safe linking)\\n  * Optional       none\\n\\nNotes\\n  * Unmanaged files are preserved by default; --force backs them up and replaces them, while --ask requests one approval for the replacement batch.' 'Overwrite' 'Preserve unmanaged' 'Output' 'Normal' 'Execution' 'Dry run')"
+expected_plan="$(printf '\nPlan\n  Platform  Termux    Profile  terminal\n------------------------------------------------------------\n\nActions\n  %-16s %s\n  %-16s %s\n  %-16s %s\n  * Configurations 2 managed targets (safe linking)\n  * Optional       none\n\nNotes\n  * Unmanaged files are preserved by default; --force backs them up and replaces them, while --ask requests one approval for the replacement batch.' 'Overwrite' 'Preserve unmanaged' 'Output' 'Normal' 'Execution' 'Dry run')"
 [[ "$plan_snapshot" == "$expected_plan" ]] || { printf 'FAIL plan snapshot mismatch\\n--- actual ---\\n%s\\n' "$plan_snapshot" >&2; exit 1; }
 echo "PASS plan output snapshot"
 
@@ -32,7 +32,7 @@ grep -Fq 'Packages completed' <<<"$progress"
 [[ "$progress" != *$'\033'* ]]
 echo "PASS hierarchical progress output"
 
-expected_progress="$(printf '\\nFull setup\\n  Platform  Termux    Profile  terminal\\n------------------------------------------------------------\\n\\nExecution\\n  [1/3] Packages  *\\n  [2/3] Configurations  -\\n  [3/3] Neovim  -\\n  + Packages completed\\n  * [2/3] Configurations\\n  - Configurations skipped')"
+expected_progress="$(printf '\nFull setup\n  Platform  Termux    Profile  terminal\n------------------------------------------------------------\n\nExecution\n  [1/3] Packages  *\n  [2/3] Configurations  -\n  [3/3] Neovim  -\n  + Packages completed\n  * [2/3] Configurations\n  - Configurations skipped')"
 progress_snapshot="$(TERM=dumb LC_ALL=C COLUMNS=80 bash -c '
 source "$1/utils/ui"
 ui_init
@@ -114,7 +114,7 @@ INSTALL_RUN_LOG="$2/install.log" INSTALL_NEXT_STEPS=()
 HOME="$2/home" PATH=/usr/bin
 ui_summary 0
 ' _ "$ROOT" "$tmp" | sed "s|$tmp/install.log|<LOG>|")"
-expected_summary="$(printf '\\nCompleted\\n  Platform  Termux    Profile  terminal\\n------------------------------------------------------------\\n\\nConfigurations finished in 0s\\n\\nResults\\n  Configurations    2 linked, 1 already linked, 0 preserved\\n  + 1 stage(s) completed\\n  x 0 stage(s) failed\\n  - 0 stage(s) skipped\\n  + Configurations\\nCompleted successfully.\\n\\nLog saved to: <LOG>')"
+expected_summary="$(printf '\nCompleted\n  Platform  Termux    Profile  terminal\n------------------------------------------------------------\n\nConfigurations finished in 0s\n\nResults\n  Configurations    2 linked, 1 already linked, 0 preserved\n  + 1 stage(s) completed\n  x 0 stage(s) failed\n  - 0 stage(s) skipped\n  + Configurations\nCompleted successfully.\n\nLog saved to: <LOG>')"
 [[ "$summary_snapshot" == "$expected_summary" ]] || { printf 'FAIL summary snapshot mismatch\\n--- actual ---\\n%s\\n' "$summary_snapshot" >&2; exit 1; }
 echo "PASS summary output snapshot"
 
