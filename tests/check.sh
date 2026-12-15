@@ -286,6 +286,8 @@ def read(path):
         return manifests + "\\n" + (root / path).read_text()
     if path == "utils/symlinks":
         return "\\n".join(p.read_text() for p in sorted((root / "linkers").glob("*.sh")))
+    if path == "utils/ui":
+        return "\n".join(p.read_text() for p in sorted((root / "ui").glob("*.sh")))
     return (root / path).read_text()
 
 def parse_jsonc(path):
@@ -416,15 +418,16 @@ if (root / "config/nvim/lua/ui/colors.lua").exists():
 common = read("utils/common")
 ui = read("utils/ui")
 installer = read("install")
-if "MINMAX_BRIGHT" not in ui or "ui_banner()" not in ui or "ui_stage()" not in ui or "ui_kv()" not in ui:
-    raise SystemExit("Installer UI must use the shared MinMax renderer")
-if "Run summary" not in installer or "--help" not in installer:
-    raise SystemExit("Installer must provide a summary and help")
-if 'source "$PROJECT_ROOT/utils/ui"' not in installer or "ui_menu" not in installer:
-    raise SystemExit("Installer must load the shared TUI and interactive menu")
-if "UI_INTERACTIVE" not in ui or "NO_COLOR" not in ui or "stty size" not in ui:
-    raise SystemExit("Installer TUI must support terminals, resize detection, and plain output")
-
+if "ui_header()" not in ui or "ui_stage()" not in ui or "ui_kv()" not in ui or "ui_failure_prompt()" not in ui:
+    raise SystemExit("Installer UI must expose its focused presentation modules")
+if "installer_main" not in installer or "show_help" not in read("lib/installer/commands.sh"):
+    raise SystemExit("Installer entrypoint must dispatch the application and provide CLI help")
+if 'source "$PROJECT_ROOT/utils/ui"' not in installer or "ui_menu" not in read("lib/installer/main.sh"):
+    raise SystemExit("Installer must load the shared UI façade and interactive menu")
+if "UI_INTERACTIVE" not in ui or "stty size" not in ui or "ui_transition()" not in ui:
+    raise SystemExit("Installer UI must support terminal detection and explicit state transitions")
+if chr(27) in ui:
+    raise SystemExit("Installer UI core must not emit terminal escape sequences")
 print("PASS current MinMax palette, Neovim platform configs, and installer UI")
 PY
 
@@ -432,11 +435,11 @@ PY
 preview="$(mktemp)"
 trap 'rm -f -- "$preview"' EXIT
 NO_COLOR=1 TERMUX_VERSION=test PREFIX=/tmp ./install --dry-run >"$preview" || fail "installer dry-run"
-grep -Fq "Installation plan" "$preview" || fail "installer preview heading"
-grep -Fq "Dry run only" "$preview" || fail "installer preview must clearly state that it made no changes"
+grep -Fq "Plan" "$preview" || fail "installer preview heading"
+grep -Fq "Dry run complete" "$preview" || fail "installer preview must clearly state that it made no changes"
 if grep -q "$(printf '\033')" "$preview"; then fail "NO_COLOR must suppress ANSI escape sequences"; fi
-grep -Fq -- "--repair" install || fail "installer repair option is missing"
-grep -Fq -- "--check" install || fail "installer diagnostics option is missing"
-grep -Fq -- "--dry-run" install || fail "installer preview option is missing"
+grep -Fq 'repair' lib/installer/commands.sh || fail "installer repair option is missing"
+grep -Fq -- "--check" lib/installer/commands.sh || fail "installer diagnostics option is missing"
+grep -Fq -- "--dry-run" lib/installer/commands.sh || fail "installer preview option is missing"
 
 pass "Current palette and Neovim configuration checks"
