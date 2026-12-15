@@ -10,7 +10,7 @@ start_once() {
     nohup "$@" >/dev/null 2>&1 </dev/null &
 }
 "$script_dir/compositor" start
-start_once dunst dunst
+start_once dunst dunst --config "$config_dir/dunstrc"
 start_once xsettingsd xsettingsd --config "$config_dir/xsettingsd.conf"
 start_once copyq copyq --start-server
 start_once nm-applet nm-applet

@@ -6,7 +6,7 @@ ARCH_PACKAGES=(
 	bash fish zsh zoxide starship shfmt go
 	vim kitty tmux xclip fastfetch fzf ripgrep fd bat wl-clipboard yazi lazygit gtk3
 	chafa imagemagick lsd btop neovim
-	i3-wm i3status i3lock xss-lock rofi dunst picom feh flameshot copyq xsettingsd playerctl polkit-gnome
+	i3-wm i3status i3lock xss-lock rofi dunst picom feh flameshot copyq xsettingsd playerctl polkit-gnome xorg-xrandr
 	hyprland waybar hyprlauncher hyprlock hypridle xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire wireplumber brightnessctl playerctl
 	# C/C++ toolchain and debugger. clang provides clangd; lldb provides lldb-dap.
 	clang llvm lldb cmake make ninja fmt pkgconf tree-sitter-cli

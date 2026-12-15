@@ -152,7 +152,7 @@ bindsym $mod+F12 exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/
 bindsym $mod+Shift+F12 exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/compositor" set performance'
 bindsym $mod+Shift+c reload
 bindsym $mod+Ctrl+r restart
-bindsym $mod+Shift+e exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/power-menu"'
+bindsym $mod+Shift+e exec --no-startup-id i3-nagbar -t warning -m "Exit i3?" -B "Exit session" "i3-msg exit"
 
 bar {
     id minmax

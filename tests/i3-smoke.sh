@@ -32,7 +32,11 @@ else
     printf 'SKIP i3 parser (i3 is not installed)\n'
 fi
 if command -v rofi >/dev/null 2>&1; then
-    rofi -dump-theme -config "$ROOT/config/i3/rofi/config.rasi" >/dev/null || fail "Rofi theme parser"
+    rofi_home="$(mktemp -d)"
+    mkdir -p "$rofi_home/.config/i3/rofi"
+    ln -s "$ROOT/config/i3/rofi/minmax-phosphor.rasi" "$rofi_home/.config/i3/rofi/minmax-phosphor.rasi"
+    HOME="$rofi_home" rofi -dump-theme -config "$ROOT/config/i3/rofi/config.rasi" >/dev/null || fail "Rofi theme parser"
+    rm -rf "$rofi_home"
     pass "Rofi theme parser"
 else
     printf 'SKIP Rofi parser (rofi is not installed)\n'
