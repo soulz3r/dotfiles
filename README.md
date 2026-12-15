@@ -13,7 +13,7 @@ shell startup and shell-native behavior.
 | Termux (Android) | Supported | Minimal, terminal |
 | Windows | Not implemented | Detection only |
 
-See [PLATFORMS.md](docs/PLATFORMS.md) and [FREEBSD.md](FREEBSD.md) for support boundaries.
+See [PLATFORMS.md](PLATFORMS.md) and [FREEBSD.md](FREEBSD.md) for support boundaries.
 
 ## Install
 
@@ -41,8 +41,8 @@ A non-interactive mutating run requires `--yes`. Every mutating command prints
 its plan first. Existing unmanaged files are preserved by default; use
 `--force` to replace with a backup or `--ask` to confirm each replacement.
 
-Options include `--profile minimal|terminal|desktop`, `--verbose`,
-`--quiet`, `--force`, `--ask`, and `--dry-run`. Optional integrations are
+Options include `--profile minimal|terminal|desktop`, `--compositor i3|hyprland` (Arch desktop only), `--verbose`,
+`--quiet`, `--force`, `--ask`, and `--dry-run`. Arch desktop defaults to Hyprland; choose `--compositor i3` to install and link only the i3 desktop set. Optional integrations are
 separate commands: `--deja`, `--cliamp`, `--fonts`, and `--yt-dlp`.
 
 Stage output is captured rather than streamed by default. Use `--verbose` to
