@@ -3,6 +3,7 @@
 
 check_installation() {
 	local failures=0 command_name path package missing_amd_packages=0
+	local -a managed_paths=("$CONFIG_HOME/dotfiles/tools" "$CONFIG_HOME/nvim")
 	ui_heading "Environment diagnostics"
 	ui_kv "Platform" "$PLATFORM"
 	for command_name in bash git; do
@@ -147,7 +148,13 @@ check_installation() {
 			;;
 		*) ui_error "Unsupported platform: $PLATFORM"; failures=$((failures + 1)) ;;
 	esac
-	for path in "$CONFIG_HOME/dotfiles/tools" "$CONFIG_HOME/i3" "$CONFIG_HOME/nvim"; do
+	if [[ "$PLATFORM" == freebsd && "${INSTALL_PROFILE:-desktop}" == desktop ]] ||
+		[[ "$PLATFORM" == arch && "${INSTALL_PROFILE:-desktop}" == desktop && "${INSTALL_COMPOSITOR:-hyprland}" == i3 ]]; then
+		managed_paths+=("$CONFIG_HOME/i3")
+	elif [[ "$PLATFORM" == arch && "${INSTALL_PROFILE:-desktop}" == desktop ]]; then
+		managed_paths+=("$CONFIG_HOME/hypr" "$CONFIG_HOME/waybar")
+	fi
+	for path in "${managed_paths[@]}"; do
 		if [[ -L "$path" && ! -e "$path" ]]; then
 			ui_error "Broken managed path: $path"
 			failures=$((failures + 1))
@@ -157,7 +164,7 @@ check_installation() {
 			ui_info "Not linked yet: $path"
 		fi
 	done
-	if command -v i3 >/dev/null 2>&1 && [[ -f "$PROJECT_ROOT/config/i3/config" ]]; then
+	if { [[ "$PLATFORM" == freebsd && "${INSTALL_PROFILE:-desktop}" == desktop ]] || [[ "$PLATFORM" == arch && "${INSTALL_PROFILE:-desktop}" == desktop && "${INSTALL_COMPOSITOR:-hyprland}" == i3 ]]; } && command -v i3 >/dev/null 2>&1 && [[ -f "$PROJECT_ROOT/config/i3/config" ]]; then
 		i3 -C -c "$PROJECT_ROOT/config/i3/config" >/dev/null 2>&1 && ui_success "i3 configuration parses" || { ui_error "i3 configuration parser failed"; failures=$((failures + 1)); }
 	fi
 	if ((failures > 0)); then
