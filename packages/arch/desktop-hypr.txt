@@ -11,4 +11,3 @@ xdg-desktop-portal-gtk
 pipewire
 wireplumber
 brightnessctl
-mpvpaper-rs
