@@ -138,8 +138,8 @@ def exercise_menu(no_color, input_bytes=b'q', expected_text=None, extra_env=None
         raise SystemExit("interactive TUI menu did not render its expected choices")
     if "│" in output or "╭" in output or "╰" in output:
         raise SystemExit("interactive TUI should use borderless text, not boxed panels")
-    if output.count("\x1b[2J") != 2:
-        raise SystemExit("menu should clear once on entry and once when transitioning to installation")
+    if output.count("\x1b[2J") != 1:
+        raise SystemExit("rebuilt TUI must clear once on entry and preserve the screen during transitions")
     if "\x1b[?25h" not in output:
         raise SystemExit("interactive TUI did not restore the terminal cursor")
     if output.count("\x1b[?1049h") != 1 or output.count("\x1b[?1049l") != 1:
@@ -240,10 +240,64 @@ def exercise_askpass():
     output = b"".join(chunks).decode("utf-8", errors="replace")
     if status != 0 or "Administrator password" not in output:
         raise SystemExit("sudo askpass did not render its custom authentication prompt")
+    if "╭" not in output or "╰" not in output:
+        raise SystemExit("sudo askpass did not render a bordered password input modal")
     if "*********" not in output or "CAPTURED:secret123" not in output:
         raise SystemExit("sudo askpass did not mask input and return the entered password")
     if "STTY_RESTORED" not in output:
         raise SystemExit("sudo askpass did not restore terminal input settings")
+
+
+def exercise_confirm():
+    master, slave = pty.openpty()
+    fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+    env = os.environ.copy()
+    env.update({"TERM": "xterm-256color", "COLUMNS": "80", "LINES": "24"})
+    env.pop("NO_COLOR", None)
+    def attach_terminal():
+        os.setsid()
+        fcntl.ioctl(0, termios.TIOCSCTTY, 0)
+    command = (
+        'source "$1/utils/ui"; ui_init; '
+        'if ui_confirm "Proceed with installation?"; then result=yes; else result=no; fi; '
+        'printf "CONFIRM:%s\\n" "$result"; ui_shutdown'
+    )
+    process = subprocess.Popen(
+        ["bash", "-c", command, "installer-confirm-test", root],
+        cwd=root, stdin=slave, stdout=slave, stderr=slave, env=env,
+        preexec_fn=attach_terminal, close_fds=True,
+    )
+    os.close(slave)
+    chunks = []
+    try:
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            ready, _, _ = select.select([master], [], [], 0.1)
+            if ready:
+                chunks.append(os.read(master, 65536))
+                if b"[Y] Yes" in b"".join(chunks):
+                    break
+        if b"[Y] Yes" not in b"".join(chunks):
+            raise SystemExit("y/n confirmation did not render its input control")
+        os.write(master, b"y")
+        deadline = time.monotonic() + 5
+        while process.poll() is None and time.monotonic() < deadline:
+            ready, _, _ = select.select([master], [], [], 0.1)
+            if ready:
+                chunks.append(os.read(master, 65536))
+        if process.poll() is None:
+            raise SystemExit("y/n confirmation did not accept input")
+        status = process.wait(timeout=1)
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait()
+        os.close(master)
+    output = b"".join(chunks).decode("utf-8", errors="replace")
+    if status != 0 or "CONFIRM:yes" not in output:
+        raise SystemExit("y/n confirmation did not return the selected answer")
+    if "╭" not in output or "╰" not in output:
+        raise SystemExit("y/n confirmation field is not visibly bordered")
 
 
 def exercise_signal_cleanup():
@@ -318,6 +372,7 @@ def exercise_signal_cleanup():
 
 
 exercise_askpass()
+exercise_confirm()
 exercise_signal_cleanup()
 print("PASS installer UI, masked sudo prompt, stty restoration, signal cleanup, alternate buffer, and hidden cursor")
 PY
