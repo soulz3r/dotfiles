@@ -623,7 +623,9 @@ ui_menu() {
 
 ui_shutdown() {
 	if [[ -n "$UI_SAVED_STTY" && -r /dev/tty ]]; then stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true; UI_SAVED_STTY=""; fi
-	if ((UI_INTERACTIVE)); then printf '\033[?25h\n' >&"$UI_OUTPUT_FD"; fi
+	if ((UI_INTERACTIVE)); then printf '\033[?25h\033[?1049l' >&"$UI_OUTPUT_FD"; fi
+	if [[ -n "$UI_ASKPASS_HELPER" ]]; then rm -f -- "$UI_ASKPASS_HELPER"; UI_ASKPASS_HELPER=""; fi
+	if [[ -n "$UI_PAUSE_FILE" ]]; then rm -f -- "$UI_PAUSE_FILE"; UI_PAUSE_FILE=""; fi
 	if [[ -n "$UI_LOG_FILE" ]]; then rm -f -- "$UI_LOG_FILE"; UI_LOG_FILE=""; fi
 	if ((UI_OUTPUT_FD == 3)); then exec 3>&-; UI_OUTPUT_FD=1; fi
 }
