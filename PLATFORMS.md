@@ -16,7 +16,7 @@ it does not mean every application is available on every operating system.
 | Neovim | Yes, with Lazy.nvim sync | Yes | Yes, Termux profile |
 | Standalone Vim config | Yes | Yes | Skipped when Vim is absent |
 | Clang/LLVM toolchain | Arch packages | LLVM 19 package | Termux packages |
-| Hyprland and Waybar desktop profile | Yes | No | No |
+| i3 desktop profile | Yes | Yes | No |\n| Hyprland and Waybar desktop profile | Yes | No | No |
 | Kitty terminal and config | Yes | Yes | No |
 | Termux:API integration | No | No | Optional companion Android app |
 | Native package manager | pacman + AUR helper | pkg | pkg |
