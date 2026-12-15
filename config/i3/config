@@ -48,8 +48,8 @@ exec --no-startup-id sh -c 'command -v xss-lock >/dev/null 2>&1 && command -v i3
 exec --no-startup-id sh -c 'command -v nm-applet >/dev/null 2>&1 && nm-applet'
 exec --no-startup-id sh -c 'command -v dunst >/dev/null 2>&1 && dunst'
 exec --no-startup-id sh -c 'command -v copyq >/dev/null 2>&1 && copyq'
-exec --no-startup-id sh -c 'command -v picom >/dev/null 2>&1 && picom --config "$HOME/.config/i3/picom.conf"'
-exec_always --no-startup-id "$HOME/.config/i3/scripts/display"
+exec --no-startup-id sh -c 'command -v picom >/dev/null 2>&1 && picom --config ~/.config/i3/picom.conf'
+exec_always --no-startup-id ~/.config/i3/scripts/display
 
 # Terminal and application launchers.
 bindsym $mod+Return exec --no-startup-id $term
@@ -151,7 +151,6 @@ for_window [window_type="utility"] floating enable
 for_window [class="Pinentry"] floating enable
 
 # Audio. pactl is optional; refresh i3status only when it is available.
-set $refresh_i3status sh -c 'pkill -SIGUSR1 i3status 2>/dev/null || true'
 bindsym XF86AudioRaiseVolume exec --no-startup-id sh -c 'command -v pactl >/dev/null && pactl set-sink-volume @DEFAULT_SINK@ +5%; pkill -SIGUSR1 i3status 2>/dev/null || true'
 bindsym XF86AudioLowerVolume exec --no-startup-id sh -c 'command -v pactl >/dev/null && pactl set-sink-volume @DEFAULT_SINK@ -5%; pkill -SIGUSR1 i3status 2>/dev/null || true'
 bindsym XF86AudioMute exec --no-startup-id sh -c 'command -v pactl >/dev/null && pactl set-sink-mute @DEFAULT_SINK@ toggle'
@@ -175,7 +174,7 @@ bindsym $mod+Ctrl+r restart
 
 bar {
     position top
-    status_command i3status -c "$HOME/.config/i3/i3status.conf"
+    status_command i3status -c ~/.config/i3/i3status.conf
     tray_output primary
     strip_workspace_numbers yes
     colors {
