@@ -19,6 +19,16 @@ TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash "$ROOT/inst
 grep -Fq 'Dry run complete' "$tmp/dry-run.out"
 grep -Fq 'Full log:' "$tmp/dry-run.out"
 echo "PASS dry-run and persistent XDG log"
+for command in packages link repair; do
+	TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash "$ROOT/install" "$command" --dry-run >"$tmp/$command.out" 2>&1
+	grep -Fq 'Dry run complete' "$tmp/$command.out" || { echo "FAIL $command dry-run" >&2; exit 1; }
+done
+TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash "$ROOT/install" full --dry-run --quiet >"$tmp/quiet.out" 2>&1
+! grep -Fq 'Plan' "$tmp/quiet.out" || { echo "FAIL quiet mode printed plan" >&2; exit 1; }
+grep -Fq 'Results' "$tmp/quiet.out"
+TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash "$ROOT/install" full --dry-run --verbose >"$tmp/verbose.out" 2>&1
+grep -Fq 'Plan' "$tmp/verbose.out"
+echo "PASS independent command dry-runs and quiet/verbose modes"
 bash "$ROOT/install" --help >"$tmp/help.out"
 for option in full packages link repair status --dry-run --yes --force --ask --verbose --quiet --profile; do
 	grep -Fq -- "$option" "$tmp/help.out" || { echo "FAIL help missing $option" >&2; exit 1; }
@@ -27,9 +37,9 @@ echo "PASS documented CLI help"
 ROOT="$ROOT" XDG_STATE_HOME="$state" python3 - <<'PY'
 import errno, fcntl, os, pty, select, signal, struct, subprocess, termios, time
 root=os.environ["ROOT"]
-def run_pty(keys, expected, env_extra=None, interrupt=False):
+def run_pty(keys, expected, env_extra=None, interrupt=False, columns=80):
     master, slave=pty.openpty()
-    fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+    fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, columns, 0, 0))
     env=os.environ.copy()
     env.update({"TERM":"xterm-256color","XDG_STATE_HOME":os.environ["XDG_STATE_HOME"]})
     env.update(env_extra or {})
@@ -74,6 +84,9 @@ def run_pty(keys, expected, env_extra=None, interrupt=False):
 menu=run_pty(b"q\n","What do you want to do?")
 assert "1  Full setup" in menu and "6  Advanced" in menu
 print("PASS numbered menu and quit")
+narrow=run_pty(b"q\\n","What do you want to do?",columns=60)
+assert "1  Full setup" in narrow
+print("PASS narrow terminal menu")
 advanced=run_pty(b"6\nb\nq\n","Advanced")
 assert "Dry-run / show plan only" in advanced
 print("PASS Advanced menu back-navigation")
