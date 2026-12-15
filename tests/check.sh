@@ -147,7 +147,7 @@ grep -FRq 'link_xinitrc' linkers || fail "Xorg desktop profiles must link the ma
 grep -FRq 'backup="$dest_file.backup.' linkers || fail "i3 config backup naming is missing"
 grep -FRq ').$$"' linkers || fail "i3 config backups must include a process ID"
 grep -Fq '<family>Maple Mono NF CN</family>' config/fontconfig/60-maple-mono.conf || fail "Fontconfig must fall back to the FreeBSD Maple Mono NF CN family"
-grep -Fq 'install-$stamp-$.log' lib/installer/report.sh || fail "Installer failure log template must be compatible with BSD mktemp"
+grep -Fq 'log_dir="$state_home/dotfiles/logs"' lib/installer/report.sh || fail "Installer logs must be stored in the XDG state directory"
 grep -Fq 'make_command="gmake"' installers/common.sh || fail "FreeBSD Deja builds must use GNU Make rather than BSD make"
 grep -Fq '"$make_command" build' installers/common.sh || fail "Deja build must use the platform-selected Make executable"
 grep -FRq 'run_privileged systemctl enable --now dotfiles-disable-gpp0-wakeup.service' linkers || fail "GPP0 workaround must honor doas/sudo privilege selection"
