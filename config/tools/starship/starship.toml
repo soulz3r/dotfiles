@@ -15,14 +15,14 @@ $line_break\
 $character"""
 
 [palettes.minmax]
-green = "#9acb78"
-cyan = "#79a85b"
-blue = "#79a85b"
-amber = "#efc477"
-orange = "#d6a45d"
-red = "#d97968"
-purple = "#b6bd78"
-muted = "#58734a"
+green = "#B8E49B"
+cyan = "#83D9D0"
+blue = "#83D9D0"
+amber = "#F2AD72"
+orange = "#E8D58E"
+red = "#E58D91"
+purple = "#BDA7F2"
+muted = "#777D99"
 
 [directory]
 style = "bold blue"
