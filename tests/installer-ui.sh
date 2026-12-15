@@ -58,16 +58,17 @@ echo "PASS documented CLI help"
 ROOT="$ROOT" XDG_STATE_HOME="$state" python3 - <<'PY'
 import errno, fcntl, os, pty, select, signal, struct, subprocess, termios, time
 root=os.environ["ROOT"]
-def run_pty(keys, expected, env_extra=None, interrupt=False, columns=80):
+def run_pty(keys, expected, env_extra=None, interrupt=False, columns=80, command=None, expected_status=None):
     master, slave=pty.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, columns, 0, 0))
     env=os.environ.copy()
-    env.update({"TERM":"xterm-256color","XDG_STATE_HOME":os.environ["XDG_STATE_HOME"]})
+    env.update({"TERM":"xterm-256color","XDG_STATE_HOME":os.environ["XDG_STATE_HOME"],"ROOT":root})
     env.update(env_extra or {})
     def attach():
         os.setsid()
         fcntl.ioctl(0, termios.TIOCSCTTY, 0)
-    p=subprocess.Popen(["bash","install"],cwd=root,stdin=slave,stdout=slave,stderr=slave,env=env,preexec_fn=attach,close_fds=True)
+    argv=["bash","install"] if command is None else ["bash","-c",command]
+    p=subprocess.Popen(argv,cwd=root,stdin=slave,stdout=slave,stderr=slave,env=env,preexec_fn=attach,close_fds=True)
     os.close(slave)
     data=b""
     try:
@@ -102,6 +103,7 @@ def run_pty(keys, expected, env_extra=None, interrupt=False, columns=80):
     assert "\x1b[?1049h" not in out and "\x1b[?25l" not in out
     assert "\x1b" not in out, "line-oriented UI emitted terminal control sequences"
     if interrupt: assert status==130, f"Ctrl-C returned {status}"
+    if expected_status is not None: assert status==expected_status, f"command returned {status}, expected {expected_status}"
     return out
 
 menu=run_pty(b"q\n","What do you want to do?")
