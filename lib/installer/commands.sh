@@ -29,7 +29,7 @@ parse_installer_args() {
 			--profile)
 				(($#>=2)) || { ui_error "--profile requires a name"; return 2; }
 				INSTALL_PROFILE="$2"; shift
-				case "$INSTALL_PROFILE" in terminal|desktop|minimal) ;; *) ui_error "Unknown profile: $INSTALL_PROFILE"; return 2;; esac;;
+				case "$INSTALL_PROFILE" in terminal|minimal) ;; desktop) [[ "$PLATFORM" != termux ]] || { ui_error "The desktop profile is not supported on Termux"; return 2; };; *) ui_error "Unknown profile: $INSTALL_PROFILE"; return 2;; esac;;
 			--component)
 				(($#>=2)) || { ui_error "--component requires a name"; return 2; }
 				INSTALL_COMPONENT="$2"; shift
