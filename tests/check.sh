@@ -267,6 +267,23 @@ for value in ("fg:#C6CAD8,bg:#151822", "fg+:#D7E9C3,bg+:#3A4057",
     if value not in fzf:
         raise SystemExit(f"FZF MinMax palette is missing: {value}")
 
+canonical_palette = tomllib.loads(read("config/theme/minmax-phosphor/colors.toml"))
+expected_canonical = {
+    "background": "#151822", "foreground": "#C6CAD8", "bright": "#D7E9C3",
+    "signature": "#B8E49B", "mid": "#91DF79", "dim": "#789B78",
+    "muted": "#536B5B", "accent": "#F2AD72", "accent_bright": "#E8D58E",
+    "red": "#E58D91", "cyan": "#83D9D0", "blue": "#8DBCF0", "violet": "#BDA7F2",
+}
+for key, value in expected_canonical.items():
+    if canonical_palette.get(key) != value:
+        raise SystemExit(f"Canonical MinMax palette mismatch: {key}")
+
+vim_theme = read("config/vim/colors/minmax-phosphor.vim")
+for value in ("guifg=#C6CAD8 guibg=#151822", "guifg=#62677F gui=italic",
+              "guifg=#83D9D0 gui=bold", "guifg=#E58D91"):
+    if value not in vim_theme:
+        raise SystemExit(f"Vim MinMax palette is missing: {value}")
+
 cliamp = tomllib.loads(read("config/cliamp/themes/minmax-phosphor.toml"))
 expected_cliamp = {
     "bg": "#151822", "fg": "#B8E49B", "bright_fg": "#D7E9C3",
