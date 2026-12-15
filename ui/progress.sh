@@ -22,16 +22,19 @@ ui_stage() {
 	fi
 }
 ui_stage_result() {
-	local index="$1" state="$2" name glyph
+	local index="$1" state="$2" name
 	((index>0 && index<=${#UI_STAGE_STATES[@]})) || return 0
+	if [[ "$state" == failed ]]; then ui_transition FAILED || return 1
+	elif [[ "$state" == skipped && "$UI_MODE" == FAILED ]]; then ui_transition RUNNING || return 1
+	fi
 	UI_STAGE_STATES[index-1]="$state"
 	name="${UI_STAGE_NAMES[index-1]}"
 	case "$state" in
-		done) glyph="$UI_GLYPH_DONE"; ui_success "$name completed";;
-		failed) glyph="$UI_GLYPH_FAILED"; ui_error "$name failed";;
-		skipped) glyph="$UI_GLYPH_PENDING"; ui_warn "$name skipped";;
-		running) glyph="$UI_GLYPH_RUNNING"; ui_step "$name retrying";;
-		*) glyph="$UI_GLYPH_PENDING";;
+		done) ui_success "$name completed";;
+		failed) ui_error "$name failed";;
+		skipped) ui_warn "$name skipped";;
+		running) ui_step "$name retrying";;
 	esac
 }
+
 ui_tick() { :; }
