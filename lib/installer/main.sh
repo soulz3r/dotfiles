@@ -10,6 +10,15 @@ installer_signal_exit() {
 	exit "$status"
 }
 
+installer_print_report() {
+	local status="$1"
+	if [[ -n "${INSTALL_RUN_LOG:-}" ]]; then
+		print_final_report "$status" | tee -a "$INSTALL_RUN_LOG"
+	else
+		print_final_report "$status"
+	fi
+}
+
 installer_run_selected() {
 	local status=0 action
 	case "$INSTALL_COMMAND" in
@@ -100,9 +109,9 @@ installer_main() {
 				component-editors) set -- link --component editors;;
 				component-desktop) set -- link --component desktop;;
 				component-tools) set -- link --component tools;;
-				*) INSTALL_CANCELLED=1; print_final_report 0; return 0;;
+				*) INSTALL_CANCELLED=1; installer_print_report 0; return 0;;
 			esac
-		else INSTALL_CANCELLED=1; print_final_report 0; return 0; fi
+		else INSTALL_CANCELLED=1; installer_print_report 0; return 0; fi
 	fi
 	parse_installer_args "$@" || return $?
 	[[ "$INSTALL_COMMAND" == help ]] && return 0
@@ -118,11 +127,12 @@ installer_main() {
 	if [[ "$INSTALL_COMMAND" == status ]]; then
 		installer_run_selected
 		local result=$?
-		print_final_report "$result"
+		installer_print_report "$result"
 		return "$result"
 	fi
 
-	print_install_plan || return 1
+	if [[ -n "$INSTALL_RUN_LOG" ]]; then print_install_plan | tee -a "$INSTALL_RUN_LOG" || return 1
+	else print_install_plan || return 1; fi
 	if ((INSTALL_DRY_RUN)); then
 		printf '\nDry run complete. No changes were made.\n'
 		print_final_report 0
@@ -155,6 +165,6 @@ installer_main() {
 			((run_status==0)) || break
 		done
 	fi
-	print_final_report "$run_status"
+	installer_print_report "$run_status"
 	return "$run_status"
 }
