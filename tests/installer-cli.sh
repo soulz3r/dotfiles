@@ -7,6 +7,13 @@ source "$ROOT/lib/installer/commands.sh"
 
 parse_installer_args full --yes --verbose --force --profile terminal
 [[ "$INSTALL_COMMAND" == full && "$INSTALL_YES" == 1 && "$INSTALL_VERBOSE" == 1 && "$INSTALL_QUIET" == 0 && "$INSTALL_FORCE" == 1 ]]
+UI_INTERACTIVE=0 UI_YES=1 UI_MODE=PLAN
+ui_confirm "default yes" yes
+UI_MODE=PLAN
+if ui_confirm "default no" no; then
+	echo "FAIL --yes must not override a default-no confirmation" >&2
+	exit 1
+fi
 [[ "$INSTALL_PROFILE" == terminal ]]
 parse_installer_args full --profile desktop --compositor i3
 [[ "$INSTALL_COMPOSITOR" == i3 && "$INSTALL_PROFILE" == desktop ]]
