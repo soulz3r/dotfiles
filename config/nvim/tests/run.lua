@@ -304,6 +304,7 @@ end)
 
 test("UI2 uses native ephemeral messages and restores cleanly", function()
 	local original_has = vim.fn.has
+	local original_messagesopt = vim.o.messagesopt
 	local enabled_options
 	local disable_calls = 0
 	local ui2 = {
@@ -339,7 +340,8 @@ test("UI2 uses native ephemeral messages and restores cleanly", function()
 		assert(enabled_options.msg.msg.timeout == nil)
 		assert(vim.o.messagesopt:find("timeout:2000", 1, true))
 	else
-		assert(enabled_options.msg.msg.timeout == 2000)
+		assert(enabled_options.msg.msg.timeout == nil)
+	assert(vim.o.messagesopt:find("timeout:2000", 1, true))
 	end
 	assert(enabled_options.msg.msg.height == 0.35)
 	assert(enabled_options.msg.pager.height == 0.85)
@@ -347,6 +349,7 @@ test("UI2 uses native ephemeral messages and restores cleanly", function()
 	assert(manager.restore())
 	assert(manager.is_enabled() == false)
 	assert(disable_calls == 1)
+	assert(vim.o.messagesopt == original_messagesopt)
 
 	vim.fn.has = original_has
 	package.preload["vim._core.ui2"] = nil

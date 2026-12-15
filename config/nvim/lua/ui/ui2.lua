@@ -44,7 +44,9 @@ function M.setup()
 		end
 
 		local msg_config = { height = 0.35 }
+		local original_messagesopt
 		if vim.fn.has("nvim-0.13") == 1 then
+			original_messagesopt = vim.o.messagesopt
 			configure_message_timeout(2000)
 		else
 			-- Neovim 0.12 still accepts timeout in the UI2 Lua config.
@@ -52,7 +54,7 @@ function M.setup()
 		end
 
 		-- UI2 owns the geometry and borders of its special message windows.
-		ui2.enable({
+		local enabled, enable_error = pcall(ui2.enable, {
 			enable = true,
 			msg = {
 				targets = "msg",
@@ -60,11 +62,20 @@ function M.setup()
 				pager = { height = 0.85 },
 			},
 		})
+		if not enabled then
+			if original_messagesopt ~= nil then
+				vim.o.messagesopt = original_messagesopt
+			end
+			error("Could not enable Neovim UI2: " .. tostring(enable_error))
+		end
 
 		M.ui2 = ui2
 		M.enabled = true
 		return function()
 			local ok, disable_error = pcall(ui2.enable, { enable = false })
+			if original_messagesopt ~= nil then
+				vim.o.messagesopt = original_messagesopt
+			end
 			M.enabled = false
 			M.ui2 = nil
 			if not ok then
