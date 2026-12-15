@@ -7,7 +7,7 @@ ui_kv() { local key="$1"; shift; ((UI_QUIET)) || printf '  %-16s %s\n' "$key" "$
 ui_divider() { ((UI_QUIET)) || printf '\n'; }
 ui_add_event() {
 	local kind="$1"; shift; local message="$*" symbol
-	case "$kind" in done) symbol="$UI_GLYPH_DONE";; warn) symbol='!';; error) symbol="$UI_GLYPH_FAILED";; step|running) symbol="$UI_GLYPH_RUNNING";; info) symbol="$UI_GLYPH_PENDING";; output) symbol="$UI_GLYPH_PENDING";; *) symbol="$UI_GLYPH_PENDING";; esac
+	case "$kind" in done) symbol="$UI_GLYPH_DONE";; warn) symbol='!';; error) symbol="$UI_GLYPH_FAILED";; step|running) symbol="$UI_GLYPH_STEP";; skip|info|output) symbol="$UI_GLYPH_PENDING";; *) symbol="$UI_GLYPH_PENDING";; esac
 	message="${message//$'\n'/ }"
 	UI_EVENTS+=("$symbol $message")
 	case "$kind" in warn|error) UI_LOGS+=("$symbol $message");; esac
@@ -17,7 +17,7 @@ ui_add_event() {
 	if ((UI_INTERACTIVE)) && [[ -w /dev/tty ]]; then
 		case "$kind" in
 			error) printf '  %s %s\n' "$symbol" "$message" >/dev/tty;;
-			warn|done) ((UI_QUIET)) || printf '  %s %s\n' "$symbol" "$message" >/dev/tty;;
+			warn|done|skip) ((UI_QUIET)) || printf '  %s %s\n' "$symbol" "$message" >/dev/tty;;
 			info)
 				if ((!UI_QUIET)); then
 				case "$message" in
@@ -25,7 +25,7 @@ ui_add_event() {
 				esac
 				fi
 				;;
-			step|running) ((!UI_QUIET && UI_VERBOSE)) && printf '  %s %s\n' "$symbol" "$message" >/dev/tty;;
+			step|running) ((!UI_QUIET)) && printf '  %s %s\n' "$symbol" "$message" >/dev/tty;;
 		esac
 	else
 		case "$kind" in
@@ -39,6 +39,19 @@ ui_add_event() {
 }
 ui_verbose() { ((UI_VERBOSE)); }
 ui_step() { ui_add_event step "$*"; }
+ui_substep() {
+	local label="$1" state="${2:-running}"
+	case "$state" in
+		running) ui_add_event step "$label";;
+		done) ui_success "$label";;
+		already) ui_success "$label already installed";;
+		skipped) ui_add_event skip "$label skipped";;
+		failed) ui_error "$label failed";;
+		warning) ui_warn "$label";;
+		pending) :;;
+		*) ui_error "Unknown substep state: $state"; return 2;;
+	esac
+}
 ui_success() { ui_add_event done "$*"; }
 ui_info() { ((UI_QUIET)) || ui_add_event info "$*"; }
 ui_warn() { ui_add_event warn "$*"; }
