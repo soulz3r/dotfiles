@@ -186,7 +186,9 @@ install_tools() {
 			return 1
 		}
 		install_freebsd_packages || return 1
-		install_freebsd_gpu_support || return 1
+		if [[ "${INSTALL_PROFILE:-desktop}" == desktop ]]; then
+			install_freebsd_gpu_support || return 1
+		fi
 		;;
 	arch)
 		command -v pacman >/dev/null 2>&1 || {
@@ -196,8 +198,12 @@ install_tools() {
 		ui_heading "Arch Linux packages"
 		ui_step "Installing official repository packages"
 		run_privileged pacman -Syu --needed "${ARCH_PACKAGES[@]}" || return 1
-		install_paru || return 1
-		install_aur_packages || return 1
+		if (("${#AUR_PACKAGES[@]}">0)); then
+			install_paru || return 1
+			install_aur_packages || return 1
+		else
+			ui_info "No AUR packages are selected for the ${INSTALL_PROFILE:-desktop} profile"
+		fi
 		ui_success "Arch package installation complete"
 		;;
 	termux)
