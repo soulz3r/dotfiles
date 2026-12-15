@@ -45,18 +45,35 @@ run_stage() {
 		fi
 
 		local choice
-		ui_failure_prompt "$name" "$INSTALL_FAILURE_LOG"
-		choice="$UI_FAILURE_CHOICE"
-		case "$choice" in
-			1) attempt=$((attempt+1)); ui_stage_result "$INSTALL_STAGE_INDEX" running; continue;;
-			2)
-				INSTALL_SKIPPED+=("$name")
-				ui_stage_result "$INSTALL_STAGE_INDEX" skipped
-				rm -f -- "$stage_log"
-				return 0;;
-			3) tail -n 30 "$INSTALL_RUN_LOG" 2>/dev/null | less -R 2>/dev/null || tail -n 30 "$stage_log";;
-			4) ${PAGER:-less} "$INSTALL_RUN_LOG" 2>/dev/null || cat "$stage_log";;
-			*) INSTALL_FAILED+=("$name"); rm -f -- "$stage_log"; INSTALL_CANCELLED=1; return "$status";;
-		esac
+		while :; do
+			ui_failure_prompt "$name" "$INSTALL_FAILURE_LOG"
+			choice="$UI_FAILURE_CHOICE"
+			case "$choice" in
+				1)
+					attempt=$((attempt+1))
+					ui_stage_result "$INSTALL_STAGE_INDEX" running
+					break
+					;;
+				2)
+					INSTALL_SKIPPED+=("$name")
+					ui_stage_result "$INSTALL_STAGE_INDEX" skipped
+					rm -f -- "$stage_log"
+					return 0
+					;;
+				3)
+					tail -n 30 "$INSTALL_RUN_LOG" 2>/dev/null | less -R 2>/dev/null || tail -n 30 "$stage_log"
+					;;
+				4)
+					${PAGER:-less} "$INSTALL_RUN_LOG" 2>/dev/null || cat "$stage_log"
+					;;
+				*)
+					INSTALL_FAILED+=("$name")
+					rm -f -- "$stage_log"
+					INSTALL_CANCELLED=1
+					return "$status"
+					;;
+			esac
+		done
+		continue
 	done
 }
