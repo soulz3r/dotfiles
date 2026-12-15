@@ -257,7 +257,12 @@ ui_warn() { ui_add_event warn "$*"; }
 ui_error() { ui_add_event error "$*"; }
 ui_log() {
 	local message="$*"
-	message="${message//
+	message="${message//$'\\n'/ }"
+	UI_LOGS+=("$message")
+	(( ${#UI_LOGS[@]} > 300 )) && UI_LOGS=("${UI_LOGS[@]: -300}")
+	if ((UI_INTERACTIVE)); then ui_render
+	else printf '    %s\n' "$message" >&"$UI_OUTPUT_FD"; fi
+}
 ui_kv() {
 	local key="$1"; shift; local value="$*"; UI_META+=("$key: $value")
 	(("${#UI_META[@]}">12)) && UI_META=("${UI_META[@]: -12}")
