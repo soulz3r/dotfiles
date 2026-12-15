@@ -255,6 +255,7 @@ ui_menu() {
 ui_confirm() {
 	local prompt="$*" key width top left inner edge padded row choice
 	((UI_INTERACTIVE)) || return 1
+	ui_refresh_size
 	exec 4</dev/tty || return 1
 	[[ -n "$UI_SAVED_STTY" ]] || UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
 	stty -echo -icanon min 1 time 0 </dev/tty 2>/dev/null || { exec 4<&-; return 1; }
