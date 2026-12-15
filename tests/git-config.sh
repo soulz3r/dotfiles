@@ -29,6 +29,10 @@ source "$ROOT/utils/symlinks"
 # Portable defaults must not contain personal identity, credentials, signing
 # identity, or host-specific SSH configuration.
 git config --file "$ROOT/config/git/config" --list >/dev/null
+if grep -Eq '/home/|/data/data/|/Users/|^\\[projects\\.|trusted_hash' "$ROOT/config/codex/config.toml"; then
+    printf 'FAIL tracked Codex config contains machine-specific project trust state\\n' >&2
+    exit 1
+fi
 if git config --file "$ROOT/config/git/config" --get-regexp '^(user|credential|gpg|github)\.' >/dev/null 2>&1; then
     printf 'FAIL tracked Git config contains personal or machine-specific settings\n' >&2
     exit 1
