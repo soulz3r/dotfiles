@@ -143,19 +143,19 @@ ui_render() {
 	((UI_INTERACTIVE)) || return 0
 	ui_refresh_size
 	local stage_count="${#UI_STAGE_NAMES[@]}" event_count="${#UI_EVENTS[@]}"
-	local index done_count=0 failed_count=0 running_count=0
+	local index done_count=0 failed_count=0 running_count=0 processed_count=0
 	local percent=0 filled bar_width=32 bar="" spinner message start rendered=0
 	local -a summary=()
 	for ((index = 0; index < stage_count; index++)); do
 		case "${UI_STAGE_STATES[index]}" in
-			done) done_count=$((done_count + 1)); summary+=("✓  ${UI_STAGE_NAMES[index]}") ;;
+			done) done_count=$((done_count + 1)); processed_count=$((processed_count + 1)); summary+=("✓  ${UI_STAGE_NAMES[index]}") ;;
 			running) running_count=$((running_count + 1)); summary+=("●  ${UI_STAGE_NAMES[index]}") ;;
-			failed) failed_count=$((failed_count + 1)); summary+=("✗  ${UI_STAGE_NAMES[index]}") ;;
-			skipped) summary+=("·  ${UI_STAGE_NAMES[index]}") ;;
+			failed) failed_count=$((failed_count + 1)); processed_count=$((processed_count + 1)); summary+=("✗  ${UI_STAGE_NAMES[index]}") ;;
+			skipped) processed_count=$((processed_count + 1)); summary+=("·  ${UI_STAGE_NAMES[index]}") ;;
 			*) summary+=("○  ${UI_STAGE_NAMES[index]}") ;;
 		esac
 	done
-	if ((UI_STAGE_TOTAL > 0)); then percent=$((done_count * 100 / UI_STAGE_TOTAL)); fi
+	if ((UI_STAGE_TOTAL > 0)); then percent=$((processed_count * 100 / UI_STAGE_TOTAL)); fi
 	filled=$((percent * bar_width / 100))
 	for ((index = 0; index < bar_width; index++)); do if ((index < filled)); then bar+="━"; else bar+="─"; fi; done
 	spinner=('◐' '◓' '◑' '◒')
@@ -169,7 +169,7 @@ ui_render() {
 	ui_screen_line "${spinner[UI_SPINNER_FRAME % 4]}  ${UI_SECTION}" "$MINMAX_CYAN"; rendered=$((rendered + 1))
 	ui_screen_line ""; rendered=$((rendered + 1))
 	ui_screen_line "[${bar}]  ${percent}%" "$MINMAX_MID"; rendered=$((rendered + 1))
-	ui_screen_line "${done_count}/${UI_STAGE_TOTAL} completed  ·  ${running_count} running  ·  ${failed_count} failed" "$MINMAX_DIM"; rendered=$((rendered + 1))
+	ui_screen_line "${processed_count}/${UI_STAGE_TOTAL} stages finished  ·  ${running_count} running  ·  ${failed_count} failed" "$MINMAX_DIM"; rendered=$((rendered + 1))
 	ui_screen_line ""; rendered=$((rendered + 1))
 	ui_screen_line "RUN SUMMARY" "$MINMAX_BRIGHT"; rendered=$((rendered + 1))
 	if ((${#summary[@]} == 0)); then
