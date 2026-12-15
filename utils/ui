@@ -1,411 +1,113 @@
 #!/usr/bin/env bash
-# MinMax Phosphor installer UI. Bash-only for bootstrap portability.
+# Stable UI façade. Rendering is deliberately line-oriented; installer logic
+# never owns terminal modes, cursor state, alternate screens, or password input.
 UI_INTERACTIVE=0 UI_OUTPUT_FD=1 UI_COLUMNS=80 UI_LINES=24
-UI_SECTION="Preparing installer" UI_PLATFORM="unknown" UI_STAGE_TOTAL=0
-UI_LOG_FILE="" UI_ASKPASS_HELPER="" UI_PAUSE_FILE="" UI_SAVED_STTY=""
-UI_SHUTDOWN_DONE=0 UI_SPINNER_FRAME=0 UI_PROGRESS_FRAME=0 UI_SCREEN_INITIALIZED=0
-UI_RAW_INPUT_ACTIVE=0 UI_PENDING_SIGNAL_STATUS=""
-UI_STAGE_NAMES=() UI_STAGE_STATES=() UI_EVENTS=() UI_LOGS=() UI_META=()
-UI_MENU_LABELS=() UI_MENU_VALUES=() UI_MENU_RESULT=""
-MINMAX_RESET="" MINMAX_BRIGHT="" MINMAX_MID="" MINMAX_FG="" MINMAX_DIM=""
-MINMAX_AMBER="" MINMAX_RED="" MINMAX_CYAN="" MINMAX_VIOLET=""
+UI_PLATFORM="unknown" UI_SECTION="Preparing installer"
+UI_STAGE_TOTAL=0 UI_STAGE_NAMES=() UI_STAGE_STATES=()
+UI_EVENTS=() UI_LOGS=() UI_META=()
+UI_MENU_RESULT="" UI_CONFIRM_RESULT=0
+UI_VERBOSE="${UI_VERBOSE:-0}" UI_QUIET="${UI_QUIET:-0}"
+UI_YES="${UI_YES:-0}" UI_FORCE="${UI_FORCE:-0}" UI_ASK="${UI_ASK:-0}"
 
 ui_init() {
-	UI_OUTPUT_FD=1 UI_INTERACTIVE=0
-	if [[ -t 1 && -t 0 && -r /dev/tty && "${TERM:-dumb}" != dumb ]]; then
-		exec 3>&1; UI_OUTPUT_FD=3; UI_INTERACTIVE=1
-		if [[ -z "${NO_COLOR:-}" ]]; then
-			MINMAX_RESET=$'\033[0m'; MINMAX_BRIGHT=$'\033[38;2;215;233;195m'
-			MINMAX_MID=$'\033[38;2;145;223;121m'; MINMAX_FG=$'\033[38;2;184;228;155m'
-			MINMAX_DIM=$'\033[38;2;120;155;120m'; MINMAX_AMBER=$'\033[38;2;242;173;114m'
-			MINMAX_RED=$'\033[38;2;229;141;145m'; MINMAX_CYAN=$'\033[38;2;131;217;208m'
-			MINMAX_VIOLET=$'\033[38;2;189;167;242m'
-		fi
-		UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
-		printf '\033[?1049h\033[?25l\033[2J\033[H' >&3
-	fi
-	if ((UI_INTERACTIVE)); then
-		UI_LOG_FILE="$(mktemp "${TMPDIR:-/tmp}/minmax-installer.XXXXXX")" || { ui_shutdown; return 0; }
-		UI_PAUSE_FILE="$UI_LOG_FILE.pause"; UI_ASKPASS_HELPER="$UI_LOG_FILE.askpass"
-		cat >"$UI_ASKPASS_HELPER" <<'ASKPASS_EOF'
-#!/usr/bin/env bash
-prompt="${1:-Administrator password}"
-exec 4<>/dev/tty || exit 1
-pause_file="${UI_PAUSE_FILE:-}"
-saved_stty="$(stty -g <&4 2>/dev/null || true)"
-password=""
-[[ -n "$pause_file" ]] && : >"$pause_file"
-cleanup() {
-	[[ -n "$saved_stty" ]] && stty "$saved_stty" <&4 2>/dev/null || true
-	printf '\033[?25l\033[0m' >&4
-	if [[ -n "${modal_top:-}" ]]; then
-		for ((row=0; row<9; row++)); do printf '\033[%s;1H\033[2K' "$((modal_top+row))" >&4; done
-	fi
-	[[ -n "$pause_file" ]] && rm -f -- "$pause_file"
-	exec 4>&-
-}
-trap cleanup EXIT
-trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
-stty -echo -icanon min 1 time 0 <&4 2>/dev/null || exit 1
-read -r rows cols <<<"$(stty size <&4 2>/dev/null || echo '24 80')"
-[[ "$rows" =~ ^[0-9]+$ ]] || rows=24
-[[ "$cols" =~ ^[0-9]+$ ]] || cols=80
-((cols>68)) && width=64 || width=$((cols-4))
-((width<24)) && width=24
-inner=$((width-2)); left=$(((cols-width)/2+1)); modal_top=$(((rows-9)/2+1))
-((modal_top<1)) && modal_top=1
-printf -v edge '%*s' "$inner" ''; edge="${edge// /─}"
-field_width=$((inner-6)); ((field_width<8)) && field_width=8
-printf -v field_edge '%*s' "$((field_width+2))" ''; field_edge="${field_edge// /─}"
-field_spaces="$(printf '%*s' "$field_width" '')"
-draw() { printf '\033[%s;%sH\033[2K%s' "$1" "$left" "$2" >&4; }
-printf '\033[?25h' >&4
-draw "$modal_top" "╭${edge}╮"
-heading=" AUTHENTICATION REQUIRED"; heading="${heading:0:inner}"
-printf -v padded '%-*s' "$inner" "$heading"
-draw "$((modal_top+1))" "│${padded}│"
-label="  $prompt"; (("${#label}">inner)) && label="${label:0:inner}"
-printf -v padded '%-*s' "$inner" "$label"; draw "$((modal_top+2))" "│${padded}│"
-draw "$((modal_top+3))" "│  ┌${field_edge}┐│"
-draw "$((modal_top+4))" "│  │${field_spaces}│  │"
-draw "$((modal_top+5))" "│  └${field_edge}┘│"
-hint='  Enter to submit  ·  Esc to cancel'; hint="${hint:0:inner}"
-printf -v padded '%-*s' "$inner" "$hint"
-draw "$((modal_top+6))" "│${padded}│"; draw "$((modal_top+7))" "╰${edge}╯"
-field_row=$((modal_top+4)); field_col=$((left+4))
-printf '\033[%s;%sH' "$field_row" "$field_col" >&4
-while :; do
-	char=""; IFS= read -r -N 1 -u 4 char || exit 1
-	case "$char" in
-		$'\n'|$'\r') break ;;
-		$'\x7f'|$'\x08') if ((${#password}>0)); then password="${password%?}"; printf '\b \b' >&4; fi ;;
-		$'\x1b') exit 1 ;;
-		*) if ((${#password}<96)); then password+="$char"; printf '*' >&4; fi ;;
-	esac
-done
-stty "$saved_stty" <&4 2>/dev/null || true
-printf '\033[?25l' >&4
-printf '%s\n' "$password"; unset password
-ASKPASS_EOF
-		chmod 700 "$UI_ASKPASS_HELPER"
-		export UI_PAUSE_FILE SUDO_ASKPASS="$UI_ASKPASS_HELPER"
-	fi
+	UI_INTERACTIVE=0
+	[[ -t 0 && -t 1 && "${TERM:-dumb}" != dumb ]] && UI_INTERACTIVE=1
 	ui_refresh_size
 }
-
 ui_refresh_size() {
-	local size rows columns
-	UI_COLUMNS="${COLUMNS:-80}"; UI_LINES="${LINES:-24}"
+	local size
+	UI_COLUMNS="${COLUMNS:-80}" UI_LINES="${LINES:-24}"
 	if ((UI_INTERACTIVE)); then
 		size="$(stty size </dev/tty 2>/dev/null || true)"
-		if [[ "$size" =~ ^([0-9]+)[[:space:]]+([0-9]+)$ ]]; then
-			rows="${BASH_REMATCH[1]}"; columns="${BASH_REMATCH[2]}"
-			((rows>0)) && UI_LINES="$rows"; ((columns>0)) && UI_COLUMNS="$columns"
-		fi
+		if [[ "$size" =~ ^[0-9]+[[:space:]]+([0-9]+)$ ]]; then UI_COLUMNS="${BASH_REMATCH[1]}"; fi
 	fi
 	[[ "$UI_COLUMNS" =~ ^[0-9]+$ ]] || UI_COLUMNS=80
-	[[ "$UI_LINES" =~ ^[0-9]+$ ]] || UI_LINES=24
-	((UI_COLUMNS<20)) && UI_COLUMNS=20; ((UI_LINES<12)) && UI_LINES=12
-	return 0
+	((UI_COLUMNS<20)) && UI_COLUMNS=20
 }
-ui_emit() { printf '%b' "$*" >&"$UI_OUTPUT_FD"; }
-ui_put() {
-	local row="$1" value="$2" color="${3:-}" width padding
-	width=$((UI_COLUMNS-2)); ((width<1)) && width=1
-	((${#value}>width)) && value="${value:0:width}"
-	padding=$(((UI_COLUMNS-${#value})/2)); ((padding<0)) && padding=0
-	printf '\033[%s;1H\033[2K%*s%b%s%b' "$row" "$padding" "" "$color" "$value" "$MINMAX_RESET" >&"$UI_OUTPUT_FD"
-}
-
-ui_draw_panel_line() {
-	local row="$1" col="$2" width="$3" value="$4" color="${5:-}" inner
-	inner=$((width-4)); ((inner<1)) && inner=1
-	(("${#value}">inner)) && value="${value:0:inner}"
-	printf '\033[%s;%sH\033[2K│ %b%-*s%b │' "$row" "$col" "$color" "$inner" "$value" "$MINMAX_RESET" >&"$UI_OUTPUT_FD"
-}
-
-ui_render() {
-	((UI_INTERACTIVE)) || return 0
-	ui_refresh_size
-	local i done_count=0 failed_count=0 running_count=0 processed=0 percent=0
-	local bar_width filled bar="" activity_top activity_rows start row message moving=0 remaining=0
-	local stage_rows stage_start
-	local -a summary=()
-	for ((i=0;i<${#UI_STAGE_NAMES[@]};i++)); do
-		case "${UI_STAGE_STATES[i]}" in
-			done) done_count=$((done_count+1)); processed=$((processed+1)); summary+=("✓  ${UI_STAGE_NAMES[i]}") ;;
-			running) running_count=$((running_count+1)); summary+=("●  ${UI_STAGE_NAMES[i]}") ;;
-			failed) failed_count=$((failed_count+1)); processed=$((processed+1)); summary+=("✗  ${UI_STAGE_NAMES[i]}") ;;
-			skipped) processed=$((processed+1)); summary+=("·  ${UI_STAGE_NAMES[i]}") ;;
-			*) summary+=("○  ${UI_STAGE_NAMES[i]}") ;;
-		esac
-	done
-	((UI_STAGE_TOTAL>0)) && percent=$((processed*100/UI_STAGE_TOTAL))
-	bar_width=$((UI_COLUMNS-22)); ((bar_width>56)) && bar_width=56; ((bar_width<8)) && bar_width=8
-	filled=$((percent*bar_width/100))
-	remaining=$((bar_width-filled))
-	if ((running_count>0 && remaining>0)); then
-		if ((remaining>3)); then moving=$((filled + UI_PROGRESS_FRAME % (remaining-2)))
-		else moving=$filled; fi
-	fi
-	for ((i=0;i<bar_width;i++)); do
-		if ((i<filled)); then bar+="━"
-		elif ((running_count>0 && i>=moving && i<moving+3)); then bar+="▰"
-		else bar+="─"; fi
-	done
-	local -a spinner=('◐' '◓' '◑' '◒')
-
-	if ((UI_LINES<18)); then
-		ui_put 1 "MINMAX  /  DOTFILES" "$MINMAX_BRIGHT"
-		ui_put 2 "$UI_SECTION" "$MINMAX_CYAN"
-		ui_put 3 "[$bar]  $percent%" "$MINMAX_MID"
-		ui_put 4 "$processed/$UI_STAGE_TOTAL stages  ·  $failed_count failed" "$MINMAX_DIM"
-		ui_put 6 "STAGES" "$MINMAX_BRIGHT"
-		stage_rows=2; stage_start=7; activity_top=9
-	else
-		ui_put 1 "MINMAX  /  DOTFILES" "$MINMAX_BRIGHT"
-		ui_put 2 "Cross-platform installer  ·  $UI_PLATFORM" "$MINMAX_DIM"
-		ui_put 4 "${spinner[UI_SPINNER_FRAME%4]}  $UI_SECTION" "$MINMAX_CYAN"
-		ui_put 6 "[$bar]  $percent%" "$MINMAX_MID"
-		ui_put 7 "$processed/$UI_STAGE_TOTAL stages complete  ·  $running_count running  ·  $failed_count failed" "$MINMAX_DIM"
-		ui_put 9 "STAGES" "$MINMAX_BRIGHT"
-		stage_start=10
-		if ((UI_LINES<22)); then stage_rows=2; activity_top=13
-		else stage_rows=4; activity_top=15; fi
-	fi
-
-	for ((i=0;i<stage_rows;i++)); do
-		if ((i<${#summary[@]})); then
-			case "${UI_STAGE_STATES[i]}" in done) message="$MINMAX_FG";; running) message="$MINMAX_CYAN";; failed) message="$MINMAX_RED";; *) message="$MINMAX_DIM";; esac
-			ui_put "$((stage_start+i))" "${summary[i]}" "$message"
-		else ui_put "$((stage_start+i))" ""; fi
-	done
-	activity_rows=$((UI_LINES-activity_top-1)); ((activity_rows<1)) && activity_rows=1
-	if ((UI_COLUMNS>=64)); then
-		local panel_width=$(((UI_COLUMNS-2)/2)) right_col=$((((UI_COLUMNS-2)/2)+3)) panel_inner panel_edge
-		panel_inner=$((panel_width-2)); printf -v panel_edge '%*s' "$panel_inner" ''; panel_edge="${panel_edge// /─}"
-		printf '\033[%s;1H\033[2K╭%s╮' "$activity_top" "$panel_edge" >&"$UI_OUTPUT_FD"
-		printf '\033[%s;%sH\033[2K╭%s╮' "$activity_top" "$right_col" "$panel_edge" >&"$UI_OUTPUT_FD"
-		printf '\033[%s;1H\033[2K│%-*s│' "$((activity_top+1))" "$panel_inner" " ACTIVITY" >&"$UI_OUTPUT_FD"
-		printf '\033[%s;%sH\033[2K│%-*s│' "$((activity_top+1))" "$right_col" "$panel_inner" " LOGS" >&"$UI_OUTPUT_FD"
-		local panel_rows=$((activity_rows-2)) event_start log_start
-		event_start=$(("${#UI_EVENTS[@]}"-panel_rows)); ((event_start<0)) && event_start=0
-		log_start=$(("${#UI_LOGS[@]}"-panel_rows)); ((log_start<0)) && log_start=0
-		for ((row=0;row<panel_rows;row++)); do
-			i=$((event_start+row))
-			if ((i<${#UI_EVENTS[@]})); then message="${UI_EVENTS[i]}"; else message=""; fi
-			ui_draw_panel_line "$((activity_top+2+row))" 1 "$panel_width" "$message" "$MINMAX_DIM"
-			i=$((log_start+row))
-			if ((i<${#UI_LOGS[@]})); then message="${UI_LOGS[i]}"; else message=""; fi
-			case "$message" in *ERROR*|*error*|*failed*|*FAILED*|*FATAL*) value="$MINMAX_RED";; *WARN*|*warning*|*Warning*) value="$MINMAX_AMBER";; *) value="$MINMAX_DIM";; esac
-			ui_draw_panel_line "$((activity_top+2+row))" "$right_col" "$((UI_COLUMNS-right_col+1))" "$message" "$value"
-		done
-		printf '\033[%s;1H\033[2K╰%s╯' "$((UI_LINES-1))" "$panel_edge" >&"$UI_OUTPUT_FD"
-		printf '\033[%s;%sH\033[2K╰%s╯' "$((UI_LINES-1))" "$right_col" "$panel_edge" >&"$UI_OUTPUT_FD"
-	else
-		ui_put "$activity_top" "ACTIVITY" "$MINMAX_BRIGHT"
-		activity_rows=$((activity_rows/2)); ((activity_rows<1)) && activity_rows=1
-		start=$(("${#UI_EVENTS[@]}"-activity_rows)); ((start<0)) && start=0
-		for ((row=0;row<activity_rows;row++)); do i=$((start+row)); if ((i<${#UI_EVENTS[@]})); then ui_put "$((activity_top+row+1))" "${UI_EVENTS[i]}" "$MINMAX_DIM"; else ui_put "$((activity_top+row+1))" ""; fi; done
-		ui_put "$((activity_top+activity_rows+1))" "LOGS" "$MINMAX_BRIGHT"
-		start=$(("${#UI_LOGS[@]}"-activity_rows)); ((start<0)) && start=0
-		for ((row=0;row<activity_rows;row++)); do i=$((start+row)); if ((i<${#UI_LOGS[@]})); then ui_put "$((activity_top+activity_rows+2+row))" "${UI_LOGS[i]}" "$MINMAX_DIM"; else ui_put "$((activity_top+activity_rows+2+row))" ""; fi; done
-	fi
-	UI_SCREEN_INITIALIZED=1
-}
+ui_shutdown() { :; }
+ui_begin() { UI_PLATFORM="${1:-unknown}"; }
+ui_banner() { :; }
+ui_heading() { UI_SECTION="$*"; ((UI_QUIET)) || printf '\n%s\n' "$*"; }
+ui_rule() { ((UI_QUIET)) || printf '%s\n' '------------------------------------------------------------'; }
+ui_kv() { local key="$1"; shift; ((UI_QUIET)) || printf '  %-16s %s\n' "$key" "$*"; }
+ui_divider() { ((UI_QUIET)) || printf '\n'; }
 ui_add_event() {
 	local kind="$1"; shift; local message="$*" symbol
-	case "$kind" in done) symbol="✓";; warn) symbol="!";; error) symbol="✗";; step) symbol="◇";; output) symbol="›";; skip) symbol="·";; *) symbol="·";; esac
+	case "$kind" in done) symbol='✓';; warn) symbol='!';; error) symbol='✗';; step) symbol='→';; output) symbol='›';; *) symbol='·';; esac
 	message="${message//$'\n'/ }"
-	UI_EVENTS+=("$symbol  $message")
-	(("${#UI_EVENTS[@]}" > 200)) && UI_EVENTS=("${UI_EVENTS[@]: -200}")
-	if [[ "$kind" == warn || "$kind" == error ]]; then
-		UI_LOGS+=("$symbol  $message")
-		(("${#UI_LOGS[@]}" > 300)) && UI_LOGS=("${UI_LOGS[@]: -300}")
-	fi
-	if ((UI_INTERACTIVE)); then ui_render
-	else case "$kind" in
-		done) printf '  ✓ %s\n' "$message" >&"$UI_OUTPUT_FD" ;;
-		warn) printf '  ! %s\n' "$message" >&2 ;;
-		error) printf '  ✗ %s\n' "$message" >&2 ;;
-		step) printf '  ◇ %s\n' "$message" >&"$UI_OUTPUT_FD" ;;
-		output) printf '    %s\n' "$message" >&"$UI_OUTPUT_FD" ;;
-		*) printf '  · %s\n' "$message" >&"$UI_OUTPUT_FD" ;;
-	esac; fi
+	UI_EVENTS+=("$symbol $message")
+	case "$kind" in warn|error) UI_LOGS+=("$symbol $message");; esac
+	case "$kind" in
+		error) printf '  %s %s\n' "$symbol" "$message" >&2;;
+		warn) ((UI_QUIET)) || printf '  %s %s\n' "$symbol" "$message" >&2;;
+		*) ((UI_QUIET)) || printf '  %s %s\n' "$symbol" "$message";;
+	esac
 }
-ui_begin() { UI_PLATFORM="${1:-${PLATFORM:-unknown}}"; UI_SECTION="Starting installation"; }
-ui_banner() {
-	if ((UI_INTERACTIVE)); then ui_render; return; fi
-	ui_refresh_size; printf '%*sMINMAX  /  DOTFILES\n' "$(((UI_COLUMNS-20)/2))" ""
-	printf '%*sCross-platform environment installer\n\n' "$(((UI_COLUMNS-38)/2))" ""
-}
-ui_heading() { UI_SECTION="$*"; if ((UI_INTERACTIVE)); then ui_render; else printf '\n%s\n' "$*"; fi; }
-ui_rule() { ((UI_INTERACTIVE)) || printf '%s\n' '────────────────────────────────────────────────────────────'; }
-ui_stage_plan() { UI_STAGE_TOTAL="$#"; UI_STAGE_NAMES=("$@"); UI_STAGE_STATES=(); local n; for n in "$@"; do UI_STAGE_STATES+=(pending); done; ui_render; }
-ui_stage() {
-	local index="$1" total="$2" label="$3"; UI_STAGE_TOTAL="$total"
-	while (("${#UI_STAGE_NAMES[@]}"<index)); do UI_STAGE_NAMES+=("Stage $(("${#UI_STAGE_NAMES[@]}"+1))"); UI_STAGE_STATES+=(pending); done
-	UI_STAGE_NAMES[index-1]="$label"; UI_STAGE_STATES[index-1]=running; UI_SECTION="$label"
-	if ((UI_INTERACTIVE)); then ui_render; else printf '\n[%02d/%02d] %s\n' "$index" "$total" "$label" >&"$UI_OUTPUT_FD"; fi
-}
-ui_stage_result() { local index="$1" state="$2"; if ((index>0 && index<=${#UI_STAGE_STATES[@]})); then UI_STAGE_STATES[index-1]="$state"; fi; ui_render; }
-ui_tick() { UI_SPINNER_FRAME=$(((UI_SPINNER_FRAME+1)%4)); UI_PROGRESS_FRAME=$((UI_PROGRESS_FRAME+1)); ui_render; }
 ui_step() { ui_add_event step "$*"; }
 ui_success() { ui_add_event done "$*"; }
-ui_info() { ui_add_event info "$*"; }
+ui_info() { ((UI_QUIET)) || ui_add_event info "$*"; }
 ui_warn() { ui_add_event warn "$*"; }
 ui_error() { ui_add_event error "$*"; }
-ui_log() {
-	local message="$*"
-	message="${message//$'\\n'/ }"
-	UI_LOGS+=("$message")
-	(( ${#UI_LOGS[@]} > 300 )) && UI_LOGS=("${UI_LOGS[@]: -300}")
-	if ((UI_INTERACTIVE)); then ui_render
-	else printf '    %s\n' "$message" >&"$UI_OUTPUT_FD"; fi
+ui_log() { ((UI_VERBOSE)) && printf '    %s\n' "$*"; :; }
+ui_stage_plan() { UI_STAGE_TOTAL="$#"; UI_STAGE_NAMES=("$@"); UI_STAGE_STATES=(); local x; for x in "$@"; do UI_STAGE_STATES+=(pending); done; }
+ui_stage() {
+	local index="$1" total="$2" label="$3"
+	UI_STAGE_TOTAL="$total"; UI_SECTION="$label"
+	while (("${#UI_STAGE_NAMES[@]}"<index)); do UI_STAGE_NAMES+=("Stage ${#UI_STAGE_NAMES[@]}"); UI_STAGE_STATES+=(pending); done
+	UI_STAGE_NAMES[index-1]="$label"; UI_STAGE_STATES[index-1]=running
+	((UI_QUIET)) || printf '\n[%s/%s] %s  • running\n' "$index" "$total" "$label"
 }
-ui_kv() {
-	local key="$1"; shift; local value="$*"; UI_META+=("$key: $value")
-	(("${#UI_META[@]}">12)) && UI_META=("${UI_META[@]: -12}")
-	if ((UI_INTERACTIVE)); then ui_add_event info "$key: $value"; else printf '  %-16s %s\n' "$key" "$value" >&"$UI_OUTPUT_FD"; fi
+ui_stage_result() {
+	local index="$1" state="$2" symbol='–'
+	case "$state" in done) symbol='✓';; failed) symbol='✗';; skipped) symbol='–';; warning) symbol='!';; esac
+	((index>0 && index<=${#UI_STAGE_STATES[@]})) && UI_STAGE_STATES[index-1]="$state"
 }
-ui_divider() { ((UI_INTERACTIVE)) || printf '%s\n' '  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·'; }
-
-ui_render_menu() {
-	local selected="$1" i value visible start_index top menu_height
-	visible=$((UI_LINES-6)); ((visible>8)) && visible=8; ((visible<4)) && visible=4
-	((visible>${#UI_MENU_LABELS[@]})) && visible="${#UI_MENU_LABELS[@]}"
-	start_index=$((selected-visible/2)); ((start_index<0)) && start_index=0
-	((start_index+visible>${#UI_MENU_LABELS[@]})) && start_index=$(("${#UI_MENU_LABELS[@]}"-visible))
-	menu_height=$((visible+6)); top=$(((UI_LINES-menu_height)/2)); ((top<1)) && top=1
-	ui_put "$top" "MINMAX  /  DOTFILES" "$MINMAX_BRIGHT"
-	ui_put "$((top+1))" "Choose what the installer should do" "$MINMAX_DIM"
-	for ((i=0;i<visible;i++)); do
-		local item=$((start_index+i))
-		if ((item==selected)); then value="›  ${UI_MENU_LABELS[item]}"; ui_put "$((top+3+i))" "$value" "$MINMAX_BRIGHT"
-		else value="   ${UI_MENU_LABELS[item]}"; ui_put "$((top+3+i))" "$value" "$MINMAX_FG"; fi
-	done
-	ui_put "$((top+menu_height-2))" "↑ / ↓ or j / k to navigate" "$MINMAX_DIM"
-	ui_put "$((top+menu_height-1))" "Enter to select  ·  q or Esc to exit" "$MINMAX_DIM"
-}
-ui_menu() {
-	UI_MENU_LABELS=("Install everything" "Install packages and tools" "Link configurations" "Repair installation" "Check installation" "Preview installation" "Install or update Deja" "Exit")
-	UI_MENU_VALUES=(all packages link repair check preview deja exit)
-	local selected=0 key next_key escape_code count="${#UI_MENU_LABELS[@]}"
-	((UI_INTERACTIVE)) || return 1
-	exec 4</dev/tty || return 1
-	UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
-	stty -echo -icanon min 1 time 0 </dev/tty 2>/dev/null || { exec 4<&-; return 1; }
-	UI_RAW_INPUT_ACTIVE=1
-	while :; do
-		ui_refresh_size
-		ui_render_menu "$selected"
-		key=""; read -r -N 1 -t 0.10 -u 4 key || true
-		if [[ -n "$UI_PENDING_SIGNAL_STATUS" ]]; then
-			stty "$UI_SAVED_STTY" <&4 2>/dev/null || true
-			UI_SAVED_STTY=""; UI_RAW_INPUT_ACTIVE=0
-			exec 4<&-
-			exit "$UI_PENDING_SIGNAL_STATUS"
-		fi
-		[[ -z "$key" ]] && continue
-		case "$key" in
-			$'\x1b')
-				next_key=""; escape_code=""
-				if read -r -N 1 -t 0.20 -u 4 next_key && [[ "$next_key" == "[" ]]; then
-					read -r -N 1 -t 0.20 -u 4 escape_code || true
-					case "$escape_code" in
-						A) selected=$(((selected+count-1)%count)) ;;
-						B) selected=$(((selected+1)%count)) ;;
-					esac
-				else UI_MENU_RESULT=exit; break; fi
-				;;
-			k) selected=$(((selected+count-1)%count)) ;;
-			j) selected=$(((selected+1)%count)) ;;
-			$'\n'|$'\r') UI_MENU_RESULT="${UI_MENU_VALUES[selected]}"; break ;;
-			q|Q) UI_MENU_RESULT=exit; break ;;
-		esac
-	done
-	[[ -n "$UI_SAVED_STTY" ]] && stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true
-	UI_SAVED_STTY=""; UI_RAW_INPUT_ACTIVE=0
-	exec 4<&-
-	# Remove the menu completely before the installation screen takes over.
-	ui_emit $'\033[2J\033[H'
-	ui_render
-}
-
-# Draw a real in-place confirmation control. Enter keeps the safe No default.
+ui_tick() { :; }
 ui_confirm() {
-	local prompt="$*" key width top left inner edge padded row choice field_width field_edge field_text
-	((UI_INTERACTIVE)) || return 1
-	ui_refresh_size
-	exec 4</dev/tty || return 1
-	UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
-	stty -echo -icanon min 1 time 0 </dev/tty 2>/dev/null || { exec 4<&-; return 1; }
-	UI_RAW_INPUT_ACTIVE=1
-	[[ -n "$UI_PAUSE_FILE" ]] && : >"$UI_PAUSE_FILE"
-	width=$((UI_COLUMNS-8)); ((width>64)) && width=64; ((width<22)) && width=22
-	inner=$((width-2)); left=$(((UI_COLUMNS-width)/2+1)); top=$(((UI_LINES-8)/2+1)); ((top<1)) && top=1
-	printf -v edge '%*s' "$inner" ''; edge="${edge// /─}"
-	field_width=$((inner-6)); ((field_width<8)) && field_width=8
-	printf -v field_edge '%*s' "$((field_width+2))" ''; field_edge="${field_edge// /─}"
-	prompt="${prompt:0:$((inner-4))}"
-	printf -v padded '%-*s' "$inner" '  CONFIRM ACTION'
-	printf '\033[%s;%sH╭%s╮' "$top" "$left" "$edge" >&"$UI_OUTPUT_FD"
-	printf '\033[%s;%sH│%s│' "$((top+1))" "$left" "$padded" >&"$UI_OUTPUT_FD"
-	printf -v padded '%-*s' "$inner" "  $prompt"; padded="${padded:0:inner}"
-	printf '\033[%s;%sH│%s│' "$((top+2))" "$left" "$padded" >&"$UI_OUTPUT_FD"
-	printf -v padded '%-*s' "$inner" '  Choose Yes to continue, No or Esc to cancel.'
-	printf '\033[%s;%sH│%s│' "$((top+3))" "$left" "$padded" >&"$UI_OUTPUT_FD"
-	if ((inner>=38)); then choice='  [Y] Yes      [N] No      [Esc] Cancel'
-	elif ((inner>=28)); then choice='  [y] Yes   [n] No'
-	else choice=' [y] / [n]'; fi
-	field_text="${choice:0:$field_width}"
-	printf '\033[%s;%sH│  ┌%s┐│' "$((top+4))" "$left" "$field_edge" >&"$UI_OUTPUT_FD"
-	printf '\033[%s;%sH│  │%-*s│  │' "$((top+5))" "$left" "$field_width" "$field_text" >&"$UI_OUTPUT_FD"
-	printf '\033[%s;%sH│  └%s┘│' "$((top+6))" "$left" "$field_edge" >&"$UI_OUTPUT_FD"
-	printf '\033[%s;%sH╰%s╯' "$((top+7))" "$left" "$edge" >&"$UI_OUTPUT_FD"
-	while :; do
-		key=""; read -r -N 1 -t 0.10 -u 4 key || true
-		if [[ -n "$UI_PENDING_SIGNAL_STATUS" ]]; then
-			stty "$UI_SAVED_STTY" <&4 2>/dev/null || true
-			UI_SAVED_STTY=""; UI_RAW_INPUT_ACTIVE=0
-			exec 4<&-
-			exit "$UI_PENDING_SIGNAL_STATUS"
-		fi
-		[[ -z "$key" ]] && continue
-		case "$key" in
-			y|Y) UI_CONFIRM_RESULT=1; break ;;
-			n|N|$'\x1b'|q|Q) UI_CONFIRM_RESULT=0; break ;;
-			$'\n'|$'\r') UI_CONFIRM_RESULT=0; break ;;
-		esac
-	done
-	[[ -n "$UI_SAVED_STTY" ]] && stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true
-	UI_SAVED_STTY=""; UI_RAW_INPUT_ACTIVE=0
-	exec 4<&-
-	for ((row=top;row<=top+7;row++)); do printf '\033[%s;1H\033[2K' "$row" >&"$UI_OUTPUT_FD"; done
-	[[ -n "$UI_PAUSE_FILE" ]] && rm -f -- "$UI_PAUSE_FILE"
-	ui_render
+	local prompt="$*" answer default="${2:-yes}"
+	if ((UI_YES)); then UI_CONFIRM_RESULT=1; return 0; fi
+	if ((!UI_INTERACTIVE)); then UI_CONFIRM_RESULT=0; return 1; fi
+	if [[ "$default" == yes ]]; then
+		printf '%s [Y/n]: ' "$prompt" >/dev/tty
+		IFS= read -r answer </dev/tty || answer=""
+		case "${answer,,}" in n|no) UI_CONFIRM_RESULT=0;; *) UI_CONFIRM_RESULT=1;; esac
+	else
+		printf '%s [y/N]: ' "$prompt" >/dev/tty
+		IFS= read -r answer </dev/tty || answer=""
+		case "${answer,,}" in y|yes) UI_CONFIRM_RESULT=1;; *) UI_CONFIRM_RESULT=0;; esac
+	fi
 	((UI_CONFIRM_RESULT))
 }
-
-ui_shutdown() {
-	((UI_SHUTDOWN_DONE)) && return 0
-	UI_SHUTDOWN_DONE=1
-	if [[ -n "$UI_SAVED_STTY" && -r /dev/tty ]]; then
-		local restored_stty=""
-		stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true
-		restored_stty="$(stty -g </dev/tty 2>/dev/null || true)"
-		# If the shell's interrupted read left canonical/echo flags altered,
-		# restore only the two modes this UI explicitly disabled.
-		if [[ "$restored_stty" != "$UI_SAVED_STTY" ]]; then
-			stty echo icanon </dev/tty 2>/dev/null || true
-		fi
-		UI_SAVED_STTY=""
-	fi
-	if ((UI_INTERACTIVE)); then
-		printf '\033[0m\033[?25h\033[?1049l' >&"$UI_OUTPUT_FD"
-	fi
-	[[ -n "$UI_ASKPASS_HELPER" ]] && rm -f -- "$UI_ASKPASS_HELPER"
-	[[ -n "$UI_PAUSE_FILE" ]] && rm -f -- "$UI_PAUSE_FILE"
-	[[ -n "$UI_LOG_FILE" ]] && rm -f -- "$UI_LOG_FILE"
-	if ((UI_OUTPUT_FD==3)); then exec 3>&-; UI_OUTPUT_FD=1; fi
+ui_menu() {
+	local choice
+	((UI_INTERACTIVE)) || return 1
+	while :; do
+		printf '\nPlatform  %s     Profile  %s\n\nWhat do you want to do?\n' "$UI_PLATFORM" "${INSTALL_PROFILE:-desktop}" >/dev/tty
+		printf '  1  Full setup                 Packages + configs + Neovim\n  2  Packages only              Install / update packages and tools\n  3  Link configurations        Symlink managed configs\n  4  Repair                     Re-link + re-sync plugins\n  5  Status                     Read-only diagnosis\n  6  Advanced                   Optional source builds and settings\n  q  Quit\n\n  → ' >/dev/tty
+		IFS= read -r choice </dev/tty || return 1
+		case "${choice,,}" in
+			1|'') UI_MENU_RESULT=all; return 0;;
+			2) UI_MENU_RESULT=packages; return 0;;
+			3) UI_MENU_RESULT=link; return 0;;
+			4) UI_MENU_RESULT=repair; return 0;;
+			5) UI_MENU_RESULT=check; return 0;;
+			6) ui_advanced_menu && return 0;;
+			q|quit) UI_MENU_RESULT=exit; return 0;;
+			*) printf 'Choose 1-6 or q.\n' >/dev/tty;;
+		esac
+	done
+}
+ui_advanced_menu() {
+	local choice
+	while :; do
+		printf '\nAdvanced\n\n  1  Dry-run / show plan only\n  2  Install Deja source build\n  3  Install CLIAMP source build (FreeBSD)\n  b  Back\n\n  → ' >/dev/tty
+		IFS= read -r choice </dev/tty || return 1
+		case "${choice,,}" in
+			1) UI_MENU_RESULT=preview; return 0;;
+			2) UI_MENU_RESULT=deja; return 0;;
+			3) UI_MENU_RESULT=cliamp; return 0;;
+			b|q|'') return 1;;
+			*) printf 'Choose 1-3 or b.\n' >/dev/tty;;
+		esac
+	done
 }
