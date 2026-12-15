@@ -189,6 +189,32 @@ EOF
 	ui_success "Deja $version installed in $HOME/.local/bin"
 }
 
+ensure_freebsd_deno() {
+	if ! command -v deno >/dev/null 2>&1; then
+		ui_step "Installing the Deno JavaScript runtime"
+		run_privileged pkg install -U -y deno || {
+			ui_error "Could not install Deno from the configured FreeBSD repositories"
+			return 1
+		}
+	fi
+
+	command -v deno >/dev/null 2>&1 || {
+		ui_error "Deno installation completed, but the deno executable is still unavailable"
+		return 1
+	}
+
+	ui_step "Updating the Deno JavaScript runtime from the configured FreeBSD repository"
+	run_privileged pkg upgrade -y deno || {
+		ui_error "Could not update Deno; yt-dlp's JavaScript challenge solver needs a supported runtime"
+		return 1
+	}
+
+	deno --version >/dev/null 2>&1 || {
+		ui_error "Deno is installed but failed its runtime check"
+		return 1
+	}
+}
+
 install_yt_dlp_freebsd() {
 	local data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
 	local install_dir="$data_home/dotfiles/yt-dlp"
@@ -206,15 +232,7 @@ install_yt_dlp_freebsd() {
 		ui_error "Python 3 is required to manage the upstream yt-dlp environment"
 		return 1
 	}
-	command -v deno >/dev/null 2>&1 || {
-		ui_error "Deno is required for yt-dlp YouTube JavaScript challenge solving"
-		return 1
-	}
-	ui_step "Updating the Deno JavaScript runtime from the configured FreeBSD repository"
-	run_privileged pkg upgrade -y deno || {
-		ui_error "Could not update Deno; yt-dlp's JavaScript challenge solver needs a supported runtime"
-		return 1
-	}
+	ensure_freebsd_deno || return 1
 
 	mkdir -p "$install_dir" "$bin_dir" || return 1
 
