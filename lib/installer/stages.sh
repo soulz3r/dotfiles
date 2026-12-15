@@ -25,7 +25,6 @@ run_stage() {
 			return 0
 		fi
 
-		INSTALL_FAILED+=("$name")
 		INSTALL_FAILURE_LOG="${INSTALL_RUN_LOG:-$stage_log}"
 		ui_stage_result "$INSTALL_STAGE_INDEX" failed
 		ui_error "$name failed (exit $status)"
@@ -33,7 +32,7 @@ run_stage() {
 			ui_info "Last error details:"
 			tail -n 8 "$stage_log" >&2
 		fi
-		if ((!UI_INTERACTIVE)); then rm -f -- "$stage_log"; return "$status"; fi
+		if ((!UI_INTERACTIVE)); then INSTALL_FAILED+=("$name"); rm -f -- "$stage_log"; return "$status"; fi
 
 		local choice
 		printf '\nStage %s failed. Log: %s\n\n  1 Retry failed step\n  2 Skip this step and continue\n  3 Show last 30 log lines\n  4 Open full log in pager\n  5 Abort\n\n  → ' "$name" "$INSTALL_FAILURE_LOG" >/dev/tty
@@ -48,7 +47,7 @@ run_stage() {
 				return 0;;
 			3) tail -n 30 "$INSTALL_RUN_LOG" 2>/dev/null | less -R 2>/dev/null || tail -n 30 "$stage_log";;
 			4) ${PAGER:-less} "$INSTALL_RUN_LOG" 2>/dev/null || cat "$stage_log";;
-			*) rm -f -- "$stage_log"; INSTALL_CANCELLED=1; return "$status";;
+			*) INSTALL_FAILED+=("$name"); rm -f -- "$stage_log"; INSTALL_CANCELLED=1; return "$status";;
 		esac
 	done
 }
