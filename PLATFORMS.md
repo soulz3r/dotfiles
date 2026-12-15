@@ -74,7 +74,9 @@ A text console has no system clipboard provider by default.
 ## Validation
 
 GitHub Actions runs the repository's shell/configuration tests on Ubuntu and
-runs the same checks inside a FreeBSD 15.x virtual machine. Termux-specific
+runs the same checks inside a FreeBSD 15.x virtual machine. The workflow also
+builds CLIAMP from its pinned upstream source on FreeBSD and synchronizes both
+Neovim profiles, including loading the desktop Telescope native extension. Termux-specific
 platform detection, package command selection, manifests, and configuration
 assumptions are covered by tests on the Linux runner, but those tests are not a
 substitute for running the installer on a physical Android device inside
