@@ -123,6 +123,10 @@ parse_installer_args() {
 		esac
 	done
 	if [[ "$INSTALL_PROFILE" == desktop && "${PLATFORM:-unknown}" == freebsd && "$INSTALL_COMPOSITOR" != i3 ]]; then ui_error "FreeBSD desktop support uses i3; --compositor hyprland is not supported"; return 2; fi
+	if [[ "$INSTALL_COMMAND" == status && "${#INSTALL_OPTIONAL[@]}" -gt 0 ]]; then
+		ui_error "Optional installation stages cannot be combined with the read-only status command"
+		return 2
+	fi
 	if ((INSTALL_FORCE && INSTALL_ASK)); then ui_error "--force and --ask cannot be used together"; return 2; fi
 	if ((INSTALL_YES && INSTALL_ASK)); then ui_error "--yes and --ask cannot be used together"; return 2; fi
 	if ((INSTALL_VERBOSE && INSTALL_QUIET)); then ui_error "--verbose and --quiet cannot be used together"; return 2; fi
