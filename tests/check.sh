@@ -235,41 +235,17 @@ pass "Platform package and dotfile manifests"
 
 python3 - <<'PY'
 import json
+import re
 import tomllib
 from pathlib import Path
 
 root = Path(".")
 def read(path):
-    return (root / path).read_text()
-
-def parse_jsonc(path):
+    return (root / path).readef parse_jsonc(path):
     source = read(path)
-    output = []
-    in_string = False
-    escaped = False
-    index = 0
-    while index < len(source):
-        char = source[index]
-        if in_string:
-            output.append(char)
-            if escaped:
-                escaped = False
-            elif char == chr(92):
-                escaped = True
-            elif char == '"':
-                in_string = False
-            index += 1
-        elif char == '"':
-            in_string = True
-            output.append(char)
-            index += 1
-        elif source.startswith("//", index):
-            while index < len(source) and source[index] != "\\n":
-                index += 1
-        else:
-            output.append(char)
-            index += 1
-    return json.loads("".join(output))
+    source = re.sub(r"(?m)^\\s*//.*$", "", source)
+    return json.loads(source)
+(output))
 
 # Current MinMax palette: dotfiles may consume it, but must not define a second
 # competing editor palette.
