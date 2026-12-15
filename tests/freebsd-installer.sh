@@ -19,7 +19,7 @@ run_privileged() {
 			update) return 0 ;;
 			install)
 				local arg package_count=0
-				MOCK_INSTALL_CALLS+=("pkg $*")
+				MOCK_INSTALL_CALLS+=("$*")
 				MOCK_INSTALL_ARGS="$*"
 				for arg in "${@:4}"; do
 					[[ "$arg" == -* ]] || package_count=$((package_count + 1))
