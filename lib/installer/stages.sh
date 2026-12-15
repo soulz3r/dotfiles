@@ -13,7 +13,11 @@ run_stage() {
 			printf '\n===== %s (attempt %s) =====\n' "$name" "$((attempt+1))" >>"$INSTALL_RUN_LOG"
 			fifo="$stage_log.fifo"
 			mkfifo "$fifo" || { rm -f -- "$stage_log"; return 1; }
-			tee -a "$INSTALL_RUN_LOG" <"$fifo" >"$stage_log" &
+			if ((UI_VERBOSE)); then
+				tee -a "$INSTALL_RUN_LOG" <"$fifo" | tee "$stage_log" &
+			else
+				tee -a "$INSTALL_RUN_LOG" <"$fifo" >"$stage_log" &
+			fi
 			tee_pid=$!
 			if "$@" >"$fifo" 2>&1; then status=0; else status=$?; fi
 			wait "$tee_pid" || true
@@ -22,7 +26,7 @@ run_stage() {
 		else
 			if "$@" >"$stage_log" 2>&1; then status=0; else status=$?; fi
 		fi
-		if ((UI_VERBOSE)) && [[ -s "$stage_log" ]]; then cat "$stage_log"; fi
+		if ((UI_VERBOSE)) && [[ -z "${INSTALL_RUN_LOG:-}" && -s "$stage_log" ]]; then cat "$stage_log"; fi
 		if ((status==0)); then
 			INSTALL_COMPLETED+=("$name")
 			ui_stage_result "$INSTALL_STAGE_INDEX" done
