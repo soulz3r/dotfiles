@@ -1,10 +1,10 @@
 # Minmax Phosphor theme for CLIamp.
 # Palette source: https://github.com/soulz3r/minmax.nvim
 
-bg = "#202A21"
-accent = "#d6a45d"
-bright_fg = "#c4e6a0"
-fg = "#9acb78"
-green = "#79a85b"
+bg = "#151822"
+accent = "#F2AD72"
+bright_fg = "#D7E9C3"
+fg = "#B8E49B"
+green = "#91DF79"
 yellow = "#efc477"
-red = "#d97968"
+red = "#E58D91"
