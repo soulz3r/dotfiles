@@ -78,9 +78,9 @@ local_config="$XDG_CONFIG_HOME/git/config.local"
 [[ "$(git config --global --get color.branch.current)" == "bold #D7E9C3" ]]
 
 # Re-running the linker must preserve the user's local file byte-for-byte.
-before="$(sha256sum "$local_config" | awk '{print $1}')"
+before="$(cksum "$local_config" | awk '{print $1}')"
 link_git
-after="$(sha256sum "$local_config" | awk '{print $1}')"
+after="$(cksum "$local_config" | awk '{print $1}')"
 [[ "$before" == "$after" ]] || {
     printf 'FAIL repeated linking modified personal Git config\n' >&2
     exit 1
