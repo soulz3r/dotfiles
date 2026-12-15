@@ -40,9 +40,9 @@ Set `NO_COLOR=1` or redirect output to use its plain-text renderer.
 
 The full install configures the platform package set, links supported
 configurations, and synchronizes and verifies Neovim plugins on supported
-platforms. The FreeBSD profile builds CLIAMP from source with the native
-compatibility patches and audio dependencies required by its OSS-backed ALSA
-output.
+platforms. Source-built extras are deliberately separate: Deja is installed
+with `./install --deja`, and the patched FreeBSD CLIAMP build is installed
+with `./install --cliamp`. They do not hold the base dotfiles setup hostage.
 
 Use the explicit stages when needed:
 
@@ -51,6 +51,8 @@ Use the explicit stages when needed:
 - `./install --repair` repairs links and synchronizes Neovim plugins.
 - `./install --check` runs read-only environment diagnostics.
 - `./install --dry-run` previews the default plan without changing anything.
+- `./install --deja` builds the pinned Deja release as an optional extra.
+- `./install --cliamp` builds the patched CLIAMP release on FreeBSD.
 
 The installer detects Arch Linux, FreeBSD, and Termux. It refuses unsupported
 platforms instead of pretending that their setup succeeded. Existing
