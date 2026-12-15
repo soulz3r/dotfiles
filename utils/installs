@@ -316,6 +316,47 @@ ensure_freebsd_pkgconf() {
 	}
 }
 
+patch_freebsd_go_fallback_tags() {
+	local source_dir="$1"
+	local file expected replacement temp
+
+	# The upstream fallback files currently match FreeBSD as well as other
+	# unsupported systems. Exclude FreeBSD now that we provide native files.
+	for file in mediactl/service_stub.go cmd/protocol_other.go; do
+		case "$file" in
+			mediactl/service_stub.go)
+				expected='//go:build !linux && !windows && (!darwin || !cgo)'
+				replacement='//go:build !linux && !windows && !freebsd && (!darwin || !cgo)'
+				;;
+			cmd/protocol_other.go)
+				expected='//go:build !linux'
+				replacement='//go:build !linux && !freebsd'
+				;;
+		esac
+		[[ -f "$source_dir/$file" ]] || {
+			ui_error "CLIAMP source is missing fallback file: $file"
+			return 1
+		}
+		temp="$source_dir/$file.dotfiles-tmp"
+		if ! awk -v expected="$expected" -v replacement="$replacement" '
+			NR == 1 {
+				if ($0 != expected) exit 2
+				print replacement
+				next
+			}
+			{ print }
+		' "$source_dir/$file" > "$temp"; then
+			rm -f -- "$temp"
+			ui_error "Unexpected CLIAMP build constraint in $file; refusing an unsafe patch"
+			return 1
+		fi
+		mv -f -- "$temp" "$source_dir/$file" || {
+			rm -f -- "$temp"
+			return 1
+		}
+	done
+}
+
 install_cliamp_freebsd() {
 	local version="v2.2.0"
 	local install_dir="$HOME/.local/bin"
@@ -360,8 +401,8 @@ install_cliamp_freebsd() {
 		return 1
 	fi
 
-	# Match the FreeBSD ports tree: upstream names these files *_linux.go,
-	# so Go excludes them on FreeBSD. Retag copies for the FreeBSD build.
+	# Match the FreeBSD ports tree: reuse Linux's D-Bus integration, but
+	# exclude FreeBSD from the upstream generic fallback build constraints.
 	local source_file
 	for source_file in cmd/protocol mediactl/service; do
 		if [[ ! -f "$source_dir/${source_file}_linux.go" ]]; then
@@ -376,6 +417,10 @@ install_cliamp_freebsd() {
 			return 1
 		}
 	done
+	patch_freebsd_go_fallback_tags "$source_dir" || {
+		rm -rf -- "$build_dir"
+		return 1
+	}
 
 	ui_step "Building CLIAMP $version with Go, CGO, and FreeBSD ALSA support"
 	if ! (cd "$source_dir" && \
