@@ -8,6 +8,21 @@ source "$ROOT/lib/installer/commands.sh"
 parse_installer_args full --yes --verbose --force --profile terminal
 [[ "$INSTALL_COMMAND" == full && "$INSTALL_YES" == 1 && "$INSTALL_VERBOSE" == 1 && "$INSTALL_QUIET" == 0 && "$INSTALL_FORCE" == 1 ]]
 [[ "$INSTALL_PROFILE" == terminal ]]
+parse_installer_args full --profile desktop --compositor i3
+[[ "$INSTALL_COMPOSITOR" == i3 && "$INSTALL_PROFILE" == desktop ]]
+INSTALL_PROFILE=desktop INSTALL_COMPOSITOR=hyprland
+source "$ROOT/utils/packages"
+[[ " ${ARCH_PACKAGES[*]} " == *" hyprland "* && " ${ARCH_PACKAGES[*]} " != *" i3-wm "* ]]
+INSTALL_COMPOSITOR=i3
+source "$ROOT/utils/packages"
+[[ " ${ARCH_PACKAGES[*]} " == *" i3-wm "* && " ${ARCH_PACKAGES[*]} " != *" hyprland "* ]]
+source "$ROOT/lib/installer/main.sh"
+ui_stage_plan() { TEST_STAGE_NAMES=("$@"); }
+PLATFORM=arch INSTALL_OPTIONAL=(--deja --fonts)
+installer_ui_stage_plan Packages Configurations Neovim
+[[ "$INSTALL_STAGE_TOTAL" == 5 && "${TEST_STAGE_NAMES[3]}" == "Optional Deja source build" && "${TEST_STAGE_NAMES[4]}" == "Optional font package" ]]
+help_output="$(show_help)"
+[[ "$help_output" == *"--compositor i3|hyprland"* && "$help_output" == *"Unmanaged files are preserved"* ]]
 parse_installer_args full --yes --quiet --profile terminal
 [[ "$INSTALL_QUIET" == 1 ]]
 [[ "$INSTALL_PROFILE" == terminal ]]
