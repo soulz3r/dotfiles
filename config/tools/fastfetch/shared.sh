@@ -14,13 +14,13 @@ fastfetch() {
     fi
 
     local columns
-    columns="$(tput cols 2>/dev/null || printf '%s' "\${COLUMNS:-80}")"
+    columns="$(tput cols 2>/dev/null || printf '%s' "${COLUMNS:-80}")"
     case "$columns" in
         ''|*[!0-9]*) columns=80 ;;
     esac
 
     command fastfetch --logo-type file \
-        --logo "\${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/logo.txt" \
+        --logo "${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/logo.txt" \
         --logo-position top --pipe false |
     awk -v columns="$columns" '
         {
