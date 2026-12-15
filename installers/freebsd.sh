@@ -386,9 +386,9 @@ install_freebsd_gpu_support() {
 }
 
 install_freebsd_packages() {
-	ui_heading "FreeBSD packages"
 	ui_step "Refreshing the pkg repository catalogue"
 	run_privileged pkg update || return 1
+	ui_success "FreeBSD repository catalogue refreshed"
 
 	local -a available_packages=()
 	local -a packages_to_check=()
@@ -433,6 +433,7 @@ install_freebsd_packages() {
 			ui_error "Could not update the requested installed FreeBSD packages"
 			return 1
 		}
+		ui_success "Installed FreeBSD packages checked and updated"
 	fi
 
 	if (("${#packages_to_check[@]}" > 0)); then
@@ -441,6 +442,8 @@ install_freebsd_packages() {
 		# resolve dependencies and conflicts using its own solver.
 		if ! run_privileged pkg install -U -y "${packages_to_check[@]}"; then
 			ui_warn "Batch package installation did not complete; retrying remaining packages individually"
+		else
+			ui_success "Missing FreeBSD packages installed"
 		fi
 	fi
 
@@ -470,6 +473,6 @@ install_freebsd_packages() {
 		return 1
 	fi
 
-	ui_success "FreeBSD package setup complete"
+	ui_success "FreeBSD package set reconciled"
 	return 0
 }
