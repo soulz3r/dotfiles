@@ -51,6 +51,7 @@ print_install_plan() {
 	ui_heading "Plan"
 	ui_kv "Platform" "$PLATFORM"
 	ui_kv "Profile" "${INSTALL_PROFILE:-desktop}"
+	if [[ "$PLATFORM" == arch && "${INSTALL_PROFILE:-desktop}" == desktop ]]; then ui_kv "Compositor" "${INSTALL_COMPOSITOR:-hyprland}"; fi
 	case "$INSTALL_COMMAND" in
 		full|packages)
 			case "$PLATFORM" in
