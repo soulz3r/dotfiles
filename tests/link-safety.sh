@@ -24,6 +24,7 @@ backup="$(find "$TEST_ROOT" -maxdepth 1 -name 'config.conf.backup.*' -type f -pr
 [[ -n "$backup" ]] || { printf 'FAIL existing config was not backed up\n' >&2; exit 1; }
 [[ "$(cat "$backup")" == "user config must survive" ]] || { printf 'FAIL backup content changed\n' >&2; exit 1; }
 
+rm -f -- "$destination"
 printf 'leave this file alone\n' > "$destination"
 ask_yes_no() { return 1; }
 if check_existing "$source_file" "$destination"; then
