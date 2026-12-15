@@ -324,6 +324,24 @@ if "messagesopt" not in read("config/nvim/lua/ui/ui2.lua"):
 if (root / "config/nvim/lua/ui/colors.lua").exists():
     raise SystemExit("Dotfiles must not duplicate MinMax.nvim highlight ownership")
 
+starship = tomllib.loads(read("config/tools/starship/starship.toml"))
+expected_starship = {
+    "green": "#B8E49B", "cyan": "#83D9D0", "blue": "#8DBCF0",
+    "amber": "#F2AD72", "orange": "#E8D58E", "red": "#E58D91",
+    "purple": "#BDA7F2", "muted": "#777D99",
+}
+for key, value in expected_starship.items():
+    if starship.get("palettes", {}).get("minmax", {}).get(key) != value:
+        raise SystemExit(f"Starship MinMax palette mismatch: {key}")
+
+import plistlib
+bat = plistlib.loads((root / "config/tools/bat/config/themes/Minmax-Phosphor.tmTheme").read_bytes())
+bat_settings = bat["settings"][0]["settings"]
+for key, value in {"background": "#151822", "foreground": "#C6CAD8",
+                   "caret": "#D7E9C3", "selection": "#3A4057"}.items():
+    if bat_settings.get(key) != value:
+        raise SystemExit(f"Bat MinMax palette mismatch: {key}")
+
 # Installer interface and platform palette should remain centralized.
 common = read("utils/common")
 installer = read("install")
