@@ -103,8 +103,9 @@ installer_run_selected() {
 
 installer_main() {
 	detect_platform
-	if [[ "$PLATFORM" == freebsd && -z "${INSTALL_COMPOSITOR:-}" ]]; then INSTALL_COMPOSITOR=i3; fi
-	if [[ -z "${INSTALL_COMPOSITOR:-}" ]]; then INSTALL_COMPOSITOR=hyprland; fi
+	if [[ -z "${INSTALL_COMPOSITOR:-}" ]]; then
+		if [[ "$PLATFORM" == freebsd ]]; then INSTALL_COMPOSITOR=i3; else INSTALL_COMPOSITOR=hyprland; fi
+	fi
 	if [[ -z "${INSTALL_PROFILE:-}" ]]; then
 		if [[ "$PLATFORM" == termux ]]; then INSTALL_PROFILE=terminal; else INSTALL_PROFILE=desktop; fi
 	fi
