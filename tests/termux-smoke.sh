@@ -7,6 +7,17 @@ source "$ROOT/utils/common"
 source "$ROOT/utils/packages"
 source "$ROOT/utils/installs"
 
+# The installer normally loads the shared UI before the package functions.
+# Stub its interface so this test remains focused on package dispatch.
+ui_heading() { :; }
+ui_step() { :; }
+ui_success() { :; }
+ui_info() { :; }
+ui_warn() { :; }
+ui_error() { :; }
+ui_kv() { :; }
+ui_divider() { :; }
+
 # This smoke test covers Termux package dispatch and Zsh linking. Keep the
 # upstream Go/CGO build out of the test so results do not depend on the host
 # running the test having Termux's compiler toolchain installed.
