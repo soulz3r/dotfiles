@@ -10,7 +10,10 @@ ui_confirm() {
 		else
 			printf '%s [y/N]: ' "$prompt" >/dev/tty
 		fi
-		IFS= read -r answer </dev/tty || answer=""
+		if ! IFS= read -r answer </dev/tty; then
+			UI_CONFIRM_RESULT=0
+			return 1
+		fi
 		case "${answer,,}" in
 			y|yes) UI_CONFIRM_RESULT=1; return 0;;
 			n|no) UI_CONFIRM_RESULT=0; return 1;;
