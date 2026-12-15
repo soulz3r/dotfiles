@@ -12,6 +12,7 @@ detect_platform
 
 INSTALL_COMPLETED=()
 INSTALL_FAILED=()
+INSTALL_STARTED=$SECONDS
 
 run_stage() {
 	local name="$1"
@@ -29,23 +30,49 @@ run_stage() {
 
 print_install_report() {
 	local item
-	printf '\nInstallation report\n'
-	printf '%s\n' '-------------------'
+	local completed="${#INSTALL_COMPLETED[@]}"
+	local failed="${#INSTALL_FAILED[@]}"
+	local elapsed=$((SECONDS - INSTALL_STARTED))
+
+	ui_heading "Installation summary"
+	ui_rule
 	for item in "${INSTALL_COMPLETED[@]}"; do
-		printf '  [OK]   %s\n' "$item"
+		printf '  %b✓%b %s\n' "$MINMAX_FG" "$MINMAX_RESET" "$item"
 	done
 	for item in "${INSTALL_FAILED[@]}"; do
-		printf '  [FAIL] %s\n' "$item"
+		printf '  %b✗%b %s\n' "$MINMAX_RED" "$MINMAX_RESET" "$item"
 	done
-	if (("${#INSTALL_FAILED[@]}" == 0)); then
+	printf '\n  %b%d completed%b  ·  %b%d failed%b  ·  %ds elapsed%b\n' \
+		"$MINMAX_FG" "$completed" "$MINMAX_RESET" \
+		"$MINMAX_RED" "$failed" "$MINMAX_RESET" "$elapsed" "$MINMAX_RESET"
+
+	if ((failed == 0)); then
 		ui_success "All requested stages completed"
 	else
-		ui_error "${#INSTALL_FAILED[@]} stage(s) failed; see the report above"
+		ui_error "$failed stage(s) failed; see the report above"
 	fi
 }
 
+show_help() {
+	cat <<'EOF'
+Usage: ./install [option]
+
+Run without options to install packages and link configurations.
+
+Options:
+  -i, --install   Install platform packages and supported tools
+  -l, --link      Link dotfile configurations
+  -d, --deja      Install or update Deja
+  -h, --help      Show this help
+EOF
+}
+
 do_stuff() {
-	ui_heading "dotfiles installer"
+	if (($# == 1)) && [[ "$1" == "-h" || "$1" == "--help" ]]; then
+		show_help
+		return 0
+	fi
+	ui_banner
 	ui_info "Platform detected: $PLATFORM"
 	ui_rule
 
@@ -66,13 +93,13 @@ do_stuff() {
 	local action
 	for action in "$@"; do
 		case "$action" in
-		i | -i)
+		i | -i | --install)
 			run_stage "Package installation" install_tools || return 1
 			;;
-		l | -l)
+		l | -l | --link)
 			run_stage "Configuration linking" link || return 1
 			;;
-		d | -d)
+		d | -d | --deja)
 			run_stage "Deja installation" install_deja || return 1
 			;;
 		*)
