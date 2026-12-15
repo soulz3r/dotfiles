@@ -3,8 +3,10 @@
     "logo": {
         "type": "file",
         "source": "$XDG_CONFIG_HOME/fastfetch/logo.txt",
+        "position": "top",
         "padding": {
-            "top": 1
+            "top": 1,
+            "bottom": 1
         },
         "color": {
             "1": "#B8E49B"
@@ -20,7 +22,8 @@
             "maxPrefix": "MB"
         },
         "key": {
-            "type": "icon"
+            "type": "string",
+            "width": 10
         }
     },
     "modules": [
@@ -35,12 +38,9 @@
         {
             "type": "separator",
             "string": "─",
-            "times": 20
+            "times": 24
         },
-        {
-            "type": "os",
-            "key": "OS"
-        },
+        { "type": "os", "key": "OS" },
         "kernel",
         "uptime",
         "packages",
@@ -70,9 +70,7 @@
         {
             "type": "colors",
             "key": "Colors",
-            "block": {
-                "range": [1, 6]
-            }
+            "block": { "range": [1, 6] }
         }
     ]
 }
