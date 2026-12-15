@@ -4,6 +4,7 @@ set -eo pipefail
 export PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 source "$PROJECT_ROOT/utils/common"
+source "$PROJECT_ROOT/utils/ui"
 source "$PROJECT_ROOT/utils/packages"
 source "$PROJECT_ROOT/utils/installs"
 source "$PROJECT_ROOT/utils/symlinks"
@@ -17,17 +18,29 @@ INSTALL_STAGE_INDEX=0
 INSTALL_STAGE_TOTAL=0
 
 run_stage() {
-	local name="$1"
+	local name="$1" status=0 line
 	shift
 	INSTALL_STAGE_INDEX=$((INSTALL_STAGE_INDEX + 1))
 	ui_stage "$INSTALL_STAGE_INDEX" "$INSTALL_STAGE_TOTAL" "$name"
-	if "$@"; then
+	if ((UI_INTERACTIVE)); then
+		: >"$UI_LOG_FILE"
+		if "$@" >"$UI_LOG_FILE" 2>&1; then status=0; else status=$?; fi
+	else
+		if "$@"; then status=0; else status=$?; fi
+	fi
+	if ((status == 0)); then
 		INSTALL_COMPLETED+=("$name")
+		ui_stage_result "$INSTALL_STAGE_INDEX" done
 		ui_success "$name completed"
 		return 0
 	fi
 	INSTALL_FAILED+=("$name")
-	ui_error "$name failed"
+	ui_stage_result "$INSTALL_STAGE_INDEX" failed
+	ui_error "$name failed (exit ${status})"
+	if ((UI_INTERACTIVE)) && [[ -s "$UI_LOG_FILE" ]]; then
+		ui_info "Last installer output lines:"
+		while IFS= read -r line; do ui_log "$line"; done < <(tail -n 6 "$UI_LOG_FILE")
+	fi
 	return 1
 }
 
@@ -44,17 +57,13 @@ print_install_report() {
 	ui_kv "Elapsed" "${elapsed}s"
 
 	if ((completed > 0)); then
-		for item in "${INSTALL_COMPLETED[@]}"; do
-			printf '    %b✓%b %s\n' "$MINMAX_FG" "$MINMAX_RESET" "$item"
-		done
+		for item in "${INSTALL_COMPLETED[@]}"; do ui_success "$item"; done
 	fi
 
 	if ((failed > 0)); then
 		ui_divider
 		ui_error "Needs attention"
-		for item in "${INSTALL_FAILED[@]}"; do
-			printf '    %b•%b %s\n' "$MINMAX_RED" "$MINMAX_RESET" "$item"
-		done
+		for item in "${INSTALL_FAILED[@]}"; do ui_error "$item"; done
 		ui_info "Re-run ./install --repair after resolving the reported errors."
 		return 1
 	fi
@@ -217,6 +226,25 @@ do_stuff() {
 if (($# == 1)) && [[ "$1" == "-h" || "$1" == "--help" ]]; then
 	show_help
 	exit 0
+fi
+
+ui_init
+trap 'ui_shutdown' EXIT
+ui_begin "$PLATFORM"
+
+# Keep the original automatic behavior outside a real interactive terminal.
+if (($# == 0)) && ((UI_INTERACTIVE)); then
+	ui_menu || { ui_error "Could not initialize the interactive menu"; exit 1; }
+	case "$UI_MENU_RESULT" in
+		all) set -- ;;
+		packages) set -- --install ;;
+		link) set -- --link ;;
+		repair) set -- --repair ;;
+		check) set -- --check ;;
+		preview) set -- --dry-run ;;
+		deja) set -- --deja ;;
+		*) ui_info "Installation cancelled"; exit 0 ;;
+	esac
 fi
 
 if do_stuff "$@"; then

@@ -7,7 +7,7 @@ cd "$ROOT"
 pass() { printf 'PASS %s\n' "$*"; }
 fail() { printf 'FAIL %s\n' "$*" >&2; exit 1; }
 
-for script in install debug tests/freebsd-installer.sh tests/freebsd-package-catalogue.sh tests/termux-smoke.sh tests/xdg-paths.sh tests/i3-linking.sh tests/i3-config.sh tests/freebsd-cliamp-build.sh tests/neovim-plugin-smoke.sh tests/link-safety.sh; do
+for script in install debug utils/ui tests/installer-ui.sh tests/freebsd-installer.sh tests/freebsd-package-catalogue.sh tests/termux-smoke.sh tests/xdg-paths.sh tests/i3-linking.sh tests/i3-config.sh tests/freebsd-cliamp-build.sh tests/neovim-plugin-smoke.sh tests/link-safety.sh; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
@@ -30,6 +30,7 @@ pass "Bash syntax"
 
 bash tests/i3-smoke.sh || fail "i3 desktop regression tests"
 bash tests/freebsd-installer.sh || fail "FreeBSD installer regression tests"
+bash tests/installer-ui.sh || fail "installer UI regression tests"
 bash tests/termux-smoke.sh || fail "Termux installer regression tests"
 bash tests/xdg-paths.sh || fail "XDG path normalization tests"
 bash tests/i3-linking.sh || fail "i3 configuration linking"
@@ -127,8 +128,8 @@ grep -Fq 'launcher-theme.properties' utils/symlinks || fail "Termux Launcher pal
 grep -Fq 'vim.cmd("filetype on")' config/nvim/tests/run.lua || fail "PC Neovim tests must enable filetype detection with -u NONE"
 grep -Fq 'vim.cmd("filetype on")' config/nvim-termux/tests/run.lua || fail "Termux Neovim tests must enable filetype detection with -u NONE"
 grep -Fq 'pkg search -U -S name -e "$package"' utils/installs || fail "FreeBSD package detection must match package names without version suffixes"
-grep -Fq 'pkg install -U -n -y "$package"' utils/installs || fail "FreeBSD installer must preflight package dependencies without refreshing the catalogue repeatedly"
-grep -Fq 'linux_base-rl9' utils/installs || fail "FreeBSD installer must detect unsupported Linux compatibility dependencies"
+grep -Fq 'pkg install -U -y "${packages_to_check[@]}"' utils/installs || fail "FreeBSD installer must install the complete missing package set in one pkg transaction"
+grep -Fq 'pkg info -e "$package"' utils/installs || fail "FreeBSD installer must verify packages against the installed database"
 grep -Fq 'retrying packages individually' utils/installs || fail "FreeBSD installer must retry package failures individually"
 grep -Fq 'install_maple_font_freebsd || package_failures=1' utils/installs || fail "FreeBSD font setup must run independently of package installation failures"
 grep -Fq 'doas pkg "$@"' config/tools/packages/shared.sh || fail "FreeBSD package helpers must use doas when needed"
@@ -386,11 +387,16 @@ if (root / "config/nvim/lua/ui/colors.lua").exists():
     raise SystemExit("Dotfiles must not duplicate MinMax.nvim highlight ownership")
 
 common = read("utils/common")
+ui = read("utils/ui")
 installer = read("install")
-if "MINMAX_BRIGHT" not in common or "ui_banner()" not in common or "ui_stage()" not in common or "ui_kv()" not in common:
-    raise SystemExit("Installer UI must use the MinMax palette and banner")
+if "MINMAX_BRIGHT" not in ui or "ui_banner()" not in ui or "ui_stage()" not in ui or "ui_kv()" not in ui:
+    raise SystemExit("Installer UI must use the shared MinMax renderer")
 if "Run summary" not in installer or "--help" not in installer:
     raise SystemExit("Installer must provide a summary and help")
+if 'source "$PROJECT_ROOT/utils/ui"' not in installer or "ui_menu" not in installer:
+    raise SystemExit("Installer must load the shared TUI and interactive menu")
+if "UI_INTERACTIVE" not in ui or "NO_COLOR" not in ui or "stty size" not in ui:
+    raise SystemExit("Installer TUI must support terminals, resize detection, and plain output")
 
 print("PASS current MinMax palette, Neovim platform configs, and installer UI")
 PY
