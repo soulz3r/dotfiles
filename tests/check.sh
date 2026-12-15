@@ -7,7 +7,7 @@ cd "$ROOT"
 pass() { printf 'PASS %s\n' "$*"; }
 fail() { printf 'FAIL %s\n' "$*" >&2; exit 1; }
 
-for script in install debug utils/ui installers/common.sh installers/arch.sh installers/freebsd.sh tests/installer-ui.sh tests/freebsd-installer.sh tests/freebsd-package-catalogue.sh tests/termux-smoke.sh tests/xdg-paths.sh tests/i3-linking.sh tests/i3-config.sh tests/freebsd-cliamp-build.sh tests/neovim-plugin-smoke.sh tests/link-safety.sh; do
+for script in install debug utils/ui tests/package-manifests.sh installers/common.sh installers/arch.sh installers/freebsd.sh tests/installer-ui.sh tests/freebsd-installer.sh tests/freebsd-package-catalogue.sh tests/termux-smoke.sh tests/xdg-paths.sh tests/i3-linking.sh tests/i3-config.sh tests/freebsd-cliamp-build.sh tests/neovim-plugin-smoke.sh tests/link-safety.sh; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
@@ -29,6 +29,7 @@ done < <(find config/tools -type f -name '*.sh' -print0)
 pass "Bash syntax"
 
 bash tests/i3-smoke.sh || fail "i3 desktop regression tests"
+bash tests/package-manifests.sh || fail "package manifest validation"
 bash tests/freebsd-installer.sh || fail "FreeBSD installer regression tests"
 bash tests/freebsd-gpu.sh || fail "FreeBSD AMD GPU package detection tests"
 grep -Fq 'xf86-video-amdgpu' packages/freebsd/amd.txt && grep -Fq 'gpu-firmware-kmod' packages/freebsd/amd.txt || fail "FreeBSD AMD driver and firmware package list is missing"
