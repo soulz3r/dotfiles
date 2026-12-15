@@ -19,7 +19,7 @@ PLATFORM=termux INSTALL_PROFILE=terminal INSTALL_COMMAND=link
 INSTALL_COMPONENT="" INSTALL_FORCE=0 INSTALL_ASK=0 INSTALL_VERBOSE=0 INSTALL_QUIET=0
 INSTALL_DRY_RUN=1 INSTALL_YES=0 INSTALL_OPTIONAL=() INSTALL_RUN_LOG=""
 TERMUX_DOTS=(one two)
-print_install_plan
+ui_show_plan
 ' _ "$ROOT")"
 expected_plan="$(printf '\nPlan\n  Platform  Termux    Profile  terminal\n------------------------------------------------------------\n\nActions\n  %-16s %s\n  %-16s %s\n  %-16s %s\n  * Configurations 2 managed targets (safe linking)\n  * Optional       none\n\nNotes\n  * Unmanaged files are preserved by default; --force backs them up and replaces them, while --ask requests one approval for the replacement batch.' 'Overwrite' 'Preserve unmanaged' 'Output' 'Normal' 'Execution' 'Dry run')"
 [[ "$plan_snapshot" == "$expected_plan" ]] || { printf 'FAIL plan snapshot mismatch\\n--- actual ---\\n%s\\n' "$plan_snapshot" >&2; exit 1; }
