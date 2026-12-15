@@ -326,7 +326,9 @@ link_termux_colors() {
 	local source_repo="${MINMAX_NVIM_DIR:-$data_home/minmax.nvim}"
 	local plugin_repo="$data_home/nvim/lazy/minmax.nvim"
 	local source_path
+	local launcher_source_path
 	local dest_path="$HOME/.termux/colors.properties"
+	local launcher_dest_path="$HOME/.termux/launcher-theme.properties"
 	local status
 
 	# Reuse the Neovim plugin checkout when available; otherwise keep a
@@ -347,8 +349,13 @@ link_termux_colors() {
 	fi
 
 	source_path="$source_repo/ports/termux/minmax-phosphor.properties"
+	launcher_source_path="$source_repo/ports/termux/minmax-phosphor-launcher.properties"
 	[[ -f "$source_path" ]] || {
 		ui_error "MinMax Termux palette not found: $source_path"
+		return 1
+	}
+	[[ -f "$launcher_source_path" ]] || {
+		ui_error "MinMax Termux Launcher palette not found: $launcher_source_path"
 		return 1
 	}
 
@@ -358,8 +365,14 @@ link_termux_colors() {
 		:
 	else
 		status=$?
-		((status == 2)) && return 0
-		return 1
+		((status == 2)) || return 1
+	fi
+
+	if check_existing "$launcher_source_path" "$launcher_dest_path"; then
+		:
+	else
+		status=$?
+		((status == 2)) || return 1
 	fi
 
 	if command -v termux-reload-settings >/dev/null 2>&1; then
@@ -495,13 +508,16 @@ link_git() {
 
 	# Move the user's old global config out of $HOME without committing
 	# personal identity or credential-helper settings into the dotfiles repo.
+	# Git reads the XDG global file before ~/.gitconfig. Preserve both files if
+	# a machine-local config.local already exists; the legacy home file remains
+	# the later, higher-precedence user config.
 	if [[ -e "$HOME/.gitconfig" || -L "$HOME/.gitconfig" ]]; then
 		if [[ -e "$dest_dir/config.local" || -L "$dest_dir/config.local" ]]; then
-			ui_error "Both ~/.gitconfig and ~/.config/git/config.local exist; refusing to overwrite either"
-			return 1
+			ui_info "Keeping both $dest_dir/config.local and $HOME/.gitconfig; Git reads both without merging or overwriting either"
+		else
+			mv -- "$HOME/.gitconfig" "$dest_dir/config.local" || return 1
+			ui_success "Migrated personal Git settings to $dest_dir/config.local"
 		fi
-		mv -- "$HOME/.gitconfig" "$dest_dir/config.local" || return 1
-		ui_success "Migrated personal Git settings to $dest_dir/config.local"
 	fi
 
 	# The included local file is intentionally untracked and machine-specific.
