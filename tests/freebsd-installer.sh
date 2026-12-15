@@ -17,6 +17,10 @@ run_privileged() {
 	if [[ "$1" == "pkg" ]]; then
 		case "$2" in
 			update) return 0 ;;
+			upgrade)
+				MOCK_UPGRADE_CALLS+=("$*")
+				return 0
+				;;
 			install)
 				local arg package_count=0
 				MOCK_INSTALL_CALLS+=("$*")
@@ -70,6 +74,7 @@ PLATFORM="freebsd"
 FREEBSD_PACKAGES=(git kitty)
 MOCK_INSTALL_ARGS=""
 MOCK_INSTALL_CALLS=()
+MOCK_UPGRADE_CALLS=()
 unset MOCK_INSTALLED MOCK_FAIL_BATCH MOCK_INSTALL_NO_REGISTER MOCK_MISSING
 
 install_freebsd_packages || {
@@ -126,13 +131,18 @@ if install_freebsd_packages >/dev/null 2>&1; then
 fi
 unset MOCK_MISSING
 
-# Already-installed packages are a successful no-op.
+# Already-installed packages are upgraded, not treated as completed forever.
 FREEBSD_PACKAGES=(git)
 MOCK_INSTALLED="git"
 MOCK_INSTALL_ARGS=""
 MOCK_INSTALL_CALLS=()
+MOCK_UPGRADE_CALLS=()
 install_freebsd_packages || {
-	echo "FAIL already-installed FreeBSD packages must be a successful no-op" >&2
+	echo "FAIL installed FreeBSD packages must be checked for updates" >&2
+	exit 1
+}
+[[ "${MOCK_UPGRADE_CALLS[0]:-}" == "pkg upgrade -U -y git" ]] || {
+	echo "FAIL installed package update command was incorrect: ${MOCK_UPGRADE_CALLS[0]:-<none>}" >&2
 	exit 1
 }
 [[ "${#MOCK_INSTALL_CALLS[@]}" -eq 0 ]] || {
