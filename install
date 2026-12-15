@@ -114,6 +114,28 @@ check_installation() {
 			for command_name in pkg fetch sha256; do
 				if command -v "$command_name" >/dev/null 2>&1; then ui_success "Found $command_name"; else ui_warn "Missing command: $command_name"; fi
 			done
+			ui_step "Verifying every requested FreeBSD package"
+			local missing_packages=0
+			for package in "${FREEBSD_PACKAGES[@]}"; do
+				if pkg info -e "$package" >/dev/null 2>&1; then
+					ui_success "Installed: $package"
+				else
+					ui_error "Missing package: $package"
+					missing_packages=$((missing_packages + 1))
+				fi
+			done
+			if ((missing_packages > 0)); then
+				ui_error "$missing_packages requested FreeBSD package(s) are missing; run ./install --install"
+				failures=$((failures + missing_packages))
+			fi
+			for command_name in zoxide lsd fzf starship rg fd bat btop fastfetch yazi lazygit nvim tmux kitty; do
+				if command -v "$command_name" >/dev/null 2>&1; then
+					ui_success "Executable available: $command_name"
+				else
+					ui_error "Missing executable: $command_name"
+					failures=$((failures + 1))
+				fi
+			done
 			;;
 		arch)
 			if command -v pacman >/dev/null 2>&1; then ui_success "Found pacman"; else ui_error "Missing pacman"; failures=$((failures + 1)); fi
