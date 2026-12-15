@@ -141,6 +141,8 @@ grep -Fq 'install-$(date +%Y%m%d-%H%M%S).XXXXXX' install || fail "Installer fail
 grep -Fq 'run_privileged systemctl enable --now dotfiles-disable-gpp0-wakeup.service' utils/symlinks || fail "GPP0 workaround must honor doas/sudo privilege selection"
 ! grep -Fq 'install_gpp0_wakeup_fix || return 1' utils/symlinks || fail "hardware-specific GPP0 workaround must not run during generic linking"
 grep -Fq -- '--gpp0-wakeup' install || fail "GPP0 workaround must be an explicit opt-in installer action"
+grep -Fq 'pacman -Sgq "$package"' install || fail "Arch --check must verify base-devel as a package group, not a package"
+grep -Fq 'Hyprland waybar' install || fail "Arch --check must use the actual Hyprland executable name"
 [[ $(grep -Fc 'link_nvim || return 1' utils/symlinks) -eq 3 ]] || fail "Neovim must be linked on FreeBSD, Arch, and Termux"
 grep -Fq 'link_tools' utils/symlinks || fail "Shared tool tree linking is missing"
 grep -Fq 'link_git' utils/symlinks || fail "Git tool config linking is missing"

@@ -177,7 +177,16 @@ check_installation() {
 				failures=$((failures + 1))
 			fi
 			for package in "${ARCH_PACKAGES[@]}" "${AUR_PACKAGES[@]}"; do
-				if pacman -Q "$package" >/dev/null 2>&1; then
+				if [[ "$package" == "base-devel" ]]; then
+					local -a group_packages=()
+					mapfile -t group_packages < <(pacman -Sgq "$package" 2>/dev/null)
+					if (("${#group_packages[@]}" > 0)) && pacman -Q "${group_packages[@]}" >/dev/null 2>&1; then
+						ui_success "Installed package group: $package"
+					else
+						ui_error "Missing package group members: $package"
+						failures=$((failures + 1))
+					fi
+				elif pacman -Q "$package" >/dev/null 2>&1; then
 					ui_success "Installed: $package"
 				else
 					ui_error "Missing package: $package"
@@ -185,7 +194,7 @@ check_installation() {
 				fi
 			done
 			if command -v paru >/dev/null 2>&1; then ui_success "AUR helper available"; else ui_error "Missing executable: paru"; failures=$((failures + 1)); fi
-			for command_name in zsh fish zoxide starship rg fd bat fastfetch fzf yazi lazygit nvim tmux kitty i3 i3status rofi dunst picom feh xclip xrandr playerctl flameshot copyq xsettingsd hyprland waybar clang clangd lldb cmake ninja node npm python go ffmpeg mpv yt-dlp deja cliamp; do
+			for command_name in zsh fish zoxide starship rg fd bat fastfetch fzf yazi lazygit nvim tmux kitty i3 i3status rofi dunst picom feh xclip xrandr playerctl flameshot copyq xsettingsd Hyprland waybar clang clangd lldb cmake ninja node npm python go ffmpeg mpv yt-dlp deja cliamp; do
 				if command -v "$command_name" >/dev/null 2>&1; then
 					ui_success "Executable available: $command_name"
 				else
@@ -214,7 +223,7 @@ check_installation() {
 					fi
 				done
 			fi
-			for command_name in zsh fish zoxide starship rg fd bat fastfetch fzf yazi nvim tmux clang lldb cmake node npm python ffmpeg mpv yt-dlp deja; do
+			for command_name in zsh fish zoxide starship rg fd bat fastfetch fzf yazi nvim tmux clang lldb cmake node npm python go ffmpeg mpv yt-dlp lazygit deja; do
 				if command -v "$command_name" >/dev/null 2>&1; then
 					ui_success "Executable available: $command_name"
 				else
