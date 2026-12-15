@@ -1,20 +1,5 @@
 #!/usr/bin/env bash
 
-print_install_plan() {
-	ui_heading "Installation plan"
-	ui_kv "Platform" "$PLATFORM"
-	case "$PLATFORM" in
-		freebsd) ui_kv "Package manager" "pkg"; ui_kv "Packages" "${#FREEBSD_PACKAGES[@]} requested" ;;
-		arch) ui_kv "Package manager" "pacman + paru"; ui_kv "Packages" "${#ARCH_PACKAGES[@]} official, ${#AUR_PACKAGES[@]} AUR" ;;
-		termux) ui_kv "Package manager" "pkg"; ui_kv "Packages" "${#TERMUX_PACKAGES[@]} requested" ;;
-		*) ui_error "Unsupported platform: $PLATFORM"; return 1 ;;
-	esac
-	ui_divider
-	ui_step "Install platform packages and required runtime tools"
-	ui_step "Link shell, editor, terminal, and desktop configurations"
-	ui_step "Synchronize the selected Neovim profile"
-	ui_info "Dry run only: no packages, files, or symlinks will be changed."
-}
 
 check_installation() {
 	local failures=0 command_name path package missing_amd_packages=0
