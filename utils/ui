@@ -335,7 +335,7 @@ ui_menu() {
 	stty -echo -icanon min 1 time 0 </dev/tty 2>/dev/null || { exec 4<&-; return 1; }
 	while :; do
 		ui_refresh_size; ui_render_menu "$selected"
-		key=""; IFS= read -r -s -n 1 -u 4 key || key="q"
+		key=""; IFS= read -r -s -N 1 -u 4 key || key="q"
 		case "$key" in
 			$'\x1b')
 				next_key=""; escape_code=""
