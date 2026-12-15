@@ -38,14 +38,14 @@ run_stage() {
 		ui_stage_result "$INSTALL_STAGE_INDEX" failed
 		ui_info "Exit status: $status"
 		local choice
-		if ! ui_failure_prompt "$name" "$INSTALL_FAILURE_LOG"; then
-			INSTALL_FAILED+=("$name")
-			ui_error "Details are in: $INSTALL_FAILURE_LOG"
-			rm -f -- "$stage_log"
-			return "$status"
-		fi
-		choice="$UI_FAILURE_CHOICE"
 		while :; do
+			if ! ui_failure_prompt "$name" "$INSTALL_FAILURE_LOG"; then
+				INSTALL_FAILED+=("$name")
+				ui_error "Details are in: $INSTALL_FAILURE_LOG"
+				rm -f -- "$stage_log"
+				return "$status"
+			fi
+			choice="$UI_FAILURE_CHOICE"
 			case "$choice" in
 				1)
 					attempt=$((attempt+1))
