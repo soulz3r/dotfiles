@@ -165,6 +165,7 @@ do_stuff() {
 	fi
 
 	local action
+	INSTALL_STAGE_TOTAL=$#
 	for action in "$@"; do
 		case "$action" in
 		i | -i | --install)
