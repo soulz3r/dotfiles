@@ -91,8 +91,8 @@ PKGCONF_INSTALL_ARGS=""
 run_privileged() {
 	if [[ "$1" == "pkg" && "$2" == "install" ]]; then
 		PKGCONF_INSTALL_ARGS="$*"
-		printf '#!/bin/sh\nexit 0\n' > "$PKGCONF_BIN/pkg-config"
-		/bin/chmod 755 "$PKGCONF_BIN/pkg-config"
+		printf '#!/bin/sh\nexit 0\n' > "$PKGCONF_BIN/pkgconf"
+		/bin/chmod 755 "$PKGCONF_BIN/pkgconf"
 		return 0
 	fi
 	return 1
