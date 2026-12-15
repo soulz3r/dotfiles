@@ -84,7 +84,7 @@ jobs:
           release: "15.1"
           prepare: |
             pkg update -f
-            pkg install -y bash fish zsh tmux python3 neovim
+            pkg install -y bash fish zsh tmux python3 neovim git
           run: |
             bash tests/freebsd-package-catalogue.sh
             bash tests/check.sh
