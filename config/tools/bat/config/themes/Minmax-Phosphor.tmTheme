@@ -13,7 +13,7 @@
         <key>foreground</key><string>#B8E49B</string>
         <key>caret</key><string>#D7E9C3</string>
         <key>selection</key><string>#3A4057</string>
-        <key>lineHighlight</key><string>#1B1F2A</string>
+        <key>lineHighlight</key><string>#151822</string>
         <key>invisibles</key><string>#536B5B</string>
       </dict>
     </dict>
