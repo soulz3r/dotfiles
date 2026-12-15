@@ -5,8 +5,11 @@ PROJECT_ROOT="$ROOT"
 source "$ROOT/utils/ui"
 source "$ROOT/lib/installer/commands.sh"
 
-parse_installer_args full --yes --verbose --quiet --force --profile terminal
-[[ "$INSTALL_COMMAND" == full && "$INSTALL_YES" == 1 && "$INSTALL_VERBOSE" == 1 && "$INSTALL_QUIET" == 1 && "$INSTALL_FORCE" == 1 ]]
+parse_installer_args full --yes --verbose --force --profile terminal
+[[ "$INSTALL_COMMAND" == full && "$INSTALL_YES" == 1 && "$INSTALL_VERBOSE" == 1 && "$INSTALL_QUIET" == 0 && "$INSTALL_FORCE" == 1 ]]
+[[ "$INSTALL_PROFILE" == terminal ]]
+parse_installer_args full --yes --quiet --profile terminal
+[[ "$INSTALL_QUIET" == 1 ]]
 [[ "$INSTALL_PROFILE" == terminal ]]
 source "$ROOT/utils/packages"
 terminal_count="${#ARCH_PACKAGES[@]}"
@@ -24,6 +27,10 @@ parse_installer_args full --deja
 [[ "$INSTALL_COMMAND" == full && "${INSTALL_OPTIONAL[0]}" == --deja ]]
 if parse_installer_args full --force --ask; then
 	echo "FAIL conflicting overwrite flags were accepted" >&2
+	exit 1
+fi
+if parse_installer_args full --verbose --quiet; then
+	echo "FAIL conflicting output flags were accepted" >&2
 	exit 1
 fi
 echo "PASS installer command parsing, profiles, optional stages, and overwrite modes"
