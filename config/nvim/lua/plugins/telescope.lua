@@ -3,7 +3,16 @@ return {
 		"nvim-telescope/telescope.nvim",
 		dependencies = {
 			"nvim-lua/plenary.nvim",
-			{ "nvim-telescope/telescope-fzf-native.nvim", build = "gmake" },
+			{
+				"nvim-telescope/telescope-fzf-native.nvim",
+				build = function()
+					local make = vim.fn.executable("gmake") == 1 and "gmake" or "make"
+					local output = vim.fn.system(make)
+					if vim.v.shell_error ~= 0 then
+						error("telescope-fzf-native build failed:\n" .. output)
+					end
+				end,
+			},
 			"nvim-tree/nvim-web-devicons",
 		},
 		cmd = "Telescope",
@@ -64,7 +73,15 @@ return {
 					fzf = { fuzzy = true, override_generic_sorter = true, override_file_sorter = true, case_mode = "smart_case" },
 				},
 			})
-			telescope.load_extension("fzf")
+
+			local loaded, err = pcall(telescope.load_extension, "fzf")
+			if not loaded then
+				vim.notify(
+					"Telescope FZF native extension is unavailable. Run :Lazy build telescope-fzf-native.nvim.\n" .. tostring(err),
+					vim.log.levels.WARN,
+					{ title = "MinMax Neovim" }
+				)
+			end
 		end,
 	},
 }
