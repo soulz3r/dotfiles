@@ -34,8 +34,10 @@ configuration and shell adapters. The installer links the tool tree to
 for that shell. Native configs such as Git, bat, Fastfetch, lsd, and Oh My Posh
 are linked to their normal XDG locations.
 
-The FreeBSD profile also links Bash, Zsh, Fish, Neovim, Kitty, tmux, standalone
-Vim, Fontconfig, and Codex configuration. Zsh's system startup file is configured
+The FreeBSD profile also links Bash, Zsh, Fish, Neovim, Kitty, i3, tmux, standalone
+Vim, Fontconfig, and Codex configuration. The i3 profile includes native FreeBSD
+volume controls through mixer(8), an X11 display helper, session startup, and
+optional compositor, notification, screenshot, and clipboard integrations. Zsh's system startup file is configured
 at `/usr/local/etc/zshenv` so its user configuration lives under
 `~/.config/zsh`.
 
