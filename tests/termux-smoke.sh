@@ -32,6 +32,8 @@ detect_platform
 	exit 1
 }
 
+termux_package_plan_counts() { printf '1 2 3'; }
+
 PKG_CALLS=()
 pkg() {
 	PKG_CALLS+=("$*")
@@ -47,9 +49,11 @@ install_tools
 [[ "${PKG_CALLS[0]}" == "update" ]] || { echo "FAIL pkg update invocation"; exit 1; }
 [[ "${PKG_CALLS[1]}" == "upgrade -y" ]] || { echo "FAIL pkg upgrade invocation"; exit 1; }
 [[ "${PKG_CALLS[2]}" == install\ -y\ * ]] || { echo "FAIL pkg install invocation"; exit 1; }
+[[ "$INSTALL_PACKAGE_UPDATES" == 2 ]] || { echo "FAIL Termux package updates were not counted"; exit 1; }
 
 PKG_CALLS=()
 MOCK_PKG_FAILURE=upgrade
+INSTALL_PACKAGE_UPDATES=99
 if install_tools >/dev/null 2>&1; then
 	echo "FAIL Termux upgrade errors must propagate" >&2
 	exit 1
