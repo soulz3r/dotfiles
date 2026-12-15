@@ -66,8 +66,10 @@ source "$ROOT/utils/packages"
 minimal_count="${#ARCH_PACKAGES[@]}"
 ((minimal_count < terminal_count))
 [[ "${#ARCH_DOTS[@]}" == 2 ]]
+UI_INTERACTIVE=1
 parse_installer_args link --component shells --ask
 [[ "$INSTALL_COMMAND" == link && "$INSTALL_COMPONENT" == shells && "$INSTALL_ASK" == 1 ]]
+UI_INTERACTIVE=0
 parse_installer_args --deja
 [[ "$INSTALL_COMMAND" == --deja && "${#INSTALL_OPTIONAL[@]}" == 0 ]]
 parse_installer_args full --deja
