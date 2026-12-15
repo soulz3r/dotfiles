@@ -226,6 +226,7 @@ link_zsh() {
 
 link() {
 	detect_platform
+	link_legacy_cleanup || return 1
 	ui_heading "Linking configuration"
 	if [[ -n "\${INSTALL_COMPONENT:-}" ]]; then
 		local -a component_dots=()
