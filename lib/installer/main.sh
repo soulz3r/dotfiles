@@ -25,8 +25,12 @@ installer_ui_stage_plan() {
 	for optional in "${INSTALL_OPTIONAL[@]}"; do
 		case "$optional" in
 			--deja) names+=("Optional Deja source build");;
-			--cliamp) names+=("Optional CLIAMP source build");;
-			--fonts) names+=("Optional font installation");;
+			--cliamp)
+				if [[ "$PLATFORM" == freebsd ]]; then names+=("Optional CLIAMP source build"); else names+=("Optional CLIAMP AUR install"); fi
+				;;
+			--fonts)
+				if [[ "$PLATFORM" == freebsd ]]; then names+=("Optional Maple Mono font"); else names+=("Optional font package"); fi
+				;;
 			--yt-dlp) names+=("Optional managed yt-dlp environment");;
 			--gpp0-wakeup) names+=("Optional GPP0 wakeup workaround");;
 		esac
