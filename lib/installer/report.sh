@@ -36,6 +36,7 @@ print_install_plan() {
 				*) ui_error "Unsupported platform: $PLATFORM"; return 1;;
 			esac
 			installed="$(package_installed_count)"
+			INSTALL_PACKAGE_TOTAL="$total" INSTALL_PACKAGE_ALREADY="$installed"
 			printf '  %s Packages       %s requested  ·  %s already present  ·  %s to install\n' "$UI_GLYPH_BULLET" "$total" "$installed" "$((total-installed))"
 			;;
 	esac
@@ -70,12 +71,21 @@ print_install_plan() {
 }
 
 print_final_report() {
-	local status="$1" item elapsed
+	local status="$1" item elapsed package_current=0 package_new=0
+	elapsed=$((SECONDS-INSTALL_STARTED))
+	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
+		package_current="$(package_installed_count)"
+		package_new=$((package_current-${INSTALL_PACKAGE_ALREADY:-0}))
+		((package_new<0)) && package_new=0
+	fi
 	elapsed=$((SECONDS-INSTALL_STARTED))
 	if ((INSTALL_CANCELLED)); then ui_header "Cancelled"
 	elif ((status==0)); then ui_header "Completed"
 	else ui_header "Failed"; fi
 	printf '\nResults\n'
+	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
+		printf '  Packages          %s installed, %s already present\n' "$package_new" "${INSTALL_PACKAGE_ALREADY:-0}"
+	fi
 	printf '  %s %s stage(s) completed\n' "$UI_GLYPH_DONE" "${#INSTALL_COMPLETED[@]}"
 	printf '  %s %s stage(s) failed\n' "$UI_GLYPH_FAILED" "${#INSTALL_FAILED[@]}"
 	printf '  %s %s stage(s) skipped\n' "$UI_GLYPH_PENDING" "${#INSTALL_SKIPPED[@]}"
