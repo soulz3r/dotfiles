@@ -36,7 +36,7 @@ print_install_plan() {
 				*) ui_error "Unsupported platform: $PLATFORM"; return 1;;
 			esac
 			installed="$(package_installed_count)"
-			printf '  • Packages       %s requested  ·  %s already present  ·  %s to install\n' "$total" "$installed" "$((total-installed))"
+			printf '  ${UI_GLYPH_BULLET} Packages       %s requested  ·  %s already present  ·  %s to install\n' "$total" "$installed" "$((total-installed))"
 			;;
 	esac
 	case "$INSTALL_COMMAND" in
@@ -47,20 +47,20 @@ print_install_plan() {
 				termux) targets="${#TERMUX_DOTS[@]}";;
 			esac
 			if [[ -n "${INSTALL_COMPONENT:-}" ]]; then
-				printf '  • Configurations %s component only (%s)\n' "$INSTALL_COMPONENT" "$INSTALL_PROFILE"
+				printf '  ${UI_GLYPH_BULLET} Configurations %s component only (%s)\n' "$INSTALL_COMPONENT" "$INSTALL_PROFILE"
 			else
-				printf '  • Configurations %s managed targets (safe linking)\n' "$targets"
+				printf '  ${UI_GLYPH_BULLET} Configurations %s managed targets (safe linking)\n' "$targets"
 			fi
 			;;
 	esac
 	case "$INSTALL_COMMAND" in
-		full|repair) printf '  • Neovim         Plugin sync + native extension verification\n';;
-		--deja|--cliamp|--fonts|--yt-dlp) printf '  • Optional       %s\n' "$INSTALL_COMMAND";;
+		full|repair) printf '  ${UI_GLYPH_BULLET} Neovim         Plugin sync + native extension verification\n';;
+		--deja|--cliamp|--fonts|--yt-dlp) printf '  ${UI_GLYPH_BULLET} Optional       %s\n' "$INSTALL_COMMAND";;
 	esac
 	if (("${#INSTALL_OPTIONAL[@]}">0)); then
-		printf '  • Optional       %s\n' "${INSTALL_OPTIONAL[*]}"
+		printf '  ${UI_GLYPH_BULLET} Optional       %s\n' "${INSTALL_OPTIONAL[*]}"
 	else
-		case "$INSTALL_COMMAND" in full|packages|link|repair) printf '  • Optional       none\n';; esac
+		case "$INSTALL_COMMAND" in full|packages|link|repair) printf '  ${UI_GLYPH_BULLET} Optional       none\n';; esac
 	fi
 	ui_heading "Notes"
 	ui_info "Some package steps require administrator privileges."
@@ -71,13 +71,13 @@ print_final_report() {
 	local status="$1" item elapsed
 	elapsed=$((SECONDS-INSTALL_STARTED))
 	printf '\nResults\n'
-	printf '  ✓ %s stage(s) completed\n' "${#INSTALL_COMPLETED[@]}"
-	printf '  ✗ %s stage(s) failed\n' "${#INSTALL_FAILED[@]}"
-	printf '  – %s stage(s) skipped\n' "${#INSTALL_SKIPPED[@]}"
+	printf '  ${UI_GLYPH_DONE} %s stage(s) completed\n' "${#INSTALL_COMPLETED[@]}"
+	printf '  ${UI_GLYPH_FAILED} %s stage(s) failed\n' "${#INSTALL_FAILED[@]}"
+	printf '  ${UI_GLYPH_PENDING} %s stage(s) skipped\n' "${#INSTALL_SKIPPED[@]}"
 	printf '  Elapsed  %ss\n' "$elapsed"
-	for item in "${INSTALL_COMPLETED[@]}"; do printf '  ✓ %s\n' "$item"; done
-	for item in "${INSTALL_SKIPPED[@]}"; do printf '  – %s\n' "$item"; done
-	for item in "${INSTALL_FAILED[@]}"; do printf '  ✗ %s\n' "$item"; done
+	for item in "${INSTALL_COMPLETED[@]}"; do printf '  ${UI_GLYPH_DONE} %s\n' "$item"; done
+	for item in "${INSTALL_SKIPPED[@]}"; do printf '  ${UI_GLYPH_PENDING} %s\n' "$item"; done
+	for item in "${INSTALL_FAILED[@]}"; do printf '  ${UI_GLYPH_FAILED} %s\n' "$item"; done
 	if ((status==0 && !INSTALL_CANCELLED)); then
 		if (("${#INSTALL_SKIPPED[@]}">0)); then printf '\nCompleted with skipped steps.\n'; else printf '\nCompleted successfully.\n'; fi
 	elif ((INSTALL_CANCELLED)); then
