@@ -243,9 +243,8 @@ root = Path(".")
 def read(path):
     return (root / path).readef parse_jsonc(path):
     source = read(path)
-    source = re.sub(r"(?m)^\\s*//.*$", "", source)
+    source = re.sub(r"(?m)^\s*//.*$", "", source)
     return json.loads(source)
-(output))
 
 # Current MinMax palette: dotfiles may consume it, but must not define a second
 # competing editor palette.
