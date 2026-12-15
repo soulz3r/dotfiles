@@ -20,7 +20,12 @@ ui_confirm() {
 			'')
 				if [[ "$default" == yes ]]; then UI_CONFIRM_RESULT=1; return 0; fi
 				UI_CONFIRM_RESULT=0; return 1;;
-			$'\\e') UI_CONFIRM_RESULT=0; return 1;;
+			) UI_CONFIRM_RESULT=0; return 1;;
+			*) printf 'Please answer y or n.\n' >/dev/tty;;
+		esac
+	done
+}
+\e') UI_CONFIRM_RESULT=0; return 1;;
 			*) printf 'Please answer y or n.\n' >/dev/tty;;
 		esac
 	done
