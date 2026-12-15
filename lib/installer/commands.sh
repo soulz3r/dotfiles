@@ -1,15 +1,57 @@
 #!/usr/bin/env bash
 show_help() {
+	local topic="${1:-}"
 	cat <<'EOF'
-Usage: ./install [command] [options]
-Commands: full, packages, link, repair, status
-Options: --dry-run --yes --force --ask --verbose --quiet --profile NAME
-         --deja --cliamp --fonts --yt-dlp --gpp0-wakeup --component NAME -h/--help
+Usage:
+  ./install [command] [options]
+  ./install help [command]
+
+Commands:
+  full       Install/update packages, link configs, and sync Neovim.
+  packages   Refresh package metadata, upgrade, and install required packages.
+  link       Link managed configuration files without installing packages.
+  repair     Repair configuration links and synchronize Neovim plugins.
+  status     Run read-only installation diagnostics.
+
+Profiles:
+  minimal    Core packages and the smallest configuration set.
+  terminal  Shell, editor, terminal, and CLI tools.
+  desktop   Terminal profile plus the selected desktop environment.
+
+Options:
+  --profile minimal|terminal|desktop
+  --compositor i3|hyprland   Arch desktop only; defaults to Hyprland.
+  --dry-run                  Print the plan without making changes.
+  --yes                      Approve the planned changes (required without a TTY).
+  --force                    Back up and replace unmanaged destinations.
+  --ask                      Ask before replacing each unmanaged destination.
+  --verbose                  Stream stage output as it runs.
+  --quiet                    Suppress routine progress.
+  --component NAME           Link only shells, editors, desktop, or tools.
+  --deja --cliamp --fonts --yt-dlp --gpp0-wakeup
+  -h, --help                 Show this help.
+
+Safety:
+  Unmanaged files are preserved by default. --force makes a backup before
+  replacement; --ask requests confirmation. Mutating commands show a plan
+  before confirmation. --dry-run does not mutate the system.
+  Stage logs are stored under $XDG_STATE_HOME/dotfiles/logs/.
 EOF
+	if [[ -n "$topic" ]]; then
+		case "$topic" in
+			full|packages|link|repair|status) printf '\\nSee the command description above. Use --dry-run to inspect its plan.\\n';;
+			*) printf '\\nUnknown help topic: %s\\n' "$topic" >&2; return 2;;
+		esac
+	fi
 }
 parse_installer_args() {
+	if [[ "${1:-}" == help ]]; then
+		show_help "${2:-}"
+		INSTALL_COMMAND=help
+		return 0
+	fi
 	INSTALL_COMMAND="" INSTALL_COMMAND_SET=0 INSTALL_DRY_RUN=0 INSTALL_YES=0 INSTALL_VERBOSE=0 INSTALL_QUIET=0
-	INSTALL_FORCE=0 INSTALL_ASK=0 INSTALL_COMPONENT="" INSTALL_PROFILE="${INSTALL_PROFILE:-desktop}" INSTALL_OPTIONAL=()
+	INSTALL_FORCE=0 INSTALL_ASK=0 INSTALL_COMPONENT="" INSTALL_PROFILE="${INSTALL_PROFILE:-desktop}" INSTALL_COMPOSITOR="${INSTALL_COMPOSITOR:-hyprland}" INSTALL_OPTIONAL=()
 	while (($#)); do
 		case "$1" in
 			full|packages|link|repair|status)
@@ -46,10 +88,10 @@ parse_installer_args() {
 	else
 		[[ -n "$INSTALL_COMMAND" ]] || INSTALL_COMMAND=full
 	fi
-	if ((INSTALL_FORCE && INSTALL_ASK)); then ui_error "--force and --ask cannot be used together"; return 2; fi
+	if [[ "$PLATFORM" == freebsd && "$INSTALL_COMPOSITOR" != i3 ]]; then ui_error "FreeBSD desktop support uses i3; --compositor hyprland is not supported"; return 2; fi\n\tif [[ "$PLATFORM" == termux && "$INSTALL_COMPOSITOR" != hyprland ]]; then ui_error "Termux has no desktop compositor profile"; return 2; fi\n\tif ((INSTALL_FORCE && INSTALL_ASK)); then ui_error "--force and --ask cannot be used together"; return 2; fi
 	if ((INSTALL_YES && INSTALL_ASK)); then ui_error "--yes and --ask cannot be used together"; return 2; fi
 	if ((INSTALL_VERBOSE && INSTALL_QUIET)); then ui_error "--verbose and --quiet cannot be used together"; return 2; fi
 	UI_YES="$INSTALL_YES" UI_VERBOSE="$INSTALL_VERBOSE" UI_QUIET="$INSTALL_QUIET"
 	UI_FORCE="$INSTALL_FORCE" UI_ASK="$INSTALL_ASK"
-	export UI_YES UI_VERBOSE UI_QUIET UI_FORCE UI_ASK INSTALL_PROFILE
+	export UI_YES UI_VERBOSE UI_QUIET UI_FORCE UI_ASK INSTALL_PROFILE INSTALL_COMPOSITOR
 }
