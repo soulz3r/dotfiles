@@ -259,6 +259,7 @@ ui_confirm() {
 	exec 4</dev/tty || return 1
 	[[ -n "$UI_SAVED_STTY" ]] || UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
 	stty -echo -icanon min 1 time 0 </dev/tty 2>/dev/null || { exec 4<&-; return 1; }
+	[[ -n "$UI_PAUSE_FILE" ]] && : >"$UI_PAUSE_FILE"
 	width=$((UI_COLUMNS-8)); ((width>64)) && width=64; ((width<22)) && width=22
 	inner=$((width-2)); left=$(((UI_COLUMNS-width)/2+1)); top=$((UI_LINES/2-2)); ((top<1)) && top=1
 	printf -v edge '%*s' "$inner" ''; edge="${edge// /─}"
@@ -283,6 +284,7 @@ ui_confirm() {
 	[[ -n "$UI_SAVED_STTY" ]] && stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true
 	exec 4<&-
 	for ((row=top;row<=top+4;row++)); do printf '\033[%s;1H\033[2K' "$row" >&"$UI_OUTPUT_FD"; done
+	[[ -n "$UI_PAUSE_FILE" ]] && rm -f -- "$UI_PAUSE_FILE"
 	ui_render
 	((UI_CONFIRM_RESULT))
 }
