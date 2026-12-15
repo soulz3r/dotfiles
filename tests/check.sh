@@ -370,10 +370,21 @@ fastfetch = parse_jsonc("config/tools/fastfetch/config/config.jsonc")
 if fastfetch.get("display", {}).get("color", {}).get("keys") != "#B8E49B":
     raise SystemExit("Fastfetch must use the current MinMax phosphor foreground")
 termux_fastfetch = parse_jsonc("config/tools/fastfetch/config/config.termux.jsonc")
-if termux_fastfetch.get("logo", {}).get("type") != "file-raw":
-    raise SystemExit("Termux Fastfetch must use its raw-text logo backend")
-if termux_fastfetch.get("logo", {}).get("source") != "~/.config/fastfetch/logo-termux.txt":
-    raise SystemExit("Termux Fastfetch must use its platform-specific logo file")
+for name, config in (("desktop", fastfetch), ("Termux", termux_fastfetch)):
+    logo = config.get("logo", {})
+    if logo.get("type") != "file":
+        raise SystemExit(f"{name} Fastfetch must use the shared text logo parser")
+    if logo.get("source") != "$XDG_CONFIG_HOME/fastfetch/logo.txt":
+        raise SystemExit(f"{name} Fastfetch must use the shared logo.txt")
+    if logo.get("position") != "top":
+        raise SystemExit(f"{name} Fastfetch logo must sit above its information")
+logo_text = read("config/tools/fastfetch/config/logo.txt")
+if not logo_text.startswith("$1") or "\x1b" in logo_text:
+    raise SystemExit("Fastfetch logo.txt must use portable Fastfetch color placeholders")
+centerer = read("config/tools/fastfetch/shared.sh")
+for required in ('command fastfetch --pipe false', 'padding = int((columns - length(visible)) / 2)', 'gsub(/\033\[[0-9;]*m/'):
+    if required not in centerer:
+        raise SystemExit(f"Fastfetch centered-output wrapper is missing: {required}")
 
 pc_lock = json.loads(read("config/nvim/lazy-lock.json"))
 termux_lock = json.loads(read("config/nvim-termux/lazy-lock.json"))
