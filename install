@@ -304,7 +304,7 @@ do_stuff() {
 	ui_rule
 
 	local confirm_packages=0 requested_action
-	if (($# == 0)); then
+	if (( $# == 0 )); then
 		confirm_packages=1
 	else
 		for requested_action in "$@"; do
