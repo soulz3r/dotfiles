@@ -406,8 +406,10 @@ install_freebsd_packages() {
 	run_privileged pkg update || return 1
 
 	local -a available_packages=()
+	local -a packages_to_check=()
 	local -a safe_packages=()
-	local package package_status package_plan
+	local -a installed_packages=()
+	local package package_result
 	local package_failures=0
 
 	for package in "${FREEBSD_PACKAGES[@]}"; do
@@ -425,67 +427,79 @@ install_freebsd_packages() {
 		fi
 	done
 
-	(("${#available_packages[@]}" > 0)) || {
-		ui_error "No requested FreeBSD packages were found"
-		return 1
-	}
-
-	# Resolve each requested package without installing it. Some ports pull in
-	# linux_base-rl9 even though this dotfiles setup does not use Linux binaries.
-	# Keep the dependency checks in one privileged shell. Only redirect its
-	# status records; doas writes its password prompt to stderr, which must stay
-	# attached to the user's terminal.
-	ui_step "Checking FreeBSD package dependencies"
-	local package_plan_file
-	package_plan_file="$(mktemp "${TMPDIR:-/tmp}/dotfiles-pkg-plan.XXXXXX")" || return 1
-	if ! run_privileged sh -c '
-		for package do
-			output=$(pkg install -U -n -y "$package" 2>&1)
-			status=$?
-			if [ "$status" -ne 0 ]; then
-				printf "FAIL|%s\n" "$package"
-			elif printf "%s\n" "$output" | grep -Eq "linux_base-rl9([[:space:]-]|$)"; then
-				printf "LINUX|%s\n" "$package"
-			else
-				printf "OK|%s\n" "$package"
-			fi
-		done
-	' sh "${available_packages[@]}" > "$package_plan_file"; then
-		rm -f -- "$package_plan_file"
-		ui_error "FreeBSD package dependency preflight could not run"
+	if (("${#available_packages[@]}" == 0)); then
+		ui_error "No requested FreeBSD packages were found in the configured repositories"
 		return 1
 	fi
 
-	# Parse one complete status record per line.
-	local package_result
-	while IFS= read -r package_result || [[ -n "$package_result" ]]; do
-		case "$package_result" in
-		OK\|*)
-			safe_packages+=("${package_result#OK|}")
-			;;
-		LINUX\|*)
-			package="${package_result#LINUX|}"
-			ui_warn "Skipping $package because its dependencies require linux_base-rl9 (Linux compatibility is not enabled)"
-			;;
-		FAIL\|*)
-			package="${package_result#FAIL|}"
-			ui_warn "FreeBSD could not resolve dependencies for required package: $package"
-			package_failures=1
-			;;
-		'')
-			;;
-		*)
-			ui_warn "Unexpected FreeBSD package preflight result: $package_result"
-			package_failures=1
-			;;
-		esac
-	done < "$package_plan_file"
-	rm -f -- "$package_plan_file"
+	# pkg info is authoritative for installed state. Already-installed
+	# packages must not be sent through the dependency planner or installer.
+	for package in "${available_packages[@]}"; do
+		if pkg info -e "$package" >/dev/null 2>&1; then
+			installed_packages+=("$package")
+		else
+			packages_to_check+=("$package")
+		fi
+	done
+
+	if (("${#installed_packages[@]}" > 0)); then
+		ui_success "${#installed_packages[@]} requested packages already installed"
+	fi
+
+	if (("${#packages_to_check[@]}" > 0)); then
+		ui_step "Checking dependencies for ${#packages_to_check[@]} remaining packages"
+		local package_plan_file
+		package_plan_file="$(mktemp "${TMPDIR:-/tmp}/dotfiles-pkg-plan.XXXXXX")" || return 1
+
+		# Resolve each package without installing it. Some ports pull in
+		# linux_base-rl9, which this native FreeBSD setup does not enable.
+		if ! run_privileged sh -c '
+			for package do
+				output=$(pkg install -U -n -y "$package" 2>&1)
+				status=$?
+				if [ "$status" -ne 0 ]; then
+					printf "FAIL|%s\n" "$package"
+				elif printf "%s\n" "$output" | grep -Eq "linux_base-rl9([[:space:]-]|$)"; then
+					printf "LINUX|%s\n" "$package"
+				else
+					printf "OK|%s\n" "$package"
+				fi
+			done
+		' sh "${packages_to_check[@]}" > "$package_plan_file"; then
+			rm -f -- "$package_plan_file"
+			ui_error "FreeBSD package dependency preflight could not run"
+			return 1
+		fi
+
+		while IFS= read -r package_result || [[ -n "$package_result" ]]; do
+			case "$package_result" in
+			OK\|*)
+				safe_packages+=("${package_result#OK|}")
+				;;
+			LINUX\|*)
+				package="${package_result#LINUX|}"
+				ui_warn "Skipping $package because it requires linux_base-rl9, which this setup does not enable"
+				;;
+			FAIL\|*)
+				package="${package_result#FAIL|}"
+				ui_warn "FreeBSD could not resolve dependencies for required package: $package"
+				package_failures=1
+				;;
+			'')
+				;;
+			*)
+				ui_warn "Unexpected FreeBSD package preflight result: $package_result"
+				package_failures=1
+				;;
+			esac
+		done < "$package_plan_file"
+		rm -f -- "$package_plan_file"
+	fi
 
 	if (("${#safe_packages[@]}" > 0)); then
-		ui_step "Installing ${#safe_packages[@]} supported FreeBSD packages"
+		ui_step "Installing ${#safe_packages[@]} FreeBSD packages"
 		if ! run_privileged pkg install -U -y "${safe_packages[@]}"; then
-			ui_warn "Batch installation failed; retrying packages separately so one failure cannot block the rest"
+			ui_warn "Batch installation failed; retrying packages individually"
 			local install_report
 			install_report="$(run_privileged sh -c '
 				failed=0
@@ -497,26 +511,24 @@ install_freebsd_packages() {
 				done
 				exit "$failed"
 			' sh "${safe_packages[@]}" 2>&1)" || {
-					printf '%s\n' "$install_report"
-					ui_warn "One or more individual FreeBSD package installations failed"
-					package_failures=1
-				}
+				printf '%s\n' "$install_report"
+				ui_warn "One or more individual FreeBSD package installations failed"
+				package_failures=1
+			}
 		fi
-	else
-		ui_warn "No supported FreeBSD packages remain after dependency checks"
-		package_failures=1
+	elif (("${#installed_packages[@]}" == 0)) && (("${#packages_to_check[@]}" > 0)); then
+		ui_warn "No packages were eligible for installation after dependency checks"
 	fi
 
-	# These user-level installs are independent of pkg. Attempt both even if
-	# package installation had a partial failure.
 	install_maple_font_freebsd || package_failures=1
 
 	if ((package_failures)); then
-		ui_warn "FreeBSD setup completed with package or optional-tool warnings"
+		ui_error "FreeBSD setup did not complete successfully"
 		return 1
 	fi
 
-	ui_success "FreeBSD package installation complete"
+	ui_success "FreeBSD package setup complete"
+	return 0
 }
 
 install_tools() {
