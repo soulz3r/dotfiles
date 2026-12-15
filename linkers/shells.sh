@@ -223,15 +223,49 @@ link_zsh() {
 	fi
 }
 
+
 link() {
 	detect_platform
 	ui_heading "Linking configuration"
-
+	if [[ -n "\${INSTALL_COMPONENT:-}" ]]; then
+		local -a component_dots=()
+		case "$INSTALL_COMPONENT" in
+			shells)
+				component_dots=("$CONFIG_DIR/fish")
+				link_array component_dots || return 1
+				link_zsh || return 1
+				link_bash || return 1
+				;;
+			editors)
+				link_vim || return 1
+				link_nvim || return 1
+				;;
+			desktop)
+				[[ "\${INSTALL_PROFILE:-desktop}" == desktop ]] || { ui_error "The desktop component requires the desktop profile"; return 1; }
+				link_i3 || return 1
+				link_xinitrc || return 1
+				if [[ "$PLATFORM" == arch ]]; then
+					component_dots=("$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/waybar")
+					link_array component_dots || return 1
+				fi
+				;;
+			tools)
+				link_tools || return 1
+				link_git || return 1
+				link_lsd || return 1
+				link_starship || return 1
+				link_bat || return 1
+				link_fastfetch || return 1
+				link_tmux || return 1
+				link_codex || return 1
+				;;
+		esac
+		return 0
+	fi
 	case "$PLATFORM" in
 	freebsd)
 		link_tools || return 1
-		link_i3 || return 1
-		link_xinitrc || return 1
+		if [[ "\${INSTALL_PROFILE:-desktop}" == desktop ]]; then link_i3 || return 1; link_xinitrc || return 1; fi
 		link_array FREEBSD_DOTS || return 1
 		link_git || return 1
 		link_lsd || return 1
@@ -249,8 +283,7 @@ link() {
 		;;
 	arch)
 		link_tools || return 1
-		link_i3 || return 1
-		link_xinitrc || return 1
+		if [[ "\${INSTALL_PROFILE:-desktop}" == desktop ]]; then link_i3 || return 1; link_xinitrc || return 1; fi
 		remove_legacy_yazi_link || return 1
 		link_array ARCH_DOTS || return 1
 		link_git || return 1
