@@ -190,7 +190,7 @@ install_cliamp_freebsd() {
 	local dependency
 	for dependency in alsa-lib alsa-plugins flac libogg libvorbis mpg123; do
 		if ! pkg info -e "$dependency" >/dev/null 2>&1; then
-			ui_step "Installing CLIAMP dependency: $dependency"
+			ui_step "Installing a missing CLIAMP build dependency"
 			run_privileged pkg install -U -y "$dependency" || {
 				ui_error "Could not install CLIAMP dependency: $dependency"
 				return 1
