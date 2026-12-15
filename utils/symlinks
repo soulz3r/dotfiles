@@ -16,6 +16,7 @@ link_dot() {
 check_existing() {
 	local source_path="$1"
 	local dest_path="$2"
+	local backup
 
 	if [[ -L "$dest_path" ]] &&
 		[[ "$(readlink -- "$dest_path")" == "$source_path" ]]; then
@@ -31,7 +32,12 @@ check_existing() {
 			return 2
 		fi
 
-		rm -rf -- "$dest_path" || return 1
+		backup="$dest_path.backup.$(date +%Y%m%d-%H%M%S).$"
+		mv -- "$dest_path" "$backup" || {
+			ui_error "Could not preserve existing destination: $dest_path"
+			return 1
+		}
+		ui_info "Preserved previous file: $backup"
 	fi
 
 	link_dot "$source_path" "$dest_path"
@@ -436,7 +442,10 @@ link_i3() {
 				backup="$dest_file.backup.$(date +%Y%m%d-%H%M%S)"
 				mv -- "$dest_file" "$backup" || return 1
 				ui_info "Preserved previous file: $backup"
-				link_dot "$source_file" "$dest_file" || return 1
+				if ! link_dot "$source_file" "$dest_file"; then
+					mv -- "$backup" "$dest_file" || ui_error "Could not restore previous i3 config: $backup"
+					return 1
+				fi
 			else
 				ui_info "Skipped: $dest_file"
 			fi
