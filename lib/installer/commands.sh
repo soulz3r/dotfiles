@@ -85,7 +85,7 @@ parse_installer_args() {
 			--profile)
 				(($#>=2)) || { ui_error "--profile requires a name"; return 2; }
 				INSTALL_PROFILE="$2"; shift
-				case "$INSTALL_PROFILE" in terminal|minimal) ;; desktop) [[ "$PLATFORM" != termux ]] || { ui_error "The desktop profile is not supported on Termux"; return 2; };; *) ui_error "Unknown profile: $INSTALL_PROFILE"; return 2;; esac;;
+				case "$INSTALL_PROFILE" in terminal|minimal) ;; desktop) [[ "${PLATFORM:-unknown}" != termux ]] || { ui_error "The desktop profile is not supported on Termux"; return 2; };; *) ui_error "Unknown profile: $INSTALL_PROFILE"; return 2;; esac;;
 			--compositor)
 				(($#>=2)) || { ui_error "--compositor requires i3 or hyprland"; return 2; }
 				INSTALL_COMPOSITOR="$2"; shift
@@ -122,7 +122,7 @@ parse_installer_args() {
 				;;
 		esac
 	done
-	if [[ "$INSTALL_PROFILE" == desktop && "$PLATFORM" == freebsd && "$INSTALL_COMPOSITOR" != i3 ]]; then ui_error "FreeBSD desktop support uses i3; --compositor hyprland is not supported"; return 2; fi
+	if [[ "$INSTALL_PROFILE" == desktop && "${PLATFORM:-unknown}" == freebsd && "$INSTALL_COMPOSITOR" != i3 ]]; then ui_error "FreeBSD desktop support uses i3; --compositor hyprland is not supported"; return 2; fi
 	if ((INSTALL_FORCE && INSTALL_ASK)); then ui_error "--force and --ask cannot be used together"; return 2; fi
 	if ((INSTALL_YES && INSTALL_ASK)); then ui_error "--yes and --ask cannot be used together"; return 2; fi
 	if ((INSTALL_VERBOSE && INSTALL_QUIET)); then ui_error "--verbose and --quiet cannot be used together"; return 2; fi
