@@ -104,6 +104,13 @@ print_install_plan() {
 	ui_heading "Notes"
 	case "$INSTALL_COMMAND" in full|link|repair) ui_info "Unmanaged files are preserved by default; use --force for backed-up replacement or --ask for per-file confirmation.";; esac
 	case "$INSTALL_COMMAND" in full|packages) ui_info "Package installation may require administrator privileges.";; esac
+	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
+		case "$PLATFORM" in
+			arch) ui_info "Arch runs pacman -Syu; installed system packages may be upgraded along with the selected packages.";;
+			freebsd) ui_info "FreeBSD checks for updates to requested installed packages, then installs any missing packages.";;
+			termux) ui_info "Termux runs pkg upgrade -y before installing missing packages from the selected profile.";;
+		esac
+	fi
 	case "$INSTALL_COMMAND" in --deja|--cliamp|--fonts|--yt-dlp|--gpp0-wakeup) ui_info "This optional stage may download or compile additional software.";; esac
 	if (("${#INSTALL_OPTIONAL[@]}">0)); then ui_info "Optional stages selected: ${INSTALL_OPTIONAL[*]}."; fi
 	return 0
