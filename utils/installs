@@ -495,7 +495,24 @@ install_neovim_plugins() {
 		return 1
 	fi
 
-	ui_success "Neovim plugins installed"
+	# A successful Lazy sync does not prove that native extensions compiled.
+	# Explicitly load Telescope's FZF extension on desktop profiles so a
+	# missing libfzf artifact becomes an installer failure, not a startup warning.
+	local verify_status=0
+	if [[ "$PLATFORM" == "termux" ]]; then
+		NVIM_APPNAME=nvim-termux nvim --headless \
+			"+lua assert(require('telescope'), 'Telescope failed to load')" +qa || verify_status=$?
+	else
+		nvim --headless \
+			"+lua local ok, err = pcall(function() require('telescope').load_extension('fzf') end); if not ok then vim.api.nvim_err_writeln('Telescope FZF native verification failed: ' .. tostring(err)); vim.cmd('cquit 1') end" \
+			+qa || verify_status=$?
+	fi
+	if ((verify_status != 0)); then
+		ui_error "Neovim plugins synchronized, but required plugin verification failed"
+		return 1
+	fi
+
+	ui_success "Neovim plugins synchronized and verified"
 }
 
 
