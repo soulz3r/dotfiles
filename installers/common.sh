@@ -200,9 +200,7 @@ install_tools() {
 		}
 		install_freebsd_packages || return 1
 		install_freebsd_gpu_support || return 1
-		install_deja || return 1
 		install_yt_dlp_freebsd || return 1
-		install_cliamp_freebsd || return 1
 		;;
 	arch)
 		command -v pacman >/dev/null 2>&1 || {
@@ -214,7 +212,6 @@ install_tools() {
 		run_privileged pacman -Syu --needed "${ARCH_PACKAGES[@]}" || return 1
 		install_paru || return 1
 		install_aur_packages || return 1
-		install_deja || return 1
 		ui_success "Arch package installation complete"
 		;;
 	termux)
@@ -228,7 +225,6 @@ install_tools() {
 		pkg upgrade -y || return 1
 		ui_step 'Installing Termux packages'
 		pkg install -y "${TERMUX_PACKAGES[@]}" || return 1
-		install_deja || return 1
 		ui_success "Termux package installation complete"
 		;;
 	windows)
