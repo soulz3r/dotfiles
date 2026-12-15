@@ -280,7 +280,7 @@ for value in ("background            #151822", "foreground            #C6CAD8",
         raise SystemExit(f"Kitty MinMax palette is missing: {value}")
 
 tmux = read("config/tmux/tmux.conf")
-for value in ("fg=#B8E49B", "bg=#151822", "bg=#D7E9C3", "fg=#E58D91"):
+for value in ("fg=#B8E49B", "fg=#151822", "bg=#D7E9C3", "fg=#E58D91"):
     if value not in tmux:
         raise SystemExit(f"tmux MinMax palette is missing: {value}")
 
