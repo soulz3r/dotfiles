@@ -200,13 +200,11 @@ install_tools() {
 		ui_success "Official repository packages reconciled"
 		if (("${#AUR_PACKAGES[@]}">0)); then
 			install_paru || return 1
-			ui_step "AUR packages"
 			install_aur_packages || return 1
 			ui_success "AUR packages reconciled"
 		else
 			ui_info "No AUR packages are selected for the ${INSTALL_PROFILE:-desktop} profile"
 		fi
-		ui_success "Arch package installation complete"
 		;;
 	termux)
 		command -v pkg >/dev/null 2>&1 || {
@@ -228,7 +226,6 @@ install_tools() {
 		ui_step "Reconciling requested Termux packages"
 		pkg install -y "${TERMUX_PACKAGES[@]}" || return 1
 		ui_success "Requested Termux packages reconciled"
-		ui_success "Termux package installation complete"
 		;;
 	windows)
 		ui_warn 'Windows package installation is not implemented yet.'
