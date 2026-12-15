@@ -35,16 +35,13 @@ INSTALL_PROFILE=desktop INSTALL_COMPOSITOR=hyprland
 source "$ROOT/utils/packages"
 [[ " ${ARCH_PACKAGES[*]} " == *" hyprland "* ]]
 [[ " ${ARCH_PACKAGES[*]} " != *" i3-wm "* ]]
+[[ " ${ARCH_DOTS[*]} " == *"/hypr "* ]]
 INSTALL_COMPOSITOR=i3
 source "$ROOT/utils/packages"
 [[ " ${ARCH_PACKAGES[*]} " == *" i3-wm "* ]]
 [[ " ${ARCH_PACKAGES[*]} " != *" hyprland "* ]]
-echo "PASS Arch compositor manifests are mutually exclusive"
-[[ " ${ARCH_DOTS[*]} " == *"/hypr "* ]]
-INSTALL_COMPOSITOR=i3
-source "$ROOT/utils/packages"
 [[ " ${ARCH_DOTS[*]} " != *"/hypr "* && " ${ARCH_DOTS[*]} " != *"/waybar "* ]]
-echo "PASS Arch desktop config targets follow compositor selection"
+echo "PASS Arch package manifests and desktop config targets follow compositor selection"
 
 for manifest in "$ROOT"/packages/*/*.txt; do
 	[[ -s "$manifest" ]] || { printf 'FAIL empty manifest: %s\n' "$manifest" >&2; exit 1; }
