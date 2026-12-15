@@ -25,7 +25,7 @@ import time
 
 root = os.environ["ROOT"]
 
-def exercise_menu(no_color):
+def exercise_menu(no_color, exit_key=b'q'):
     master, slave = pty.openpty()
     env = os.environ.copy()
     env.update({"TERM": "xterm-256color", "COLUMNS": "80", "LINES": "24"})
@@ -64,7 +64,7 @@ def exercise_menu(no_color):
                 break
 
         if process.poll() is None:
-            os.write(master, b"q")
+            os.write(master, exit_key)
         status = process.wait(timeout=5)
         while True:
             ready, _, _ = select.select([master], [], [], 0.1)
@@ -97,6 +97,7 @@ def exercise_menu(no_color):
 
 exercise_menu(False)
 exercise_menu(True)
+exercise_menu(False, b'\\x1b')
 print("PASS interactive TUI menu, exit handling, and NO_COLOR mode")
 PY
 
