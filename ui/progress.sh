@@ -5,7 +5,7 @@ ui_stage() {
 	UI_STAGE_TOTAL="$total"; UI_SECTION="$label"
 	while (("${#UI_STAGE_NAMES[@]}"<index)); do UI_STAGE_NAMES+=("Stage ${#UI_STAGE_NAMES[@]}"); UI_STAGE_STATES+=(pending); done
 	UI_STAGE_NAMES[index-1]="$label"; UI_STAGE_STATES[index-1]=running
-	((UI_QUIET)) || { printf '\nPlatform  %s     Profile  %s\n' "$UI_PLATFORM" "${INSTALL_PROFILE:-desktop}"; printf '[%s/%s] %s  ${UI_GLYPH_RUNNING} running\n' "$index" "$total" "$label"; }
+	((UI_QUIET)) || { printf '\nPlatform  %s     Profile  %s\n' "$UI_PLATFORM" "${INSTALL_PROFILE:-desktop}"; printf '[%s/%s] %s  %s running\n' "$index" "$total" "$label" "$UI_GLYPH_RUNNING"; }
 }
 ui_stage_result() {
 	local index="$1" state="$2"
