@@ -166,6 +166,8 @@ print_final_report() {
 	fi
 	if [[ -n "$INSTALL_RUN_LOG" ]]; then
 		printf '\nLog saved to: %s\n' "$INSTALL_RUN_LOG"
+	elif ((INSTALL_DRY_RUN)); then
+		printf '\nNo log written (dry run).\n'
 	else
 		printf '\nPersistent log unavailable; output above is the only retained report.\n'
 	fi
