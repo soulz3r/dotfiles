@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 CONFIG_DIR="$PROJECT_ROOT/config"
 PACKAGE_MANIFEST_DIR="$PROJECT_ROOT/packages"
+INSTALL_COMPOSITOR="${INSTALL_COMPOSITOR:-hyprland}"
 
 # Read package names from plain-text manifests. Blank lines and comments are
 # ignored; package names are data, never evaluated as shell code.
@@ -40,7 +41,13 @@ case "${INSTALL_PROFILE:-desktop}" in
 		load_package_manifests TERMUX_PACKAGES "$PACKAGE_MANIFEST_DIR/termux/core.txt" "$PACKAGE_MANIFEST_DIR/termux/dev.txt"
 		;;
 	desktop|*)
-		load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/core.txt" "$PACKAGE_MANIFEST_DIR/arch/desktop-i3.txt" "$PACKAGE_MANIFEST_DIR/arch/desktop-hypr.txt" "$PACKAGE_MANIFEST_DIR/arch/dev.txt" "$PACKAGE_MANIFEST_DIR/arch/media.txt"
+		load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/core.txt"
+		case "$INSTALL_COMPOSITOR" in
+			i3) load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/desktop-i3.txt";;
+			hyprland) load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/desktop-hypr.txt";;
+			*) printf 'Unsupported Arch desktop compositor: %s\n' "$INSTALL_COMPOSITOR" >&2; return 1;;
+		esac
+		load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/dev.txt" "$PACKAGE_MANIFEST_DIR/arch/media.txt"
 		load_package_manifests FREEBSD_PACKAGES "$PACKAGE_MANIFEST_DIR/freebsd/core.txt" "$PACKAGE_MANIFEST_DIR/freebsd/desktop-i3.txt" "$PACKAGE_MANIFEST_DIR/freebsd/dev.txt" "$PACKAGE_MANIFEST_DIR/freebsd/media.txt"
 		load_package_manifests TERMUX_PACKAGES "$PACKAGE_MANIFEST_DIR/termux/core.txt" "$PACKAGE_MANIFEST_DIR/termux/dev.txt" "$PACKAGE_MANIFEST_DIR/termux/media.txt"
 		load_package_manifests AUR_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/aur.txt"
@@ -60,7 +67,11 @@ case "${INSTALL_PROFILE:-desktop}" in
 		FREEBSD_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux")
 		;;
 	desktop|*)
-		ARCH_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux" "$CONFIG_DIR/waybar")
+		if [[ "$INSTALL_COMPOSITOR" == i3 ]]; then
+			ARCH_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux")
+		else
+			ARCH_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux" "$CONFIG_DIR/waybar")
+		fi
 		TERMUX_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim-termux" "$CONFIG_DIR/yazi")
 		FREEBSD_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux")
 		;;
