@@ -40,7 +40,10 @@
             "string": "─",
             "times": 24
         },
-        { "type": "os", "key": "OS" },
+        {
+            "type": "os",
+            "key": "OS"
+        },
         "kernel",
         "uptime",
         "packages",
@@ -70,7 +73,12 @@
         {
             "type": "colors",
             "key": "Colors",
-            "block": { "range": [1, 6] }
+            "block": {
+                "range": [
+                    1,
+                    6
+                ]
+            }
         }
     ]
 }
