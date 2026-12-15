@@ -232,22 +232,23 @@ grep -Fq 'zsh-syntax-highlighting' config/zsh/plugins.zsh || fail "Portable Zsh 
 
 pass "Platform package and dotfile manifests"
 
-
 python3 - <<'PY'
 import json
+import plistlib
 import re
 import tomllib
 from pathlib import Path
 
 root = Path(".")
+
 def read(path):
-    return (root / path).readef parse_jsonc(path):
+    return (root / path).read_text()
+
+def parse_jsonc(path):
     source = read(path)
-    source = re.sub(r"(?m)^\s*//.*$", "", source)
+    source = re.sub(r"(?m)^ *//.*$", "", source)
     return json.loads(source)
 
-# Current MinMax palette: dotfiles may consume it, but must not define a second
-# competing editor palette.
 kitty = read("config/kitty/minmax-phosphor.conf")
 for value in ("background            #151822", "foreground            #C6CAD8",
               "color2  #91DF79", "color10 #D7E9C3", "color3  #F2AD72"):
@@ -268,6 +269,23 @@ for key, value in expected_cliamp.items():
     if cliamp.get(key) != value:
         raise SystemExit(f"CLIAMP MinMax palette mismatch: {key}")
 
+starship = tomllib.loads(read("config/tools/starship/starship.toml"))
+expected_starship = {
+    "green": "#B8E49B", "cyan": "#83D9D0", "blue": "#8DBCF0",
+    "amber": "#F2AD72", "orange": "#E8D58E", "red": "#E58D91",
+    "purple": "#BDA7F2", "muted": "#777D99",
+}
+for key, value in expected_starship.items():
+    if starship.get("palettes", {}).get("minmax", {}).get(key) != value:
+        raise SystemExit(f"Starship MinMax palette mismatch: {key}")
+
+bat = plistlib.loads((root / "config/tools/bat/config/themes/Minmax-Phosphor.tmTheme").read_bytes())
+bat_settings = bat["settings"][0]["settings"]
+for key, value in {"background": "#151822", "foreground": "#C6CAD8",
+                   "caret": "#D7E9C3", "selection": "#3A4057"}.items():
+    if bat_settings.get(key) != value:
+        raise SystemExit(f"Bat MinMax palette mismatch: {key}")
+
 for path in ("config/tools/fastfetch/config/config.jsonc",
              "config/tools/fastfetch/config/config.termux.jsonc"):
     parse_jsonc(path)
@@ -278,12 +296,10 @@ termux_fastfetch = parse_jsonc("config/tools/fastfetch/config/config.termux.json
 if termux_fastfetch.get("logo", {}).get("type") != "file-raw":
     raise SystemExit("Termux Fastfetch must use its raw-text logo backend")
 
-# PC and Termux Neovim configurations have separate platform behavior but
-# share the same MinMax theme and Neovim 0.13 compatibility expectations.
-pc_init = read("config/nvim/init.lua")
-termux_init = read("config/nvim-termux/init.lua")
-if "nvim-0.12" not in pc_init or "nvim-0.12" not in read("config/nvim-termux/lua/soul/init.lua"):
-    raise SystemExit("Both Neovim configurations must enforce the supported API baseline")
+if "nvim-0.12" not in read("config/nvim/init.lua"):
+    raise SystemExit("PC Neovim must enforce the supported API baseline")
+if "nvim-0.12" not in read("config/nvim-termux/lua/soul/init.lua"):
+    raise SystemExit("Termux Neovim must enforce the supported API baseline")
 if "saghen/blink.cmp" not in read("config/nvim/lua/plugins/completion.lua"):
     raise SystemExit("PC Neovim must use Blink.cmp")
 if "nvim-cmp" in read("config/nvim/lua/plugins/completion.lua"):
@@ -299,25 +315,6 @@ if "messagesopt" not in read("config/nvim/lua/ui/ui2.lua"):
 if (root / "config/nvim/lua/ui/colors.lua").exists():
     raise SystemExit("Dotfiles must not duplicate MinMax.nvim highlight ownership")
 
-starship = tomllib.loads(read("config/tools/starship/starship.toml"))
-expected_starship = {
-    "green": "#B8E49B", "cyan": "#83D9D0", "blue": "#8DBCF0",
-    "amber": "#F2AD72", "orange": "#E8D58E", "red": "#E58D91",
-    "purple": "#BDA7F2", "muted": "#777D99",
-}
-for key, value in expected_starship.items():
-    if starship.get("palettes", {}).get("minmax", {}).get(key) != value:
-        raise SystemExit(f"Starship MinMax palette mismatch: {key}")
-
-import plistlib
-bat = plistlib.loads((root / "config/tools/bat/config/themes/Minmax-Phosphor.tmTheme").read_bytes())
-bat_settings = bat["settings"][0]["settings"]
-for key, value in {"background": "#151822", "foreground": "#C6CAD8",
-                   "caret": "#D7E9C3", "selection": "#3A4057"}.items():
-    if bat_settings.get(key) != value:
-        raise SystemExit(f"Bat MinMax palette mismatch: {key}")
-
-# Installer interface and platform palette should remain centralized.
 common = read("utils/common")
 installer = read("install")
 if "MINMAX_BRIGHT" not in common or "ui_banner()" not in common:
