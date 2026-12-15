@@ -226,6 +226,7 @@ substeps=run_pty(b"","Official repositories",command=substeps_script)
 assert "Official repositories" in substeps
 assert "AUR" in substeps
 assert "Managed tools already installed" in substeps
+assert "→" not in substeps, "running substeps must use the specified status glyphs only"
 print("PASS concise interactive substep status")
 
 escaped=run_pty(b"6\n\x1b\nq\n","What do you want to do?")
