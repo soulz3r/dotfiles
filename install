@@ -17,6 +17,7 @@ INSTALL_STARTED=$SECONDS
 INSTALL_STAGE_INDEX=0
 INSTALL_STAGE_TOTAL=0
 INSTALL_FAILURE_LOG=""
+INSTALL_CANCELLED=0
 
 run_stage() {
 	local name="$1" status=0 line
@@ -95,6 +96,11 @@ print_install_report() {
 
 	if ((completed > 0)); then
 		for item in "${INSTALL_COMPLETED[@]}"; do ui_success "$item"; done
+	fi
+
+	if ((INSTALL_CANCELLED)); then
+		ui_info "Installation cancelled by user; no system changes were made."
+		return 0
 	fi
 
 	if ((failed > 0)); then
@@ -309,6 +315,7 @@ do_stuff() {
 	fi
 	if ((UI_INTERACTIVE && confirm_packages)); then
 		if ! ui_confirm "Install or update $PLATFORM packages and managed tools?"; then
+			INSTALL_CANCELLED=1
 			ui_info "Package installation cancelled; no package changes were made."
 			return 0
 		fi
