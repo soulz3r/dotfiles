@@ -253,7 +253,7 @@ ui_menu() {
 	local selected=0 key next_key escape_code count="${#UI_MENU_LABELS[@]}"
 	((UI_INTERACTIVE)) || return 1
 	exec 4</dev/tty || return 1
-	[[ -n "$UI_SAVED_STTY" ]] || UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
+	UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
 	stty -echo -icanon min 1 time 0 </dev/tty 2>/dev/null || { exec 4<&-; return 1; }
 	while :; do
 		ui_refresh_size
