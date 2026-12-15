@@ -114,6 +114,8 @@ grep -Fq 'install_freebsd_packages' utils/installs || fail "FreeBSD package inst
 grep -Fq 'ensure_freebsd_deno' utils/installs || fail "FreeBSD yt-dlp setup must install Deno when missing"
 grep -Fq 'pkg install -U -y deno' utils/installs || fail "FreeBSD installer must install Deno before checking its executable"
 grep -Fq 'NVIM_APPNAME=nvim-termux nvim --headless' utils/installs || fail "Termux plugin sync must select its dedicated Neovim profile"
+grep -Fq 'run_stage "Neovim plugin synchronization" install_neovim_plugins' install || fail "Default installation must synchronize Neovim plugins on every supported platform"
+! grep -Fq 'Skipping Neovim plugin synchronization outside Arch' install || fail "Neovim plugin synchronization must not be restricted to Arch"
 grep -Fq 'export NVIM_APPNAME=nvim-termux' config/tools/termux/shared.sh || fail "Termux shells must select the dedicated Neovim profile"
 grep -Fq 'minmax-phosphor-launcher.properties' utils/symlinks || fail "Termux must link the MinMax Launcher palette"
 grep -Fq 'launcher-theme.properties' utils/symlinks || fail "Termux Launcher palette destination is missing"
