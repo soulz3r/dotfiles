@@ -1,0 +1,14 @@
+@theme "~/.config/i3/rofi/minmax-phosphor.rasi"
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    matching: "fuzzy";
+    sort: true;
+    sorting-method: "fzf";
+    hover-select: false;
+    drun-display-format: "{name}";
+    display-drun: "Applications";
+    display-run: "Commands";
+    display-window: "Windows";
+    disable-history: false;
+}
