@@ -4,9 +4,11 @@ This directory owns Git's native XDG configuration.
 
 The installer links this directory's tracked files into `~/.config/git`.
 On first link, it moves an existing `~/.gitconfig` to the untracked
-`~/.config/git/config.local`. The tracked config includes that local file,
-so personal identity, email addresses, credential helpers, and machine-specific
-settings stay out of the public dotfiles repository.
+`~/.config/git/config.local` when no local file already exists. If both files
+already exist, the installer preserves both. Git reads the XDG global config
+first and then `~/.gitconfig`, so the legacy home file retains precedence.
+The tracked config includes `config.local`; personal identity, email addresses,
+credential helpers, and machine-specific settings stay out of this repository.
 
 ## Files
 
