@@ -9,7 +9,9 @@ plain="$(NO_COLOR=1 TERM=dumb bash -c 'source "$1/utils/ui"; ui_init; ui_begin f
 [[ "$plain" != *$'\033'* ]] || { echo "FAIL plain output contains ANSI escapes" >&2; exit 1; }
 echo "PASS line-oriented UI and NO_COLOR"
 mkdir -p "$state"
-TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash "$ROOT/install" full >"$tmp/no-yes.out" 2>&1
+status=0
+TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash "$ROOT/install" full >"$tmp/no-yes.out" 2>&1 || status=$?
+[[ "$status" -eq 2 ]] || { echo "FAIL noninteractive mutation must exit 2 without --yes" >&2; exit 1; }
 grep -Fq 'Non-interactive mode requires --yes' "$tmp/no-yes.out"
 grep -Fq 'Plan' "$tmp/no-yes.out"
 echo "PASS noninteractive confirmation gate"
