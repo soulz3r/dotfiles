@@ -72,7 +72,6 @@ print_install_plan() {
 
 print_final_report() {
 	local status="$1" item elapsed package_current=0 package_new=0
-	elapsed=$((SECONDS-INSTALL_STARTED))
 	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
 		package_current="$(package_installed_count)"
 		package_new=$((package_current-${INSTALL_PACKAGE_ALREADY:-0}))
