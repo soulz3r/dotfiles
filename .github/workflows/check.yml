@@ -56,6 +56,16 @@ jobs:
           nvim --headless -u NONE -l tests/run.lua
           nvim --headless -u NONE -l tests/startup.lua
 
+      - name: Test Neovim 0.12.6 compatibility
+        run: |
+          mkdir -p "$HOME/.local/neovim-0.12"
+          curl -fsSL https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.tar.gz \
+            | tar -xz --strip-components=1 -C "$HOME/.local/neovim-0.12"
+          NVIM_012="$HOME/.local/neovim-0.12/bin/nvim"
+          "$NVIM_012" --version | head -n 1
+          (cd config/nvim && "$NVIM_012" --headless -u NONE -l tests/run.lua && "$NVIM_012" --headless -u NONE -l tests/startup.lua)
+          (cd config/nvim-termux && "$NVIM_012" --headless -u NONE -l tests/run.lua && "$NVIM_012" --headless -u NONE -l tests/startup.lua)
+
       - name: Smoke-test tmux configuration
         run: |
           tmux -f config/tmux/tmux.conf -L dotfiles-ci new-session -d -s smoke
