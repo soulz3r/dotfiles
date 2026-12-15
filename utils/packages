@@ -28,23 +28,25 @@ FREEBSD_PACKAGES=()
 FREEBSD_AMD_PACKAGES=()
 TERMUX_PACKAGES=()
 
-load_package_manifests ARCH_PACKAGES \
-	"$PACKAGE_MANIFEST_DIR/arch/core.txt" \
-	"$PACKAGE_MANIFEST_DIR/arch/desktop-i3.txt" \
-	"$PACKAGE_MANIFEST_DIR/arch/desktop-hypr.txt" \
-	"$PACKAGE_MANIFEST_DIR/arch/dev.txt" \
-	"$PACKAGE_MANIFEST_DIR/arch/media.txt"
-load_package_manifests AUR_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/aur.txt"
-load_package_manifests FREEBSD_PACKAGES \
-	"$PACKAGE_MANIFEST_DIR/freebsd/core.txt" \
-	"$PACKAGE_MANIFEST_DIR/freebsd/desktop-i3.txt" \
-	"$PACKAGE_MANIFEST_DIR/freebsd/dev.txt" \
-	"$PACKAGE_MANIFEST_DIR/freebsd/media.txt"
+case "${INSTALL_PROFILE:-desktop}" in
+	minimal)
+		load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/core.txt"
+		load_package_manifests FREEBSD_PACKAGES "$PACKAGE_MANIFEST_DIR/freebsd/core.txt"
+		load_package_manifests TERMUX_PACKAGES "$PACKAGE_MANIFEST_DIR/termux/core.txt"
+		;;
+	terminal)
+		load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/core.txt" "$PACKAGE_MANIFEST_DIR/arch/dev.txt"
+		load_package_manifests FREEBSD_PACKAGES "$PACKAGE_MANIFEST_DIR/freebsd/core.txt" "$PACKAGE_MANIFEST_DIR/freebsd/dev.txt"
+		load_package_manifests TERMUX_PACKAGES "$PACKAGE_MANIFEST_DIR/termux/core.txt" "$PACKAGE_MANIFEST_DIR/termux/dev.txt"
+		;;
+	desktop|*)
+		load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/core.txt" "$PACKAGE_MANIFEST_DIR/arch/desktop-i3.txt" "$PACKAGE_MANIFEST_DIR/arch/desktop-hypr.txt" "$PACKAGE_MANIFEST_DIR/arch/dev.txt" "$PACKAGE_MANIFEST_DIR/arch/media.txt"
+		load_package_manifests FREEBSD_PACKAGES "$PACKAGE_MANIFEST_DIR/freebsd/core.txt" "$PACKAGE_MANIFEST_DIR/freebsd/desktop-i3.txt" "$PACKAGE_MANIFEST_DIR/freebsd/dev.txt" "$PACKAGE_MANIFEST_DIR/freebsd/media.txt"
+		load_package_manifests TERMUX_PACKAGES "$PACKAGE_MANIFEST_DIR/termux/core.txt" "$PACKAGE_MANIFEST_DIR/termux/dev.txt" "$PACKAGE_MANIFEST_DIR/termux/media.txt"
+		load_package_manifests AUR_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/aur.txt"
+		;;
+esac
 load_package_manifests FREEBSD_AMD_PACKAGES "$PACKAGE_MANIFEST_DIR/freebsd/amd.txt"
-load_package_manifests TERMUX_PACKAGES \
-	"$PACKAGE_MANIFEST_DIR/termux/core.txt" \
-	"$PACKAGE_MANIFEST_DIR/termux/dev.txt" \
-	"$PACKAGE_MANIFEST_DIR/termux/media.txt"
 
 ARCH_DOTS=(
 	"$CONFIG_DIR/fish"
