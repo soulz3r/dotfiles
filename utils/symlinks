@@ -398,18 +398,29 @@ link_fontconfig() {
 	fi
 }
 
-remove_legacy_yazi_link_i3() {
+link_i3() {
 	local source_dir="$CONFIG_DIR/i3"
 	local dest_dir="$CONFIG_HOME/i3"
-	local source_file relative dest_file backup
+	local source_file relative dest_file backup current_target
 
 	[[ -d "$source_dir" ]] || {
 		ui_error "i3 configuration source not found: $source_dir"
 		return 1
 	}
 
-	# Merge managed files into an existing i3 directory. Never replace the
-	# whole directory: it may contain the user's current config or local files.
+	# Never write through an unrelated config symlink.
+	if [[ -L "$dest_dir" ]]; then
+		current_target="$(readlink -- "$dest_dir")"
+		if [[ "$current_target" == "$source_dir" ]]; then
+			rm -- "$dest_dir" || return 1
+		else
+			ui_error "Refusing to write through unmanaged i3 config symlink: $dest_dir -> $current_target"
+			return 1
+		fi
+	elif [[ -e "$dest_dir" && ! -d "$dest_dir" ]]; then
+		ui_error "i3 config destination is not a directory: $dest_dir"
+		return 1
+	fi
 	mkdir -p -- "$dest_dir" || return 1
 
 	while IFS= read -r -d '' source_file; do
@@ -437,7 +448,7 @@ remove_legacy_yazi_link_i3() {
 	ui_success "Merged i3 configuration into $dest_dir"
 }
 
-link() {
+remove_legacy_yazi_link() {
 	local legacy_link="$CONFIG_HOME/yazi"
 	local old_source="$CONFIG_DIR/yazi"
 
