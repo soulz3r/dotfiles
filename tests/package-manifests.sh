@@ -30,6 +30,17 @@ check_unique "FreeBSD" "${FREEBSD_PACKAGES[@]}"
 check_unique "FreeBSD AMD" "${FREEBSD_AMD_PACKAGES[@]}"
 check_unique "Termux" "${TERMUX_PACKAGES[@]}"
 
+# Arch desktop profiles must be mutually exclusive.
+INSTALL_PROFILE=desktop INSTALL_COMPOSITOR=hyprland
+source "$ROOT/utils/packages"
+[[ " ${ARCH_PACKAGES[*]} " == *" hyprland "* ]]
+[[ " ${ARCH_PACKAGES[*]} " != *" i3-wm "* ]]
+INSTALL_COMPOSITOR=i3
+source "$ROOT/utils/packages"
+[[ " ${ARCH_PACKAGES[*]} " == *" i3-wm "* ]]
+[[ " ${ARCH_PACKAGES[*]} " != *" hyprland "* ]]
+echo "PASS Arch compositor manifests are mutually exclusive"
+
 for manifest in "$ROOT"/packages/*/*.txt; do
 	[[ -s "$manifest" ]] || { printf 'FAIL empty manifest: %s\n' "$manifest" >&2; exit 1; }
 	while IFS= read -r line || [[ -n "$line" ]]; do
