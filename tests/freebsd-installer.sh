@@ -24,7 +24,7 @@ pkg() {
 	case "$1" in
 		update) return 0 ;;
 		info)
-			[[ "${MOCK_INSTALLED:-}" == "$3" ]]
+			case " ${MOCK_INSTALLED:-} " in *" $3 "*) return 0 ;; *) return 1 ;; esac
 			;;
 		search)
 			[[ "${MOCK_MISSING:-}" == "$6" ]] && return 0
@@ -59,6 +59,7 @@ install_freebsd_packages || {
 }
 
 FREEBSD_PACKAGES=(git)
+unset MOCK_INSTALLED
 MOCK_PLAN="FAIL|git"
 if install_freebsd_packages >/dev/null 2>&1; then
 	echo "FAIL FreeBSD dependency preflight errors must propagate" >&2
@@ -66,6 +67,7 @@ if install_freebsd_packages >/dev/null 2>&1; then
 fi
 
 MOCK_PLAN="OK|git"
+unset MOCK_INSTALLED
 MOCK_MISSING="git"
 if install_freebsd_packages >/dev/null 2>&1; then
 	echo "FAIL missing FreeBSD packages must not be reported as success" >&2
