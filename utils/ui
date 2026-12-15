@@ -37,6 +37,9 @@ ui_add_event() {
 	message="${message//$'\n'/ }"
 	UI_EVENTS+=("$symbol $message")
 	case "$kind" in warn|error) UI_LOGS+=("$symbol $message");; esac
+	if [[ -n "${INSTALL_RUN_LOG:-}" ]]; then
+		printf '[%s] %-5s %s\n' "$(date '+%H:%M:%S')" "$kind" "$message" >>"$INSTALL_RUN_LOG"
+	fi
 	case "$kind" in
 		error) printf '  %s %s\n' "$symbol" "$message" >&2;;
 		warn) ((UI_QUIET)) || printf '  %s %s\n' "$symbol" "$message" >&2;;
