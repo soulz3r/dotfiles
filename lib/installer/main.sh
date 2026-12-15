@@ -159,8 +159,8 @@ installer_main() {
 	if [[ "$INSTALL_COMMAND" == status ]]; then
 		ui_header "Status"
 		[[ -z "$INSTALL_RUN_LOG" ]] || ui_kv "Log" "$INSTALL_RUN_LOG"
-		installer_run_selected
-		local result=$?
+		local result=0
+		if installer_run_selected; then result=0; else result=$?; fi
 		installer_print_report "$result"
 		return "$result"
 	fi
