@@ -10,7 +10,7 @@ plain="$(NO_COLOR=1 TERM=dumb bash -c 'source "$1/utils/ui"; ui_init; ui_begin f
 [[ "$plain" != *$'\033'* ]]
 echo "PASS plain output and NO_COLOR"
 
-plan_snapshot="$(TERM=dumb LC_ALL=C bash -c '
+plan_snapshot="$(TERM=dumb LC_ALL=C COLUMNS=80 bash -c '
 source "$1/utils/ui"
 source "$1/lib/installer/report.sh"
 ui_init
@@ -33,7 +33,7 @@ grep -Fq 'Packages completed' <<<"$progress"
 echo "PASS hierarchical progress output"
 
 expected_progress="$(printf '\\nFull setup\\n  Platform  Termux    Profile  terminal\\n------------------------------------------------------------\\n\\nExecution\\n  [1/3] Packages  *\\n  [2/3] Configurations  -\\n  [3/3] Neovim  -\\n  + Packages completed\\n  * [2/3] Configurations\\n  - Configurations skipped')"
-progress_snapshot="$(TERM=dumb LC_ALL=C bash -c '
+progress_snapshot="$(TERM=dumb LC_ALL=C COLUMNS=80 bash -c '
 source "$1/utils/ui"
 ui_init
 ui_begin termux
@@ -101,7 +101,7 @@ TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash "$ROOT/inst
 grep -Fq 'Plan' "$tmp/verbose.out"
 echo "PASS independent command dry-runs and quiet/verbose modes"
 
-summary_snapshot="$(TERM=dumb LC_ALL=C bash -c '
+summary_snapshot="$(TERM=dumb LC_ALL=C COLUMNS=80 bash -c '
 source "$1/utils/ui"
 source "$1/lib/installer/report.sh"
 ui_init
