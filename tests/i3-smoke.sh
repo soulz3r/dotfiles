@@ -113,3 +113,14 @@ printf 'compat\n' > "$wallpaper_tmp/home/.local/state/i3/picom-profile"
 profile="$(HOME="$wallpaper_tmp/home" XDG_STATE_HOME=relative sh config/i3/scripts/compositor status)"
 [[ "$profile" == "compat" ]] || fail "compositor must normalize relative XDG_STATE_HOME"
 pass "compositor XDG state normalization"
+
+mkdir -p "$wallpaper_tmp/custom-state/i3"
+printf 'performance\n' > "$wallpaper_tmp/custom-state/i3/picom-profile"
+profile="$(HOME="$wallpaper_tmp/home" XDG_STATE_HOME="$wallpaper_tmp/custom-state" sh config/i3/scripts/compositor status)"
+[[ "$profile" == "performance" ]] || fail "compositor must honor absolute XDG_STATE_HOME"
+
+XRANDR_LOG="$wallpaper_tmp/xrandr-override.log" MINMAX_DISPLAY_MODE=1920x1080 MINMAX_DISPLAY_RATE=60 \
+    HOME="$wallpaper_tmp/home" PATH="$wallpaper_tmp/bin:$PATH" sh config/i3/scripts/display
+grep -Fq -- '--output DP-1 --mode 1920x1080 --rate 60' "$wallpaper_tmp/xrandr-override.log" || fail "display helper must honor supported explicit mode overrides"
+grep -Fq 'case "$config_home" in /*)' config/i3/scripts/session || fail "session must normalize relative XDG_CONFIG_HOME"
+pass "absolute XDG state and explicit display-mode overrides"

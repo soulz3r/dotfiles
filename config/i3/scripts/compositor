@@ -1,7 +1,7 @@
 #!/bin/sh
 set -u
-config_home=\${XDG_CONFIG_HOME:-"$HOME/.config"}
-state_home=\${XDG_STATE_HOME:-"$HOME/.local/state"}
+config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
+state_home=${XDG_STATE_HOME:-"$HOME/.local/state"}
 case "$config_home" in /*) ;; *) config_home="$HOME/.config" ;; esac
 case "$state_home" in /*) ;; *) state_home="$HOME/.local/state" ;; esac
 config_dir="$config_home/i3"

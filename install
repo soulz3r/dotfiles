@@ -44,7 +44,7 @@ run_stage() {
 			[[ "$state_home" == /* ]] || state_home="$HOME/.local/state"
 			local log_dir="$state_home/dotfiles/logs"
 			if mkdir -p -- "$log_dir"; then
-				INSTALL_FAILURE_LOG="$(mktemp "$log_dir/install-$(date +%Y%m%d-%H%M%S).XXXXXX.log" 2>/dev/null || true)"
+				INSTALL_FAILURE_LOG="$(mktemp "$log_dir/install-$(date +%Y%m%d-%H%M%S).XXXXXX" 2>/dev/null || true)"
 			fi
 		fi
 		if [[ -n "$INSTALL_FAILURE_LOG" ]]; then

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -u
 wallpaper_dir=${MINMAX_WALLPAPER_DIR:-"$HOME/Pictures/Wallpapers"}
-state_home=\${XDG_STATE_HOME:-"$HOME/.local/state"}
+state_home=${XDG_STATE_HOME:-"$HOME/.local/state"}
 case "$state_home" in /*) ;; *) state_home="$HOME/.local/state" ;; esac
 state_file="$state_home/i3/wallpaper"
 usage() { printf 'Usage: %s {restore|random|set IMAGE}\n' "$0" >&2; }

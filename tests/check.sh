@@ -136,6 +136,8 @@ grep -Fq 'doas pkg "$@"' config/tools/packages/shared.sh || fail "FreeBSD packag
 grep -Fq 'set __pkg_command "doas pkg"' config/tools/packages/fish.fish || fail "FreeBSD Fish package abbreviations must use doas"
 grep -Fq 'link_zsh' utils/symlinks || fail "Cross-platform Zsh linking is missing"
 grep -Fq 'link_nvim' utils/symlinks || fail "Cross-platform Neovim linking is missing"
+grep -Fq '<family>Maple Mono NF CN</family>' config/fontconfig/60-maple-mono.conf || fail "Fontconfig must fall back to the FreeBSD Maple Mono NF CN family"
+grep -Fq 'install-$(date +%Y%m%d-%H%M%S).XXXXXX' install || fail "Installer failure log template must be compatible with BSD mktemp"
 grep -Fq 'run_privileged systemctl enable --now dotfiles-disable-gpp0-wakeup.service' utils/symlinks || fail "GPP0 workaround must honor doas/sudo privilege selection"
 ! grep -Fq 'install_gpp0_wakeup_fix || return 1' utils/symlinks || fail "hardware-specific GPP0 workaround must not run during generic linking"
 grep -Fq -- '--gpp0-wakeup' install || fail "GPP0 workaround must be an explicit opt-in installer action"

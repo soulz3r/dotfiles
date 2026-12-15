@@ -1,6 +1,6 @@
 #!/bin/sh
 set -u
-config_home=\${XDG_CONFIG_HOME:-"$HOME/.config"}
+config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
 case "$config_home" in /*) ;; *) config_home="$HOME/.config" ;; esac
 config_dir="$config_home/i3"
 script_dir="$config_dir/scripts"

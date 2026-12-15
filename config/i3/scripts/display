@@ -18,7 +18,7 @@ output=$(printf '%s\n' "$outputs" | awk '
 
 [ -n "$output" ] || exit 0
 
-if [ -n "\${MINMAX_DISPLAY_MODE:-}" ]; then
+if [ -n "${MINMAX_DISPLAY_MODE:-}" ]; then
     if printf '%s\n' "$outputs" | awk -v target="$output" -v mode="$MINMAX_DISPLAY_MODE" '
         $2 == "connected" || $2 == "disconnected" {
             in_output = ($1 == target)
@@ -27,7 +27,7 @@ if [ -n "\${MINMAX_DISPLAY_MODE:-}" ]; then
         in_output && $1 == mode { found=1 }
         END { exit !found }
     '; then
-        if [ -n "\${MINMAX_DISPLAY_RATE:-}" ]; then
+        if [ -n "${MINMAX_DISPLAY_RATE:-}" ]; then
             xrandr --output "$output" --mode "$MINMAX_DISPLAY_MODE" --rate "$MINMAX_DISPLAY_RATE" ||
                 xrandr --output "$output" --auto
         else
