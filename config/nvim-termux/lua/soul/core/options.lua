@@ -44,6 +44,7 @@ function M.setup()
 
 	-- Keep Vim's native registers as the default on Termux.
 	-- Use "+y and "+p explicitly for Android clipboard access.
+	vim.opt.clipboard = ""
 
 	local undo_dir = vim.fn.stdpath("state") .. "/undo"
 	vim.fn.mkdir(undo_dir, "p")

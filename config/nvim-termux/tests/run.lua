@@ -97,6 +97,27 @@ test("core and UI setup", function()
 	)
 end)
 
+test("linewise yank and put preserve native Vim behavior", function()
+	local buffer = vim.api.nvim_get_current_buf()
+	local original_lines = vim.api.nvim_buf_get_lines(buffer, 0, -1, false)
+	local original_cursor = vim.api.nvim_win_get_cursor(0)
+	local original_register = vim.fn.getreg('"', 1, true)
+	local original_regtype = vim.fn.getregtype('"')
+
+	vim.api.nvim_buf_set_lines(buffer, 0, -1, false, { "alpha", "beta" })
+	vim.api.nvim_win_set_cursor(0, { 1, 0 })
+	vim.cmd("normal! yy")
+	assert(vim.fn.getregtype('"') == "V", "yy must create a linewise register")
+	vim.cmd("normal! p")
+	assert(vim.deep_equal(vim.api.nvim_buf_get_lines(buffer, 0, -1, false), {
+		"alpha", "alpha", "beta",
+	}), "p must put a linewise register on the following line")
+
+	vim.api.nvim_buf_set_lines(buffer, 0, -1, false, original_lines)
+	vim.api.nvim_win_set_cursor(0, original_cursor)
+	vim.fn.setreg('"', original_register, original_regtype)
+end)
+
 test("keymaps are registered and grouped", function()
 	for _, mapping in ipairs({
 		",,",
