@@ -128,6 +128,7 @@ parse_installer_args() {
 		return 2
 	fi
 	if ((INSTALL_FORCE && INSTALL_ASK)); then ui_error "--force and --ask cannot be used together"; return 2; fi
+	if ((INSTALL_ASK)) && ((!UI_INTERACTIVE)); then ui_error "--ask requires an interactive terminal; use --force for unattended replacement"; return 2; fi
 	if ((INSTALL_YES && INSTALL_ASK)); then ui_error "--yes and --ask cannot be used together"; return 2; fi
 	if ((INSTALL_VERBOSE && INSTALL_QUIET)); then ui_error "--verbose and --quiet cannot be used together"; return 2; fi
 	UI_YES="$INSTALL_YES" UI_VERBOSE="$INSTALL_VERBOSE" UI_QUIET="$INSTALL_QUIET"
