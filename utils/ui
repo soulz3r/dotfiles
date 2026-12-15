@@ -259,13 +259,14 @@ ui_menu() {
 	while :; do
 		ui_refresh_size
 		ui_render_menu "$selected"
-		key=""; read -r -N 1 -u 4 key || key=q
+		key=""; read -r -N 1 -t 0.10 -u 4 key || true
 		if [[ -n "$UI_PENDING_SIGNAL_STATUS" ]]; then
 			stty "$UI_SAVED_STTY" <&4 2>/dev/null || true
 			UI_SAVED_STTY=""; UI_RAW_INPUT_ACTIVE=0
 			exec 4<&-
 			exit "$UI_PENDING_SIGNAL_STATUS"
 		fi
+		[[ -z "$key" ]] && continue
 		case "$key" in
 			$'\x1b')
 				next_key=""; escape_code=""
@@ -321,13 +322,14 @@ ui_confirm() {
 	printf '\033[%s;%sH│  └%s┘%*s│' "$((top+5))" "$left" "$field_edge" "$((inner-field_width-6))" "" >&"$UI_OUTPUT_FD"
 	printf '\033[%s;%sH╰%s╯' "$((top+6))" "$left" "$edge" >&"$UI_OUTPUT_FD"
 	while :; do
-		key=""; read -r -N 1 -u 4 key || key=n
+		key=""; read -r -N 1 -t 0.10 -u 4 key || true
 		if [[ -n "$UI_PENDING_SIGNAL_STATUS" ]]; then
 			stty "$UI_SAVED_STTY" <&4 2>/dev/null || true
 			UI_SAVED_STTY=""; UI_RAW_INPUT_ACTIVE=0
 			exec 4<&-
 			exit "$UI_PENDING_SIGNAL_STATUS"
 		fi
+		[[ -z "$key" ]] && continue
 		case "$key" in
 			y|Y) UI_CONFIRM_RESULT=1; break ;;
 			n|N|$'\x1b'|q|Q) UI_CONFIRM_RESULT=0; break ;;
