@@ -203,7 +203,7 @@ link_zsh() {
 				else rm -f -- "$temp_file"; return 1
 				fi
 			}
-			[[ -w /dev/tty ]] && printf 'The next step requires administrator privileges. You may be prompted for your password.\n' >/dev/tty
+			ui_privilege_notice
 			"$privilege" tee "$legacy_system_target" <"$temp_file" >/dev/null || { rm -f -- "$temp_file"; return 1; }
 		fi
 		rm -f -- "$temp_file"
