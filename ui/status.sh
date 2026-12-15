@@ -7,7 +7,7 @@ ui_kv() { local key="$1"; shift; ((UI_QUIET)) || printf '  %-16s %s\n' "$key" "$
 ui_divider() { ((UI_QUIET)) || printf '\n'; }
 ui_add_event() {
 	local kind="$1"; shift; local message="$*" symbol
-	case "$kind" in done) symbol="$UI_GLYPH_DONE";; warn) symbol='!';; error) symbol="$UI_GLYPH_FAILED";; step) symbol="$UI_GLYPH_STEP";; output) symbol='›';; *) symbol='·';; esac
+	case "$kind" in done) symbol="$UI_GLYPH_DONE";; warn) symbol='!';; error) symbol="$UI_GLYPH_FAILED";; step) symbol="$UI_GLYPH_STEP";; output) symbol='>';; *) symbol='.';; esac
 	message="${message//$'\n'/ }"
 	UI_EVENTS+=("$symbol $message")
 	case "$kind" in warn|error) UI_LOGS+=("$symbol $message");; esac
