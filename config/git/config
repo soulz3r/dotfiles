@@ -1,4 +1,5 @@
-# Git defaults. Personal identity and credentials belong in config.local.
+# Portable Git defaults and MinMax Phosphor colors.
+# Personal identity, credentials, and machine-specific settings belong in config.local.
 
 [core]
 editor = nvim
@@ -45,41 +46,65 @@ ui = auto
 autocorrect = prompt
 
 [color]
-ui = always
+ui = auto
+branch = auto
+diff = auto
+status = auto
+interactive = auto
+grep = auto
+push = auto
+remote = auto
 
 [color "branch"]
-current = bold green
-local = green
-remote = yellow
-upstream = cyan
-plain = dim white
+current = bold #D7E9C3
+local = #B8E49B
+remote = #8DBCF0
+upstream = #83D9D0
+plain = #777D99
 
 [color "diff"]
-meta = bold cyan
-frag = bold magenta
-old = red
-new = green
-commit = bold yellow
-whitespace = reverse red
+meta = bold #83D9D0
+frag = bold #BDA7F2
+old = #E58D91
+new = #91DF79
+commit = bold #F2AD72
+whitespace = reverse #E58D91
 
 [color "status"]
-header = bold cyan
-branch = bold green
-updated = green
-added = bold green
-changed = bold yellow
-untracked = bold magenta
-unmerged = bold red
+header = bold #83D9D0
+branch = bold #B8E49B
+updated = #91DF79
+added = bold #91DF79
+changed = bold #F2AD72
+untracked = bold #BDA7F2
+unmerged = bold #E58D91
+localBranch = #B8E49B
+remoteBranch = #8DBCF0
 
 [color "decorate"]
-branch = green
-remoteBranch = yellow
-tag = bold yellow
-stash = cyan
-head = bold magenta
+branch = #B8E49B
+remoteBranch = #8DBCF0
+tag = bold #E8D58E
+stash = #83D9D0
+HEAD = bold #BDA7F2
 
 [color "grep"]
-match = bold yellow
+match = bold #E8D58E
+
+[color "interactive"]
+prompt = bold #F2AD72
+header = bold #83D9D0
+help = #8DBCF0
+error = bold #E58D91
+
+[color "push"]
+error = bold #E58D91
+
+[color "remote"]
+hint = #83D9D0
+warning = bold #F2AD72
+success = bold #91DF79
+error = bold #E58D91
 
 [alias]
 st = status --short --branch
@@ -94,12 +119,3 @@ who = shortlog -sne
 
 [include]
 	path = config.local
-[user]
-	email = esoul5131514@gmail.com
-	name = soulz3r
-[credential "https://github.com"]
-	helper = 
-	helper = !/data/data/com.termux/files/usr/bin/gh auth git-credential
-[credential "https://gist.github.com"]
-	helper = 
-	helper = !/data/data/com.termux/files/usr/bin/gh auth git-credential

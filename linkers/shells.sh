@@ -268,6 +268,8 @@ link() {
 				ui_step "Tools"
 				link_tools || return 1
 				link_git || return 1
+
+				link_lazygit || return 1
 				link_lsd || return 1
 				link_starship || return 1
 				link_bat || return 1
@@ -286,6 +288,8 @@ link() {
 		ui_step "Profile configurations"
 		link_array FREEBSD_DOTS || return 1
 		link_git || return 1
+
+		link_lazygit || return 1
 		link_lsd || return 1
 		link_starship || return 1
 		ui_step "Editors"
@@ -310,6 +314,8 @@ link() {
 		ui_step "Profile configurations"
 		link_array ARCH_DOTS || return 1
 		link_git || return 1
+
+		link_lazygit || return 1
 		link_lsd || return 1
 		link_starship || return 1
 		ui_step "Editors"
@@ -333,6 +339,8 @@ link() {
 		ui_step "Profile configurations"
 		link_array TERMUX_DOTS || return 1
 		link_git || return 1
+
+		link_lazygit || return 1
 		link_lsd || return 1
 		link_starship || return 1
 		ui_step "Editors"

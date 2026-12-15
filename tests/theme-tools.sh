@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+fail() {
+    printf 'FAIL %s\n' "$*" >&2
+    exit 1
+}
+
+# Git config must parse and must never contain machine identity or credentials.
+git config --file config/git/config --list >/dev/null || fail "Git config syntax"
+if git config --file config/git/config --get-regexp '^(user|credential)\.' >/dev/null 2>&1; then
+    fail "Git identity and credential helpers must stay out of tracked config"
+fi
+for value in \
+    'meta = bold #83D9D0' \
+    'frag = bold #BDA7F2' \
+    'old = #E58D91' \
+    'new = #91DF79' \
+    'changed = bold #F2AD72' \
+    'untracked = bold #BDA7F2'; do
+    grep -Fq "$value" config/git/config || fail "Git palette role missing: $value"
+done
+! grep -Fq 'git config --global color.status' config/tools/git/setup.sh ||
+    fail "Legacy Git setup helper must not override the managed theme"
+
+# LazyGit is linked as a native XDG config and uses the same spectral roles.
+for value in \
+    'activeBorderColor:' \
+    '"#B8E49B"' \
+    '"#414458"' \
+    '"#30384F"' \
+    '"#F2AD72"' \
+    '"#C6CAD8"'; do
+    grep -Fq "$value" config/tools/lazygit/config/config.yml ||
+        fail "LazyGit theme value missing: $value"
+done
+grep -Fq 'link_lazygit()' linkers/tools.sh || fail "LazyGit linker is missing"
+grep -Fq 'link_lazygit || return 1' linkers/shells.sh || fail "LazyGit linker is not used by platform installers"
+
+# All launcher surfaces must use the current palette, not the retired green theme.
+! grep -Eiq '#(202a21|344b32|9acb78|d6a45d|58734a|79a85b|d97968|b6bd78|c4e6a0|efc477)' \
+    config/launcher/yazi/theme.toml || fail "Launcher Yazi still contains retired theme colors"
+grep -Fq "fg:#C6CAD8" config/launcher/config/fzf/theme.sh ||
+    fail "Launcher FZF palette guard is stale"
+
+printf 'PASS Git, LazyGit, Yazi, and launcher FZF theme consistency\n'

@@ -347,6 +347,28 @@ link_git() {
 	fi
 }
 
+link_lazygit() {
+	local source_dir="$CONFIG_DIR/tools/lazygit/config"
+	local source_path="$source_dir/config.yml"
+	local dest_dir="$CONFIG_HOME/lazygit"
+	local dest_path="$dest_dir/config.yml"
+	local status
+
+	[[ -f "$source_path" ]] || {
+		ui_error "Required LazyGit configuration file is missing: $source_path"
+		return 1
+	}
+
+	prepare_tool_config_dir "$source_dir" "$dest_dir" "$CONFIG_DIR/lazygit" || return 1
+	if check_existing "$source_path" "$dest_path"; then
+		return 0
+	else
+		status=$?
+		((status == 2)) && return 0
+		return 1
+	fi
+}
+
 link_lsd() {
 	local source_dir="$CONFIG_DIR/tools/lsd/config"
 	local dest_dir="$CONFIG_HOME/lsd"

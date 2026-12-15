@@ -29,6 +29,7 @@ done < <(find config/tools -type f -name '*.sh' -print0)
 pass "Bash syntax"
 
 bash tests/i3-smoke.sh || fail "i3 desktop regression tests"
+bash tests/theme-tools.sh || fail "MinMax CLI tool theme regression tests"
 bash tests/package-manifests.sh || fail "package manifest validation"
 bash tests/installer-cli.sh || fail "installer CLI and profile tests"
 bash tests/installer-stage.sh || fail "installer stage logging and failure tests"

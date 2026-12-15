@@ -15,15 +15,15 @@ Examples:
 - `bat/config/themes` is linked to `~/.config/bat`; its theme, man pager,
   and `cat` wrapper are wired into the shells.
 - `fastfetch/config` is selected per platform and linked to `~/.config/fastfetch`.
-- `git/config` is linked to `~/.config/git`.
+- `git/config` is linked to `~/.config/git`; its tracked config owns Git's MinMax Phosphor colors, while identity and credentials stay in the untracked `config.local`.
 - `starship/starship.toml` is linked to `~/.config/starship.toml`; Bash, Zsh, and Fish load their native Starship adapters.
 - `fzf/defaults` is the canonical palette; Bash, Zsh, Fish, the Hyprland
   launcher, and zplay all read it. Shell adapters initialize native key bindings.
 - Cargo, Neovim, YAP, and package-manager adapters also live in their own
   directories. Package shortcuts adapt to FreeBSD/Termux `pkg`, Arch
   `pacman`, and Termux `apt`; Fish-only workflows remain Fish-specific.
-- Git's Fish branch/commit picker is `git/fish-ui.fish`; the one-time color
-  setup helper is `git/setup.sh`.
+- Git's Fish branch/commit picker is `git/fish-ui.fish`; the compatibility helper `git/setup.sh` is read-only because the tracked Git config owns its colors.
+- LazyGit's native theme lives in `lazygit/config/config.yml` and is linked to `~/.config/lazygit/config.yml`.
 - The Neovim adapter exposes `v` while leaving the system `vim` command alone.
 - Docker's `dai` helper is available in Bash, Zsh, and Fish.
 - `termux/` is inert outside Termux.

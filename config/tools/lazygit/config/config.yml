@@ -1,0 +1,32 @@
+# MinMax Phosphor theme for LazyGit.
+# Color values follow config/theme/minmax-phosphor/colors.toml.
+gui:
+  colorScheme: dark
+  theme:
+    activeBorderColor:
+      - "#B8E49B"
+      - bold
+    inactiveBorderColor:
+      - "#414458"
+    searchingActiveBorderColor:
+      - "#83D9D0"
+      - bold
+    optionsTextColor:
+      - "#8DBCF0"
+    selectedLineFgColor:
+      - "#D7E9C3"
+      - bold
+    selectedLineBgColor:
+      - "#30384F"
+    inactiveViewSelectedLineBgColor:
+      - "#22283A"
+    cherryPickedCommitFgColor:
+      - "#BDA7F2"
+    cherryPickedCommitBgColor:
+      - "#30384F"
+    unstagedChangesColor:
+      - "#F2AD72"
+    defaultFgColor:
+      - "#C6CAD8"
+  authorColors:
+    "*": "#83D9D0"
