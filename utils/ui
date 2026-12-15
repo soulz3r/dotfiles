@@ -38,7 +38,7 @@ cleanup() {
 	[[ -n "$saved_stty" ]] && stty "$saved_stty" <&4 2>/dev/null || true
 	printf '\033[?25l\033[0m' >&4
 	if [[ -n "${modal_top:-}" ]]; then
-		for ((row=0; row<7; row++)); do printf '\033[%s;1H\033[2K' "$((modal_top+row))" >&4; done
+		for ((row=0; row<9; row++)); do printf '\033[%s;1H\033[2K' "$((modal_top+row))" >&4; done
 	fi
 	[[ -n "$pause_file" ]] && rm -f -- "$pause_file"
 	exec 4>&-
@@ -51,9 +51,12 @@ read -r rows cols <<<"$(stty size <&4 2>/dev/null || echo '24 80')"
 [[ "$cols" =~ ^[0-9]+$ ]] || cols=80
 ((cols>68)) && width=64 || width=$((cols-4))
 ((width<24)) && width=24
-inner=$((width-2)); left=$(((cols-width)/2+1)); modal_top=$(((rows-7)/2+1))
+inner=$((width-2)); left=$(((cols-width)/2+1)); modal_top=$(((rows-9)/2+1))
 ((modal_top<1)) && modal_top=1
 printf -v edge '%*s' "$inner" ''; edge="${edge// /─}"
+field_width=$((inner-10)); ((field_width<8)) && field_width=8
+printf -v field_edge '%*s' "$((field_width+2))" ''; field_edge="${field_edge// /─}"
+field_spaces="$(printf '%*s' "$field_width" '')"
 draw() { printf '\033[%s;%sH\033[2K%s' "$1" "$left" "$2" >&4; }
 printf '\033[?25h' >&4
 draw "$modal_top" "╭${edge}╮"
@@ -61,17 +64,15 @@ heading=" AUTHENTICATION REQUIRED"; heading="${heading:0:inner}"
 printf -v padded '%-*s' "$inner" "$heading"
 draw "$((modal_top+1))" "│${padded}│"
 draw "$((modal_top+2))" "│$(printf '%*s' "$inner" '')│"
-label="  $prompt"; ((${#label}>inner)) && label="${label:0:inner}"
+label="  $prompt"; (("${#label}">inner)) && label="${label:0:inner}"
 printf -v padded '%-*s' "$inner" "$label"; draw "$((modal_top+3))" "│${padded}│"
-prefix='  Password  ['; suffix=']'; field_width=$((inner-${#prefix}-${#suffix}))
-((field_width<1)) && field_width=1
-field_spaces="$(printf '%*s' "$field_width" '')"
-printf -v padded '%-*s' "$inner" "${prefix}${field_spaces}${suffix}"
-draw "$((modal_top+4))" "│${padded:0:$inner}│"
+draw "$((modal_top+4))" "│  ┌${field_edge}┐$(printf '%*s' "$((inner-field_width-6))" '')│"
+draw "$((modal_top+5))" "│  │${field_spaces}│$(printf '%*s' "$((inner-field_width-6))" '')│"
+draw "$((modal_top+6))" "│  └${field_edge}┘$(printf '%*s' "$((inner-field_width-6))" '')│"
 hint='  Enter to submit  ·  Esc to cancel'; hint="${hint:0:inner}"
 printf -v padded '%-*s' "$inner" "$hint"
-draw "$((modal_top+5))" "│${padded}│"; draw "$((modal_top+6))" "╰${edge}╯"
-field_row=$((modal_top+4)); field_col=$((left+${#prefix}))
+draw "$((modal_top+7))" "│${padded}│"; draw "$((modal_top+8))" "╰${edge}╯"
+field_row=$((modal_top+5)); field_col=$((left+4))
 printf '\033[%s;%sH' "$field_row" "$field_col" >&4
 while :; do
 	char=""; IFS= read -r -N 1 -u 4 char || exit 1
