@@ -326,7 +326,14 @@ ui_shutdown() {
 	((UI_SHUTDOWN_DONE)) && return 0
 	UI_SHUTDOWN_DONE=1
 	if [[ -n "$UI_SAVED_STTY" && -r /dev/tty ]]; then
+		local restored_stty=""
 		stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true
+		restored_stty="$(stty -g </dev/tty 2>/dev/null || true)"
+		# If the shell's interrupted read left canonical/echo flags altered,
+		# restore only the two modes this UI explicitly disabled.
+		if [[ "$restored_stty" != "$UI_SAVED_STTY" ]]; then
+			stty echo icanon </dev/tty 2>/dev/null || true
+		fi
 		UI_SAVED_STTY=""
 	fi
 	if ((UI_INTERACTIVE)); then
