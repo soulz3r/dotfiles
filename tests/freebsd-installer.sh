@@ -80,6 +80,35 @@ install_freebsd_packages || {
 }
 unset MOCK_INSTALLED
 
+# A missing pkg-config command must trigger installation of pkgconf.
+PKGCONF_TEST_ROOT="$(mktemp -d)"
+PKGCONF_BIN="$PKGCONF_TEST_ROOT/bin"
+mkdir -p "$PKGCONF_BIN"
+ORIGINAL_PATH="$PATH"
+PATH="$PKGCONF_BIN"
+export PATH
+PKGCONF_INSTALL_ARGS=""
+run_privileged() {
+	if [[ "$1" == "pkg" && "$2" == "install" ]]; then
+		PKGCONF_INSTALL_ARGS="$*"
+		printf '#!/bin/sh\nexit 0\n' > "$PKGCONF_BIN/pkg-config"
+		/bin/chmod 755 "$PKGCONF_BIN/pkg-config"
+		return 0
+	fi
+	return 1
+}
+ensure_freebsd_pkgconf || {
+	echo "FAIL missing pkg-config should install pkgconf automatically" >&2
+	exit 1
+}
+[[ "$PKGCONF_INSTALL_ARGS" == "pkg install -U -y pkgconf" ]] || {
+	echo "FAIL pkgconf install command was incorrect: $PKGCONF_INSTALL_ARGS" >&2
+	exit 1
+}
+PATH="$ORIGINAL_PATH"
+export PATH
+rm -rf -- "$PKGCONF_TEST_ROOT"
+
 # A missing Deno executable must trigger pkg install before yt-dlp checks it.
 DENO_TEST_ROOT="$(mktemp -d)"
 DENO_BIN="$DENO_TEST_ROOT/bin"
@@ -181,5 +210,5 @@ link_git || {
 rm -rf -- "$GIT_TEST_ROOT"
 
 echo "PASS FreeBSD package discovery and dependency failure handling"
-echo "PASS FreeBSD Deno dependency installation"
+echo "PASS FreeBSD pkgconf dependency installation"\necho "PASS FreeBSD Deno dependency installation"
 echo "PASS Git config coexistence and user-state preservation"
