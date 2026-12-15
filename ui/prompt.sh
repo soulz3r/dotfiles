@@ -23,7 +23,7 @@ ui_confirm() {
 				'')
 					if [[ "$default" == yes ]]; then UI_CONFIRM_RESULT=1; else UI_CONFIRM_RESULT=0; fi
 					break;;
-				"$UI_ESCAPE") UI_CONFIRM_RESULT=0; break;;
+				"$UI_ESCAPE"|q|Q) UI_CONFIRM_RESULT=0; break;;
 				*) printf 'Please answer y or n.\n' >/dev/tty;;
 			esac
 		done
