@@ -347,6 +347,35 @@ link_git() {
 	fi
 }
 
+link_btop() {
+	local source_dir="$CONFIG_DIR/tools/btop/config"
+	local source_theme="$source_dir/themes/Minmax-Phosphor.theme"
+	local dest_dir="$CONFIG_HOME/btop"
+	local status
+
+	[[ -f "$source_dir/btop.conf" && -f "$source_theme" ]] || {
+		ui_error "Required btop theme configuration is missing: $source_dir"
+		return 1
+	}
+
+	prepare_tool_config_dir "$source_dir" "$dest_dir" "$CONFIG_DIR/btop" || return 1
+	mkdir -p -- "$dest_dir/themes" || return 1
+
+	if check_existing "$source_dir/btop.conf" "$dest_dir/btop.conf"; then
+		:
+	else
+		status=$?
+		((status == 2)) || return 1
+	fi
+
+	if check_existing "$source_theme" "$dest_dir/themes/Minmax-Phosphor.theme"; then
+		:
+	else
+		status=$?
+		((status == 2)) || return 1
+	fi
+}
+
 link_lazygit() {
 	local source_dir="$CONFIG_DIR/tools/lazygit/config"
 	local source_path="$source_dir/config.yml"

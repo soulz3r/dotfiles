@@ -243,7 +243,7 @@ grep -Fq 'Bash, Fish, and Zsh configuration' config/termux/README.md || fail "Te
 [[ ! -e config/zsh/prompt.zsh ]] || fail "Zsh prompt setup must have one tool-owned implementation"
 [[ ! -e config/vim/.netrwhist ]] || fail "Generated netrw history must not be tracked"
 [[ ! -d config/vim/undo || -z "$(find config/vim/undo -type f -print -quit)" ]] || fail "Generated Vim undo files must not be tracked"
-for tool in bat cargo docker environment fastfetch fd fzf git lsd neovim packages ripgrep starship termux visuals yap zoxide; do
+for tool in bat btop cargo docker environment fastfetch fd fzf git lazygit lsd neovim packages ripgrep starship termux visuals yap zoxide; do
 	[[ -d "config/tools/$tool" ]] || fail "Missing central tool directory: $tool"
 done
 

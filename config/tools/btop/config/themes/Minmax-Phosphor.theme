@@ -1,0 +1,55 @@
+# MinMax Phosphor theme for btop.
+# Palette source: config/theme/minmax-phosphor/colors.toml
+
+theme[main_bg]="#151822"
+theme[main_fg]="#C6CAD8"
+theme[title]="#B8E49B"
+theme[hi_fg]="#83D9D0"
+theme[selected_bg]="#30384F"
+theme[selected_fg]="#D7E9C3"
+theme[inactive_fg]="#777D99"
+theme[graph_text]="#7B8098"
+theme[meter_bg]="#22283A"
+theme[proc_misc]="#BDA7F2"
+theme[cpu_box]="#83D9D0"
+theme[mem_box]="#91DF79"
+theme[net_box]="#8DBCF0"
+theme[proc_box]="#BDA7F2"
+theme[div_line]="#414458"
+
+# Temperature: cool to critical.
+theme[temp_start]="#91DF79"
+theme[temp_mid]="#F2AD72"
+theme[temp_end]="#E58D91"
+
+# CPU activity.
+theme[cpu_start]="#8DBCF0"
+theme[cpu_mid]="#83D9D0"
+theme[cpu_end]="#91DF79"
+
+# Memory and disk meters.
+theme[free_start]="#91DF79"
+theme[free_mid]="#B8E49B"
+theme[free_end]="#D7E9C3"
+theme[cached_start]="#8DBCF0"
+theme[cached_mid]="#83D9D0"
+theme[cached_end]="#A5E3DC"
+theme[available_start]="#83D9D0"
+theme[available_mid]="#8DBCF0"
+theme[available_end]="#BDA7F2"
+theme[used_start]="#91DF79"
+theme[used_mid]="#F2AD72"
+theme[used_end]="#E58D91"
+
+# Network throughput.
+theme[download_start]="#83D9D0"
+theme[download_mid]="#8DBCF0"
+theme[download_end]="#BDA7F2"
+theme[upload_start]="#BDA7F2"
+theme[upload_mid]="#F2AD72"
+theme[upload_end]="#E58D91"
+
+# Per-process CPU and memory usage.
+theme[process_start]="#91DF79"
+theme[process_mid]="#83D9D0"
+theme[process_end]="#8DBCF0"

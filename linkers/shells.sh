@@ -270,6 +270,8 @@ link() {
 				link_git || return 1
 
 				link_lazygit || return 1
+
+				link_btop || return 1
 				link_lsd || return 1
 				link_starship || return 1
 				link_bat || return 1
@@ -290,6 +292,8 @@ link() {
 		link_git || return 1
 
 		link_lazygit || return 1
+
+		link_btop || return 1
 		link_lsd || return 1
 		link_starship || return 1
 		ui_step "Editors"
@@ -316,6 +320,8 @@ link() {
 		link_git || return 1
 
 		link_lazygit || return 1
+
+		link_btop || return 1
 		link_lsd || return 1
 		link_starship || return 1
 		ui_step "Editors"
@@ -341,6 +347,8 @@ link() {
 		link_git || return 1
 
 		link_lazygit || return 1
+
+		link_btop || return 1
 		link_lsd || return 1
 		link_starship || return 1
 		ui_step "Editors"

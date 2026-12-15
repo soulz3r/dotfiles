@@ -24,6 +24,7 @@ Examples:
   `pacman`, and Termux `apt`; Fish-only workflows remain Fish-specific.
 - Git's Fish branch/commit picker is `git/fish-ui.fish`; the compatibility helper `git/setup.sh` is read-only because the tracked Git config owns its colors.
 - LazyGit's native theme lives in `lazygit/config/config.yml` and is linked to `~/.config/lazygit/config.yml`.
+- `btop/config` provides a MinMax Phosphor theme and a minimal first-run config; an existing `btop.conf` is preserved, and the theme file is linked independently.
 - The Neovim adapter exposes `v` while leaving the system `vim` command alone.
 - Docker's `dai` helper is available in Bash, Zsh, and Fish.
 - `termux/` is inert outside Termux.

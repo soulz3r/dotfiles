@@ -49,6 +49,21 @@ done
 grep -Fq 'link_lazygit()' linkers/tools.sh || fail "LazyGit linker is missing"
 grep -Fq 'link_lazygit || return 1' linkers/shells.sh || fail "LazyGit linker is not used by platform installers"
 
+# btop gets its own theme file; existing btop.conf files remain user-owned.
+grep -Fq 'color_theme = "Minmax-Phosphor"' config/tools/btop/config/btop.conf ||
+    fail "btop first-run config must select MinMax Phosphor"
+for value in \
+    'theme[main_bg]="#151822"' \
+    'theme[main_fg]="#C6CAD8"' \
+    'theme[div_line]="#414458"' \
+    'theme[cpu_box]="#83D9D0"' \
+    'theme[used_end]="#E58D91"'; do
+    grep -Fq "$value" config/tools/btop/config/themes/Minmax-Phosphor.theme ||
+        fail "btop theme value missing: $value"
+done
+grep -Fq 'link_btop()' linkers/tools.sh || fail "btop linker is missing"
+grep -Fq 'link_btop || return 1' linkers/shells.sh || fail "btop linker is not used by platform installers"
+
 # All launcher surfaces must use the current palette, not the retired green theme.
 ! grep -Eiq '#(202a21|344b32|9acb78|d6a45d|58734a|79a85b|d97968|b6bd78|c4e6a0|efc477)' \
     config/launcher/yazi/theme.toml || fail "Launcher Yazi still contains retired theme colors"
