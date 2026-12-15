@@ -51,9 +51,12 @@ installer_run_selected() {
 			run_stage "Deja source build" install_deja || status=$?
 			;;
 		--cliamp)
-			[[ "$PLATFORM" == freebsd ]] || { ui_error "CLIAMP source build is supported only on FreeBSD"; return 2; }
-			INSTALL_STAGE_TOTAL=1; ui_stage_plan "CLIAMP source build"
-			run_stage "CLIAMP source build" install_cliamp_freebsd || status=$?
+			INSTALL_STAGE_TOTAL=1; ui_stage_plan "CLIAMP optional install"
+			case "$PLATFORM" in
+				freebsd) run_stage "CLIAMP source build" install_cliamp_freebsd || status=$?;;
+				arch) run_stage "CLIAMP AUR install" install_arch_cliamp || status=$?;;
+				*) ui_error "CLIAMP is not configured for $PLATFORM"; return 2;;
+			esac
 			;;
 		--yt-dlp)
 			[[ "$PLATFORM" == freebsd ]] || { ui_error "Managed yt-dlp is currently supported only on FreeBSD"; return 2; }
@@ -158,7 +161,7 @@ installer_main() {
 		for optional_action in "${INSTALL_OPTIONAL[@]}"; do
 			case "$optional_action" in
 				--deja) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); run_stage "Optional Deja source build" install_deja || run_status=$?;;
-				--cliamp) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); run_stage "Optional CLIAMP source build" install_cliamp_freebsd || run_status=$?;;
+				--cliamp) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); if [[ "$PLATFORM" == freebsd ]]; then run_stage "Optional CLIAMP source build" install_cliamp_freebsd || run_status=$?; elif [[ "$PLATFORM" == arch ]]; then run_stage "Optional CLIAMP AUR install" install_arch_cliamp || run_status=$?; else ui_error "CLIAMP is not configured for $PLATFORM"; run_status=2; fi;;
 				--yt-dlp) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); run_stage "Optional managed yt-dlp environment" install_yt_dlp_freebsd || run_status=$?;;
 				--fonts) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); if [[ "$PLATFORM" == freebsd ]]; then run_stage "Optional Maple Mono font" install_maple_font_freebsd || run_status=$?; else run_stage "Optional font package" install_arch_fonts || run_status=$?; fi;;
 			esac
