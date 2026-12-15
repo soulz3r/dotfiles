@@ -1,0 +1,36 @@
+#!/bin/sh
+# Prefer the existing HDMI-A-0 1366x768@75 setup when supported.
+# On other machines, select the primary connected output's preferred mode.
+
+command -v xrandr >/dev/null 2>&1 || exit 0
+
+outputs=$(xrandr --query 2>/dev/null) || exit 0
+output=$(printf '%s\n' "$outputs" | awk '
+    $2 == "connected" && $1 == "HDMI-A-0" { print $1; found=1; exit }
+    $2 == "connected" && / primary / { primary=$1 }
+    $2 == "connected" && first == "" { first=$1 }
+    END {
+        if (!found) {
+            if (primary != "") print primary
+            else if (first != "") print first
+        }
+    }
+')
+
+[ -n "$output" ] || exit 0
+
+if printf '%s\n' "$outputs" | awk -v target="$output" '
+    $1 == target { in_output=1; next }
+    in_output && $1 ~ /^[^[:space:]]/ { in_output=0 }
+    in_output && $1 == "1366x768" {
+        for (i=2; i<=NF; i++) if ($i ~ /^75(\.00)?[*+]?$/) found=1
+    }
+    END { exit !found }
+'; then
+    xrandr --output "$output" --mode 1366x768 --rate 75
+else
+    xrandr --output "$output" --auto
+fi
+
+# TearFree is driver-specific. Ignore outputs that do not expose this property.
+xrandr --output "$output" --set TearFree on >/dev/null 2>&1 || :

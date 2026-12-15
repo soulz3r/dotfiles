@@ -1,0 +1,187 @@
+# MinMax Phosphor i3 configuration
+# Managed by soulz3r/dotfiles. Keep machine-specific display settings in scripts/display.
+
+set $mod Mod4
+set $term kitty
+set $menu rofi -show drun
+set $background #151822
+set $surface #1B1F2A
+set $elevated #2A2F44
+set $selection #3A4057
+set $border #414458
+set $foreground #C6CAD8
+set $bright #D7E9C3
+set $green #91DF79
+set $amber #F2AD72
+set $red #E58D91
+set $blue #8DBCF0
+set $violet #BDA7F2
+set $cyan #83D9D0
+
+font pango:Maple Mono NF 9
+default_border pixel 2
+default_floating_border pixel 2
+hide_edge_borders smart
+focus_follows_mouse no
+mouse_warping none
+workspace_auto_back_and_forth yes
+popup_during_fullscreen smart
+tiling_drag modifier titlebar
+floating_modifier $mod
+
+# Gaps and window colors use the shared MinMax Phosphor palette.
+gaps inner 8
+gaps outer 3
+smart_gaps on
+client.focused          $green       $surface   $bright      $green       $green
+client.focused_inactive $border      $surface   $foreground  $border      $border
+client.unfocused        $background  $background $comment    $background $background
+client.urgent           $red         $surface   $bright      $red         $red
+client.placeholder      $background $background $foreground  $background $background
+client.background       $background
+
+# Startup. Optional tools are checked so a missing extra does not break i3.
+exec --no-startup-id sh -c 'command -v dex >/dev/null 2>&1 && dex --autostart --environment i3'
+exec --no-startup-id sh -c 'command -v xss-lock >/dev/null 2>&1 && command -v i3lock >/dev/null 2>&1 && xss-lock --transfer-sleep-lock -- i3lock --nofork'
+exec --no-startup-id sh -c 'command -v nm-applet >/dev/null 2>&1 && nm-applet'
+exec --no-startup-id sh -c 'command -v dunst >/dev/null 2>&1 && dunst'
+exec --no-startup-id sh -c 'command -v picom >/dev/null 2>&1 && picom --config "$HOME/.config/i3/picom.conf"'
+exec_always --no-startup-id "$HOME/.config/i3/scripts/display"
+
+# Terminal and application launchers.
+bindsym $mod+Return exec --no-startup-id $term
+bindsym $mod+d exec --no-startup-id $menu
+bindsym $mod+Shift+d exec --no-startup-id rofi -show run
+bindsym $mod+Shift+w exec --no-startup-id rofi -show window
+bindsym $mod+q kill
+
+# Focus and move between containers.
+bindsym $mod+h focus left
+bindsym $mod+j focus down
+bindsym $mod+k focus up
+bindsym $mod+l focus right
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+bindsym $mod+Shift+h move left
+bindsym $mod+Shift+j move down
+bindsym $mod+Shift+k move up
+bindsym $mod+Shift+l move right
+bindsym $mod+a focus parent
+bindsym $mod+Shift+a focus child
+
+# Layout controls.
+bindsym $mod+b split h
+bindsym $mod+v split v
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
+bindsym $mod+f fullscreen toggle
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+space focus mode_toggle
+bindsym $mod+Shift+minus move scratchpad
+bindsym $mod+minus scratchpad show
+
+# Resize mode: use H/J/K/L or arrow keys, then Escape/Return to leave.
+mode "resize" {
+    bindsym h resize shrink width 10 px or 10 ppt
+    bindsym j resize grow height 10 px or 10 ppt
+    bindsym k resize shrink height 10 px or 10 ppt
+    bindsym l resize grow width 10 px or 10 ppt
+    bindsym Left resize shrink width 10 px or 10 ppt
+    bindsym Down resize grow height 10 px or 10 ppt
+    bindsym Up resize shrink height 10 px or 10 ppt
+    bindsym Right resize grow width 10 px or 10 ppt
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+    bindsym $mod+r mode "default"
+}
+bindsym $mod+r mode "resize"
+
+# Workspaces. Number bindings are intentionally consistent and predictable.
+set $ws1 "1:term"
+set $ws2 "2:web"
+set $ws3 "3:code"
+set $ws4 "4:files"
+set $ws5 "5:chat"
+set $ws6 "6:media"
+set $ws7 "7:sys"
+set $ws8 "8:misc"
+set $ws9 "9"
+set $ws10 "10"
+
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
+bindsym $mod+Ctrl+Right workspace next
+bindsym $mod+Ctrl+Left workspace prev
+bindsym $mod+Tab workspace back_and_forth
+
+# Common application placement. Match classes, not executable names.
+assign [class="Firefox|firefox"] $ws2
+assign [class="Code|code-oss"] $ws3
+assign [class="Thunar|thunar|Pcmanfm|pcmanfm"] $ws4
+for_window [class="Pavucontrol|pavucontrol"] floating enable
+for_window [class="Nm-connection-editor"] floating enable
+for_window [window_role="pop-up"] floating enable
+for_window [window_type="dialog"] floating enable
+for_window [window_type="utility"] floating enable
+for_window [class="Pinentry"] floating enable
+
+# Audio. pactl is optional; refresh i3status only when it is available.
+set $refresh_i3status sh -c 'pkill -SIGUSR1 i3status 2>/dev/null || true'
+bindsym XF86AudioRaiseVolume exec --no-startup-id sh -c 'command -v pactl >/dev/null && pactl set-sink-volume @DEFAULT_SINK@ +5%; pkill -SIGUSR1 i3status 2>/dev/null || true'
+bindsym XF86AudioLowerVolume exec --no-startup-id sh -c 'command -v pactl >/dev/null && pactl set-sink-volume @DEFAULT_SINK@ -5%; pkill -SIGUSR1 i3status 2>/dev/null || true'
+bindsym XF86AudioMute exec --no-startup-id sh -c 'command -v pactl >/dev/null && pactl set-sink-mute @DEFAULT_SINK@ toggle'
+bindsym XF86AudioMicMute exec --no-startup-id sh -c 'command -v pactl >/dev/null && pactl set-source-mute @DEFAULT_SOURCE@ toggle'
+bindsym XF86AudioPlay exec --no-startup-id playerctl play-pause
+bindsym XF86AudioPause exec --no-startup-id playerctl play-pause
+bindsym XF86AudioNext exec --no-startup-id playerctl next
+bindsym XF86AudioPrev exec --no-startup-id playerctl previous
+bindsym XF86MonBrightnessUp exec --no-startup-id brightnessctl set +5%
+bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set 5%-
+
+# Desktop utilities.
+bindsym Print exec --no-startup-id flameshot gui
+bindsym $mod+Print exec --no-startup-id flameshot full
+bindsym $mod+Shift+x exec --no-startup-id i3lock
+bindsym $mod+Shift+e exec --no-startup-id i3-nagbar -t warning -m "Exit i3?" -B "Exit session" "i3-msg exit"
+
+# Reload/restart have separate, non-conflicting shortcuts.
+bindsym $mod+Shift+c reload
+bindsym $mod+Ctrl+r restart
+
+bar {
+    position top
+    status_command i3status -c "$HOME/.config/i3/i3status.conf"
+    tray_output primary
+    strip_workspace_numbers yes
+    colors {
+        background $background
+        statusline $foreground
+        separator $border
+        focused_workspace  $surface $green $bright
+        active_workspace   $elevated $border $foreground
+        inactive_workspace $background $background $dim
+        urgent_workspace   $surface $red $bright
+        binding_mode       $surface $amber $background
+    }
+}
