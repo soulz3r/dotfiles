@@ -4,7 +4,7 @@ show_help() {
 Usage: ./install [command] [options]
 Commands: full, packages, link, repair, status
 Options: --dry-run --yes --force --ask --verbose --quiet --profile NAME
-         --deja --cliamp --fonts --yt-dlp --component NAME -h/--help
+         --deja --cliamp --fonts --yt-dlp --gpp0-wakeup --component NAME -h/--help
 EOF
 }
 parse_installer_args() {
@@ -19,7 +19,8 @@ parse_installer_args() {
 			-l|--link) INSTALL_COMMAND=link; INSTALL_COMMAND_SET=1;;
 			-r|--repair) INSTALL_COMMAND=repair; INSTALL_COMMAND_SET=1;;
 			-c|--check) INSTALL_COMMAND=status; INSTALL_COMMAND_SET=1;;
-			-d|--deja|--cliamp|--fonts|--yt-dlp|--gpp0-wakeup) INSTALL_OPTIONAL+=("$1");;
+			-d|--deja) INSTALL_OPTIONAL+=("--deja");;
+			--cliamp|--fonts|--yt-dlp|--gpp0-wakeup) INSTALL_OPTIONAL+=("$1");;
 			--dry-run) INSTALL_DRY_RUN=1;;
 			--yes|-y) INSTALL_YES=1;;
 			--verbose|-v) INSTALL_VERBOSE=1;;
