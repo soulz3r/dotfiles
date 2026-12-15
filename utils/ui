@@ -252,7 +252,7 @@ ui_menu() {
 	ui_render
 }
 
-# Draw a real in-place confirmation control. Yes is the default only on Enter.
+# Draw a real in-place confirmation control. Enter keeps the safe No default.
 ui_confirm() {
 	local prompt="$*" key width top left inner edge padded row choice
 	((UI_INTERACTIVE)) || return 1
