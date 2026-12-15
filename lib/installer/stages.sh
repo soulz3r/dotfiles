@@ -38,11 +38,12 @@ run_stage() {
 		INSTALL_FAILURE_LOG="${INSTALL_RUN_LOG:-$stage_log}"
 		ui_stage_result "$INSTALL_STAGE_INDEX" failed
 		ui_error "$name failed (exit $status)"
-		if [[ -s "$stage_log" ]]; then
-			ui_info "Last error details:"
-			tail -n 8 "$stage_log" >&2
+		if ((!UI_INTERACTIVE)); then
+			INSTALL_FAILED+=("$name")
+			ui_error "Details are in: $INSTALL_FAILURE_LOG"
+			rm -f -- "$stage_log"
+			return "$status"
 		fi
-		if ((!UI_INTERACTIVE)); then INSTALL_FAILED+=("$name"); rm -f -- "$stage_log"; return "$status"; fi
 
 		local choice
 		ui_failure_prompt "$name" "$INSTALL_FAILURE_LOG"
