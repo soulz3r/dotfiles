@@ -76,6 +76,11 @@ if parse_installer_args full --force --ask; then
 	echo "FAIL conflicting overwrite flags were accepted" >&2
 	exit 1
 fi
+UI_INTERACTIVE=0
+if parse_installer_args link --ask; then
+	echo "FAIL noninteractive --ask was accepted" >&2
+	exit 1
+fi
 if parse_installer_args full --yes --ask; then
 	echo "FAIL --yes and --ask were accepted together" >&2
 	exit 1
