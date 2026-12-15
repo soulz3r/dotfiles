@@ -7,11 +7,11 @@ cd "$ROOT"
 pass() { printf 'PASS %s\n' "$*"; }
 fail() { printf 'FAIL %s\n' "$*" >&2; exit 1; }
 
-for script in install debug utils/ui tests/installer-ui.sh tests/freebsd-installer.sh tests/freebsd-package-catalogue.sh tests/termux-smoke.sh tests/xdg-paths.sh tests/i3-linking.sh tests/i3-config.sh tests/freebsd-cliamp-build.sh tests/neovim-plugin-smoke.sh tests/link-safety.sh; do
+for script in install debug utils/ui installers/common.sh installers/arch.sh installers/freebsd.sh tests/installer-ui.sh tests/freebsd-installer.sh tests/freebsd-package-catalogue.sh tests/termux-smoke.sh tests/xdg-paths.sh tests/i3-linking.sh tests/i3-config.sh tests/freebsd-cliamp-build.sh tests/neovim-plugin-smoke.sh tests/link-safety.sh; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
-for dir in config/bash config/zplay utils config/launcher/bin config/launcher/lib config/hypr/scripts; do
+for dir in config/bash config/zplay utils installers config/launcher/bin config/launcher/lib config/hypr/scripts; do
 	[[ -d "$dir" ]] || continue
 	while IFS= read -r -d '' script; do
 		bash -n "$script" || fail "Bash syntax: $script"
@@ -31,8 +31,8 @@ pass "Bash syntax"
 bash tests/i3-smoke.sh || fail "i3 desktop regression tests"
 bash tests/freebsd-installer.sh || fail "FreeBSD installer regression tests"
 bash tests/freebsd-gpu.sh || fail "FreeBSD AMD GPU package detection tests"
-grep -Fq 'FREEBSD_AMD_PACKAGES=(xf86-video-amdgpu gpu-firmware-kmod)' utils/packages || fail "FreeBSD AMD driver and firmware package list is missing"
-grep -Fq 'install_freebsd_gpu_support || return 1' utils/installs || fail "FreeBSD AMD GPU packages must be installed during package setup"
+grep -Fq 'xf86-video-amdgpu' packages/freebsd/amd.txt && grep -Fq 'gpu-firmware-kmod' packages/freebsd/amd.txt || fail "FreeBSD AMD driver and firmware package list is missing"
+grep -Fq 'install_freebsd_gpu_support || return 1' installers/freebsd.sh || fail "FreeBSD AMD GPU packages must be installed during package setup"
 bash tests/installer-ui.sh || fail "installer UI regression tests"
 bash tests/termux-smoke.sh || fail "Termux installer regression tests"
 bash tests/xdg-paths.sh || fail "XDG path normalization tests"
@@ -118,11 +118,11 @@ for required in bash fish starship less termux-api fastfetch fzf chafa imagemagi
 	((found == 1)) || fail "Termux package list is missing: $required"
 done
 grep -Fq 'PLATFORM="freebsd"' utils/common || fail "FreeBSD platform detection is missing"
-grep -Fq 'install_freebsd_packages' utils/installs || fail "FreeBSD package installer is missing"
-grep -Fq 'source_dir="$build_dir/source"' utils/installs || fail "CLIAMP source checkout must not collide with its binary output path"
-grep -Fq 'ensure_freebsd_deno' utils/installs || fail "FreeBSD yt-dlp setup must install Deno when missing"
-grep -Fq 'pkg install -U -y deno' utils/installs || fail "FreeBSD installer must install Deno before checking its executable"
-grep -Fq 'NVIM_APPNAME=nvim-termux nvim --headless' utils/installs || fail "Termux plugin sync must select its dedicated Neovim profile"
+grep -Fq 'install_freebsd_packages' installers/freebsd.sh || fail "FreeBSD package installer is missing"
+grep -Fq 'source_dir="$build_dir/source"' installers/freebsd.sh || fail "CLIAMP source checkout must not collide with its binary output path"
+grep -Fq 'ensure_freebsd_deno' installers/freebsd.sh || fail "FreeBSD yt-dlp setup must install Deno when missing"
+grep -Fq 'pkg install -U -y deno' installers/freebsd.sh || fail "FreeBSD installer must install Deno before checking its executable"
+grep -Fq 'NVIM_APPNAME=nvim-termux nvim --headless' installers/common.sh || fail "Termux plugin sync must select its dedicated Neovim profile"
 grep -Fq 'run_stage "Neovim plugin synchronization" install_neovim_plugins' install || fail "Default installation must synchronize Neovim plugins on every supported platform"
 ! grep -Fq 'Skipping Neovim plugin synchronization outside Arch' install || fail "Neovim plugin synchronization must not be restricted to Arch"
 grep -Fq 'export NVIM_APPNAME=nvim-termux' config/tools/termux/shared.sh || fail "Termux shells must select the dedicated Neovim profile"
@@ -130,11 +130,11 @@ grep -Fq 'minmax-phosphor-launcher.properties' utils/symlinks || fail "Termux mu
 grep -Fq 'launcher-theme.properties' utils/symlinks || fail "Termux Launcher palette destination is missing"
 grep -Fq 'vim.cmd("filetype on")' config/nvim/tests/run.lua || fail "PC Neovim tests must enable filetype detection with -u NONE"
 grep -Fq 'vim.cmd("filetype on")' config/nvim-termux/tests/run.lua || fail "Termux Neovim tests must enable filetype detection with -u NONE"
-grep -Fq 'pkg search -U -S name -e "$package"' utils/installs || fail "FreeBSD package detection must match package names without version suffixes"
-grep -Fq 'pkg install -U -y "${packages_to_check[@]}"' utils/installs || fail "FreeBSD installer must install the complete missing package set in one pkg transaction"
-grep -Fq 'pkg info -e "$package"' utils/installs || fail "FreeBSD installer must verify packages against the installed database"
-grep -Fq 'Retrying missing package:' utils/installs || fail "FreeBSD installer must retry only packages still missing after the batch transaction"
-grep -Fq 'install_maple_font_freebsd || package_failures=1' utils/installs || fail "FreeBSD font setup must run independently of package installation failures"
+grep -Fq 'pkg search -U -S name -e "$package"' installers/freebsd.sh || fail "FreeBSD package detection must match package names without version suffixes"
+grep -Fq 'pkg install -U -y "${packages_to_check[@]}"' installers/freebsd.sh || fail "FreeBSD installer must install the complete missing package set in one pkg transaction"
+grep -Fq 'pkg info -e "$package"' installers/freebsd.sh || fail "FreeBSD installer must verify packages against the installed database"
+grep -Fq 'Retrying missing package:' installers/freebsd.sh || fail "FreeBSD installer must retry only packages still missing after the batch transaction"
+grep -Fq 'install_maple_font_freebsd || package_failures=1' installers/freebsd.sh || fail "FreeBSD font setup must run independently of package installation failures"
 grep -Fq 'doas pkg "$@"' config/tools/packages/shared.sh || fail "FreeBSD package helpers must use doas when needed"
 grep -Fq 'set __pkg_command "doas pkg"' config/tools/packages/fish.fish || fail "FreeBSD Fish package abbreviations must use doas"
 grep -Fq 'link_zsh' utils/symlinks || fail "Cross-platform Zsh linking is missing"
@@ -145,8 +145,8 @@ grep -Fq 'backup="$dest_file.backup.' utils/symlinks || fail "i3 config backup n
 grep -Fq ').$$"' utils/symlinks || fail "i3 config backups must include a process ID"
 grep -Fq '<family>Maple Mono NF CN</family>' config/fontconfig/60-maple-mono.conf || fail "Fontconfig must fall back to the FreeBSD Maple Mono NF CN family"
 grep -Fq 'install-$(date +%Y%m%d-%H%M%S).XXXXXX' install || fail "Installer failure log template must be compatible with BSD mktemp"
-grep -Fq 'make_command="gmake"' utils/installs || fail "FreeBSD Deja builds must use GNU Make rather than BSD make"
-grep -Fq '"$make_command" build' utils/installs || fail "Deja build must use the platform-selected Make executable"
+grep -Fq 'make_command="gmake"' installers/common.sh || fail "FreeBSD Deja builds must use GNU Make rather than BSD make"
+grep -Fq '"$make_command" build' installers/common.sh || fail "Deja build must use the platform-selected Make executable"
 grep -Fq 'run_privileged systemctl enable --now dotfiles-disable-gpp0-wakeup.service' utils/symlinks || fail "GPP0 workaround must honor doas/sudo privilege selection"
 ! grep -Fq 'install_gpp0_wakeup_fix || return 1' utils/symlinks || fail "hardware-specific GPP0 workaround must not run during generic linking"
 grep -Fq -- '--gpp0-wakeup' install || fail "GPP0 workaround must be an explicit opt-in installer action"
@@ -212,7 +212,7 @@ grep -Fq 'eval "$(starship init bash)"' config/tools/starship/bash.sh || fail "B
 [[ $(grep -Fc 'link_tmux || return 1' utils/symlinks) -eq 3 ]] || fail "tmux must be linked on FreeBSD, Arch, and Termux"
 grep -Fq '[ -n "$PREFIX" ] && [ -x "$PREFIX/bin/zsh" ]' config/tmux/tmux.conf || fail "tmux must select Termux's Zsh path"
 grep -Fq 'XDG_CONFIG_HOME:-$HOME/.config}/tmux/copy.sh' config/tmux/tmux.conf || fail "tmux clipboard helper must use XDG_CONFIG_HOME"
-grep -A 8 '^TERMUX_PACKAGES=' utils/packages | grep -Fq 'tmux' || fail "Termux tmux package is missing"
+grep -Fxq 'tmux' packages/termux/core.txt || fail "Termux tmux package is missing"
 grep -Fq '[[ "$CONFIG_HOME" == /* ]] || CONFIG_HOME="$HOME/.config"' utils/symlinks || fail "Installer must normalize XDG_CONFIG_HOME"
 grep -Fq '# BEGIN dotfiles: Bash login shell' utils/symlinks || fail "Bash login shells must load .bashrc"
 grep -Fq 'prepare_tool_config_dir "$source_dir" "$dest_dir" "$source_dir" || return 1' utils/symlinks || fail "tmux must not write through an unmanaged config symlink"
@@ -252,7 +252,7 @@ grep -Fq 'local source_dir="$CONFIG_DIR/git"' utils/symlinks || fail "Git config
 grep -Fq 'mv -- "$HOME/.gitconfig" "$dest_dir/config.local"' utils/symlinks || fail "Git linker must migrate the old home config safely"
 grep -Fq 'delta --version' utils/symlinks || fail "Git linker must validate the Delta executable before enabling it"
 grep -Fq 'git config --file "$dest_dir/config.local" core.pager delta' utils/symlinks || fail "Git linker must configure the verified Git Delta pager"
-grep -Fq 'git-delta' utils/packages || fail "Git Delta package must be included in supported package manifests"
+grep -FRq 'git-delta' packages || fail "Git Delta package must be included in supported package manifests"
 grep -Fq 'local source_path="$CONFIG_DIR/tools"' utils/symlinks || fail "Git shell adapters must remain under the shared tool integration tree"
 [[ ! -e config/bash/git/setup ]] || fail "Obsolete Bash Git setup wrapper must be removed"
 for legacy in bat fastfetch lsd; do
@@ -275,6 +275,11 @@ from pathlib import Path
 root = Path(".")
 
 def read(path):
+    if path == "utils/installs":
+        return "\\n".join(p.read_text() for p in sorted((root / "installers").glob("*.sh")))
+    if path == "utils/packages":
+        manifests = "\\n".join(p.read_text() for p in sorted((root / "packages").rglob("*.txt")))
+        return manifests + "\\n" + (root / path).read_text()
     return (root / path).read_text()
 
 def parse_jsonc(path):
