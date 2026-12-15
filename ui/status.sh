@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+ui_begin() { UI_PLATFORM="${1:-unknown}"; }
+ui_banner() { :; }
+ui_heading() { UI_SECTION="$*"; ((UI_QUIET)) || printf '\n%s\n' "$*"; }
+ui_rule() { ((UI_QUIET)) || printf '%s\n' '------------------------------------------------------------'; }
+ui_kv() { local key="$1"; shift; ((UI_QUIET)) || printf '  %-16s %s\n' "$key" "$*"; }
+ui_divider() { ((UI_QUIET)) || printf '\n'; }
+ui_add_event() {
+	local kind="$1"; shift; local message="$*" symbol
+	case "$kind" in done) symbol='✓';; warn) symbol='!';; error) symbol='✗';; step) symbol='→';; output) symbol='›';; *) symbol='·';; esac
+	message="${message//$'\n'/ }"
+	UI_EVENTS+=("$symbol $message")
+	case "$kind" in warn|error) UI_LOGS+=("$symbol $message");; esac
+	if [[ -n "${INSTALL_RUN_LOG:-}" ]]; then
+		printf '[%s] %-5s %s\n' "$(date '+%H:%M:%S')" "$kind" "$message" >>"$INSTALL_RUN_LOG"
+	fi
+	case "$kind" in
+		error) printf '  %s %s\n' "$symbol" "$message" >&2;;
+		warn) ((UI_QUIET)) || printf '  %s %s\n' "$symbol" "$message" >&2;;
+		*) ((UI_QUIET)) || printf '  %s %s\n' "$symbol" "$message";;
+	esac
+}
+ui_step() { ui_add_event step "$*"; }
+ui_success() { ui_add_event done "$*"; }
+ui_info() { ((UI_QUIET)) || ui_add_event info "$*"; }
+ui_warn() { ui_add_event warn "$*"; }
+ui_error() { ui_add_event error "$*"; }
+ui_log() { ((UI_VERBOSE)) && printf '    %s\n' "$*"; :; }
