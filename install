@@ -176,7 +176,8 @@ Options:
   -r, --repair    Repair links and synchronize Neovim plugins
   -c, --check     Diagnose the current installation without changing it
       --dry-run   Preview the default installation without changing anything
-  -d, --deja      Install or update Deja
+  -d, --deja      Build and install Deja from its pinned source release
+      --cliamp    Build and install CLIAMP from source on FreeBSD
       --gpp0-wakeup  Enable the optional Arch/systemd GPP0 workaround
   -h, --help      Show this help
 EOF
@@ -192,7 +193,7 @@ print_install_plan() {
 		*) ui_error "Unsupported platform: $PLATFORM"; return 1 ;;
 	esac
 	ui_divider
-	ui_step "Install or update platform packages and managed tools"
+	ui_step "Install platform packages and required runtime tools"
 	ui_step "Link shell, editor, terminal, and desktop configurations"
 	ui_step "Synchronize the selected Neovim profile"
 	ui_info "Dry run only: no packages, files, or symlinks will be changed."
@@ -247,7 +248,7 @@ check_installation() {
 				 done
 				if ((missing_amd_packages > 0)); then failures=$((failures + missing_amd_packages)); fi
 			fi
-			for command_name in zoxide lsd fzf starship rg fd bat btop fastfetch yazi lazygit nvim tmux kitty i3 i3status rofi dunst picom feh xclip Xorg startx xset xrandr playerctl flameshot copyq xsettingsd deno gmake pkg-config deja yt-dlp cliamp; do
+			for command_name in zoxide lsd fzf starship rg fd bat btop fastfetch yazi lazygit nvim tmux kitty i3 i3status rofi dunst picom feh xclip Xorg startx xset xrandr playerctl flameshot copyq xsettingsd deno gmake pkg-config yt-dlp; do
 				if command -v "$command_name" >/dev/null 2>&1; then
 					ui_success "Executable available: $command_name"
 				else
@@ -281,7 +282,7 @@ check_installation() {
 				fi
 			done
 			if command -v paru >/dev/null 2>&1; then ui_success "AUR helper available"; else ui_error "Missing executable: paru"; failures=$((failures + 1)); fi
-			for command_name in zsh fish zoxide starship rg fd bat fastfetch fzf yazi lazygit nvim tmux kitty i3 i3status rofi dunst picom feh xclip Xorg startx xset xrandr playerctl flameshot copyq xsettingsd nm-applet dex Hyprland waybar clang clangd lldb cmake ninja node npm python go ffmpeg mpv yt-dlp deja cliamp; do
+			for command_name in zsh fish zoxide starship rg fd bat fastfetch fzf yazi lazygit nvim tmux kitty i3 i3status rofi dunst picom feh xclip Xorg startx xset xrandr playerctl flameshot copyq xsettingsd nm-applet dex Hyprland waybar clang clangd lldb cmake ninja node npm python go ffmpeg mpv yt-dlp cliamp; do
 				if command -v "$command_name" >/dev/null 2>&1; then
 					ui_success "Executable available: $command_name"
 				else
@@ -310,7 +311,7 @@ check_installation() {
 					fi
 				done
 			fi
-			for command_name in zsh fish zoxide starship rg fd bat fastfetch fzf yazi nvim tmux clang lldb cmake node npm python go ffmpeg mpv yt-dlp lazygit deja; do
+			for command_name in zsh fish zoxide starship rg fd bat fastfetch fzf yazi nvim tmux clang lldb cmake node npm python go ffmpeg mpv yt-dlp lazygit; do
 				if command -v "$command_name" >/dev/null 2>&1; then
 					ui_success "Executable available: $command_name"
 				else
@@ -397,7 +398,11 @@ do_stuff() {
 			run_stage "Configuration linking" link || return 1
 			;;
 		d | -d | --deja)
-			run_stage "Deja installation" install_deja || return 1
+			run_stage "Deja source build" install_deja || return 1
+			;;
+		--cliamp)
+			if [[ "$PLATFORM" != freebsd ]]; then ui_error "CLIAMP source build is only supported on FreeBSD"; return 1; fi
+			run_stage "CLIAMP source build" install_cliamp_freebsd || return 1
 			;;
 		--gpp0-wakeup)
 			run_stage "Optional GPP0 wakeup workaround" install_gpp0_wakeup_fix || return 1
