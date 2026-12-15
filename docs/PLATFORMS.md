@@ -1,27 +1,25 @@
 # Platform support
 
-| Platform | Package manager | Configuration profile | CI |
+| Platform | Package manager | Profiles | CI |
 | --- | --- | --- | --- |
-| Arch Linux | pacman + paru | Shell, CLI, i3, Hyprland, Waybar, Kitty, Neovim | Linux validation |
-| FreeBSD 15.x amd64 | pkg | Shell, CLI, X11/i3, Kitty, Neovim, CLIAMP support | FreeBSD 15.1 VM |
-| Termux | pkg | Shell, CLI, Neovim Termux profile, tmux, Android integration | Mocked package-manager smoke tests |
+| Arch Linux | pacman + optional paru | Minimal, terminal, desktop (i3/Hyprland) | Linux validation |
+| FreeBSD 15.x amd64 | pkg | Minimal, terminal, desktop (X11/i3) | FreeBSD 15.1 VM |
+| Termux | pkg | Minimal, terminal | Mocked package-manager smoke tests |
 
-## Package manifests
+## Profiles
 
-Package names are plain text under `packages/<platform>/`, separated by purpose.
-The current Arch default installs both desktop package groups. This is intentional
-compatibility with the existing default install; profile selection can be added
-without rewriting package installation logic.
+- `minimal`: core packages and the smallest supported configuration set.
+- `terminal`: core and development tools plus shell, editor, terminal, and CLI configuration.
+- `desktop`: terminal profile plus platform desktop packages and desktop configuration.
+
+Optional source builds and integrations are separate from the base profile: Deja, CLIAMP, Maple Mono fonts, and the managed FreeBSD yt-dlp virtual environment.
 
 ## Boundaries
 
-- The installer does not support Windows yet. Detection is present only to give
-  an explicit unsupported-platform response.
+- Windows detection exists only to produce an explicit unsupported-platform response.
 - FreeBSD desktop support targets X11/i3, not a full Wayland desktop.
 - Termux is a terminal profile, not a desktop environment.
-- CI verifies syntax, package-catalogue availability, mocked package behavior,
-  linking safety, and selected configuration startup. It cannot prove every
-  hardware-specific runtime behavior.
+- Arch desktop packages include both i3 and Hyprland groups in the desktop profile.
+- CI verifies syntax, package-catalogue availability, mocked package behavior, linking safety, and selected configuration startup. It cannot prove hardware-specific runtime behavior.
 
-See [FREEBSD.md](../FREEBSD.md) and [config/termux/README.md](../config/termux/README.md)
-for platform-specific setup details.
+See [FREEBSD.md](../FREEBSD.md) and [config/termux/README.md](../config/termux/README.md) for platform-specific setup details.
