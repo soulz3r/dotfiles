@@ -1,56 +1,60 @@
 # Architecture
 
-This repository is a set of portable user configurations plus a small installer.
-It is not a general-purpose package manager or a system provisioning framework.
+This repository is a portable dotfiles collection with a small, auditable installer. It is not a general-purpose system provisioning framework.
 
 ## Entry point and modules
 
-- `install` owns argument parsing, platform dispatch, stage ordering, and the final run report.
-- `utils/common` contains small platform-neutral helpers and platform detection.
-- `utils/packages` loads package data from `packages/<platform>/*.txt`. It keeps the historical Bash arrays as an interface for existing installers and tests; package names themselves are not executable shell code.
-- `installers/common.sh` contains cross-platform installation operations.
-- `installers/arch.sh` and `installers/freebsd.sh` contain platform-specific installation operations.
-- `utils/installs` is a compatibility loader. New installer functions belong in a focused module, not in that loader.
-- `linkers/helpers.sh`, `shells.sh`, `tools.sh`, `desktop.sh`, `editors.sh`, and `main.sh` divide linking by responsibility.
-- `utils/symlinks` is a compatibility loader. New linker functions belong in the focused modules.
-- `utils/ui` is an optional presentation layer. Installation functions must work when it falls back to plain output.
-- `assets/` and small application-specific visual assets may remain tracked when they are required for offline startup. Avoid adding large binaries; assets above 500 KiB need a documented reason, and larger optional assets should use a versioned download with a checksum or Git LFS.
+- `install` is a thin bootstrap: it loads compatibility façades and delegates to the installer application.
+- `lib/installer/commands.sh` parses commands and flags. `main.sh` owns the session flow and stage order. `stages.sh` captures output, records outcomes, and provides failure recovery. `report.sh` renders plans and summaries. `diagnostics.sh` performs read-only checks.
+- `utils/common` contains platform detection and safe overwrite policy.
+- `utils/packages` reads plain-text package manifests and selects the terminal, desktop, or minimal profile.
+- `packages/<platform>/` stores package data. Package names are never evaluated as shell code.
+- `installers/common.sh`, `arch.sh`, and `freebsd.sh` own package and optional source-build operations.
+- `linkers/` contains focused shell, editor, desktop, and tool linking functions. `utils/installs` and `utils/symlinks` are compatibility loaders.
+- `ui/` contains the presentation layer: `app.sh` is the façade; theme, terminal detection, status, progress, prompt, and menu behavior live in separate modules. `utils/ui` remains a compatibility loader.
+- `docs/` records architecture and platform support. `tests/` covers behavior and platform-specific regressions.
+
+## Command contract
+
+The primary commands are `full`, `packages`, `link`, `repair`, and `status`. The CLI is authoritative; the interactive numbered menu selects the same commands.
+
+Mutating commands print a plan before confirmation. Non-interactive sessions require `--yes`; `--dry-run` never mutates. `--force` and `--ask` control replacement of unmanaged destinations. `--verbose` displays captured stage output; normal mode keeps it in the run log. `--quiet` suppresses routine progress.
+
+Profiles are `minimal`, `terminal`, and `desktop`. They select package manifests and linked configuration targets. Optional builds are separate: `--deja`, `--cliamp`, `--fonts`, and `--yt-dlp`.
+
+## Execution and failure model
+
+- Installer functions return non-zero when requested work is not satisfied.
+- Each stage's stdout and stderr are captured. The complete run log is written to the absolute path `$XDG_STATE_HOME/dotfiles/logs/install-*.log`, defaulting to `~/.local/state/dotfiles/logs/`.
+- Interactive failure recovery offers retry, skip, recent log output, pager access, or abort. Non-interactive failures return a non-zero status and preserve the log.
+- Stage outcomes are owned by the installer core. UI modules format messages and prompts; they do not own package or linker state.
+- Privilege escalation uses ordinary `sudo` or `doas`. No custom password UI, alternate screen, cursor hiding, or raw terminal mode is used.
+- The final report is printed in normal scrollback and includes counts, elapsed time, actionable next steps, and the persistent log path.
 
 ## Package manifest rules
 
-- One package name per line.
-- Blank lines and lines beginning with `#` are ignored.
+- One package name per line; blank lines and comments are ignored.
 - Keep platform-specific packages in their platform directory.
-- Keep optional AUR packages in `packages/arch/aur.txt`.
-- Split package data by purpose (core, desktop, development, media).
+- Split package data by purpose (core, desktop, development, media, optional).
 - Do not use `source`, `eval`, or shell syntax to load package manifests.
-- The current default Arch install includes both the i3 and Hyprland package groups. The files are separated for readability, not yet exposed as profile-selection flags.
+- Optional source builds and fonts must not silently become prerequisites of the base setup.
 
-## Installation behavior
+## Linking rules
 
-- Each stage must be safe to re-run and must verify the resulting state rather than trusting a successful command exit alone.
-- A stage returns zero only when its requested work is satisfied.
-- Optional source builds are explicit operations where practical; they must be version-pinned and explain their dependencies.
-- Linking must preserve existing unmanaged user files and report backups/skips.
-- Non-interactive output is a first-class interface. No operation may require the TUI to be present.
-- The dashboard is temporary presentation only. The terminal is restored on exit, then the installer prints a durable summary and recent output. Full run logs live under `$XDG_STATE_HOME/dotfiles/logs` (default: `~/.local/state/dotfiles/logs`).
+- Linking is idempotent.
+- Already-linked targets are reported as already linked.
+- Unmanaged destinations are preserved by default. `--force` replaces them after preserving a backup; `--ask` requests explicit confirmation.
+- Platform and profile differences are explicit.
 
 ## UI rules
 
-- Respect `NO_COLOR`; never emit color escapes when it is set.
-- Never hide a failure behind a successful stage summary.
-- Confirmation text must describe the exact action being approved.
-- Password input must be handled by the privilege helper and never written to logs.
-- Restore terminal modes, cursor visibility, and the alternate screen on normal exit and catchable signals.
-- Always print the final report after leaving the alternate screen so the result remains visible in scrollback.
-
-## Configuration layout
-
-- `config/<application>` contains the application-native configuration.
-- Shared shell integrations belong under `config/tools/<tool>`; shell-specific adapters stay with their shell.
-- Keep platform differences explicit (for example, `config/nvim` and `config/nvim-termux`) and factor genuinely shared behavior instead of silently copying divergent implementations.
-- Put user-facing setup notes next to complex application configurations and keep platform support claims in `PLATFORMS.md`.
+- The interface is line-oriented and works without a TTY.
+- Respect `NO_COLOR`; the current renderer intentionally uses plain text.
+- `TERM=dumb`, redirected output, narrow terminals, and non-UTF-8 locales must remain usable.
+- Numbered menus use normal line input. No mouse, full-screen redraw, cursor hiding, or raw mode is required.
+- Confirmation prompts state the exact action being approved.
+- The installer never intercepts the sudo/doas password prompt.
 
 ## Tests
 
-Run `bash tests/check.sh` on Linux and FreeBSD. Platform-specific smoke tests mock package managers where possible. Tests should verify behavior and invariants, not freeze private implementation details such as exact source-file line counts.
+Run `bash tests/check.sh` on Linux and FreeBSD. Platform smoke tests should mock package managers where practical. Tests should verify behavior and invariants, not freeze private implementation details.
