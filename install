@@ -346,6 +346,10 @@ fi
 
 installer_signal_exit() {
 	local signal="$1" status="$2"
+	if ((UI_RAW_INPUT_ACTIVE)); then
+		UI_PENDING_SIGNAL_STATUS="$status"
+		return 0
+	fi
 	trap - EXIT INT TERM HUP QUIT
 	ui_shutdown
 	exit "$status"
