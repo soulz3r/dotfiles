@@ -25,7 +25,7 @@ ui_stage_result() {
 	local index="$1" state="$2" name
 	((index>0 && index<=${#UI_STAGE_STATES[@]})) || return 0
 	if [[ "$state" == failed ]]; then ui_transition FAILED || return 1
-	elif [[ "$state" == skipped && "$UI_MODE" == FAILED ]]; then ui_transition RUNNING || return 1
+	elif [[ ( "$state" == skipped || "$state" == running ) && "$UI_MODE" == FAILED ]]; then ui_transition RUNNING || return 1
 	fi
 	UI_STAGE_STATES[index-1]="$state"
 	name="${UI_STAGE_NAMES[index-1]}"
