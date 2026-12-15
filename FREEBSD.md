@@ -19,9 +19,11 @@ cd ~/Projects/dotfiles
 ./install
 ```
 
-The default run installs the FreeBSD package manifest (including Kitty), builds
-Deja and CLIAMP from their upstream sources, manages yt-dlp in an isolated Python
-environment, installs the checksum-verified Maple Mono NF CN v7.9 hinted font,
+The default run installs the FreeBSD package manifest (including Kitty),
+manages yt-dlp in an isolated Python environment, and installs the
+checksum-verified Maple Mono NF CN v7.9 hinted font. Deja and CLIAMP are optional
+source builds and are not part of the base package stage. Install them with
+`./install --deja` and `./install --cliamp` respectively.
 and links the supported dotfiles.
 
 Use `./install i` for packages only, `./install l` to link configs, or
@@ -52,8 +54,8 @@ adapter adds it to PATH for Bash, Zsh, and Fish.
 
 Git's syntax-highlighting pager is the `git-delta` package (executable `delta`). Do not install FreeBSD's unrelated `delta` package; it conflicts with `git-delta`. If that package is already installed, remove it with `doas pkg delete delta` before installing the dotfiles packages. The linker only enables the pager after validating the executable.
 
-CLIAMP is built from its upstream Go module during the package stage and
-installed under `~/.local/bin`. The installer includes FreeBSD's native
+CLIAMP can be built from its upstream Go module with `./install --cliamp` and
+is installed under `~/.local/bin`. The installer includes FreeBSD's native
 `alsa-lib` compatibility package and the codec development libraries required
 by the build.
 
