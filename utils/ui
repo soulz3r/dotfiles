@@ -105,6 +105,7 @@ ui_refresh_size() {
 	[[ "$UI_COLUMNS" =~ ^[0-9]+$ ]] || UI_COLUMNS=80
 	[[ "$UI_LINES" =~ ^[0-9]+$ ]] || UI_LINES=24
 	((UI_COLUMNS<20)) && UI_COLUMNS=20; ((UI_LINES<12)) && UI_LINES=12
+	return 0
 }
 ui_emit() { printf '%b' "$*" >&"$UI_OUTPUT_FD"; }
 ui_put() {
