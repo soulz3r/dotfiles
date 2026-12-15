@@ -9,11 +9,11 @@ plain="$(NO_COLOR=1 TERM=dumb bash -c 'source "$1/utils/ui"; ui_init; ui_begin f
 [[ "$plain" != *$'\033'* ]] || { echo "FAIL plain output contains ANSI escapes" >&2; exit 1; }
 echo "PASS line-oriented UI and NO_COLOR"
 mkdir -p "$state"
-TERM=dumb XDG_STATE_HOME="$state" bash "$ROOT/install" full >"$tmp/no-yes.out" 2>&1
+TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash "$ROOT/install" full >"$tmp/no-yes.out" 2>&1
 grep -Fq 'Non-interactive mode requires --yes' "$tmp/no-yes.out"
 grep -Fq 'Plan' "$tmp/no-yes.out"
 echo "PASS noninteractive confirmation gate"
-TERM=dumb XDG_STATE_HOME="$state" bash "$ROOT/install" full --dry-run >"$tmp/dry-run.out" 2>&1
+TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash "$ROOT/install" full --dry-run >"$tmp/dry-run.out" 2>&1
 grep -Fq 'Dry run complete' "$tmp/dry-run.out"
 grep -Fq 'Full log:' "$tmp/dry-run.out"
 echo "PASS dry-run and persistent XDG log"
@@ -75,7 +75,7 @@ print("PASS numbered menu and quit")
 advanced=run_pty(b"6\nb\nq\n","Advanced")
 assert "Dry-run / show plan only" in advanced
 print("PASS Advanced menu back-navigation")
-dry=run_pty(b"6\n1\n","Dry run complete")
+dry=run_pty(b"6\n1\n","Dry run complete", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
 assert "Full log:" in dry
 print("PASS menu dry-run path")
 run_pty(b"","Interrupted by INT",interrupt=True)
