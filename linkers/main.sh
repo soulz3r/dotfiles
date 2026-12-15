@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-link() {
+link_legacy_cleanup() {
 	local legacy_link="$CONFIG_HOME/yazi"
 	local old_source="$CONFIG_DIR/yazi"
 
