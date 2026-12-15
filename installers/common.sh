@@ -161,32 +161,19 @@ install_neovim_plugins() {
 }
 
 run_privileged() {
-	local status=0 pause_file="${UI_PAUSE_FILE:-}"
 	if [[ "$(id -u)" -eq 0 ]]; then
-		if "$@"; then status=0; else status=$?; fi
-	elif command -v sudo >/dev/null 2>&1; then
-		# Prefer sudo so interactive installs can use the installer's masked askpass field.
-		if ((${UI_INTERACTIVE:-0})) && [[ -n "${SUDO_ASKPASS:-}" && -x "${SUDO_ASKPASS:-}" ]]; then
-			sudo -A "$@" && status=0 || status=$?
-		else
-			[[ -n "$pause_file" ]] && : >"$pause_file"
-			if ((${UI_INTERACTIVE:-0})); then printf '\033[?25h' >&"${UI_OUTPUT_FD:-1}"; fi
-			sudo "$@" && status=0 || status=$?
-			[[ -n "$pause_file" ]] && rm -f -- "$pause_file"
-			if ((${UI_INTERACTIVE:-0})); then printf '\033[?25l' >&"${UI_OUTPUT_FD:-1}"; fi
-		fi
-	elif command -v doas >/dev/null 2>&1; then
-		# Bootstrap sudo with doas only when sudo is not installed yet.
-		[[ -n "$pause_file" ]] && : >"$pause_file"
-		if ((${UI_INTERACTIVE:-0})); then printf '\033[?25h' >&"${UI_OUTPUT_FD:-1}"; fi
-		doas "$@" && status=0 || status=$?
-		[[ -n "$pause_file" ]] && rm -f -- "$pause_file"
-		if ((${UI_INTERACTIVE:-0})); then printf '\033[?25l' >&"${UI_OUTPUT_FD:-1}"; fi
-	else
-		ui_error "Root privileges required; install sudo (preferred) or doas, or run as root"
-		status=1
+		"$@"
+		return $?
 	fi
-	return "$status"
+	local privilege=""
+	if command -v sudo >/dev/null 2>&1; then privilege="sudo"
+	elif command -v doas >/dev/null 2>&1; then privilege="doas"
+	else
+		ui_error "Administrator privileges are required. Install sudo or doas, or run this stage as root."
+		return 1
+	fi
+	ui_info "The next step requires administrator privileges. You may be prompted for your password."
+	"$privilege" "$@"
 }
 
 install_tools() {
