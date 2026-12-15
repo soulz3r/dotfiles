@@ -1,8 +1,7 @@
 #!/usr/bin/env sh
 
-# Fastfetch's top-logo mode stacks the logo above its modules. The wrapper
-# explicitly selects the shared logo file so a stale platform config cannot
-# silently fall back to a built-in logo.
+# Fastfetch's top-logo mode stacks the logo above its modules. Explicitly
+# select the shared logo file so stale platform settings cannot override it.
 fastfetch() {
     if [ "$#" -gt 0 ]; then
         command fastfetch "$@"
@@ -15,7 +14,7 @@ fastfetch() {
     fi
 
     local config_dir logo columns
-    config_dir="\${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch"
+    config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch"
     logo="$config_dir/logo.txt"
 
     if [ ! -r "$logo" ]; then
@@ -24,13 +23,13 @@ fastfetch() {
         return $?
     fi
 
-    columns="$(tput cols 2>/dev/null || printf '%s' "\${COLUMNS:-80}")"
+    columns="$(tput cols 2>/dev/null || printf '%s' "${COLUMNS:-80}")"
     case "$columns" in
         ''|*[!0-9]*) columns=80 ;;
     esac
 
-    # --pipe false is required because awk receives Fastfetch's output through
-    # a pipe. It keeps Fastfetch's logo and colors enabled in this situation.
+    # --pipe false keeps the logo and colors enabled while output is piped
+    # through awk for horizontal centering.
     command fastfetch \
         --logo-type file \
         --logo "$logo" \
