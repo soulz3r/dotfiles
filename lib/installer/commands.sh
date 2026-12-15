@@ -39,8 +39,8 @@ Safety:
 EOF
 	if [[ -n "$topic" ]]; then
 		case "$topic" in
-			full|packages|link|repair|status) printf '\\nSee the command description above. Use --dry-run to inspect its plan.\\n';;
-			*) printf '\\nUnknown help topic: %s\\n' "$topic" >&2; return 2;;
+			full|packages|link|repair|status) printf '\nSee the command description above. Use --dry-run to inspect its plan.\n';;
+			*) printf '\nUnknown help topic: %s\n' "$topic" >&2; return 2;;
 		esac
 	fi
 }
