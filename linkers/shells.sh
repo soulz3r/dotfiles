@@ -249,6 +249,7 @@ link() {
 				link_nvim || return 1
 				;;
 			desktop)
+				ui_step "Desktop"
 				[[ "${INSTALL_PROFILE:-desktop}" == desktop ]] || { ui_error "The desktop component requires the desktop profile"; return 1; }
 				if [[ "$PLATFORM" == freebsd || ( "$PLATFORM" == arch && "${INSTALL_COMPOSITOR:-hyprland}" == i3 ) ]]; then
 					link_i3 || return 1
@@ -321,6 +322,7 @@ link() {
 		link_cliamp || return 1
 		link_fastfetch || return 1
 		link_fontconfig || return 1
+		ui_step "Shells"
 		link_zsh || return 1
 		link_bash || return 1
 		link_tmux || return 1
