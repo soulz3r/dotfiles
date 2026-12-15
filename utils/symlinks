@@ -401,7 +401,7 @@ link_fontconfig() {
 remove_legacy_yazi_link_i3() {
 	local source_dir="$CONFIG_DIR/i3"
 	local dest_dir="$CONFIG_HOME/i3"
-	local source_file relative dest_file status
+	local source_file relative dest_file backup
 
 	[[ -d "$source_dir" ]] || {
 		ui_error "i3 configuration source not found: $source_dir"
@@ -417,11 +417,20 @@ remove_legacy_yazi_link_i3() {
 		dest_file="$dest_dir/$relative"
 		mkdir -p -- "$(dirname -- "$dest_file")" || return 1
 
-		if check_existing "$source_file" "$dest_file"; then
-			:
+		if [[ -L "$dest_file" ]] && [[ "$(readlink -- "$dest_file")" == "$source_file" ]]; then
+			ui_success "Already linked: $dest_file"
+		elif [[ -e "$dest_file" || -L "$dest_file" ]]; then
+			ui_warn "Destination already exists: $dest_file"
+			if ask_yes_no; then
+				backup="$dest_file.backup.$(date +%Y%m%d-%H%M%S)"
+				mv -- "$dest_file" "$backup" || return 1
+				ui_info "Preserved previous file: $backup"
+				link_dot "$source_file" "$dest_file" || return 1
+			else
+				ui_info "Skipped: $dest_file"
+			fi
 		else
-			status=$?
-			((status == 2)) || return 1
+			link_dot "$source_file" "$dest_file" || return 1
 		fi
 	done < <(find "$source_dir" -type f -print0)
 
