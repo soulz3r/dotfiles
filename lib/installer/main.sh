@@ -46,6 +46,20 @@ installer_run_selected() {
 			INSTALL_STAGE_TOTAL=1; ui_stage_plan "CLIAMP source build"
 			run_stage "CLIAMP source build" install_cliamp_freebsd || status=$?
 			;;
+		--yt-dlp)
+			[[ "$PLATFORM" == freebsd ]] || { ui_error "Managed yt-dlp is currently supported only on FreeBSD"; return 2; }
+			INSTALL_STAGE_TOTAL=1; ui_stage_plan "Managed yt-dlp environment"
+			run_stage "Managed yt-dlp environment" install_yt_dlp_freebsd || status=$?
+			;;
+		--fonts)
+			if [[ "$PLATFORM" == freebsd ]]; then
+				INSTALL_STAGE_TOTAL=1; ui_stage_plan "Maple Mono font"
+				run_stage "Maple Mono font" install_maple_font_freebsd || status=$?
+			elif [[ "$PLATFORM" == arch ]]; then
+				INSTALL_STAGE_TOTAL=1; ui_stage_plan "Optional font package"
+				run_stage "Optional font package" install_arch_fonts || status=$?
+			else ui_error "Optional font installation is not configured for $PLATFORM"; return 2; fi
+			;;
 		*) ui_error "Unsupported command: $INSTALL_COMMAND"; return 2;;
 	esac
 	return "$status"
@@ -81,6 +95,13 @@ installer_main() {
 	fi
 	parse_installer_args "$@" || return $?
 	[[ "$INSTALL_COMMAND" == help ]] && return 0
+	# Re-read declarative manifests after CLI profile selection.
+	source "$PROJECT_ROOT/utils/packages"
+	if (("${#INSTALL_OPTIONAL[@]}"==1)) && [[ "$INSTALL_COMMAND" == full ]]; then
+		INSTALL_COMMAND="${INSTALL_OPTIONAL[0]}"
+		INSTALL_OPTIONAL=()
+	fi
+	[[ "$INSTALL_COMMAND" == status ]] && UI_VERBOSE=1
 	prepare_run_log
 	ui_heading "$INSTALL_COMMAND"
 	ui_kv "Platform" "$PLATFORM"
@@ -115,6 +136,18 @@ installer_main() {
 
 	local run_status=0
 	if installer_run_selected; then run_status=0; else run_status=$?; fi
+	if ((run_status==0)); then
+		local optional_action
+		for optional_action in "${INSTALL_OPTIONAL[@]}"; do
+			case "$optional_action" in
+				--deja) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); run_stage "Optional Deja source build" install_deja || run_status=$?;;
+				--cliamp) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); run_stage "Optional CLIAMP source build" install_cliamp_freebsd || run_status=$?;;
+				--yt-dlp) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); run_stage "Optional managed yt-dlp environment" install_yt_dlp_freebsd || run_status=$?;;
+				--fonts) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); if [[ "$PLATFORM" == freebsd ]]; then run_stage "Optional Maple Mono font" install_maple_font_freebsd || run_status=$?; else run_stage "Optional font package" install_arch_fonts || run_status=$?; fi;;
+			esac
+			((run_status==0)) || break
+		done
+	fi
 	print_final_report "$run_status"
 	return "$run_status"
 }
