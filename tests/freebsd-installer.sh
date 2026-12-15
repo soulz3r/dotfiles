@@ -179,8 +179,8 @@ rm -rf -- "$GMAKE_TEST_ROOT"
 # of the FreeBSD build, otherwise Go reports duplicate declarations.
 CLIAMP_TEST_ROOT="$(mktemp -d)"
 mkdir -p "$CLIAMP_TEST_ROOT/mediactl" "$CLIAMP_TEST_ROOT/cmd"
-printf '%s\\n' '//go:build !linux && !windows && (!darwin || !cgo)' 'package mediactl' > "$CLIAMP_TEST_ROOT/mediactl/service_stub.go"
-printf '%s\\n' '//go:build !linux' 'package cmd' > "$CLIAMP_TEST_ROOT/cmd/protocol_other.go"
+printf '%s\n' '//go:build !linux && !windows && (!darwin || !cgo)' 'package mediactl' > "$CLIAMP_TEST_ROOT/mediactl/service_stub.go"
+printf '%s\n' '//go:build !linux' 'package cmd' > "$CLIAMP_TEST_ROOT/cmd/protocol_other.go"
 patch_freebsd_go_fallback_tags "$CLIAMP_TEST_ROOT" || {
 	echo "FAIL CLIAMP fallback build constraints were not patched" >&2
 	exit 1
