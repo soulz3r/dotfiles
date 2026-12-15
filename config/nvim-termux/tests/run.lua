@@ -297,6 +297,9 @@ test("UI2 uses native ephemeral messages and restores cleanly", function()
 	assert(manager.restore())
 	assert(manager.is_enabled() == false)
 	assert(disable_calls == 1)
+	if original_messagesopt ~= nil then
+		assert(vim.o.messagesopt == original_messagesopt, "UI2 must restore messagesopt after disabling")
+	end
 	assert(vim.o.messagesopt == original_messagesopt)
 
 	vim.fn.has = original_has
