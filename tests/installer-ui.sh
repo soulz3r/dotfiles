@@ -19,7 +19,6 @@ import fcntl
 import os
 import pty
 import select
-import signal
 import struct
 import subprocess
 import termios
@@ -280,11 +279,12 @@ def exercise_signal_cleanup():
                     break
         if b"Enter to select" not in b"".join(chunks):
             raise SystemExit("installer did not reach the interactive menu for signal test")
-        process.send_signal(signal.SIGTERM)
+        # Ctrl+C is delivered by the PTY because ISIG remains enabled in menu mode.
+        os.write(master, b"\\x03")
         try:
             status = process.wait(timeout=5)
         except subprocess.TimeoutExpired:
-            raise SystemExit("installer did not exit after SIGTERM")
+            raise SystemExit("installer did not exit after Ctrl+C")
         while True:
             ready, _, _ = select.select([master], [], [], 0.05)
             if not ready:
@@ -306,10 +306,10 @@ def exercise_signal_cleanup():
         os.close(slave)
 
     output = b"".join(chunks).decode("utf-8", errors="replace")
-    if status != 143:
-        raise SystemExit(f"installer SIGTERM exit status was {status}, expected 143")
+    if status != 130:
+        raise SystemExit(f"installer Ctrl+C exit status was {status}, expected 130")
     if "\x1b[?1049l" not in output or "\x1b[?25h" not in output:
-        raise SystemExit("installer did not restore the alternate screen and cursor after SIGTERM")
+        raise SystemExit("installer did not restore the alternate screen and cursor after Ctrl+C")
     if not terminal_restored:
         raise SystemExit(
             "installer did not restore terminal input settings after SIGTERM: "
