@@ -98,6 +98,27 @@ outside the dotfiles repository, then links the Phosphor palette to
 `termux-reload-settings` is available. Termux Neovim also uses MinMax Phosphor
 as its fixed default colorscheme.
 
+### Termux Launcher (PickleHik3 fork)
+
+The launcher has a separate surface renderer. Its palette file controls semantic
+colors, but wallpaper-derived colors and the glass Look can still make the
+interface appear different from the terminal. For a stable MinMax appearance:
+
+1. Open the launcher's Theme & fonts settings and turn **Wallpaper colors** off.
+2. Set **App theme** to **Dark**.
+3. Open Appearance → Look and choose **Solid** as the starting point.
+4. In Theme & fonts, turn off **Wallpaper** if you do not want the system
+   wallpaper showing through launcher surfaces.
+5. Reload Termux settings after palette changes with
+   `termux-reload-settings`.
+
+The canonical launcher palette uses the same `#151822` base for
+`surface`, `surface_dim`, and `surface_container_lowest`, avoiding the
+near-black pockets that made the previous launcher appearance uneven. The
+other container levels remain progressively lighter, with the MinMax spectral
+accents preserved. Wallpaper access is only needed for wallpaper-blurred glass;
+it is not required for the Solid look.
+
 Yazi's Termux theme uses named ANSI colors rather than fixed RGB values. This
 lets the file manager follow the same palette instead of fighting the
 terminal's configured colors.
