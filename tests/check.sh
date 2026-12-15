@@ -267,6 +267,11 @@ grep -Fq 'There are no' config/tools/README.md || fail "Legacy compatibility pat
 grep -Fq 'zsh-autosuggestions' config/zsh/plugins.zsh || fail "Portable Zsh autosuggestions fallback is missing"
 grep -Fq 'zsh-syntax-highlighting' config/zsh/plugins.zsh || fail "Portable Zsh syntax-highlighting fallback is missing"
 
+grep -Fq '[PLATFORMS.md](PLATFORMS.md)' README.md || fail "README must link the canonical root platform matrix"
+grep -Fq 'repository-root' docs/PLATFORMS.md || fail "legacy docs platform path must point to the canonical matrix"
+grep -Fq -- '--compositor i3|hyprland' lib/installer/commands.sh || fail "Arch compositor selection must be documented in help"
+grep -Fq 'installer_ui_stage_plan' lib/installer/main.sh || fail "Installer must precompute optional stage counts"
+
 pass "Platform package and dotfile manifests"
 
 python3 - <<'PY'
