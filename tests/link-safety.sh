@@ -47,4 +47,13 @@ else
 fi
 [[ "$(cat "$destination")" == "leave this file alone" ]] || { printf 'FAIL declined replacement changed the user file\n' >&2; exit 1; }
 
-printf 'PASS config replacement backups and safe decline behavior\n'
+# --ask is one batch decision, not one prompt per existing path.
+source "$ROOT/utils/common"
+UI_ASK=1 UI_ASK_DECIDED=0 UI_ASK_APPROVED=0
+confirm_calls=0
+ui_confirm() { confirm_calls=$((confirm_calls+1)); return 0; }
+ask_yes_no "$TEST_ROOT/first"
+ask_yes_no "$TEST_ROOT/second"
+[[ "$confirm_calls" -eq 1 ]] || { printf 'FAIL batch overwrite prompted %s times\n' "$confirm_calls" >&2; exit 1; }
+
+printf 'PASS config replacement backups, safe decline, and batch overwrite confirmation\n'
