@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 run_stage() {
-	local name="$1" status=0 attempt=0
+	local name="$1" status=0 attempt=0 tee_pid=0 fifo=""
 	shift
 	INSTALL_STAGE_INDEX=$((INSTALL_STAGE_INDEX+1))
 	ui_stage "$INSTALL_STAGE_INDEX" "$INSTALL_STAGE_TOTAL" "$name"
@@ -11,7 +11,14 @@ run_stage() {
 		: >"$stage_log"
 		if [[ -n "${INSTALL_RUN_LOG:-}" ]]; then
 			printf '\n===== %s (attempt %s) =====\n' "$name" "$((attempt+1))" >>"$INSTALL_RUN_LOG"
-			if "$@" > >(tee -a "$INSTALL_RUN_LOG" >"$stage_log") 2>&1; then status=0; else status=$?; fi
+			fifo="$stage_log.fifo"
+			mkfifo "$fifo" || { rm -f -- "$stage_log"; return 1; }
+			tee -a "$INSTALL_RUN_LOG" <"$fifo" >"$stage_log" &
+			tee_pid=$!
+			if "$@" >"$fifo" 2>&1; then status=0; else status=$?; fi
+			wait "$tee_pid" || true
+			tee_pid=0
+			rm -f -- "$fifo"
 		else
 			if "$@" >"$stage_log" 2>&1; then status=0; else status=$?; fi
 		fi
