@@ -55,7 +55,7 @@ print_install_plan() {
 	esac
 	case "$INSTALL_COMMAND" in
 		full|repair) printf '  %s Neovim         Plugin sync + native extension verification\n' "$UI_GLYPH_BULLET";;
-		--deja|--cliamp|--fonts|--yt-dlp) printf '  %s Optional       %s\n' "$UI_GLYPH_BULLET" "$INSTALL_COMMAND";;
+		--deja|--cliamp|--fonts|--yt-dlp|--gpp0-wakeup) printf '  %s Optional       %s\n' "$UI_GLYPH_BULLET" "$INSTALL_COMMAND";;
 	esac
 	if (("${#INSTALL_OPTIONAL[@]}">0)); then
 		printf '  %s Optional       %s\n' "$UI_GLYPH_BULLET" "${INSTALL_OPTIONAL[*]}"
