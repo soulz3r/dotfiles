@@ -57,21 +57,27 @@ printf -v edge '%*s' "$inner" ''; edge="${edge// /─}"
 draw() { printf '\033[%s;%sH\033[2K%s' "$1" "$left" "$2" >&4; }
 printf '\033[?25h' >&4
 draw "$modal_top" "╭${edge}╮"
-draw "$((modal_top+1))" "│  AUTHENTICATION REQUIRED$(printf '%*s' "$((inner-25))" '')│"
+heading=" AUTHENTICATION REQUIRED"; heading="${heading:0:inner}"
+printf -v padded '%-*s' "$inner" "$heading"
+draw "$((modal_top+1))" "│${padded}│"
 draw "$((modal_top+2))" "│$(printf '%*s' "$inner" '')│"
-label="  $prompt"; ((${#label}>inner-2)) && label="${label:0:$((inner-2))}"
+label="  $prompt"; ((${#label}>inner)) && label="${label:0:inner}"
 printf -v padded '%-*s' "$inner" "$label"; draw "$((modal_top+3))" "│${padded}│"
-printf -v padded '%-*s' "$inner" '  Password  [                                                ]'
+prefix='  Password  ['; suffix=']'; field_width=$((inner-${#prefix}-${#suffix}))
+((field_width<1)) && field_width=1
+field_spaces="$(printf '%*s' "$field_width" '')"
+printf -v padded '%-*s' "$inner" "${prefix}${field_spaces}${suffix}"
 draw "$((modal_top+4))" "│${padded:0:$inner}│"
-printf -v padded '%-*s' "$inner" '  Enter to submit  ·  Esc to cancel'
+hint='  Enter to submit  ·  Esc to cancel'; hint="${hint:0:inner}"
+printf -v padded '%-*s' "$inner" "$hint"
 draw "$((modal_top+5))" "│${padded}│"; draw "$((modal_top+6))" "╰${edge}╯"
-field_row=$((modal_top+4)); field_col=$((left+14))
+field_row=$((modal_top+4)); field_col=$((left+${#prefix}))
 printf '\033[%s;%sH' "$field_row" "$field_col" >&4
 while :; do
 	char=""; IFS= read -r -N 1 -u 4 char || exit 1
 	case "$char" in
 		$'\n'|$'\r') break ;;
-		$'\x7f'|$'\x08') if ((${#password}>0)); then password="${password%?}"; printf '\033[%s;%sH\033[K%s' "$field_row" "$field_col" "$(printf '%*s' "${#password}" '' | tr ' ' '*')" >&4; fi ;;
+		$'\x7f'|$'\x08') if ((${#password}>0)); then password="${password%?}"; printf '\b \b' >&4; fi ;;
 		$'\x1b') exit 1 ;;
 		*) if ((${#password}<96)); then password+="$char"; printf '*' >&4; fi ;;
 	esac
