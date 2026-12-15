@@ -300,7 +300,8 @@ def exercise_signal_cleanup():
         if process.poll() is None:
             process.kill()
             process.wait()
-        terminal_restored = termios.tcgetattr(slave) == original
+        terminal_after = termios.tcgetattr(slave)
+        terminal_restored = terminal_after == original
         os.close(master)
         os.close(slave)
 
@@ -312,7 +313,7 @@ def exercise_signal_cleanup():
     if not terminal_restored:
         raise SystemExit(
             "installer did not restore terminal input settings after SIGTERM: "
-            f"before={original!r} after={termios.tcgetattr(slave) if False else 'captured before close'}"
+            f"before={original!r} after={terminal_after!r}"
         )
 
 
