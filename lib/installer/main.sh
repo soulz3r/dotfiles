@@ -143,6 +143,13 @@ installer_main() {
 		return "$result"
 	fi
 
+	# Capture the package baseline in the parent shell. The plan is piped to
+	# tee when logging is enabled, so values assigned while rendering it would
+	# otherwise be lost in Bash's pipeline subshell.
+	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
+		INSTALL_PACKAGE_ALREADY="$(package_installed_count)"
+	fi
+	ui_transition PLAN || return 1
 	if [[ -n "$INSTALL_RUN_LOG" ]]; then ui_show_plan | tee -a "$INSTALL_RUN_LOG" || return 1
 	else ui_show_plan || return 1; fi
 	if ((INSTALL_DRY_RUN)); then
