@@ -447,7 +447,7 @@ install_freebsd_packages() {
 			continue
 		fi
 
-		ui_step "Retrying missing package: $package"
+		ui_step "Retrying a package that is still missing"
 		if ! run_privileged pkg install -U -y "$package"; then
 			ui_error "Could not install required FreeBSD package: $package"
 			package_failures=1
