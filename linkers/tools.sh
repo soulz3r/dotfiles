@@ -243,7 +243,15 @@ link_fontconfig() {
 	fi
 }
 
-remove_legacy_yazi_
+remove_legacy_yazi_link() {
+	local legacy_link="$CONFIG_HOME/yazi"
+	local old_source="$CONFIG_DIR/yazi"
+	if [[ -L "$legacy_link" && "$(readlink -- "$legacy_link")" == "$old_source" ]]; then
+		rm -- "$legacy_link" || return 1
+		ui_info "Removed legacy Yazi config link: $legacy_link"
+	fi
+}
+
 
 link_zplay() {
 	local source_path="$CONFIG_DIR/zplay"
