@@ -109,11 +109,11 @@ ui_frame_border() {
 }
 
 ui_panel_row() {
-	local value="$1"
+	local value="$1" color="${2:-}"
 	local padding=$(((UI_COLUMNS - UI_PANEL_WIDTH) / 2))
 	((padding < 0)) && padding=0
 	if ((${#value} > UI_INNER_WIDTH)); then value="${value:0:UI_INNER_WIDTH}"; fi
-	printf '%*s%b│%b %-*s %b│%b\n' "$padding" "" "$MINMAX_MID" "$MINMAX_RESET" "$UI_INNER_WIDTH" "$value" "$MINMAX_MID" "$MINMAX_RESET" >&"$UI_OUTPUT_FD"
+	printf '%*s%b│%b %b%-*s%b %b│%b\n' "$padding" "" "$MINMAX_MID" "$MINMAX_RESET" "$color" "$UI_INNER_WIDTH" "$value" "$MINMAX_RESET" "$MINMAX_MID" "$MINMAX_RESET" >&"$UI_OUTPUT_FD"
 }
 
 ui_render() {
@@ -259,8 +259,13 @@ ui_render_menu() {
 	ui_panel_row "Choose what the installer should do"
 	ui_frame_border '├' '┤'
 	for ((index = 0; index < ${#UI_MENU_LABELS[@]}; index++)); do
-		if ((index == selected)); then value="›  ${UI_MENU_LABELS[index]}"; else value="   ${UI_MENU_LABELS[index]}"; fi
-		ui_panel_row "$value"
+		if ((index == selected)); then
+			value="›  ${UI_MENU_LABELS[index]}"
+			ui_panel_row "$value" "$MINMAX_BRIGHT"
+		else
+			value="   ${UI_MENU_LABELS[index]}"
+			ui_panel_row "$value"
+		fi
 	done
 	ui_frame_border '├' '┤'
 	ui_panel_row "↑ / ↓ or j / k to navigate"
