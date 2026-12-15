@@ -19,6 +19,7 @@ import fcntl
 import os
 import pty
 import select
+import struct
 import subprocess
 import termios
 import time
@@ -27,6 +28,7 @@ root = os.environ["ROOT"]
 
 def exercise_menu(no_color, exit_key=b'q'):
     master, slave = pty.openpty()
+    fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
     env = os.environ.copy()
     env.update({"TERM": "xterm-256color", "COLUMNS": "80", "LINES": "24"})
     if no_color:
