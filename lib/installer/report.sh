@@ -79,7 +79,7 @@ print_final_report() {
 	for item in "${INSTALL_SKIPPED[@]}"; do printf '  – %s\n' "$item"; done
 	for item in "${INSTALL_FAILED[@]}"; do printf '  ✗ %s\n' "$item"; done
 	if ((status==0 && !INSTALL_CANCELLED)); then
-		printf '\nCompleted successfully.\n'
+		if (("${#INSTALL_SKIPPED[@]}">0)); then printf '\nCompleted with skipped steps.\n'; else printf '\nCompleted successfully.\n'; fi
 	elif ((INSTALL_CANCELLED)); then
 		printf '\nCancelled. Completed work was not rolled back.\n'
 	else
@@ -92,8 +92,9 @@ print_final_report() {
 	else
 		printf '\nPersistent log unavailable; output above is the only retained report.\n'
 	fi
-	if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]] && [[ -d "$HOME/.local/bin" ]]; then
+	if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]] && [[ -d "$HOME/.local/bin" ]] && find "$HOME/.local/bin" -maxdepth 1 -type f -perm -111 -print -quit 2>/dev/null | grep -q .; then
 		printf '\nNext step: add %s to PATH.\n' "$HOME/.local/bin"
 	fi
 	if [[ -n "${INSTALL_FONT_INSTALLED:-}" ]]; then printf '\nNext step: run fc-cache -f if fonts do not appear.\n'; fi
+	for item in "${INSTALL_NEXT_STEPS[@]}"; do printf '\nNext step: %s\n' "$item"; done
 }
