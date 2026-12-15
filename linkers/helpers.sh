@@ -35,7 +35,7 @@ check_existing() {
 	if [[ -e "$dest_path" || -L "$dest_path" ]]; then
 		ui_warn "Destination already exists: $dest_path"
 
-		if ! ask_yes_no; then
+		if ! ask_yes_no "$dest_path"; then
 			ui_info "Skipped: $dest_path"
 			return 2
 		fi
