@@ -57,4 +57,12 @@ ui_success() { ui_add_event done "$*"; }
 ui_info() { ((UI_QUIET)) || ui_add_event info "$*"; }
 ui_warn() { ui_add_event warn "$*"; }
 ui_error() { ui_add_event error "$*"; }
+ui_privilege_notice() {
+	local message="The next step requires administrator privileges. You may be prompted for your password."
+	if ((UI_INTERACTIVE)) && [[ -w /dev/tty ]]; then
+		printf '%s\n' "$message" >/dev/tty
+	else
+		ui_info "$message"
+	fi
+}
 ui_log() { ((UI_VERBOSE)) && printf '    %s\n' "$*"; :; }
