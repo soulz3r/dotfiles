@@ -40,7 +40,13 @@ check_existing() {
 		ui_info "Preserved previous file: $backup"
 	fi
 
-	link_dot "$source_path" "$dest_path"
+	if link_dot "$source_path" "$dest_path"; then
+		return 0
+	fi
+	if [[ -n "$backup" && ( -e "$backup" || -L "$backup" ) ]]; then
+		mv -- "$backup" "$dest_path" || ui_error "Could not restore previous destination: $backup"
+	fi
+	return 1
 }
 
 link_bash() {
