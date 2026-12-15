@@ -7,7 +7,7 @@ cd "$ROOT"
 pass() { printf 'PASS %s\n' "$*"; }
 fail() { printf 'FAIL %s\n' "$*" >&2; exit 1; }
 
-for script in install debug utils/ui ui/app.sh ui/theme.sh ui/terminal.sh ui/status.sh ui/progress.sh ui/prompt.sh ui/menu.sh ui/plan.sh ui/failure.sh ui/summary.sh lib/installer/commands.sh lib/installer/main.sh lib/installer/stages.sh lib/installer/report.sh lib/installer/diagnostics.sh tests/installer-stage.sh tests/installer-cli.sh tests/package-manifests.sh installers/common.sh installers/arch.sh installers/freebsd.sh tests/installer-ui.sh tests/freebsd-installer.sh tests/freebsd-package-catalogue.sh tests/termux-smoke.sh tests/xdg-paths.sh tests/i3-linking.sh tests/i3-config.sh tests/freebsd-cliamp-build.sh tests/neovim-plugin-smoke.sh tests/link-safety.sh; do
+for script in install debug utils/ui ui/app.sh ui/header.sh ui/theme.sh ui/terminal.sh ui/status.sh ui/progress.sh ui/prompt.sh ui/menu.sh ui/plan.sh ui/failure.sh ui/summary.sh lib/installer/commands.sh lib/installer/main.sh lib/installer/stages.sh lib/installer/report.sh lib/installer/diagnostics.sh tests/installer-stage.sh tests/installer-cli.sh tests/package-manifests.sh installers/common.sh installers/arch.sh installers/freebsd.sh tests/installer-ui.sh tests/freebsd-installer.sh tests/freebsd-package-catalogue.sh tests/termux-smoke.sh tests/xdg-paths.sh tests/i3-linking.sh tests/i3-config.sh tests/freebsd-cliamp-build.sh tests/neovim-plugin-smoke.sh tests/link-safety.sh; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
@@ -126,8 +126,8 @@ grep -Fq 'source_dir="$build_dir/source"' installers/freebsd.sh || fail "CLIAMP 
 grep -Fq 'ensure_freebsd_deno' installers/freebsd.sh || fail "FreeBSD yt-dlp setup must install Deno when missing"
 grep -Fq 'pkg install -U -y deno' installers/freebsd.sh || fail "FreeBSD installer must install Deno before checking its executable"
 grep -Fq 'NVIM_APPNAME=nvim-termux nvim --headless' installers/common.sh || fail "Termux plugin sync must select its dedicated Neovim profile"
-grep -Fq 'run_stage "Neovim plugin synchronization" install_neovim_plugins' install || fail "Default installation must synchronize Neovim plugins on every supported platform"
-! grep -Fq 'Skipping Neovim plugin synchronization outside Arch' install || fail "Neovim plugin synchronization must not be restricted to Arch"
+grep -Fq 'run_stage "Neovim plugin sync and verification" install_neovim_plugins' lib/installer/main.sh || fail "Default installation must synchronize Neovim plugins on every supported platform"
+! grep -Fq 'Skipping Neovim plugin synchronization outside Arch' lib/installer/main.sh || fail "Neovim plugin synchronization must not be restricted to Arch"
 grep -Fq 'export NVIM_APPNAME=nvim-termux' config/tools/termux/shared.sh || fail "Termux shells must select the dedicated Neovim profile"
 grep -FRq 'minmax-phosphor-launcher.properties' linkers || fail "Termux must link the MinMax Launcher palette"
 grep -FRq 'launcher-theme.properties' linkers || fail "Termux Launcher palette destination is missing"
@@ -147,14 +147,14 @@ grep -FRq 'link_xinitrc' linkers || fail "Xorg desktop profiles must link the ma
 grep -FRq 'backup="$dest_file.backup.' linkers || fail "i3 config backup naming is missing"
 grep -FRq ').$$"' linkers || fail "i3 config backups must include a process ID"
 grep -Fq '<family>Maple Mono NF CN</family>' config/fontconfig/60-maple-mono.conf || fail "Fontconfig must fall back to the FreeBSD Maple Mono NF CN family"
-grep -Fq 'install-$(date +%Y%m%d-%H%M%S).XXXXXX' install || fail "Installer failure log template must be compatible with BSD mktemp"
+grep -Fq 'install-$stamp-$.log' lib/installer/report.sh || fail "Installer failure log template must be compatible with BSD mktemp"
 grep -Fq 'make_command="gmake"' installers/common.sh || fail "FreeBSD Deja builds must use GNU Make rather than BSD make"
 grep -Fq '"$make_command" build' installers/common.sh || fail "Deja build must use the platform-selected Make executable"
 grep -FRq 'run_privileged systemctl enable --now dotfiles-disable-gpp0-wakeup.service' linkers || fail "GPP0 workaround must honor doas/sudo privilege selection"
 ! grep -FRq 'install_gpp0_wakeup_fix || return 1' linkers || fail "hardware-specific GPP0 workaround must not run during generic linking"
-grep -Fq -- '--gpp0-wakeup' install || fail "GPP0 workaround must be an explicit opt-in installer action"
-grep -Fq 'pacman -Sgq "$package"' install || fail "Arch --check must verify base-devel as a package group, not a package"
-grep -Fq 'Hyprland waybar' install || fail "Arch --check must use the actual Hyprland executable name"
+grep -Fq -- '--gpp0-wakeup' lib/installer/commands.sh || fail "GPP0 workaround must be an explicit opt-in installer action"
+grep -Fq 'pacman -Sgq "$package"' lib/installer/diagnostics.sh || fail "Arch --check must verify base-devel as a package group, not a package"
+grep -Fq 'Hyprland waybar' lib/installer/diagnostics.sh || fail "Arch --check must use the actual Hyprland executable name"
 [[ $(grep -FRhF 'link_nvim || return 1' linkers | grep -Fc 'link_nvim || return 1') -eq 3 ]] || fail "Neovim must be linked on FreeBSD, Arch, and Termux"
 grep -FRq 'link_tools' linkers || fail "Shared tool tree linking is missing"
 grep -FRq 'link_git' linkers || fail "Git tool config linking is missing"
@@ -191,7 +191,8 @@ grep -Fq 'functions/*.bash' config/bash/bashrc || fail "Bash must load user func
 grep -FRq 'bash/bashrc' linkers || fail "Bash startup must point to the XDG bashrc"
 [[ ! -e config/bash/main ]] || fail "Obsolete Bash main loader must be removed"
 [[ $(grep -FRhF 'link_bash || return 1' linkers | grep -Fc 'link_bash || return 1') -eq 3 ]] || fail "Bash must be linked on FreeBSD, Arch, and Termux"
-python3 -c 'from pathlib import Path; s=Path("install").read_text(); d=s.split("if (($# == 0)); then", 1)[1].split("\n\tfi", 1)[0]; assert "Configuration linking" in d and "run_stage" in d and "link" in d' || fail "Running ./install without arguments must link shell configuration"
+grep -Fq 'if ui_menu' lib/installer/main.sh || fail "Running ./install without arguments must present the interactive menu"
+grep -Fq 'installer_run_selected' lib/installer/main.sh || fail "CLI commands must dispatch through the shared installer core"
 bash tests/bash-linking.sh || fail "Bash XDG linking and startup"
 bash tests/vim-tmux-xdg.sh || fail "Vim and tmux XDG startup/state"
 grep -Fq 'for module in "$DOTFILES_TOOLS_DIR"/*/zsh.zsh(N)' config/zsh/.zshrc || fail "Zsh must load Zsh tool adapters"
