@@ -29,14 +29,18 @@ cd ~/Projects/dotfiles
 ```
 
 The default command installs the platform's package set, links supported
-configurations, and synchronizes and verifies Neovim plugins on supported platforms. The FreeBSD
-profile builds CLIAMP from source with the native compatibility patches and
-audio dependencies required by its OSS-backed ALSA output.
+configurations, and synchronizes and verifies Neovim plugins on supported
+platforms. The FreeBSD profile builds CLIAMP from source with the native
+compatibility patches and audio dependencies required by its OSS-backed ALSA
+output.
 
 Use the explicit stages when needed:
 
 - `./install i` installs packages only.
 - `./install l` links configurations only.
+- `./install --repair` repairs links and synchronizes Neovim plugins.
+- `./install --check` runs read-only environment diagnostics.
+- `./install --dry-run` previews the default plan without changing anything.
 
 The installer detects Arch Linux, FreeBSD, and Termux. It refuses unsupported
 platforms instead of pretending that their setup succeeded. Existing
