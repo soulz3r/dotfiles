@@ -335,6 +335,7 @@ link() {
 		link_git || return 1
 		link_lsd || return 1
 		link_starship || return 1
+		ui_step "Editors"
 		link_vim || return 1
 		link_nvim || return 1
 		link_codex || return 1
