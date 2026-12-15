@@ -39,7 +39,7 @@ ui_add_event() {
 	return 0
 }
 ui_verbose() { ((UI_VERBOSE)); }
-ui_step() { ui_add_event step "$*"; }
+ui_step() { ui_substep "$*" running; }
 ui_substep() {
 	local label="$1" state="${2:-running}"
 	case "$state" in
