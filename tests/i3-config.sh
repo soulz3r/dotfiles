@@ -27,11 +27,11 @@ for number, line in enumerate(lines, 1):
 PY
 
 while IFS= read -r script; do
-    [[ -f "config/i3/$script" ]] || {
+    [[ -f "config/i3/scripts/$script" ]] || {
         printf 'FAIL i3 references missing helper: %s\n' "$script" >&2
         exit 1
     }
-    sh -n "config/i3/$script" || {
+    sh -n "config/i3/scripts/$script" || {
         printf 'FAIL shell syntax in i3 helper: %s\n' "$script" >&2
         exit 1
     }
