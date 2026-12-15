@@ -284,10 +284,12 @@ test("UI2 uses native ephemeral messages and restores cleanly", function()
 	assert(manager.setup())
 	assert(manager.is_enabled())
 	assert(enabled_options.msg.targets == "msg")
-	assert(enabled_options.msg.msg.timeout == nil)
 	assert(enabled_options.msg.msg.height == 0.35)
-	if vim.fn.exists("+messagesopt") == 1 then
+	if vim.fn.has("nvim-0.13") == 1 then
+		assert(enabled_options.msg.msg.timeout == nil)
 		assert(vim.o.messagesopt:find("timeout:2000", 1, true))
+	else
+		assert(enabled_options.msg.msg.timeout == 2000)
 	end
 	assert(enabled_options.msg.pager.height == 0.85)
 
