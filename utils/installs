@@ -317,35 +317,104 @@ ensure_freebsd_pkgconf() {
 }
 
 install_cliamp_freebsd() {
+	local version="v2.2.0"
 	local install_dir="$HOME/.local/bin"
 	local binary="$install_dir/cliamp"
-	local pkg_config
+	local build_dir source_dir install_tmp pkg_config
 
 	command -v go >/dev/null 2>&1 || {
 		ui_error "Go is required to build CLIAMP on FreeBSD"
 		return 1
 	}
+	command -v git >/dev/null 2>&1 || {
+		ui_error "Git is required to fetch CLIAMP source"
+		return 1
+	}
 	ensure_freebsd_pkgconf || return 1
 	pkg_config="$(command -v pkg-config || command -v pkgconf)" || return 1
+
+	# The official FreeBSD port depends on alsa-lib and alsa-plugins. The latter
+	# supplies the OSS PCM backend that lets CLIAMP's ALSA output use FreeBSD audio.
+	local dependency
+	for dependency in alsa-lib alsa-plugins flac libogg libvorbis mpg123; do
+		if ! pkg info -e "$dependency" >/dev/null 2>&1; then
+			ui_step "Installing CLIAMP dependency: $dependency"
+			run_privileged pkg install -U -y "$dependency" || {
+				ui_error "Could not install CLIAMP dependency: $dependency"
+				return 1
+			}
+		fi
+	done
+
 	"$pkg_config" --exists alsa || {
-		ui_error "FreeBSD ALSA compatibility headers are missing; install the alsa-lib package"
+		ui_error "ALSA development metadata is unavailable after installing alsa-lib"
 		return 1
 	}
 
-	mkdir -p "$install_dir" || return 1
-	ui_step "Building CLIAMP for native FreeBSD with Go and ALSA compatibility"
-	if ! (export GOTOOLCHAIN=auto GOBIN="$install_dir" CGO_ENABLED=1 CC=cc PKG_CONFIG="$pkg_config"; \
-		export PKG_CONFIG_PATH="/usr/local/libdata/pkgconfig:/usr/local/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"; \
-		go install github.com/bjarneo/cliamp@latest); then
-		ui_error "CLIAMP build failed; see the Go compiler output above"
+	build_dir="$(mktemp -d "${TMPDIR:-/tmp}/cliamp-build.XXXXXX")" || return 1
+	source_dir="$build_dir/cliamp"
+	ui_step "Fetching CLIAMP $version with FreeBSD compatibility patches"
+	if ! git clone --quiet --depth 1 --branch "$version" https://github.com/bjarneo/cliamp.git "$source_dir"; then
+		rm -rf -- "$build_dir"
+		ui_error "Could not fetch CLIAMP $version source"
 		return 1
 	fi
 
-	[[ -x "$binary" ]] || {
-		ui_error "CLIAMP build completed without creating $binary"
+	# Match the FreeBSD ports tree: upstream names these files *_linux.go,
+	# so Go excludes them on FreeBSD. Retag copies for the FreeBSD build.
+	local source_file
+	for source_file in cmd/protocol mediactl/service; do
+		if [[ ! -f "$source_dir/${source_file}_linux.go" ]]; then
+			rm -rf -- "$build_dir"
+			ui_error "CLIAMP $version is missing expected source: ${source_file}_linux.go"
+			return 1
+		fi
+		sed -e '1s|^//go:build linux$|//go:build freebsd|' \
+			"$source_dir/${source_file}_linux.go" > "$source_dir/${source_file}_freebsd.go" || {
+			rm -rf -- "$build_dir"
+			ui_error "Could not apply the FreeBSD compatibility patch to $source_file"
+			return 1
+		}
+	done
+
+	ui_step "Building CLIAMP $version with Go, CGO, and FreeBSD ALSA support"
+	if ! (cd "$source_dir" && \
+		export GOTOOLCHAIN=auto CGO_ENABLED=1 CC=cc PKG_CONFIG="$pkg_config" \
+		PKG_CONFIG_PATH="/usr/local/libdata/pkgconfig:/usr/local/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" && \
+		go build -trimpath -ldflags="-s -w" -o "$build_dir/cliamp" .); then
+		rm -rf -- "$build_dir"
+		ui_error "CLIAMP FreeBSD source build failed; see the Go compiler output above"
+		return 1
+	fi
+
+	[[ -x "$build_dir/cliamp" ]] || {
+		rm -rf -- "$build_dir"
+		ui_error "CLIAMP build completed without creating its executable"
 		return 1
 	}
-	ui_success "CLIAMP installed in $binary"
+	mkdir -p "$install_dir" || {
+		rm -rf -- "$build_dir"
+		return 1
+	}
+	install_tmp="$(mktemp "$install_dir/.cliamp.XXXXXX")" || {
+		rm -rf -- "$build_dir"
+		return 1
+	}
+	if ! cp "$build_dir/cliamp" "$install_tmp" ||
+		! chmod 755 "$install_tmp" ||
+		! mv -f "$install_tmp" "$binary"; then
+		rm -f -- "$install_tmp"
+		rm -rf -- "$build_dir"
+		ui_error "Could not install the CLIAMP executable"
+		return 1
+	fi
+	rm -rf -- "$build_dir"
+
+	"$binary" --version >/dev/null 2>&1 || {
+		ui_error "Installed CLIAMP binary failed its runtime check"
+		return 1
+	}
+	ui_success "CLIAMP $version installed in $binary"
 }
 
 ensure_freebsd_gmake() {
