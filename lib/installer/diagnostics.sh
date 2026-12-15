@@ -50,7 +50,11 @@ check_installation() {
 				 done
 				if ((missing_amd_packages > 0)); then failures=$((failures + missing_amd_packages)); fi
 			fi
-			for command_name in zoxide lsd fzf starship rg fd bat btop fastfetch yazi lazygit nvim tmux kitty i3 i3status rofi dunst picom feh xclip Xorg startx xset xrandr playerctl flameshot copyq xsettingsd deno gmake pkg-config yt-dlp; do
+			local -a required_commands=(zoxide lsd fzf starship rg fd bat btop fastfetch yazi lazygit nvim tmux kitty gmake pkg-config)
+			if [[ "${INSTALL_PROFILE:-desktop}" == desktop ]]; then
+				required_commands+=(i3 i3status rofi dunst picom feh xclip Xorg startx xset xrandr playerctl flameshot copyq xsettingsd)
+			fi
+			for command_name in "${required_commands[@]}"; do
 				if command -v "$command_name" >/dev/null 2>&1; then
 					ui_success "Executable available: $command_name"
 				else
@@ -84,7 +88,7 @@ check_installation() {
 				fi
 			done
 			if command -v paru >/dev/null 2>&1; then ui_success "AUR helper available"; else ui_error "Missing executable: paru"; failures=$((failures + 1)); fi
-			local -a required_commands=(zsh fish zoxide starship rg fd bat fastfetch fzf yazi lazygit nvim tmux kitty clang clangd lldb cmake ninja node npm python go ffmpeg mpv yt-dlp cliamp)
+			local -a required_commands=(zsh fish zoxide starship rg fd bat fastfetch fzf yazi lazygit nvim tmux kitty clang clangd lldb cmake ninja node npm python go ffmpeg mpv)
 			if [[ "${INSTALL_PROFILE:-desktop}" == desktop ]]; then
 				if [[ "${INSTALL_COMPOSITOR:-hyprland}" == i3 ]]; then
 					required_commands+=(i3 i3status rofi dunst picom feh xclip Xorg startx xset xrandr playerctl flameshot copyq xsettingsd nm-applet dex)
