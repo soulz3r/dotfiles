@@ -48,7 +48,7 @@ run_stage() {
 		printf '\nStage %s failed. Log: %s\n\n  1 Retry failed step\n  2 Skip this step and continue\n  3 Show last 30 log lines\n  4 Open full log in pager\n  5 Abort\n\n  → ' "$name" "$INSTALL_FAILURE_LOG" >/dev/tty
 		IFS= read -r choice </dev/tty || choice=5
 		case "$choice" in
-			1) attempt=$((attempt+1)); continue;;
+			1) attempt=$((attempt+1)); ui_stage_result "$INSTALL_STAGE_INDEX" running; continue;;
 			2)
 				INSTALL_SKIPPED+=("$name")
 				ui_stage_result "$INSTALL_STAGE_INDEX" skipped
