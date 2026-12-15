@@ -283,7 +283,7 @@ ui_menu() {
 				if read -r -s -n 1 -t 0.08 -u 4 next_key && [[ "$next_key" == "[" ]]; then
 					read -r -s -n 1 -t 0.08 -u 4 escape_code || true
 					case "$escape_code" in A) selected=$(((selected + count - 1) % count)) ;; B) selected=$(((selected + 1) % count)) ;; esac
-				else selected=$((count - 1)); fi
+				else UI_MENU_RESULT="exit"; break; fi
 				;;
 			k) selected=$(((selected + count - 1) % count)) ;;
 			j) selected=$(((selected + 1) % count)) ;;
