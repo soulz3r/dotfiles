@@ -118,6 +118,10 @@ advanced=run_pty(b"6\nb\nq\n","Advanced")
 assert "Dry-run / show plan only" in advanced
 print("PASS Advanced menu back-navigation")
 
+compositor=run_pty(b"6\n7\nb\nb\nq\n","Choose Arch compositor")
+assert "1 i3" in compositor and "2 Hyprland" in compositor
+print("PASS Advanced compositor selection")
+
 escaped=run_pty(b"6\n\x1b\nq\n","What do you want to do?")
 assert "Advanced" in escaped
 print("PASS Escape back-navigation")
