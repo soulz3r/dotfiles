@@ -27,26 +27,44 @@ print_install_plan() {
 	ui_heading "Plan"
 	ui_kv "Platform" "$PLATFORM"
 	ui_kv "Profile" "${INSTALL_PROFILE:-desktop}"
-	case "$PLATFORM" in
-		freebsd) total="${#FREEBSD_PACKAGES[@]}";;
-		arch) total=$(("${#ARCH_PACKAGES[@]}"+"${#AUR_PACKAGES[@]}"));;
-		termux) total="${#TERMUX_PACKAGES[@]}";;
-		*) ui_error "Unsupported platform: $PLATFORM"; return 1;;
+	case "$INSTALL_COMMAND" in
+		full|packages)
+			case "$PLATFORM" in
+				freebsd) total="${#FREEBSD_PACKAGES[@]}";;
+				arch) total=$(("${#ARCH_PACKAGES[@]}"+"${#AUR_PACKAGES[@]}"));;
+				termux) total="${#TERMUX_PACKAGES[@]}";;
+				*) ui_error "Unsupported platform: $PLATFORM"; return 1;;
+			esac
+			installed="$(package_installed_count)"
+			printf '  • Packages       %s requested  ·  %s already present  ·  %s to install\n' "$total" "$installed" "$((total-installed))"
+			;;
 	esac
-	installed="$(package_installed_count)"
-	case "$PLATFORM" in
-		freebsd) targets="${#FREEBSD_DOTS[@]}";;
-		arch) targets="${#ARCH_DOTS[@]}";;
-		termux) targets="${#TERMUX_DOTS[@]}";;
+	case "$INSTALL_COMMAND" in
+		full|link|repair)
+			case "$PLATFORM" in
+				freebsd) targets="${#FREEBSD_DOTS[@]}";;
+				arch) targets="${#ARCH_DOTS[@]}";;
+				termux) targets="${#TERMUX_DOTS[@]}";;
+			esac
+			if [[ -n "${INSTALL_COMPONENT:-}" ]]; then
+				printf '  • Configurations %s component only (%s)\n' "$INSTALL_COMPONENT" "$INSTALL_PROFILE"
+			else
+				printf '  • Configurations %s managed targets (safe linking)\n' "$targets"
+			fi
+			;;
 	esac
-	ui_heading "Actions"
-	printf '  • Packages       %s requested  ·  %s already present  ·  %s to install\n' "$total" "$installed" "$((total-installed))"
-	printf '  • Configurations %s managed targets (safe linking)\n' "$targets"
-	printf '  • Neovim         Plugin sync + native extension verification\n'
-	printf '  • Optional       none (use --deja, --cliamp, --fonts, or --yt-dlp)\n'
+	case "$INSTALL_COMMAND" in
+		full|repair) printf '  • Neovim         Plugin sync + native extension verification\n';;
+		--deja|--cliamp|--fonts|--yt-dlp) printf '  • Optional       %s\n' "$INSTALL_COMMAND";;
+	esac
+	if (("${#INSTALL_OPTIONAL[@]}">0)); then
+		printf '  • Optional       %s\n' "${INSTALL_OPTIONAL[*]}"
+	else
+		case "$INSTALL_COMMAND" in full|packages|link|repair) printf '  • Optional       none\n';; esac
+	fi
 	ui_heading "Notes"
 	ui_info "Some package steps require administrator privileges."
-	ui_info "AUR builds and source compiles may take several minutes."
+	ui_info "Source builds are separate optional stages."
 }
 
 print_final_report() {
