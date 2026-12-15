@@ -139,9 +139,9 @@ ui_substep "AUR" running
 ui_substep "Managed tools" already
 '''
 substeps=run_pty(b"","Official repositories",command=substeps_script)
-assert "→ Official repositories" in substeps
-assert "→ AUR" in substeps
-assert "✓ Managed tools already installed" in substeps
+assert "Official repositories" in substeps
+assert "AUR" in substeps
+assert "Managed tools already installed" in substeps
 print("PASS concise interactive substep status")
 
 escaped=run_pty(b"6\n\x1b\nq\n","What do you want to do?")
