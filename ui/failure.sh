@@ -2,6 +2,7 @@
 UI_FAILURE_CHOICE=""
 ui_failure_prompt() {
 	local stage="$1" log_path="$2"
+	((UI_INTERACTIVE)) || return 1
 	[[ "$UI_MODE" == FAILED ]] || ui_transition FAILED || return 1
 	while :; do
 	ui_header "Failed" >/dev/tty
