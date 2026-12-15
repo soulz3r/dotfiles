@@ -51,7 +51,7 @@ print_install_plan() {
 	ui_header "Plan"
 	ui_heading "Actions"
 	local overwrite_mode output_mode execution_mode
-	if ((INSTALL_FORCE)); then overwrite_mode="Back up and replace"; elif ((INSTALL_ASK)); then overwrite_mode="Ask before replacing"; else overwrite_mode="Preserve unmanaged"; fi
+	if ((INSTALL_FORCE)); then overwrite_mode="Back up and replace"; elif ((INSTALL_ASK)); then overwrite_mode="Batch confirmation"; else overwrite_mode="Preserve unmanaged"; fi
 	if ((INSTALL_VERBOSE)); then output_mode="Verbose"; elif ((INSTALL_QUIET)); then output_mode="Quiet"; else output_mode="Normal"; fi
 	if ((INSTALL_DRY_RUN)); then execution_mode="Dry run"; elif ((INSTALL_YES)); then execution_mode="Approved (--yes)"; else execution_mode="Confirmation required"; fi
 	ui_kv "Overwrite" "$overwrite_mode"
@@ -150,7 +150,6 @@ print_final_report() {
 	printf '  %s %s stage(s) completed\n' "$UI_GLYPH_DONE" "${#INSTALL_COMPLETED[@]}"
 	printf '  %s %s stage(s) failed\n' "$UI_GLYPH_FAILED" "${#INSTALL_FAILED[@]}"
 	printf '  %s %s stage(s) skipped\n' "$UI_GLYPH_PENDING" "${#INSTALL_SKIPPED[@]}"
-	printf '  Elapsed  %ss\n' "$elapsed"
 	for item in "${INSTALL_COMPLETED[@]}"; do printf '  %s %s\n' "$UI_GLYPH_DONE" "$item"; done
 	for item in "${INSTALL_SKIPPED[@]}"; do printf '  %s %s\n' "$UI_GLYPH_PENDING" "$item"; done
 	for item in "${INSTALL_FAILED[@]}"; do printf '  %s %s\n' "$UI_GLYPH_FAILED" "$item"; done
@@ -166,9 +165,14 @@ print_final_report() {
 	else
 		printf '\nPersistent log unavailable; output above is the only retained report.\n'
 	fi
+	local -a next_steps=()
 	if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]] && [[ -d "$HOME/.local/bin" ]] && find "$HOME/.local/bin" -maxdepth 1 -type f -perm -111 -print -quit 2>/dev/null | grep -q .; then
-		printf '\nNext step: add %s to PATH.\n' "$HOME/.local/bin"
+		next_steps+=("Add $HOME/.local/bin to PATH.")
 	fi
-	if [[ -n "${INSTALL_FONT_INSTALLED:-}" ]]; then printf '\nNext step: run fc-cache -f if fonts do not appear.\n'; fi
-	for item in "${INSTALL_NEXT_STEPS[@]}"; do printf '\nNext step: %s\n' "$item"; done
+	if [[ -n "${INSTALL_FONT_INSTALLED:-}" ]]; then next_steps+=("Run fc-cache -f if the new font does not appear."); fi
+	next_steps+=("${INSTALL_NEXT_STEPS[@]}")
+	if (("${#next_steps[@]}">0)); then
+		printf '\nNext steps\n'
+		for item in "${next_steps[@]}"; do printf '  %s %s\n' "$UI_GLYPH_BULLET" "$item"; done
+	fi
 }
