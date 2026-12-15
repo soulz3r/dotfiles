@@ -629,10 +629,6 @@ ui_shutdown() {
 	if [[ -n "$UI_LOG_FILE" ]]; then rm -f -- "$UI_LOG_FILE"; UI_LOG_FILE=""; fi
 	if ((UI_OUTPUT_FD == 3)); then exec 3>&-; UI_OUTPUT_FD=1; fi
 }
-\r') break ;;
-		
-	ui_refresh_size
-}
 
 ui_refresh_size() {
 	local size rows columns
