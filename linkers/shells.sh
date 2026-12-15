@@ -241,9 +241,7 @@ link() {
 				link_array component_dots || return 1
 				link_zsh || return 1
 				link_bash || return 1
-				if ((INSTALL_LINKED_COUNT > component_links_before)); then
-					if ((INSTALL_LINKED_COUNT > linked_before)); then INSTALL_NEXT_STEPS+=("Restart the shell or log out and back in to load the updated shell configuration."); fi
-				fi
+				if ((INSTALL_LINKED_COUNT > component_links_before)); then INSTALL_NEXT_STEPS+=("Restart the shell or log out and back in to load the updated shell configuration."); fi
 				;;
 			editors)
 				link_vim || return 1
@@ -265,8 +263,8 @@ link() {
 				fi
 				;;
 			tools)
-				ui_step "Shared tools"
-		link_tools || return 1
+				ui_step "Tools"
+				link_tools || return 1
 				link_git || return 1
 				link_lsd || return 1
 				link_starship || return 1
@@ -280,12 +278,15 @@ link() {
 	fi
 	case "$PLATFORM" in
 	freebsd)
+		ui_step "Tools"
 		link_tools || return 1
 		if [[ "${INSTALL_PROFILE:-desktop}" == desktop ]]; then ui_step "Desktop"; link_i3 || return 1; link_xinitrc || return 1; fi
+		ui_step "Profile configurations"
 		link_array FREEBSD_DOTS || return 1
 		link_git || return 1
 		link_lsd || return 1
 		link_starship || return 1
+		ui_step "Editors"
 		ui_step "Editors"
 		link_vim || return 1
 		link_nvim || return 1
@@ -295,15 +296,18 @@ link() {
 		link_codex || return 1
 		link_cliamp || return 1
 		ui_step "Shells"
+		ui_step "Shells"
 		link_zsh || return 1
 		link_bash || return 1
 		link_tmux || return 1
 		;;
 	arch)
+		ui_step "Tools"
 		link_tools || return 1
 		if [[ "${INSTALL_PROFILE:-desktop}" == desktop ]]; then ui_step "Desktop"; fi
 		if [[ "${INSTALL_PROFILE:-desktop}" == desktop && "${INSTALL_COMPOSITOR:-hyprland}" == i3 ]]; then link_i3 || return 1; link_xinitrc || return 1; fi
 		remove_legacy_yazi_link || return 1
+		ui_step "Profile configurations"
 		link_array ARCH_DOTS || return 1
 		link_git || return 1
 		link_lsd || return 1
@@ -322,7 +326,9 @@ link() {
 		link_tmux || return 1
 		;;
 	termux)
+		ui_step "Tools"
 		link_tools || return 1
+		ui_step "Profile configurations"
 		link_array TERMUX_DOTS || return 1
 		link_git || return 1
 		link_lsd || return 1
@@ -342,5 +348,5 @@ link() {
 		return 1
 		;;
 	esac
-	INSTALL_NEXT_STEPS+=("Restart the shell or log out and back in to load the updated shell configuration.")
+	if ((INSTALL_LINKED_COUNT > linked_before)); then INSTALL_NEXT_STEPS+=("Restart the shell or log out and back in to load the updated shell configuration."); fi
 }
