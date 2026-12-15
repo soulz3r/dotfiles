@@ -32,6 +32,10 @@ echo "PASS noninteractive confirmation gate"
 TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash "$ROOT/install" full --dry-run >"$tmp/dry-run.out" 2>&1
 grep -Fq 'Dry run complete' "$tmp/dry-run.out"
 grep -Fq 'Full log:' "$tmp/dry-run.out"
+log_path="$(sed -n 's/^Full log: //p' "$tmp/dry-run.out" | tail -n 1)"
+[[ -f "$log_path" && "$log_path" == "$state/"* ]]
+grep -Fq "dotfiles installer run" "$log_path"
+grep -Fq "Plan" "$log_path"
 echo "PASS dry-run and persistent XDG log"
 
 for command in packages link repair; do
