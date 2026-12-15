@@ -51,7 +51,7 @@ print_install_plan() {
 	ui_heading "Plan"
 	ui_kv "Platform" "$PLATFORM"
 	ui_kv "Profile" "${INSTALL_PROFILE:-desktop}"
-local overwrite_mode output_mode execution_mode
+	local overwrite_mode output_mode execution_mode
 	if ((INSTALL_FORCE)); then overwrite_mode="Back up and replace"; elif ((INSTALL_ASK)); then overwrite_mode="Ask before replacing"; else overwrite_mode="Preserve unmanaged"; fi
 	if ((INSTALL_VERBOSE)); then output_mode="Verbose"; elif ((INSTALL_QUIET)); then output_mode="Quiet"; else output_mode="Normal"; fi
 	if ((INSTALL_DRY_RUN)); then execution_mode="Dry run"; elif ((INSTALL_YES)); then execution_mode="Approved (--yes)"; else execution_mode="Confirmation required"; fi
