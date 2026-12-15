@@ -142,6 +142,10 @@ def exercise_menu(no_color, input_bytes=b'q', expected_text=None, extra_env=None
         raise SystemExit("menu should clear once on entry and once when transitioning to installation")
     if "\x1b[?25h" not in output:
         raise SystemExit("interactive TUI did not restore the terminal cursor")
+    if output.count("\x1b[?1049h") != 1 or output.count("\x1b[?1049l") != 1:
+        raise SystemExit("interactive TUI did not enter and restore the alternate screen buffer")
+    if "\x1b[?25l" not in output:
+        raise SystemExit("interactive TUI did not hide the cursor during normal navigation")
     if expected_text and expected_text not in output:
         raise SystemExit(f"interactive TUI did not execute selected menu action: {expected_text}")
     if no_color and "\x1b[38;2;" in output:
@@ -160,6 +164,83 @@ exercise_menu(False, b'\x1b[A\n', "Installation cancelled")
 # Select Preview installation and verify that the chosen action runs.
 exercise_menu(False, b"j" * 5 + b"\n", "Dry run only",
               {"TERMUX_VERSION": "test-termux", "PREFIX": "/tmp"})
-print("PASS interactive TUI menu, Enter selection, arrow/j-k navigation, wraparound, exit handling, and NO_COLOR mode")
+
+# The sudo askpass helper renders a masked field and returns the password only
+# on its stdout channel, never as visible terminal text.
+def exercise_askpass():
+    master, slave = pty.openpty()
+    fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+    env = os.environ.copy()
+    env.update({"TERM": "xterm-256color", "COLUMNS": "80", "LINES": "24"})
+    env.pop("NO_COLOR", None)
+    command = (
+        'source "$1/utils/ui"; ui_init; '
+        'password="$("$SUDO_ASKPASS" "Administrator password")"; '
+        'printf "CAPTURED:%s\\n" "$password"; ui_shutdown'
+    )
+    def attach_terminal():
+        os.setsid()
+        fcntl.ioctl(0, termios.TIOCSCTTY, 0)
+    process = subprocess.Popen(
+        ["bash", "-c", command, "installer-ui-test", root],
+        cwd=root, stdin=slave, stdout=slave, stderr=slave, env=env,
+        preexec_fn=attach_terminal, close_fds=True,
+    )
+    os.close(slave)
+    chunks = []
+    deadline = time.monotonic() + 5
+    try:
+        while time.monotonic() < deadline:
+            ready, _, _ = select.select([master], [], [], 0.1)
+            if ready:
+                try:
+                    part = os.read(master, 65536)
+                except OSError as exc:
+                    if exc.errno == errno.EIO:
+                        break
+                    raise
+                chunks.append(part)
+                if b"Password  [" in b"".join(chunks):
+                    break
+        if process.poll() is None:
+            os.write(master, b"secret123\n")
+        deadline = time.monotonic() + 5
+        while process.poll() is None and time.monotonic() < deadline:
+            ready, _, _ = select.select([master], [], [], 0.1)
+            if ready:
+                try:
+                    part = os.read(master, 65536)
+                except OSError as exc:
+                    if exc.errno == errno.EIO:
+                        break
+                    raise
+                chunks.append(part)
+        if process.poll() is None:
+            raise SystemExit("sudo askpass prompt did not finish after password entry")
+        status = process.wait(timeout=1)
+        while True:
+            ready, _, _ = select.select([master], [], [], 0.05)
+            if not ready:
+                break
+            try:
+                part = os.read(master, 65536)
+            except OSError as exc:
+                if exc.errno == errno.EIO:
+                    break
+                raise
+            chunks.append(part)
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait()
+        os.close(master)
+    output = b"".join(chunks).decode("utf-8", errors="replace")
+    if status != 0 or "Administrator password" not in output:
+        raise SystemExit("sudo askpass did not render its custom authentication prompt")
+    if "*********" not in output or "CAPTURED:secret123" not in output:
+        raise SystemExit("sudo askpass did not mask input and return the entered password")
+
+exercise_askpass()
+print("PASS interactive TUI, alternate buffer, hidden cursor, masked sudo password field, and navigation")
 PY
 
