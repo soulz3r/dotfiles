@@ -82,7 +82,7 @@ for required in fish nvim-termux; do
 	((found == 1)) || fail "Termux is missing shared config: $required"
 done
 
-for required in bash zsh zsh-completions git git-delta kitty tmux xclip fastfetch llvm19 neovim; do
+for required in bash zsh zsh-completions git git-delta kitty tmux xclip fastfetch llvm19 neovim zoxide lsd fzf starship ripgrep fd bat btop yazi lazygit; do
 	found=0
 	for package in "${FREEBSD_PACKAGES[@]}"; do
 		[[ "$package" == "$required" ]] && found=1
