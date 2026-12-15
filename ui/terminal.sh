@@ -15,4 +15,5 @@ ui_refresh_size() {
 	((UI_COLUMNS<20)) && UI_COLUMNS=20
 	return 0
 }
+# The line-oriented renderer never changes termios, cursor visibility, or screen buffers.
 ui_shutdown() { :; }
