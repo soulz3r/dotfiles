@@ -43,45 +43,28 @@ ui_init() {
 		UI_OUTPUT_FD=3
 		UI_INTERACTIVE=1
 		if [[ -z "${NO_COLOR:-}" ]]; then
-		MINMAX_RESET=$'\033[0m'
-		MINMAX_BRIGHT=$'\033[38;2;215;233;195m'
-		MINMAX_MID=$'\033[38;2;145;223;121m'
-		MINMAX_FG=$'\033[38;2;184;228;155m'
-		MINMAX_DIM=$'\033[38;2;120;155;120m'
-		MINMAX_AMBER=$'\033[38;2;242;173;114m'
-		MINMAX_RED=$'\033[38;2;229;141;145m'
-		MINMAX_CYAN=$'\033[38;2;131;217;208m'
-		MINMAX_VIOLET=$'\033[38;2;189;167;242m'
+			MINMAX_RESET=$'\033[0m'
+			MINMAX_BRIGHT=$'\033[38;2;215;233;195m'
+			MINMAX_MID=$'\033[38;2;145;223;121m'
+			MINMAX_FG=$'\033[38;2;184;228;155m'
+			MINMAX_DIM=$'\033[38;2;120;155;120m'
+			MINMAX_AMBER=$'\033[38;2;242;173;114m'
+			MINMAX_RED=$'\033[38;2;229;141;145m'
+			MINMAX_CYAN=$'\033[38;2;131;217;208m'
+			MINMAX_VIOLET=$'\033[38;2;189;167;242m'
 		else
-			MINMAX_RESET=''
-			MINMAX_BRIGHT=''
-			MINMAX_MID=''
-			MINMAX_FG=''
-			MINMAX_DIM=''
-			MINMAX_AMBER=''
-			MINMAX_RED=''
-			MINMAX_CYAN=''
-			MINMAX_VIOLET=''
+			MINMAX_RESET=''; MINMAX_BRIGHT=''; MINMAX_MID=''; MINMAX_FG=''
+			MINMAX_DIM=''; MINMAX_AMBER=''; MINMAX_RED=''; MINMAX_CYAN=''; MINMAX_VIOLET=''
 		fi
 		printf '\033[?1049h\033[?25l' >&3
 	else
-		MINMAX_RESET=''
-		MINMAX_BRIGHT=''
-		MINMAX_MID=''
-		MINMAX_FG=''
-		MINMAX_DIM=''
-		MINMAX_AMBER=''
-		MINMAX_RED=''
-		MINMAX_CYAN=''
-		MINMAX_VIOLET=''
+		MINMAX_RESET=''; MINMAX_BRIGHT=''; MINMAX_MID=''; MINMAX_FG=''
+		MINMAX_DIM=''; MINMAX_AMBER=''; MINMAX_RED=''; MINMAX_CYAN=''; MINMAX_VIOLET=''
 	fi
 	if ((UI_INTERACTIVE)); then
 		UI_LOG_FILE="$(mktemp "${TMPDIR:-/tmp}/minmax-installer.XXXXXX")" || {
 			printf '\033[?25h\033[?1049l' >&3
-			exec 3>&-
-			UI_INTERACTIVE=0
-			UI_OUTPUT_FD=1
-			return 0
+			exec 3>&-; UI_INTERACTIVE=0; UI_OUTPUT_FD=1; return 0
 		}
 		UI_PAUSE_FILE="${UI_LOG_FILE}.pause"
 		UI_ASKPASS_HELPER="${UI_LOG_FILE}.askpass"
@@ -99,17 +82,29 @@ cleanup() {
 trap cleanup EXIT HUP INT TERM
 printf '\033[?25h\033[2J\033[H' >&4
 printf '\033[10B\033[2K\033[1;36m%s\033[0m\n' "$prompt" >&4
-printf '\033[2K  Password  [                                                  ]\n' >&4
-printf '\033[2K  Enter to confirm  ·  Esc to cancel' >&4
+printf '  Password  [' >&4
 password=""
 while :; do
 	char=""
 	IFS= read -r -s -N 1 -u 4 char || exit 1
-	case "$char" in
-		
+	if [[ "$char" == $'\x0a' || "$char" == $'\x0d' ]]; then break; fi
+	if [[ "$char" == $'\x7f' || "$char" == $'\x08' ]]; then
+		if (( ${#password} > 0 )); then password="${password%?}"; printf '\b \b' >&4; fi
+		continue
+	fi
+	if [[ "$char" == $'\x1b' ]]; then exit 1; fi
+	if (( ${#password} < 48 )); then password+="$char"; printf '*' >&4; fi
+done
+printf ']\n\n  Enter to confirm  ·  Esc to cancel\n' >&4
+printf '%s\n' "$password"
+unset password
+ASKPASS_EOF
+		chmod 700 "$UI_ASKPASS_HELPER"
+		export UI_PAUSE_FILE
+		export SUDO_ASKPASS="$UI_ASKPASS_HELPER"
+	fi
 	ui_refresh_size
 }
-
 ui_refresh_size() {
 	local size rows columns
 	UI_COLUMNS="${COLUMNS:-80}"
