@@ -119,7 +119,7 @@ print_install_plan() {
 }
 
 print_final_report() {
-	local status="$1" item elapsed elapsed_minutes elapsed_seconds package_current=0 package_new=0 package_updated=0
+	local status="$1" item elapsed elapsed_minutes elapsed_seconds report_title package_current=0 package_new=0 package_updated=0
 	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
 		package_current="$(package_installed_count)"
 		package_new=$((package_current-${INSTALL_PACKAGE_ALREADY:-0}))
@@ -128,13 +128,14 @@ print_final_report() {
 	fi
 	elapsed=$((SECONDS-INSTALL_STARTED))
 	elapsed_minutes=$((elapsed/60)) elapsed_seconds=$((elapsed%60))
+	case "$INSTALL_COMMAND" in full) report_title="Full setup";; packages) report_title="Packages";; link) report_title="Configurations";; repair) report_title="Repair";; status) report_title="Status";; *) report_title="${INSTALL_COMMAND^}";; esac
 	if ((INSTALL_CANCELLED)); then ui_header "Cancelled"
 	elif ((status==0)); then ui_header "Completed"
 	else ui_header "Failed"; fi
 	if ((elapsed_minutes>0)); then
-		printf '\n%s finished in %dm %02ds\n' "${INSTALL_COMMAND^}" "$elapsed_minutes" "$elapsed_seconds"
+		printf '\n%s finished in %dm %02ds\n' "$report_title" "$elapsed_minutes" "$elapsed_seconds"
 	else
-		printf '\n%s finished in %ds\n' "${INSTALL_COMMAND^}" "$elapsed_seconds"
+		printf '\n%s finished in %ds\n' "$report_title" "$elapsed_seconds"
 	fi
 	printf '\nResults\n'
 	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
