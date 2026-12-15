@@ -128,7 +128,7 @@ print_final_report() {
 	fi
 	elapsed=$((SECONDS-INSTALL_STARTED))
 	elapsed_minutes=$((elapsed/60)) elapsed_seconds=$((elapsed%60))
-	case "$INSTALL_COMMAND" in full) report_title="Full setup";; packages) report_title="Packages";; link) report_title="Configurations";; repair) report_title="Repair";; status) report_title="Status";; *) report_title="${INSTALL_COMMAND^}";; esac
+	case "$INSTALL_COMMAND" in full) report_title="Full setup";; packages) report_title="Packages";; link) report_title="Configurations";; repair) report_title="Repair";; status) report_title="Status";; --deja) report_title="Deja";; --cliamp) report_title="CLIAMP";; --fonts) report_title="Fonts";; --yt-dlp) report_title="Managed yt-dlp";; --gpp0-wakeup) report_title="GPP0 workaround";; *) report_title="${INSTALL_COMMAND^}";; esac
 	if ((INSTALL_CANCELLED)); then ui_header "Cancelled"
 	elif ((status==0)); then ui_header "Completed"
 	else ui_header "Failed"; fi
