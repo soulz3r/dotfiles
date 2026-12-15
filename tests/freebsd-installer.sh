@@ -14,14 +14,15 @@ ui_info() { :; }
 ui_warn() { :; }
 ui_error() { :; }
 run_privileged() {
-	if [[ "$1" == "sh" ]]; then
-		printf '%s\n' "$MOCK_PLAN"
-		return 0
-	fi
 	if [[ "$1" == "pkg" && "$2" == "install" ]]; then
-		MOCK_INSTALL_ARGS="${*:2}"
-		MOCK_INSTALLED="${FREEBSD_PACKAGES[*]}"
-		return 0
+		local arg package_count=0
+		MOCK_INSTALL_CALLS+=("$*")
+		for arg in "${@:4}"; do
+			[[ "$arg" == -* ]] || package_count=$((package_count + 1))
+		done
+		if [[ "${MOCK_FAIL_BATCH:-0}" == "1" && "$package_count" -gt 1 ]]; then
+			return 1
+		fi
 	fi
 	"$@"
 }
@@ -38,6 +39,9 @@ pkg() {
 		install)
 			MOCK_INSTALL_ARGS="$*"
 			shift
+			if [[ "${MOCK_INSTALL_NO_REGISTER:-0}" == "1" ]]; then
+				return 0
+			fi
 			while (($# > 0)); do
 				case "$1" in -*) shift ;; *) MOCK_INSTALLED="${MOCK_INSTALLED:+$MOCK_INSTALLED }$1"; shift ;; esac
 			done
@@ -51,7 +55,75 @@ install_maple_font_freebsd() { return 0; }
 PLATFORM="freebsd"
 FREEBSD_PACKAGES=(git kitty)
 MOCK_INSTALL_ARGS=""
+MOCK_INSTALL_CALLS=()
+unset MOCK_INSTALLED MOCK_FAIL_BATCH MOCK_INSTALL_NO_REGISTER MOCK_MISSING
+
+install_freebsd_packages || {
+	echo "FAIL valid FreeBSD package set was rejected" >&2
+	exit 1
+}
+[[ "$MOCK_INSTALL_ARGS" == "install -U -y git kitty" ]] || {
+	echo "FAIL supported packages were not passed to pkg as a single batch: $MOCK_INSTALL_ARGS" >&2
+	exit 1
+}
+[[ "${MOCK_INSTALLED:-}" == "git kitty" ]] || {
+	echo "FAIL batch installation did not register every requested package: ${MOCK_INSTALLED:-<none>}" >&2
+	exit 1
+}
+
+# A failed batch transaction must retry only packages still missing.
+FREEBSD_PACKAGES=(git kitty)
 unset MOCK_INSTALLED
+MOCK_FAIL_BATCH=1
+MOCK_INSTALL_CALLS=()
+install_freebsd_packages || {
+	echo "FAIL a recoverable batch failure should succeed after individual retries" >&2
+	exit 1
+}
+[[ "${MOCK_INSTALLED:-}" == "git kitty" ]] || {
+	echo "FAIL individual retries did not register every requested package: ${MOCK_INSTALLED:-<none>}" >&2
+	exit 1
+}
+[[ "${#MOCK_INSTALL_CALLS[@]}" -eq 3 ]] || {
+	echo "FAIL expected one batch attempt and two individual retries, got ${#MOCK_INSTALL_CALLS[@]}" >&2
+	exit 1
+}
+unset MOCK_FAIL_BATCH
+
+# A successful pkg exit status is not enough; the installed database must confirm it.
+FREEBSD_PACKAGES=(git)
+unset MOCK_INSTALLED
+MOCK_INSTALL_NO_REGISTER=1
+if install_freebsd_packages >/dev/null 2>&1; then
+	echo "FAIL unregistered package installation must not report success" >&2
+	exit 1
+fi
+unset MOCK_INSTALL_NO_REGISTER
+
+# An unavailable required package must cause the package stage to fail.
+MOCK_MISSING=git
+if install_freebsd_packages >/dev/null 2>&1; then
+	echo "FAIL an unavailable required package must not report success" >&2
+	exit 1
+fi
+unset MOCK_MISSING
+
+# Already-installed packages are a successful no-op.
+FREEBSD_PACKAGES=(git)
+MOCK_INSTALLED="git"
+MOCK_INSTALL_ARGS=""
+MOCK_INSTALL_CALLS=()
+install_freebsd_packages || {
+	echo "FAIL already-installed FreeBSD packages must be a successful no-op" >&2
+	exit 1
+}
+[[ "${#MOCK_INSTALL_CALLS[@]}" -eq 0 ]] || {
+	echo "FAIL already-installed packages must not trigger pkg install" >&2
+	exit 1
+}
+unset MOCK_INSTALLED
+
+
 MOCK_PLAN=$'OK|git\nOK|kitty'
 unset MOCK_MISSING
 
