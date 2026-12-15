@@ -1,7 +1,7 @@
 # MinMax Phosphor. ANSI slots resolve through the matching terminal palette.
 # This keeps lsd aligned with Kitty/Termux instead of using its stock theme.
 user: 10
-group: 8
+group: 12
 
 permission:
   read: 2
@@ -16,7 +16,7 @@ permission:
 date:
   hour-old: 10
   day-old: 6
-  older: 8
+  older: 7
 
 size:
   none: 8
