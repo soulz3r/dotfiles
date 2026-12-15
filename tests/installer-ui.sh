@@ -103,6 +103,9 @@ PY
 echo "PASS installer interface regression tests"
 \\033'* ]] || { echo "FAIL progress emitted terminal control sequences" >&2; exit 1; }
 echo "PASS hierarchical progress output"
+state_machine="$(bash -c 'source "$1/utils/ui"; ui_transition ADVANCED; ui_transition MENU; ui_transition PLAN; ui_transition CONFIRM; ui_transition RUNNING; ui_transition FAILED; ui_transition RUNNING; ui_transition SUMMARY; if ui_transition RUNNING; then exit 1; fi; printf "%s" "$UI_MODE"' _ "$ROOT" 2>/dev/null)"
+[[ "$state_machine" == SUMMARY ]] || { echo "FAIL invalid UI state transition was accepted" >&2; exit 1; }
+echo "PASS explicit UI state transitions"
 mkdir -p "$state"
 status=0
 TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash "$ROOT/install" full >"$tmp/no-yes.out" 2>&1 || status=$?
