@@ -19,12 +19,15 @@ cd ~/Projects/dotfiles
 ./install
 ```
 
-The default run installs the FreeBSD package manifest (including Kitty),
-manages yt-dlp in an isolated Python environment, and installs the
-checksum-verified Maple Mono NF CN v7.9 hinted font. Deja and CLIAMP are optional
-source builds and are not part of the base package stage. Install them with
-`./install --deja` and `./install --cliamp` respectively.
-and links the supported dotfiles.
+The default desktop run installs the selected FreeBSD package manifest
+(including Kitty), links supported configurations, and synchronizes Neovim.
+Deja, CLIAMP, Maple Mono NF CN, and the managed yt-dlp virtual environment are
+optional stages and are not part of the base package setup.
+
+Run `./install --deja`, `./install --cliamp`, `./install --fonts`, or
+`./install --yt-dlp` to install those extras independently. Use
+`./install full --profile terminal --yes` for a terminal-only profile or
+`./install full --profile minimal --yes` for the minimal profile.
 
 Use `./install i` for packages only, `./install l` to link configs, or
 `./install --repair` to repair links and synchronize Neovim plugins. Use
@@ -75,9 +78,10 @@ CLIAMP. No Google OAuth client is needed
 for this cookie-based setup. Other account-backed providers remain user-configured
 through `cliamp setup`.
 
-The installer checks existing destinations and asks before replacing unmanaged
-files or directories. It preserves existing Zsh history and completion cache
-when migrating them to XDG state/cache locations.
+The installer preserves unmanaged destinations by default. Use `--force` to
+replace them after making a backup, or `--ask` to confirm replacements
+individually. Privileged steps use normal `sudo` or `doas` prompts. Logs are
+stored under `~/.local/state/dotfiles/logs/` (or `$XDG_STATE_HOME`).
 
 ## Deliberately left to the user
 
