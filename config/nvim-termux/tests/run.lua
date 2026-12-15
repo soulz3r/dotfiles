@@ -53,7 +53,7 @@ test("core and UI setup", function()
 	vim.g.maplocalleader = " "
 
 	require("soul.core.options").setup()
-	assert(vim.o.clipboard == "unnamedplus")
+	assert(vim.o.clipboard == "", "Termux should retain native Neovim registers; Android clipboard is explicit")
 	assert(vim.o.undofile)
 	assert(vim.o.undodir == vim.fn.stdpath("state") .. "/undo")
 	assert(vim.fn.isdirectory(vim.o.undodir) == 1)
@@ -80,7 +80,7 @@ test("core and UI setup", function()
 	assert(vim.o.scrolloff == 8)
 	assert(vim.o.winborder == "rounded")
 	assert(vim.o.pumblend == 0)
-	assert(not vim.o.termguicolors)
+	assert(vim.o.termguicolors, "MinMax Phosphor requires true-color support")
 	assert(vim.g.health.style == "float")
 	assert(#vim.api.nvim_get_autocmds({ group = "CVIMCore" }) > 0)
 

@@ -23,6 +23,9 @@ run_privileged() {
 pkg() {
 	case "$1" in
 		update) return 0 ;;
+		info)
+			[[ "${MOCK_INSTALLED:-}" == "$3" ]]
+			;;
 		search)
 			[[ "${MOCK_MISSING:-}" == "$6" ]] && return 0
 			printf '%s-1.0\n' "$6"
@@ -61,5 +64,19 @@ if install_freebsd_packages >/dev/null 2>&1; then
 	echo "FAIL missing FreeBSD packages must not be reported as success" >&2
 	exit 1
 fi
+
+FREEBSD_PACKAGES=(git)
+MOCK_INSTALLED="git"
+MOCK_PLAN=""
+MOCK_INSTALL_ARGS=""
+install_freebsd_packages || {
+	echo "FAIL already-installed FreeBSD packages must be a successful no-op" >&2
+	exit 1
+}
+[[ -z "$MOCK_INSTALL_ARGS" ]] || {
+	echo "FAIL already-installed packages must not trigger pkg install" >&2
+	exit 1
+}
+unset MOCK_INSTALLED
 
 echo "PASS FreeBSD package discovery and dependency failure handling"

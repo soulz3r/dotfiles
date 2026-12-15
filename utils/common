@@ -28,16 +28,15 @@ detect_platform() {
 	export PLATFORM
 }
 
-# Minmax Phosphor output palette.
-# Keep installer output readable in terminals and plain in logs/pipes.
+# MinMax Phosphor spectral palette. Keep output plain in pipes and logs.
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
 	MINMAX_RESET=$'\033[0m'
-	MINMAX_BRIGHT=$'\033[38;2;196;230;160m'
-	MINMAX_MID=$'\033[38;2;121;168;91m'
-	MINMAX_FG=$'\033[38;2;154;203;120m'
-	MINMAX_DIM=$'\033[38;2;88;115;74m'
-	MINMAX_AMBER=$'\033[38;2;214;164;93m'
-	MINMAX_RED=$'\033[38;2;217;121;104m'
+	MINMAX_BRIGHT=$'\033[38;2;215;233;195m'
+	MINMAX_MID=$'\033[38;2;145;223;121m'
+	MINMAX_FG=$'\033[38;2;184;228;155m'
+	MINMAX_DIM=$'\033[38;2;120;155;120m'
+	MINMAX_AMBER=$'\033[38;2;242;173;114m'
+	MINMAX_RED=$'\033[38;2;229;141;145m'
 else
 	MINMAX_RESET=''
 	MINMAX_BRIGHT=''

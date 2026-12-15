@@ -150,53 +150,19 @@ test("statusline hides for readonly and MiniFiles floating windows", function()
 	vim.o.laststatus = original_laststatus
 end)
 
-test("UI fallback highlights follow any active colorscheme", function()
-	local colors = require("ui.colors")
-	colors.setup()
-	local autocmds = vim.api.nvim_get_autocmds({ group = "CVIMThemeHighlights" })
-	assert(vim.tbl_contains(vim.tbl_map(function(item) return item.event end, autocmds), "ColorScheme"))
+test("MinMax owns the Neovim color system", function()
+	local theme = require("core.theme")
+	assert(package.searchpath("ui.colors", package.path) == nil,
+		"dotfiles must not ship a duplicate colorscheme override module")
 
-	-- Editor surfaces must not blend with the terminal. Keep the theme's
-	-- foreground/background values while forcing blend to zero.
-	vim.api.nvim_set_hl(0, "Normal", { fg = 0xffffff, bg = 0x123456, blend = 35 })
-	vim.api.nvim_set_hl(0, "NormalNC", { fg = 0xeeeeee, bg = 0x234567, blend = 45 })
-	vim.api.nvim_set_hl(0, "NormalFloat", { fg = 0xffffff, bg = 0x345678, blend = 60 })
-
-	-- Bufferline groups are deliberately not overridden by the generic adapter.
-	vim.api.nvim_set_hl(0, "BufferLineFill", { fg = 0xaabbcc, bg = 0x112233 })
-	vim.api.nvim_set_hl(0, "BufferLineSeparator", { fg = 0xbbccdd, bg = 0x223344 })
-
-	-- Simulate groups absent from an arbitrary theme. The adapter must link
-	-- them to semantic groups instead of requiring a Koda-specific palette.
-	vim.api.nvim_set_hl(0, "TelescopeNormal", {})
-	vim.api.nvim_set_hl(0, "WhichKeyGroup", {})
-	vim.api.nvim_set_hl(0, "AlphaHeader", {})
-	vim.api.nvim_set_hl(0, "MiniIndentscopeSymbol", {})
-	vim.api.nvim_set_hl(0, "MiniIndentscopeSymbolOff", {})
-	vim.api.nvim_set_hl(0, "MiniIconsAzure", {})
-	vim.api.nvim_set_hl(0, "MiniIconsGreen", {})
-	colors.apply()
-
-	assert(vim.api.nvim_get_hl(0, { name = "TelescopeNormal", link = true }).link == "NormalFloat")
-	assert(vim.api.nvim_get_hl(0, { name = "WhichKeyGroup", link = true }).link == "Type")
-	assert(vim.api.nvim_get_hl(0, { name = "AlphaHeader", link = true }).link == "Title")
-	assert(vim.api.nvim_get_hl(0, { name = "MiniIndentscopeSymbol", link = true }).link == "NonText")
-	assert(vim.api.nvim_get_hl(0, { name = "MiniIndentscopeSymbolOff", link = true }).link == "Comment")
-	assert(vim.api.nvim_get_hl(0, { name = "MiniIconsAzure", link = true }).link == "DiagnosticInfo")
-	assert(vim.api.nvim_get_hl(0, { name = "MiniIconsGreen", link = true }).link == "String")
-
-	local normal = vim.api.nvim_get_hl(0, { name = "Normal" })
-	local normal_nc = vim.api.nvim_get_hl(0, { name = "NormalNC" })
-	local normal_float = vim.api.nvim_get_hl(0, { name = "NormalFloat" })
-	assert(normal.bg == 0x123456 and normal.blend == 0, "Normal must retain its theme background and be opaque")
-	assert(normal_nc.bg == 0x234567 and normal_nc.blend == 0, "NormalNC must retain its theme background and be opaque")
-	assert(normal_float.blend == 60, "floating-window transparency must remain untouched")
-
-	assert(vim.api.nvim_get_hl(0, { name = "BufferLineFill" }).bg == 0x112233,
-		"the generic adapter must not override Bufferline backgrounds")
-	assert(vim.api.nvim_get_hl(0, { name = "BufferLineSeparator" }).bg == 0x223344,
-		"the generic adapter must not override Bufferline separators")
-	assert(package.loaded.koda == nil, "generic UI theming must not depend on Koda")
+	local has_minmax = false
+	for _, entry in ipairs(theme.registry) do
+		if entry.name == "minmax-phosphor" and entry.repo == "soulz3r/minmax.nvim" then
+			has_minmax = true
+			break
+		end
+	end
+	assert(has_minmax, "MinMax Phosphor must remain the default theme provider")
 end)
 
 test("keymaps are registered and grouped", function()
