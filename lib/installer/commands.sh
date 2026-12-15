@@ -28,8 +28,17 @@ Options:
   --verbose                  Stream stage output as it runs.
   --quiet                    Suppress routine progress.
   --component NAME           Link only shells, editors, desktop, or tools.
-  --deja --cliamp --fonts --yt-dlp --gpp0-wakeup
+  Optional stages:
+  --deja                     Build Deja from source.
+  --cliamp                   Install CLIAMP (FreeBSD build / Arch AUR).
+  --fonts                    Install Maple Mono.
+  --yt-dlp                   Set up managed yt-dlp (FreeBSD).
+  --gpp0-wakeup               Enable the optional Arch GPP0 workaround.
   -h, --help                 Show this help.
+
+Defaults:
+  desktop on Arch and FreeBSD; terminal on Termux.
+  Arch desktop defaults to Hyprland; FreeBSD desktop uses i3.
 
 Safety:
   Unmanaged files are preserved by default. --force makes a backup before
@@ -39,7 +48,11 @@ Safety:
 EOF
 	if [[ -n "$topic" ]]; then
 		case "$topic" in
-			full|packages|link|repair|status) printf '\nSee the command description above. Use --dry-run to inspect its plan.\n';;
+			full) printf '\nRuns package reconciliation, configuration linking, and Neovim plugin verification. Optional stages run after the base stages.\n';;
+			packages) printf '\nRefreshes package metadata, updates installed requested packages, and installs missing packages.\n';;
+			link) printf '\nLinks the selected profile without changing package state. Unmanaged destinations are preserved by default.\n';;
+			repair) printf '\nRepairs managed links and synchronizes Neovim plugins.\n';;
+			status) printf '\nRuns read-only checks for requested packages, required executables, and managed paths.\n';;
 			*) printf '\nUnknown help topic: %s\n' "$topic" >&2; return 2;;
 		esac
 	fi
