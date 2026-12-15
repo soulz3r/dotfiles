@@ -92,8 +92,10 @@ print_final_report() {
 	fi
 	if [[ -n "$INSTALL_RUN_LOG" ]]; then
 		printf '\nFull log: %s\n' "$INSTALL_RUN_LOG"
-		printf '\nRecent log entries:\n'
-		tail -n 12 "$INSTALL_RUN_LOG" | sed 's/^/  /'
+		if ((status!=0)); then
+			printf '\nRecent log entries:\n'
+			tail -n 12 "$INSTALL_RUN_LOG" | sed 's/^/  /'
+		fi
 	else
 		printf '\nPersistent log unavailable; output above is the only retained report.\n'
 	fi
