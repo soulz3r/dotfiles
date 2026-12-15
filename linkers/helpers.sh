@@ -18,6 +18,7 @@ link_dot() {
 	[[ -e "$source_path" || -L "$source_path" ]] || return 1
 	mkdir -p -- "$(dirname -- "$dest_path")" || return 1
 	ln -sfn -- "$source_path" "$dest_path" || return 1
+	INSTALL_LINKED_COUNT=$((${INSTALL_LINKED_COUNT:-0}+1))
 	ui_success "Linked: $dest_path"
 }
 
@@ -28,6 +29,7 @@ check_existing() {
 
 	if [[ -L "$dest_path" ]] &&
 		[[ "$(readlink -- "$dest_path")" == "$source_path" ]]; then
+		INSTALL_ALREADY_LINKED_COUNT=$((${INSTALL_ALREADY_LINKED_COUNT:-0}+1))
 		ui_success "Already linked: $dest_path"
 		return 0
 	fi
@@ -111,3 +113,4 @@ prepare_tool_config_dir() {
 
 	mkdir -p -- "$dest_dir"
 }
+			INSTALL_LINK_SKIPPED_COUNT=$((${INSTALL_LINK_SKIPPED_COUNT:-0}+1))
