@@ -244,6 +244,7 @@ link() {
 				if ((INSTALL_LINKED_COUNT > component_links_before)); then INSTALL_NEXT_STEPS+=("Restart the shell or log out and back in to load the updated shell configuration."); fi
 				;;
 			editors)
+				ui_step "Editors"
 				link_vim || return 1
 				link_nvim || return 1
 				;;
@@ -287,7 +288,6 @@ link() {
 		link_lsd || return 1
 		link_starship || return 1
 		ui_step "Editors"
-		ui_step "Editors"
 		link_vim || return 1
 		link_nvim || return 1
 		link_bat || return 1
@@ -295,7 +295,6 @@ link() {
 		link_fontconfig || return 1
 		link_codex || return 1
 		link_cliamp || return 1
-		ui_step "Shells"
 		ui_step "Shells"
 		link_zsh || return 1
 		link_bash || return 1
@@ -312,6 +311,7 @@ link() {
 		link_git || return 1
 		link_lsd || return 1
 		link_starship || return 1
+		ui_step "Editors"
 		link_vim || return 1
 		link_nvim || return 1
 		link_zplay || return 1
@@ -338,6 +338,7 @@ link() {
 		link_codex || return 1
 		link_bat || return 1
 		link_fastfetch || return 1
+		ui_step "Shells"
 		link_zsh || return 1
 		link_termux_colors || return 1
 		link_bash || return 1
