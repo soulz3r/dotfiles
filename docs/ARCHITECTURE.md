@@ -11,7 +11,7 @@ This repository is a portable dotfiles collection with a small, auditable instal
 - `packages/<platform>/` stores package data. Package names are never evaluated as shell code.
 - `installers/common.sh`, `arch.sh`, and `freebsd.sh` own package and optional source-build operations.
 - `linkers/` contains focused shell, editor, desktop, and tool linking functions. `utils/installs` and `utils/symlinks` are compatibility loaders.
-- `ui/` contains the presentation layer: `app.sh` is the façade; theme, terminal detection, status, progress, prompt, and menu behavior live in separate modules. `utils/ui` remains a compatibility loader.
+- `ui/` contains the presentation layer: `app.sh` is the façade and validates the MENU, ADVANCED, PLAN, CONFIRM, RUNNING, FAILED, and SUMMARY transitions. Header, theme, terminal detection, status, progress, prompt, menu, plan, failure recovery, and summary rendering live in separate modules. `utils/ui` remains a compatibility loader.
 - `docs/` records architecture and platform support. `tests/` covers behavior and platform-specific regressions.
 
 ## Command contract
