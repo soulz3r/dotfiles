@@ -348,8 +348,12 @@ telescope = read("config/nvim/lua/plugins/telescope.lua")
 extras = read("config/nvim/lua/plugins/extras.lua")
 if telescope.count('"nvim-telescope/telescope-fzf-native.nvim"') != 1:
     raise SystemExit("Telescope FZF native must have one canonical plugin declaration")
-if 'vim.fn.executable("gmake")' not in telescope or 'vim.fn.system(make)' not in telescope:
-    raise SystemExit("Telescope FZF native must select GNU make on FreeBSD and make elsewhere")
+if 'vim.uv.os_uname().sysname == "FreeBSD"' not in telescope or 'make = "gmake"' not in telescope:
+    raise SystemExit("Telescope FZF native must require GNU Make on FreeBSD")
+if 'vim.fn.system({ make, "-C", plugin.dir })' not in telescope:
+    raise SystemExit("Telescope FZF native must build from its plugin directory")
+if "ensure_freebsd_gmake" not in read("utils/installs"):
+    raise SystemExit("FreeBSD installer must install GNU Make before Neovim plugin synchronization")
 if 'pcall(telescope.load_extension, "fzf")' not in telescope:
     raise SystemExit("Missing Telescope FZF native must not abort Neovim startup")
 if '"nvim-telescope/telescope-fzf-native.nvim"' in extras:
