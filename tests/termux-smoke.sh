@@ -69,8 +69,8 @@ dpkg-query() {
 }
 apt-cache() {
 	case "${2:-}" in
-		current) printf 'Installed: 1.0\\nCandidate: 1.0\\n';;
-		outdated) printf 'Installed: 1.0\\nCandidate: 1.1\\n';;
+		current) printf 'Installed: 1.0\nCandidate: 1.0\n';;
+		outdated) printf 'Installed: 1.0\nCandidate: 1.1\n';;
 		*) return 1;;
 	esac
 }
