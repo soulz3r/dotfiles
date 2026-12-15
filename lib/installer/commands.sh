@@ -24,7 +24,7 @@ Options:
   --dry-run                  Print the plan without making changes.
   --yes                      Approve the planned changes (required without a TTY).
   --force                    Back up and replace unmanaged destinations.
-  --ask                      Ask once before replacing unmanaged destinations.
+  --ask                      Confirm once before replacing unmanaged destinations.
   --verbose                  Stream stage output as it runs.
   --quiet                    Suppress routine progress.
   --component NAME           Link only shells, editors, desktop, or tools.
