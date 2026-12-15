@@ -66,6 +66,7 @@ if install_freebsd_packages >/dev/null 2>&1; then
 fi
 
 FREEBSD_PACKAGES=(git)
+unset MOCK_MISSING
 MOCK_INSTALLED="git"
 MOCK_PLAN=""
 MOCK_INSTALL_ARGS=""
