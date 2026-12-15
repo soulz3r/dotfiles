@@ -32,18 +32,21 @@ run_stage() {
 			if [[ -n "$UI_PAUSE_FILE" && -e "$UI_PAUSE_FILE" ]]; then sleep 0.10; continue; fi
 			current_lines="$(wc -l <"$UI_LOG_FILE" | tr -d '[:space:]')"
 			if [[ "$current_lines" =~ ^[0-9]+$ ]] && ((current_lines > log_lines)); then
-				while IFS= read -r line; do
+				while IFS= read -r line || [[ -n "$line" ]]; do
 					ui_log "$line"
-				done < <(tail -n "+$((log_lines + 1))" "$UI_LOG_FILE")
+				done < <(sed -n "$((log_lines + 1)),${current_lines}p" "$UI_LOG_FILE")
 				log_lines="$current_lines"
 			fi
 			ui_tick
 			sleep 0.15
 		done
 		if wait "$stage_pid"; then status=0; else status=$?; fi
-		while IFS= read -r line; do
-			ui_log "$line"
-		done < <(tail -n "+$((log_lines + 1))" "$UI_LOG_FILE")
+		current_lines="$(wc -l <"$UI_LOG_FILE" | tr -d '[:space:]')"
+		if [[ "$current_lines" =~ ^[0-9]+$ ]] && ((current_lines > log_lines)); then
+			while IFS= read -r line || [[ -n "$line" ]]; do
+				ui_log "$line"
+			done < <(sed -n "$((log_lines + 1)),${current_lines}p" "$UI_LOG_FILE")
+		fi
 	else
 		if "$@"; then status=0; else status=$?; fi
 	fi
