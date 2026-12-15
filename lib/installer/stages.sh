@@ -13,7 +13,7 @@ run_stage() {
 			printf '\n===== %s (attempt %s) =====\n' "$name" "$((attempt+1))" >>"$INSTALL_RUN_LOG"
 			fifo="$stage_log.fifo"
 			mkfifo "$fifo" || { rm -f -- "$stage_log"; return 1; }
-			if ((UI_VERBOSE)); then
+			if ui_verbose; then
 				tee -a "$INSTALL_RUN_LOG" <"$fifo" | tee "$stage_log" &
 			else
 				tee -a "$INSTALL_RUN_LOG" <"$fifo" >"$stage_log" &
@@ -26,7 +26,7 @@ run_stage() {
 		else
 			if "$@" >"$stage_log" 2>&1; then status=0; else status=$?; fi
 		fi
-		if ((UI_VERBOSE)) && [[ -z "${INSTALL_RUN_LOG:-}" && -s "$stage_log" ]]; then cat "$stage_log"; fi
+		if ui_verbose && [[ -z "${INSTALL_RUN_LOG:-}" && -s "$stage_log" ]]; then cat "$stage_log"; fi
 		if ((status==0)); then
 			INSTALL_COMPLETED+=("$name")
 			ui_stage_result "$INSTALL_STAGE_INDEX" done
@@ -37,17 +37,14 @@ run_stage() {
 		INSTALL_FAILURE_LOG="${INSTALL_RUN_LOG:-$stage_log}"
 		ui_stage_result "$INSTALL_STAGE_INDEX" failed
 		ui_info "Exit status: $status"
-		if ((!UI_INTERACTIVE)); then
+		local choice
+		if ! ui_failure_prompt "$name" "$INSTALL_FAILURE_LOG"; then
 			INSTALL_FAILED+=("$name")
 			ui_error "Details are in: $INSTALL_FAILURE_LOG"
 			rm -f -- "$stage_log"
 			return "$status"
 		fi
-
-		local choice
-		while :; do
-			ui_failure_prompt "$name" "$INSTALL_FAILURE_LOG"
-			choice="$UI_FAILURE_CHOICE"
+		choice="$UI_FAILURE_CHOICE"
 			case "$choice" in
 				1)
 					attempt=$((attempt+1))
