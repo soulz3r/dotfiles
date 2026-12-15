@@ -19,9 +19,9 @@ run_privileged() {
 			update) return 0 ;;
 			install)
 				local arg package_count=0
-				MOCK_INSTALL_CALLS+=("$*")
-				MOCK_INSTALL_ARGS="${*:2}"
-				for arg in "${@:5}"; do
+				MOCK_INSTALL_CALLS+=("pkg $*")
+				MOCK_INSTALL_ARGS="$*"
+				for arg in "${@:4}"; do
 					[[ "$arg" == -* ]] || package_count=$((package_count + 1))
 				done
 				if [[ "${MOCK_FAIL_BATCH:-0}" == "1" && "$package_count" -gt 1 ]]; then
@@ -30,7 +30,7 @@ run_privileged() {
 				if [[ "${MOCK_INSTALL_NO_REGISTER:-0}" == "1" ]]; then
 					return 0
 				fi
-				for arg in "${@:5}"; do
+				for arg in "${@:4}"; do
 					[[ "$arg" == -* ]] && continue
 					MOCK_INSTALLED="${MOCK_INSTALLED:+$MOCK_INSTALLED }$arg"
 				done
