@@ -37,7 +37,7 @@ print_install_plan() {
 			esac
 			installed="$(package_installed_count)"
 			INSTALL_PACKAGE_TOTAL="$total" INSTALL_PACKAGE_ALREADY="$installed"
-			printf '  %s Packages       %s requested  ·  %s already present  ·  %s to install\n' "$UI_GLYPH_BULLET" "$total" "$installed" "$((total-installed))"
+			((UI_QUIET)) || printf '  %s Packages       %s requested  ·  %s already present  ·  %s to install\n' "$UI_GLYPH_BULLET" "$total" "$installed" "$((total-installed))"
 			;;
 	esac
 	case "$INSTALL_COMMAND" in
@@ -48,20 +48,20 @@ print_install_plan() {
 				termux) targets="${#TERMUX_DOTS[@]}";;
 			esac
 			if [[ -n "${INSTALL_COMPONENT:-}" ]]; then
-				printf '  %s Configurations %s component only (%s)\n' "$UI_GLYPH_BULLET" "$INSTALL_COMPONENT" "$INSTALL_PROFILE"
+				((UI_QUIET)) || printf '  %s Configurations %s component only (%s)\n' "$UI_GLYPH_BULLET" "$INSTALL_COMPONENT" "$INSTALL_PROFILE"
 			else
-				printf '  %s Configurations %s managed targets (safe linking)\n' "$UI_GLYPH_BULLET" "$targets"
+				((UI_QUIET)) || printf '  %s Configurations %s managed targets (safe linking)\n' "$UI_GLYPH_BULLET" "$targets"
 			fi
 			;;
 	esac
 	case "$INSTALL_COMMAND" in
-		full|repair) printf '  %s Neovim         Plugin sync + native extension verification\n' "$UI_GLYPH_BULLET";;
-		--deja|--cliamp|--fonts|--yt-dlp|--gpp0-wakeup) printf '  %s Optional       %s\n' "$UI_GLYPH_BULLET" "$INSTALL_COMMAND";;
+		full|repair) ((UI_QUIET)) || printf '  %s Neovim         Plugin sync + native extension verification\n' "$UI_GLYPH_BULLET";;
+		--deja|--cliamp|--fonts|--yt-dlp|--gpp0-wakeup) ((UI_QUIET)) || printf '  %s Optional       %s\n' "$UI_GLYPH_BULLET" "$INSTALL_COMMAND";;
 	esac
 	if (("${#INSTALL_OPTIONAL[@]}">0)); then
-		printf '  %s Optional       %s\n' "$UI_GLYPH_BULLET" "${INSTALL_OPTIONAL[*]}"
+		((UI_QUIET)) || printf '  %s Optional       %s\n' "$UI_GLYPH_BULLET" "${INSTALL_OPTIONAL[*]}"
 	else
-		case "$INSTALL_COMMAND" in full|packages|link|repair) printf '  %s Optional       none\n' "$UI_GLYPH_BULLET";; esac
+		case "$INSTALL_COMMAND" in full|packages|link|repair) ((UI_QUIET)) || printf '  %s Optional       none\n' "$UI_GLYPH_BULLET";; esac
 	fi
 	ui_heading "Notes"
 	case "$INSTALL_COMMAND" in full|packages) ui_info "Package installation may require administrator privileges.";; esac
