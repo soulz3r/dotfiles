@@ -82,3 +82,13 @@ install_arch_fonts() {
 	paru -S --needed maplemono-nf || return 1
 	INSTALL_FONT_INSTALLED=1
 }
+
+install_arch_cliamp() {
+	if pacman -Q cliamp >/dev/null 2>&1; then
+		ui_info "CLIAMP is already installed"
+		return 0
+	fi
+	install_paru || return 1
+	ui_step "Installing optional CLIAMP from the AUR"
+	paru -S --needed cliamp
+}
