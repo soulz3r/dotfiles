@@ -15,19 +15,28 @@ ui_warn() { :; }
 ui_error() { :; }
 run_privileged() {
 	if [[ "$1" == "pkg" ]]; then
-		shift
-		if [[ "$1" == "install" ]]; then
-			local arg package_count=0
-			MOCK_INSTALL_CALLS+=("pkg $*")
-			for arg in "${@:4}"; do
-				[[ "$arg" == -* ]] || package_count=$((package_count + 1))
-			done
-			if [[ "${MOCK_FAIL_BATCH:-0}" == "1" && "$package_count" -gt 1 ]]; then
-				return 1
-			fi
-		fi
-		pkg "$@"
-		return $?
+		case "$2" in
+			update) return 0 ;;
+			install)
+				local arg package_count=0
+				MOCK_INSTALL_CALLS+=("$*")
+				MOCK_INSTALL_ARGS="${*:2}"
+				for arg in "${@:5}"; do
+					[[ "$arg" == -* ]] || package_count=$((package_count + 1))
+				done
+				if [[ "${MOCK_FAIL_BATCH:-0}" == "1" && "$package_count" -gt 1 ]]; then
+					return 1
+				fi
+				if [[ "${MOCK_INSTALL_NO_REGISTER:-0}" == "1" ]]; then
+					return 0
+				fi
+				for arg in "${@:5}"; do
+					[[ "$arg" == -* ]] && continue
+					MOCK_INSTALLED="${MOCK_INSTALLED:+$MOCK_INSTALLED }$arg"
+				done
+				return 0
+				;;
+		esac
 	fi
 	"$@"
 }
