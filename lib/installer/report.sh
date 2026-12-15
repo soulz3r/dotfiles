@@ -103,17 +103,18 @@ print_install_plan() {
 	fi
 	ui_heading "Notes"
 	[[ -z "$INSTALL_RUN_LOG" ]] || ui_kv "Log" "$INSTALL_RUN_LOG"
-	case "$INSTALL_COMMAND" in full|link|repair) ui_info "Unmanaged files are preserved by default; --force backs them up and replaces them, while --ask requests one approval for the replacement batch.";; esac
-	case "$INSTALL_COMMAND" in full|packages) ui_info "Package installation may require administrator privileges.";; esac
+	case "$INSTALL_COMMAND" in full|link|repair) ui_note "Unmanaged files are preserved by default; --force backs them up and replaces them, while --ask requests one approval for the replacement batch.";; esac
+	case "$INSTALL_COMMAND" in full|packages) ui_note "Package installation may require administrator privileges.";; esac
 	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
 		case "$PLATFORM" in
-			arch) ui_info "Arch runs pacman -Syu; installed system packages may be upgraded along with the selected packages.";;
-			freebsd) ui_info "FreeBSD checks for updates to requested installed packages, then installs any missing packages.";;
-			termux) ui_info "Termux runs pkg upgrade -y before installing missing packages. Update counts use local apt metadata until pkg update refreshes it.";;
+			arch) ui_note "Arch runs pacman -Syu; installed system packages may be upgraded along with the selected packages.";;
+			freebsd) ui_note "FreeBSD checks for updates to requested installed packages, then installs any missing packages.";;
+			termux) ui_note "Termux runs pkg upgrade -y before installing missing packages. Update counts use local apt metadata until pkg update refreshes it.";;
 		esac
 	fi
-	case "$INSTALL_COMMAND" in --deja|--cliamp|--fonts|--yt-dlp|--gpp0-wakeup) ui_info "This optional stage may download or compile additional software.";; esac
-	if (("${#INSTALL_OPTIONAL[@]}">0)); then ui_info "Optional stages selected: ${INSTALL_OPTIONAL[*]}."; fi
+	case "$INSTALL_COMMAND" in --deja|--cliamp|--fonts|--yt-dlp|--gpp0-wakeup) ui_note "This optional stage may download or compile additional software.";; esac
+	if (("${#INSTALL_OPTIONAL[@]}">0)); then ui_note "Optional stages selected: ${INSTALL_OPTIONAL[*]}."; fi
+	if [[ "$PLATFORM" == arch && ( "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ) ]] && (("${#AUR_PACKAGES[@]}">0)); then ui_note "AUR builds may take several minutes."; fi
 	return 0
 }
 
