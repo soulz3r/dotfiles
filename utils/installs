@@ -333,10 +333,6 @@ install_cliamp_freebsd() {
 }
 
 install_neovim_plugins() {
-	if [[ "$PLATFORM" != "arch" ]]; then
-		return 0
-	fi
-
 	if ! command -v nvim >/dev/null 2>&1; then
 		ui_error "Neovim is not installed; cannot install its plugins"
 		return 1
