@@ -51,6 +51,13 @@ print_install_plan() {
 	ui_heading "Plan"
 	ui_kv "Platform" "$PLATFORM"
 	ui_kv "Profile" "${INSTALL_PROFILE:-desktop}"
+local overwrite_mode output_mode execution_mode
+	if ((INSTALL_FORCE)); then overwrite_mode="Back up and replace"; elif ((INSTALL_ASK)); then overwrite_mode="Ask before replacing"; else overwrite_mode="Preserve unmanaged"; fi
+	if ((INSTALL_VERBOSE)); then output_mode="Verbose"; elif ((INSTALL_QUIET)); then output_mode="Quiet"; else output_mode="Normal"; fi
+	if ((INSTALL_DRY_RUN)); then execution_mode="Dry run"; elif ((INSTALL_YES)); then execution_mode="Approved (--yes)"; else execution_mode="Confirmation required"; fi
+	ui_kv "Overwrite" "$overwrite_mode"
+	ui_kv "Output" "$output_mode"
+	ui_kv "Execution" "$execution_mode"
 	if [[ "$PLATFORM" == arch && "${INSTALL_PROFILE:-desktop}" == desktop ]]; then ui_kv "Compositor" "${INSTALL_COMPOSITOR:-hyprland}"; fi
 	case "$INSTALL_COMMAND" in
 		full|packages)
@@ -115,7 +122,7 @@ print_final_report() {
 	else ui_header "Failed"; fi
 	printf '\nResults\n'
 	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
-		printf '  Packages          %s installed, %s already present\n' "$package_new" "${INSTALL_PACKAGE_ALREADY:-0}"
+		printf '  Packages          %s newly installed, %s present before run\n' "$package_new" "${INSTALL_PACKAGE_ALREADY:-0}"
 	fi
 	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == link || "$INSTALL_COMMAND" == repair ]] && ((!INSTALL_DRY_RUN)); then
 		printf '  Configurations    %s linked, %s already linked, %s preserved\n' "${INSTALL_LINKED_COUNT:-0}" "${INSTALL_ALREADY_LINKED_COUNT:-0}" "${INSTALL_LINK_SKIPPED_COUNT:-0}"
