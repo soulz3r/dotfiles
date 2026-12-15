@@ -50,7 +50,7 @@ check_installation() {
 				 done
 				if ((missing_amd_packages > 0)); then failures=$((failures + missing_amd_packages)); fi
 			fi
-			local -a required_commands=(zoxide lsd fzf starship rg fd bat btop fastfetch yazi lazygit nvim tmux kitty gmake pkg-config)
+			local -a required_commands=(zoxide lsd fzf starship rg fd bat btop fastfetch yazi lazygit nvim tmux kitty gmake)
 			if [[ "${INSTALL_PROFILE:-desktop}" == desktop ]]; then
 				required_commands+=(i3 i3status rofi dunst picom feh xclip Xorg startx xset xrandr playerctl flameshot copyq xsettingsd)
 			fi
@@ -87,15 +87,22 @@ check_installation() {
 					failures=$((failures + 1))
 				fi
 			done
-			if command -v paru >/dev/null 2>&1; then ui_success "AUR helper available"; else ui_error "Missing executable: paru"; failures=$((failures + 1)); fi
-			local -a required_commands=(zsh fish zoxide starship rg fd bat fastfetch fzf yazi lazygit nvim tmux kitty clang clangd lldb cmake ninja node npm python go ffmpeg mpv)
+			if (("${#AUR_PACKAGES[@]}" > 0)); then
+				if command -v paru >/dev/null 2>&1; then ui_success "AUR helper available"; else ui_error "Missing executable: paru"; failures=$((failures + 1)); fi
+			fi
+			local -a required_commands=(zsh fish zoxide starship rg fd bat fastfetch fzf yazi lazygit nvim tmux kitty)
+			if [[ "${INSTALL_PROFILE:-desktop}" != minimal ]]; then
+				required_commands+=(clang clangd lldb cmake ninja node npm python)
+			fi
 			if [[ "${INSTALL_PROFILE:-desktop}" == desktop ]]; then
 				if [[ "${INSTALL_COMPOSITOR:-hyprland}" == i3 ]]; then
 					required_commands+=(i3 i3status rofi dunst picom feh xclip Xorg startx xset xrandr playerctl flameshot copyq xsettingsd nm-applet dex)
 				else
 					required_commands+=(Hyprland waybar hyprlock hypridle hyprlauncher)
 				fi
+				required_commands+=(ffmpeg mpv)
 			fi
+			for command_name in "${required_commands[@]}"; do
 			for command_name in "${required_commands[@]}"; do
 				if command -v "$command_name" >/dev/null 2>&1; then
 					ui_success "Executable available: $command_name"
@@ -125,7 +132,11 @@ check_installation() {
 					fi
 				done
 			fi
-			for command_name in zsh fish zoxide starship rg fd bat fastfetch fzf yazi nvim tmux clang lldb cmake node npm python go ffmpeg mpv yt-dlp lazygit; do
+			local -a required_commands=(zsh fish zoxide starship rg fd bat fastfetch fzf yazi nvim tmux lazygit go)
+			if [[ "${INSTALL_PROFILE:-terminal}" != minimal ]]; then
+				required_commands+=(clang lldb cmake node npm python)
+			fi
+			for command_name in "${required_commands[@]}"; do
 				if command -v "$command_name" >/dev/null 2>&1; then
 					ui_success "Executable available: $command_name"
 				else
