@@ -72,3 +72,27 @@ scrollback after the command exits.
 - `lib/installer/`: command parsing, orchestration, stages, diagnostics, and reporting.
 - `tests/`: syntax, manifest, linking, and platform-behavior checks.
 - `docs/`: architecture and supported-platform boundaries.
+
+## Local identity and authentication
+
+The tracked Git configuration contains portable defaults only. The installer
+keeps personal and machine-specific Git settings in
+`$XDG_CONFIG_HOME/git/config.local` (normally `~/.config/git/config.local`).
+An existing `~/.gitconfig` is migrated there when no local file already
+exists; if both files already exist, both are preserved.
+
+Set your identity locally after installation:
+
+```sh
+git config --file ~/.config/git/config.local user.name "Your Name"
+git config --file ~/.config/git/config.local user.email "you@example.com"
+```
+
+Credential helpers, signing keys, SSH paths, and other host-specific Git
+settings belong in that same local file, not in the repository.
+
+GitHub CLI authentication is independent of Git configuration. Authenticate
+each machine with `gh auth login`; keep its authentication state in the
+GitHub CLI's user configuration and never copy it into this repository.
+Machine-specific Codex project trust and hook state are also excluded from the
+shared Codex configuration.
