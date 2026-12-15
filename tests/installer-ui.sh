@@ -67,10 +67,29 @@ def exercise_menu(no_color, input_bytes=b'q', expected_text=None, extra_env=None
             if process.poll() is not None:
                 break
 
+        def drain_available(timeout=0.05):
+            drain_deadline = time.monotonic() + timeout
+            while time.monotonic() < drain_deadline:
+                ready, _, _ = select.select([master], [], [], 0.01)
+                if not ready:
+                    continue
+                try:
+                    part = os.read(master, 65536)
+                except OSError as exc:
+                    if exc.errno == errno.EIO:
+                        return
+                    raise
+                if not part:
+                    return
+                chunks.append(part)
+
         if process.poll() is None:
             for byte in input_bytes:
                 os.write(master, bytes([byte]))
                 time.sleep(0.01)
+                # FreeBSD PTYs have a smaller output buffer than Linux. Drain
+                # each redraw before sending the next navigation key.
+                drain_available()
 
         # Keep draining the PTY while the menu redraws after each key. Waiting
         # before reading can fill the PTY output buffer and deadlock navigation.
@@ -90,7 +109,7 @@ def exercise_menu(no_color, input_bytes=b'q', expected_text=None, extra_env=None
             chunks.append(part)
 
         if process.poll() is None:
-            raise SystemExit("interactive menu did not exit after the supplied keys")
+            raise SystemExit(f"interactive menu did not exit after supplied keys: {input_bytes!r}")
         status = process.wait(timeout=1)
 
         while True:
