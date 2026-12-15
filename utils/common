@@ -47,6 +47,13 @@ else
 	MINMAX_RED=''
 fi
 
+ui_banner() {
+	printf '\n%b╭──────────────────────────────────────────────────╮%b\n' "$MINMAX_MID" "$MINMAX_RESET"
+	printf '%b│  MINMAX DOTFILES                                  │%b\n' "$MINMAX_BRIGHT" "$MINMAX_RESET"
+	printf '%b│  Cross-platform environment installer            │%b\n' "$MINMAX_DIM" "$MINMAX_RESET"
+	printf '%b╰──────────────────────────────────────────────────╯%b\n' "$MINMAX_MID" "$MINMAX_RESET"
+}
+
 ui_heading() {
 	printf '\n%b%s%b\n' "$MINMAX_BRIGHT" "$*" "$MINMAX_RESET"
 }
