@@ -5,8 +5,9 @@
     font: "Maple Mono NF 10";
 
     background: #151822F2;
-    surface: #151822;
+    surface: #22283A;
     elevated: #2A2F44;
+    overlay: #30384F;
     selection: #3A4057;
     border: #414458;
 
