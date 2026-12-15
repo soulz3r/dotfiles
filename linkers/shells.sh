@@ -147,6 +147,7 @@ link_zsh() {
 		if [[ -w "$system_target" || ( ! -e "$system_target" && -w "$(dirname -- "$system_target")" ) ]]; then
 			tee -a "$system_target" <"$temp_file" >/dev/null || { rm -f -- "$temp_file"; return 1; }
 		else
+			[[ -w /dev/tty ]] && printf 'The next step requires administrator privileges. You may be prompted for your password.\n' >/dev/tty
 			if command -v doas >/dev/null 2>&1; then privilege=doas
 			elif command -v sudo >/dev/null 2>&1; then privilege=sudo
 			else rm -f -- "$temp_file"; ui_error "doas or sudo is required to configure $system_target"; return 1
