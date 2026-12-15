@@ -1,0 +1,19 @@
+# X11/i3 desktop profile
+i3
+i3status
+i3lock
+xss-lock
+rofi
+dunst
+picom
+feh
+flameshot
+copyq
+xsettingsd
+playerctl
+polkit-gnome
+xorg-server
+xinit
+xset
+xrandr
+xdg-utils
