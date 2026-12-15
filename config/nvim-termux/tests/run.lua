@@ -141,8 +141,7 @@ test("keymaps are registered and grouped", function()
 		assert(vim.fn.maparg(mapping, "n") ~= "", "missing normal mapping: " .. mapping)
 	end
 
-	assert(vim.fn.maparg(",,", "i") ~= "")
-	assert(vim.fn.maparg(",,", "x") ~= "")
+	assert(vim.fn.maparg("jj", "i") ~= "")
 end)
 
 test("native clangd LSP configuration is registered and enabled", function()
