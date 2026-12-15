@@ -14,15 +14,24 @@ git config --file config/git/config --list >/dev/null || fail "Git config syntax
 if git config --file config/git/config --get-regexp '^(user|credential)\.' >/dev/null 2>&1; then
     fail "Git identity and credential helpers must stay out of tracked config"
 fi
-for value in \
-    'meta = bold #83D9D0' \
-    'frag = bold #BDA7F2' \
-    'old = #E58D91' \
-    'new = #91DF79' \
-    'changed = bold #F2AD72' \
-    'untracked = bold #BDA7F2'; do
-    grep -Fq "$value" config/git/config || fail "Git palette role missing: $value"
-done
+assert_git_color() {
+    local key="$1"
+    local expected="$2"
+    local actual
+    actual="$(git config --file config/git/config --get "$key")" ||
+        fail "Git color setting is missing: $key"
+    [[ "$actual" == "$expected" ]] ||
+        fail "Git color setting mismatch: $key (got: $actual)"
+}
+
+assert_git_color color.branch.current "bold #D7E9C3"
+assert_git_color color.branch.local "#B8E49B"
+assert_git_color color.diff.meta "bold #83D9D0"
+assert_git_color color.diff.frag "bold #BDA7F2"
+assert_git_color color.diff.old "#E58D91"
+assert_git_color color.diff.new "#91DF79"
+assert_git_color color.status.changed "bold #F2AD72"
+assert_git_color color.status.untracked "bold #BDA7F2"
 ! grep -Fq 'git config --global color.status' config/tools/git/setup.sh ||
     fail "Legacy Git setup helper must not override the managed theme"
 
