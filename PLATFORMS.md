@@ -28,10 +28,10 @@ it does not mean every application is available on every operating system.
 - Arch uses `pacman` for official packages and `paru` for the AUR. Privileged
   pacman operations use the available `doas` or `sudo` helper.
 - FreeBSD refreshes the configured `pkg` catalogue once and verifies that
-  every requested package name exists in the configured repositories. It then
-  installs all missing requested packages in one transaction, verifies each
-  package against the installed database, and retries only packages that remain
-  missing. Unavailable required packages or packages still missing after retry
+  every requested package name exists in the configured repositories.
+  It upgrades requested packages that are already installed, installs missing
+  requested packages in one transaction, verifies each package against the
+  installed database, and retries only packages that remain missing. Unavailable required packages or packages still missing after retry
   make the install stage fail. Dependency resolution is delegated to `pkg`;
   the installer does not parse or rewrite pkg's dependency plan. On AMD display
   hardware, it additionally detects the PCI graphics controller and installs
