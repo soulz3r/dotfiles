@@ -373,7 +373,7 @@ def exercise_signal_cleanup():
 
 exercise_askpass()
 exercise_confirm()
-exercise_confirm(b"\\n", "no")
+exercise_confirm(bytes([10]), "no")
 exercise_signal_cleanup()
 print("PASS installer UI, masked sudo prompt, stty restoration, signal cleanup, alternate buffer, and hidden cursor")
 PY
