@@ -312,7 +312,9 @@ ui_confirm() {
 	printf '\033[%s;%sH│%s│' "$((top+1))" "$left" "$padded" >&"$UI_OUTPUT_FD"
 	printf -v padded '%-*s' "$inner" "  $prompt"; padded="${padded:0:inner}"
 	printf '\033[%s;%sH│%s│' "$((top+2))" "$left" "$padded" >&"$UI_OUTPUT_FD"
-	if ((inner>=38)); then choice='  [Y] Yes      [N] No      [Esc] Cancel'; else choice='  [y] Yes   [n] No'; fi
+	if ((inner>=38)); then choice='  [Y] Yes      [N] No      [Esc] Cancel'
+	elif ((inner>=28)); then choice='  [y] Yes   [n] No'
+	else choice=' [y] / [n]'; fi
 	field_text="${choice:0:$field_width}"
 	printf '\033[%s;%sH│  ┌%s┐%*s│' "$((top+3))" "$left" "$field_edge" "$((inner-field_width-6))" "" >&"$UI_OUTPUT_FD"
 	printf '\033[%s;%sH│  │%-*s│%*s│' "$((top+4))" "$left" "$field_width" "$field_text" "$((inner-field_width-4))" "" >&"$UI_OUTPUT_FD"
