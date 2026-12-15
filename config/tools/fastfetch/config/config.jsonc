@@ -44,12 +44,30 @@
             "type": "os",
             "key": "OS"
         },
-        "kernel",
-        "uptime",
-        "packages",
-        "shell",
-        "de",
-        "terminal",
+        {
+            "type": "kernel",
+            "key": "Kernel"
+        },
+        {
+            "type": "uptime",
+            "key": "Uptime"
+        },
+        {
+            "type": "packages",
+            "key": "Packages"
+        },
+        {
+            "type": "shell",
+            "key": "Shell"
+        },
+        {
+            "type": "de",
+            "key": "DE"
+        },
+        {
+            "type": "terminal",
+            "key": "Terminal"
+        },
         {
             "type": "display",
             "key": "Display",
