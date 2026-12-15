@@ -136,8 +136,11 @@ def exercise_menu(no_color, input_bytes=b'q', expected_text=None, extra_env=None
         raise SystemExit(f"interactive menu exited with status {status}")
     if "Choose what the installer should do" not in output or "Install everything" not in output:
         raise SystemExit("interactive TUI menu did not render its expected choices")
-    if "│" in output or "╭" in output or "╰" in output:
-        raise SystemExit("interactive TUI should use borderless text, not boxed panels")
+    if expected_text == "Dry run only":
+        if "ACTIVITY" not in output or "LOGS" not in output:
+            raise SystemExit("installer did not render separate Activity and Logs panels")
+        if "╭" not in output or "╰" not in output or "│" not in output:
+            raise SystemExit("installer Activity and Logs panels are missing their borders")
     if output.count("\x1b[2J") != 2:
         raise SystemExit("menu and installation screens must each clear once without leaving menu remnants")
     if "\x1b[?25h" not in output:
@@ -163,6 +166,10 @@ exercise_menu(False, b'\x1b[B' * 7 + b'\n', "Installation cancelled")
 exercise_menu(False, b'\x1b[A\n', "Installation cancelled")
 # Select Preview installation and verify that the chosen action runs.
 exercise_menu(False, b"j" * 5 + b"\n", "Dry run only",
+              {"TERMUX_VERSION": "test-termux", "PREFIX": "/tmp"})
+# Package installation requires an explicit, contextual confirmation. Declining
+# must leave the package manager untouched and return to the installer screen.
+exercise_menu(False, b"j\nn", "Package installation cancelled",
               {"TERMUX_VERSION": "test-termux", "PREFIX": "/tmp"})
 
 # The sudo askpass helper renders a masked field and returns the password only
@@ -242,6 +249,8 @@ def exercise_askpass():
         raise SystemExit("sudo askpass did not render its custom authentication prompt")
     if "╭" not in output or "╰" not in output or "┌" not in output or "└" not in output:
         raise SystemExit("sudo askpass did not render a bordered password input field")
+    if output.count("Password") > 1:
+        raise SystemExit("sudo askpass rendered a duplicate Password label")
     if "*********" not in output or "CAPTURED:secret123" not in output:
         raise SystemExit("sudo askpass did not mask input and return the entered password")
     if "STTY_RESTORED" not in output:
@@ -308,6 +317,8 @@ def exercise_confirm(input_key=b"y", expected="yes"):
         raise SystemExit("y/n confirmation did not return the selected answer")
     if "╭" not in output or "╰" not in output or "┌" not in output or "└" not in output:
         raise SystemExit("y/n confirmation field is not visibly bordered")
+    if "Proceed with installation?" not in output or "Choose Yes to continue" not in output:
+        raise SystemExit("y/n confirmation did not explain the action being approved")
 
 
 def exercise_signal_cleanup():
