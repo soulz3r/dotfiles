@@ -26,7 +26,7 @@ cd ~/Projects/dotfiles
 ./install
 ```
 
-The numbered menu is optional. The command line is the primary interface:
+The numbered menu is optional. The command line is the primary interface. On Arch, desktop defaults to Hyprland; use `--compositor i3` to select the X11/i3 package and configuration set:
 
 ```sh
 ./install full --yes
@@ -35,6 +35,7 @@ The numbered menu is optional. The command line is the primary interface:
 ./install repair --yes
 ./install status
 ./install full --dry-run
+./install full --compositor i3 --dry-run
 ```
 
 A non-interactive mutating run requires `--yes`. Every mutating command prints
@@ -43,7 +44,7 @@ its plan first. Existing unmanaged files are preserved by default; use
 
 Options include `--profile minimal|terminal|desktop`, `--compositor i3|hyprland` (Arch desktop only), `--verbose`,
 `--quiet`, `--force`, `--ask`, and `--dry-run`. Arch desktop defaults to Hyprland; choose `--compositor i3` to install and link only the i3 desktop set. Optional integrations are
-separate commands: `--deja`, `--cliamp`, `--fonts`, and `--yt-dlp`.
+separate commands: `--deja`, `--cliamp`, `--fonts`, and `--yt-dlp`. Use `./install help` for the complete command and safety reference.
 
 Stage output is captured rather than streamed by default. Use `--verbose` to
 display it. Every run writes a log under
