@@ -155,14 +155,19 @@ flaky() {
     return 0
 }
 run_stage "Injected stage" flaky
+result=$?
+printf "attempts=%s\\n" "$attempt"
+exit "$result"
 '''
 retried=run_pty(b"1\n","Injected stage completed",command=recovery_script)
 print("PASS failure recovery retry")
 skipped=run_pty(b"2\n","Injected stage skipped",command=recovery_script)
 print("PASS failure recovery skip")
 shown=run_pty(b"3\n5\n","injected failure",{"LESS":"-F -X"},command=recovery_script,expected_status=1)
+assert "attempts=1" in shown
 print("PASS failure recovery show-log and abort")
 paged=run_pty(b"4\n5\n","injected failure",{"PAGER":"cat"},command=recovery_script,expected_status=1)
+assert "attempts=1" in paged
 print("PASS failure recovery pager and abort")
 run_pty(b"","Interrupted by INT",interrupt=True)
 print("PASS Ctrl-C without terminal mode changes")
