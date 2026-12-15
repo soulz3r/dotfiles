@@ -5,9 +5,9 @@ return {
 			"nvim-lua/plenary.nvim",
 			{
 				"nvim-telescope/telescope-fzf-native.nvim",
-				build = function()
+				build = function(plugin)
 					local make = vim.fn.executable("gmake") == 1 and "gmake" or "make"
-					local output = vim.fn.system(make)
+					local output = vim.fn.system({ make, "-C", plugin.dir })
 					if vim.v.shell_error ~= 0 then
 						error("telescope-fzf-native build failed:\n" .. output)
 					end
