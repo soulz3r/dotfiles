@@ -511,6 +511,9 @@ test("inspection commands do not intercept highlight mutations", function()
 end)
 
 test("help and Man command workspaces clean up temporary windows", function()
+	-- -u NONE skips normal filetype startup; enable it explicitly so :help
+	-- buffers receive the same filetype on every supported platform.
+	vim.cmd("filetype on")
 	local messages = require("ui.messages")
 	local tab = vim.api.nvim_get_current_tabpage()
 	local original_win = vim.api.nvim_get_current_win()
