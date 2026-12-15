@@ -522,16 +522,23 @@ install_gpp0_wakeup_fix() {
 		ui_error "The GPP0 workaround requires an interactive terminal"
 		return 1
 	}
-	local answer
-	printf 'Enable the hardware-specific GPP0 wakeup workaround? [y/N]: ' >/dev/tty
-	IFS= read -r answer </dev/tty || answer=
-	case "${answer,,}" in
-	y | yes) ;;
-	*)
-		ui_info "Skipped GPP0 wakeup workaround"
-		return 0
-		;;
-	esac
+	if ((UI_INTERACTIVE)); then
+		if ! ui_confirm "Enable the hardware-specific GPP0 workaround?"; then
+			ui_info "Skipped GPP0 wakeup workaround"
+			return 0
+		fi
+	else
+		local answer
+		printf 'Enable the hardware-specific GPP0 wakeup workaround? [y/N]: ' >/dev/tty
+		IFS= read -r answer </dev/tty || answer=
+		case "${answer,,}" in
+			y | yes) ;;
+			*)
+				ui_info "Skipped GPP0 wakeup workaround"
+				return 0
+				;;
+		esac
+	fi
 
 	ui_step "Installing persistent GPP0 wakeup workaround"
 	run_privileged install -D -m 644 "$unit_source" "$unit_dest" || return 1
