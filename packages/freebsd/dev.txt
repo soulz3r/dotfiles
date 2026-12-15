@@ -1,0 +1,12 @@
+# Build tools and development dependencies
+llvm19
+cmake
+gmake
+ninja
+pkgconf
+tree-sitter-cli
+python3
+node
+npm
+deno
+fontconfig
