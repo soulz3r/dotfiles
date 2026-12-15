@@ -297,6 +297,23 @@ do_stuff() {
 	ui_kv "Repository" "$PROJECT_ROOT"
 	ui_rule
 
+	local confirm_packages=0 requested_action
+	if (($# == 0)); then
+		confirm_packages=1
+	else
+		for requested_action in "$@"; do
+			case "$requested_action" in
+				i|-i|--install|--repair|-r) confirm_packages=1 ;;
+			esac
+		done
+	fi
+	if ((UI_INTERACTIVE && confirm_packages)); then
+		if ! ui_confirm "Install or update $PLATFORM packages and managed tools?"; then
+			ui_info "Package installation cancelled; no package changes were made."
+			return 0
+		fi
+	fi
+
 	if (($# == 0)); then
 		INSTALL_STAGE_TOTAL=3
 		local status=0
