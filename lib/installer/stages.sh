@@ -9,12 +9,11 @@ run_stage() {
 	stage_log="$(mktemp "${TMPDIR:-/tmp}/dotfiles-stage.XXXXXX")" || return 1
 	while :; do
 		: >"$stage_log"
-		if "$@" >"$stage_log" 2>&1; then status=0; else status=$?; fi
 		if [[ -n "${INSTALL_RUN_LOG:-}" ]]; then
-			{
-				printf '\n===== %s (attempt %s, exit %s) =====\n' "$name" "$((attempt+1))" "$status"
-				cat "$stage_log"
-			} >>"$INSTALL_RUN_LOG"
+			printf '\n===== %s (attempt %s) =====\n' "$name" "$((attempt+1))" >>"$INSTALL_RUN_LOG"
+			if "$@" > >(tee -a "$INSTALL_RUN_LOG" >"$stage_log") 2>&1; then status=0; else status=$?; fi
+		else
+			if "$@" >"$stage_log" 2>&1; then status=0; else status=$?; fi
 		fi
 		if ((UI_VERBOSE)) && [[ -s "$stage_log" ]]; then cat "$stage_log"; fi
 		if ((status==0)); then
