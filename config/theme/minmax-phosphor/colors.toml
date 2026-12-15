@@ -5,8 +5,9 @@
 
 mode = "dark"
 background = "#151822"
-surface = "#1B1F2A"
+surface = "#22283A"
 elevated = "#2A2F44"
+overlay = "#30384F"
 selection = "#3A4057"
 border = "#414458"
 black = "#151822"
