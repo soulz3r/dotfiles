@@ -39,7 +39,7 @@ run_stage() {
 		ui_info "Exit status: $status"
 		local choice
 		while :; do
-			if ! ui_failure_prompt "$name" "$INSTALL_FAILURE_LOG"; then
+			if ! ui_failure_prompt "$name" "$INSTALL_FAILURE_LOG" "$status"; then
 				INSTALL_FAILED+=("$name")
 				ui_error "Details are in: $INSTALL_FAILURE_LOG"
 				rm -f -- "$stage_log"
