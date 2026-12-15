@@ -338,7 +338,17 @@ if (($# == 1)) && [[ "$1" == "-h" || "$1" == "--help" ]]; then
 fi
 
 ui_init
+installer_signal_exit() {
+	local signal="$1" status="$2"
+	trap - EXIT INT TERM HUP QUIT
+	ui_shutdown
+	exit "$status"
+}
 trap 'ui_shutdown' EXIT
+trap 'installer_signal_exit INT 130' INT
+trap 'installer_signal_exit TERM 143' TERM
+trap 'installer_signal_exit HUP 129' HUP
+trap 'installer_signal_exit QUIT 131' QUIT
 ui_begin "$PLATFORM"
 
 # Keep the original automatic behavior outside a real interactive terminal.
