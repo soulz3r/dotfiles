@@ -110,6 +110,14 @@ print_final_report() {
 	if ((INSTALL_CANCELLED)); then printf 'Status: CANCELLED\n'; fi
 	for item in "${INSTALL_COMPLETED[@]}"; do printf '  ├─ ✓ %s\n' "$item"; done
 	for item in "${INSTALL_FAILED[@]}"; do printf '  ├─ ✗ %s\n' "$item"; done
+	if (("${#UI_LOGS[@]}" > 0)); then
+		printf '\nWarnings and errors (most recent first):\n'
+		local log_index log_start
+		log_start=$(("${#UI_LOGS[@]}"-12)); ((log_start<0)) && log_start=0
+		for ((log_index=log_start;log_index<${#UI_LOGS[@]};log_index++)); do
+			printf '  ├─ %s\n' "${UI_LOGS[log_index]}"
+		done
+	fi
 	if ((status==0 && !INSTALL_CANCELLED)); then printf '  └─ ✓ Installer finished successfully\n'
 	elif ((INSTALL_CANCELLED)); then printf '  └─ Installation cancelled\n'
 	else printf '  └─ Installer finished with errors\n'; fi
