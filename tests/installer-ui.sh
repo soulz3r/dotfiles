@@ -138,8 +138,8 @@ def exercise_menu(no_color, input_bytes=b'q', expected_text=None, extra_env=None
         raise SystemExit("interactive TUI menu did not render its expected choices")
     if "│" in output or "╭" in output or "╰" in output:
         raise SystemExit("interactive TUI should use borderless text, not boxed panels")
-    if output.count("\x1b[2J") != 1:
-        raise SystemExit("rebuilt TUI must clear once on entry and preserve the screen during transitions")
+    if output.count("\x1b[2J") != 2:
+        raise SystemExit("menu and installation screens must each clear once without leaving menu remnants")
     if "\x1b[?25h" not in output:
         raise SystemExit("interactive TUI did not restore the terminal cursor")
     if output.count("\x1b[?1049h") != 1 or output.count("\x1b[?1049l") != 1:
