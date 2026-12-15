@@ -16,13 +16,16 @@ ui_add_event() {
 	fi
 	if ((UI_INTERACTIVE)) && [[ -w /dev/tty ]]; then
 		case "$kind" in
-			error|warn|done) printf '  %s %s\n' "$symbol" "$message" >/dev/tty;;
+			error) printf '  %s %s\n' "$symbol" "$message" >/dev/tty;;
+			warn|done) ((UI_QUIET)) || printf '  %s %s\n' "$symbol" "$message" >/dev/tty;;
 			info)
+				if ((!UI_QUIET)); then
 				case "$message" in
 					*[Aa]lready*|*[Ss]kipped*|*[Ss]kipping*) printf '  %s %s\n' "$symbol" "$message" >/dev/tty;;
 				esac
+				fi
 				;;
-			step|running) ((UI_VERBOSE)) && printf '  %s %s\n' "$symbol" "$message" >/dev/tty;;
+			step|running) ((!UI_QUIET && UI_VERBOSE)) && printf '  %s %s\n' "$symbol" "$message" >/dev/tty;;
 		esac
 	else
 		case "$kind" in
