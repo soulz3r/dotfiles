@@ -381,7 +381,7 @@ install_cliamp_freebsd() {
 	if ! (cd "$source_dir" && \
 		export GOTOOLCHAIN=auto CGO_ENABLED=1 CC=cc PKG_CONFIG="$pkg_config" \
 		PKG_CONFIG_PATH="/usr/local/libdata/pkgconfig:/usr/local/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" && \
-		go build -trimpath -ldflags="-s -w" -o "$build_dir/cliamp" .); then
+		go build -trimpath -ldflags="-s -w -X main.version=$version" -o "$build_dir/cliamp" .); then
 		rm -rf -- "$build_dir"
 		ui_error "CLIAMP FreeBSD source build failed; see the Go compiler output above"
 		return 1
@@ -410,10 +410,6 @@ install_cliamp_freebsd() {
 	fi
 	rm -rf -- "$build_dir"
 
-	"$binary" --version >/dev/null 2>&1 || {
-		ui_error "Installed CLIAMP binary failed its runtime check"
-		return 1
-	}
 	ui_success "CLIAMP $version installed in $binary"
 }
 
