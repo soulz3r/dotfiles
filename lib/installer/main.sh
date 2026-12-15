@@ -156,13 +156,9 @@ installer_main() {
 	source "$PROJECT_ROOT/utils/packages"
 	[[ "$INSTALL_COMMAND" == status ]] && UI_VERBOSE=1
 	prepare_run_log || return 1
-	ui_heading "$INSTALL_COMMAND"
-	ui_kv "Platform" "$PLATFORM"
-	ui_kv "Profile" "$INSTALL_PROFILE"
-	if [[ "$PLATFORM" == arch && "$INSTALL_PROFILE" == desktop ]]; then ui_kv "Compositor" "$INSTALL_COMPOSITOR"; fi
-	[[ -z "$INSTALL_RUN_LOG" ]] || ui_kv "Log" "$INSTALL_RUN_LOG"
-
 	if [[ "$INSTALL_COMMAND" == status ]]; then
+		ui_header "Status"
+		[[ -z "$INSTALL_RUN_LOG" ]] || ui_kv "Log" "$INSTALL_RUN_LOG"
 		installer_run_selected
 		local result=$?
 		installer_print_report "$result"
@@ -211,7 +207,6 @@ installer_main() {
 			((run_status==0)) || break
 		done
 	fi
-	if ((run_status==0)) && [[ "$INSTALL_COMMAND" == full ]]; then INSTALL_NEXT_STEPS+=("Run ./install status for a read-only health check."); fi
-	installer_print_report "$run_status"
+		installer_print_report "$run_status"
 	return "$run_status"
 }
