@@ -114,7 +114,7 @@ grep -Fq 'install_freebsd_packages' utils/installs || fail "FreeBSD package inst
 grep -Fq 'pkg search -U -S name -e "$package"' utils/installs || fail "FreeBSD package detection must match package names without version suffixes"
 grep -Fq 'pkg install -U -n -y "$package"' utils/installs || fail "FreeBSD installer must preflight package dependencies without refreshing the catalogue repeatedly"
 grep -Fq 'linux_base-rl9' utils/installs || fail "FreeBSD installer must detect unsupported Linux compatibility dependencies"
-grep -Fq 'retrying packages separately so one failure cannot block the rest' utils/installs || fail "FreeBSD installer must retry package failures individually"
+grep -Fq 'retrying packages individually' utils/installs || fail "FreeBSD installer must retry package failures individually"
 grep -Fq 'install_maple_font_freebsd || package_failures=1' utils/installs || fail "FreeBSD font setup must run independently of package installation failures"
 grep -Fq 'doas pkg "$@"' config/tools/packages/shared.sh || fail "FreeBSD package helpers must use doas when needed"
 grep -Fq 'set __pkg_command "doas pkg"' config/tools/packages/fish.fish || fail "FreeBSD Fish package abbreviations must use doas"
