@@ -245,9 +245,11 @@ link() {
 				;;
 			desktop)
 				[[ "${INSTALL_PROFILE:-desktop}" == desktop ]] || { ui_error "The desktop component requires the desktop profile"; return 1; }
-				link_i3 || return 1
-				link_xinitrc || return 1
-				if [[ "$PLATFORM" == arch ]]; then
+				if [[ "$PLATFORM" == freebsd || ( "$PLATFORM" == arch && "${INSTALL_COMPOSITOR:-hyprland}" == i3 ) ]]; then
+					link_i3 || return 1
+					link_xinitrc || return 1
+				fi
+				if [[ "$PLATFORM" == arch && "${INSTALL_COMPOSITOR:-hyprland}" == hyprland ]]; then
 					component_dots=("$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/waybar")
 					link_array component_dots || return 1
 				fi
@@ -286,7 +288,7 @@ link() {
 		;;
 	arch)
 		link_tools || return 1
-		if [[ "${INSTALL_PROFILE:-desktop}" == desktop ]]; then link_i3 || return 1; link_xinitrc || return 1; fi
+		if [[ "${INSTALL_PROFILE:-desktop}" == desktop && "${INSTALL_COMPOSITOR:-hyprland}" == i3 ]]; then link_i3 || return 1; link_xinitrc || return 1; fi
 		remove_legacy_yazi_link || return 1
 		link_array ARCH_DOTS || return 1
 		link_git || return 1
