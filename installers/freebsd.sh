@@ -336,6 +336,7 @@ install_maple_font_freebsd() {
 
 	fc-cache -f "$font_dir" || ui_warn "Could not refresh the font cache; run fc-cache -f manually"
 	rm -rf "$temp_dir"
+	INSTALL_FONT_INSTALLED=1
 	ui_success "Maple Mono NF CN v7.9 installed for this user"
 }
 
