@@ -11,8 +11,10 @@ It is not a general-purpose package manager or a system provisioning framework.
 - `installers/common.sh` contains cross-platform installation operations.
 - `installers/arch.sh` and `installers/freebsd.sh` contain platform-specific installation operations.
 - `utils/installs` is a compatibility loader. New installer functions belong in a focused module, not in that loader.
-- `utils/symlinks` currently owns linking and migration behavior. It is the next module scheduled for decomposition; do not add unrelated installer behavior there.
+- `linkers/helpers.sh`, `shells.sh`, `tools.sh`, `desktop.sh`, `editors.sh`, and `main.sh` divide linking by responsibility.
+- `utils/symlinks` is a compatibility loader. New linker functions belong in the focused modules.
 - `utils/ui` is an optional presentation layer. Installation functions must work when it falls back to plain output.
+- `assets/` and small application-specific visual assets may remain tracked when they are required for offline startup. Avoid adding large binaries; assets above 500 KiB need a documented reason, and larger optional assets should use a versioned download with a checksum or Git LFS.
 
 ## Package manifest rules
 
