@@ -60,13 +60,16 @@ def exercise_menu(no_color, input_bytes=b'q', expected_text=None):
                 if not part:
                     break
                 chunks.append(part)
-                if b"Choose what the installer should do" in b"".join(chunks):
+                if (b"Choose what the installer should do" in b"".join(chunks)
+                        and b"Install everything" in b"".join(chunks)):
                     break
             if process.poll() is not None:
                 break
 
         if process.poll() is None:
-            os.write(master, input_bytes)
+            for byte in input_bytes:
+                os.write(master, bytes([byte]))
+                time.sleep(0.01)
 
         # Keep draining the PTY while the menu redraws after each key. Waiting
         # before reading can fill the PTY output buffer and deadlock navigation.
