@@ -428,7 +428,11 @@ install_freebsd_packages() {
 	done
 
 	if (("${#installed_packages[@]}" > 0)); then
-		ui_success "${#installed_packages[@]} requested packages already installed"
+		ui_step "Checking for updates to ${#installed_packages[@]} installed FreeBSD packages"
+		run_privileged pkg upgrade -U -y "${installed_packages[@]}" || {
+			ui_error "Could not update the requested installed FreeBSD packages"
+			return 1
+		}
 	fi
 
 	if (("${#packages_to_check[@]}" > 0)); then
