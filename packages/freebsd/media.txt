@@ -1,0 +1,10 @@
+# Media tools and CLIAMP native audio dependencies
+ffmpeg
+mpv
+aria2
+alsa-lib
+alsa-plugins
+flac
+libogg
+libvorbis
+mpg123
