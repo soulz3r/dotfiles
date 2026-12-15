@@ -24,6 +24,8 @@ installer_ui_stage_plan Packages Configurations Neovim
 [[ "$INSTALL_STAGE_TOTAL" == 5 && "${TEST_STAGE_NAMES[3]}" == "Optional Deja source build" && "${TEST_STAGE_NAMES[4]}" == "Optional font package" ]]
 help_output="$(show_help)"
 [[ "$help_output" == *"--compositor i3|hyprland"* && "$help_output" == *"Unmanaged files are preserved"* ]]
+full_help="$(show_help full)"
+[[ "$full_help" == *"package reconciliation"* ]]
 parse_installer_args full --yes --quiet --profile terminal
 [[ "$INSTALL_QUIET" == 1 ]]
 [[ "$INSTALL_PROFILE" == terminal ]]
