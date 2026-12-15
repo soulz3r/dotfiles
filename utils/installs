@@ -393,7 +393,7 @@ install_cliamp_freebsd() {
 	}
 
 	build_dir="$(mktemp -d "${TMPDIR:-/tmp}/cliamp-build.XXXXXX")" || return 1
-	source_dir="$build_dir/cliamp"
+	source_dir="$build_dir/source"
 	ui_step "Fetching CLIAMP $version with FreeBSD compatibility patches"
 	if ! git clone --quiet --depth 1 --branch "$version" https://github.com/bjarneo/cliamp.git "$source_dir"; then
 		rm -rf -- "$build_dir"
