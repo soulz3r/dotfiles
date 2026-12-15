@@ -63,7 +63,8 @@ FREEBSD_PACKAGES=(
 	# yt-dlp is installed separately from upstream in an isolated venv; avoid the stale quarterly package.
 	ffmpeg mpv aria2
 	# Native FreeBSD audio libraries required by CLIAMP's CGO/ALSA output.
-	alsa-lib flac libogg libvorbis mpg123
+	# CLIAMP's FreeBSD port dependencies, including OSS-backed ALSA output.
+	alsa-lib alsa-plugins flac libogg libvorbis mpg123
 )
 
 FREEBSD_DOTS=(
