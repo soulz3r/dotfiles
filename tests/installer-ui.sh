@@ -123,6 +123,10 @@ dry=run_pty(b"6\n1\n","Dry run complete", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"
 assert "Full log:" in dry
 print("PASS menu dry-run path")
 
+declined=run_pty(b"1\\nn\\n","Proceed with full", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
+assert "Cancelled" in declined
+print("PASS plan confirmation and safe cancellation")
+
 run_pty(b"","Interrupted by INT",interrupt=True)
 print("PASS Ctrl-C without terminal mode changes")
 PY
