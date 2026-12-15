@@ -263,7 +263,7 @@ for value in ("fg=#B8E49B", "fg=#151822", "bg=#D7E9C3", "fg=#E58D91"):
 cliamp = tomllib.loads(read("config/cliamp/themes/minmax-phosphor.toml"))
 expected_cliamp = {
     "bg": "#151822", "fg": "#B8E49B", "bright_fg": "#D7E9C3",
-    "green": "#91DF79", "accent": "#F2AD72", "red": "#E58D91",
+    "green": "#91DF79", "accent": "#F2AD72", "yellow": "#E8D58E", "red": "#E58D91",
 }
 for key, value in expected_cliamp.items():
     if cliamp.get(key) != value:
