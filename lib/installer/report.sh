@@ -117,11 +117,12 @@ print_install_plan() {
 }
 
 print_final_report() {
-	local status="$1" item elapsed package_current=0 package_new=0
+	local status="$1" item elapsed package_current=0 package_new=0 package_updated=0
 	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
 		package_current="$(package_installed_count)"
 		package_new=$((package_current-${INSTALL_PACKAGE_ALREADY:-0}))
 		((package_new<0)) && package_new=0
+		package_updated="${INSTALL_PACKAGE_UPDATES:-0}"
 	fi
 	elapsed=$((SECONDS-INSTALL_STARTED))
 	if ((INSTALL_CANCELLED)); then ui_header "Cancelled"
@@ -129,7 +130,13 @@ print_final_report() {
 	else ui_header "Failed"; fi
 	printf '\nResults\n'
 	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
-		printf '  Packages          %s newly installed, %s present before run\n' "$package_new" "${INSTALL_PACKAGE_ALREADY:-0}"
+		if [[ "$PLATFORM" == termux ]]; then
+			local package_already_current=$((${INSTALL_PACKAGE_ALREADY:-0}-package_updated))
+			((package_already_current<0)) && package_already_current=0
+			printf '  Packages          %s newly installed, %s updated, %s already current\n' "$package_new" "$package_updated" "$package_already_current"
+		else
+			printf '  Packages          %s newly installed, %s present before run\n' "$package_new" "${INSTALL_PACKAGE_ALREADY:-0}"
+		fi
 	fi
 	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == link || "$INSTALL_COMMAND" == repair ]] && ((!INSTALL_DRY_RUN)); then
 		printf '  Configurations    %s linked, %s already linked, %s preserved\n' "${INSTALL_LINKED_COUNT:-0}" "${INSTALL_ALREADY_LINKED_COUNT:-0}" "${INSTALL_LINK_SKIPPED_COUNT:-0}"
