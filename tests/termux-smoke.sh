@@ -58,6 +58,29 @@ fi
 echo "PASS Termux detection and pkg command flow"
 echo "PASS Termux package-manager failures propagate"
 
+# Verify the package plan distinguishes current, upgradeable, and missing packages.
+source "$ROOT/lib/installer/report.sh"
+TERMUX_PACKAGES=(current outdated missing)
+dpkg-query() {
+	case "${3:-}" in
+		current|outdated) printf 'install ok installed';;
+		*) return 1;;
+	esac
+}
+apt-cache() {
+	case "${2:-}" in
+		current) printf 'Installed: 1.0\\nCandidate: 1.0\\n';;
+		outdated) printf 'Installed: 1.0\\nCandidate: 1.1\\n';;
+		*) return 1;;
+	esac
+}
+dpkg() { [[ "$1" == --compare-versions && "$2" == 1.1 && "$3" == gt && "$4" == 1.0 ]]; }
+[[ "$(termux_package_plan_counts)" == "1 1 1" ]] || {
+	echo "FAIL Termux package state classification" >&2
+	exit 1
+}
+echo "PASS Termux current, upgradeable, and missing package classification"
+
 TEST_ROOT="$(mktemp -d)"
 trap 'rm -rf "$TEST_ROOT"' EXIT
 export HOME="$TEST_ROOT/home"
