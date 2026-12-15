@@ -30,7 +30,14 @@ pkg() {
 			[[ "${MOCK_MISSING:-}" == "$6" ]] && return 0
 			printf '%s-1.0\n' "$6"
 			;;
-		install) MOCK_INSTALL_ARGS="$*"; return 0 ;;
+		install)
+			MOCK_INSTALL_ARGS="$*"
+			shift
+			while (($# > 0)); do
+				case "$1" in -*) shift ;; *) MOCK_INSTALLED="${MOCK_INSTALLED:+$MOCK_INSTALLED }$1"; shift ;; esac
+			done
+			return 0
+			;;
 		*) return 1 ;;
 	esac
 }
