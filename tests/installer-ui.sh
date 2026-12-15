@@ -105,6 +105,10 @@ exercise_menu(False, b'\x1b')
 # Navigate to Exit with j, then select it with Enter. This catches the
 # regression where Bash read -n consumes input but never returns newline.
 exercise_menu(False, b'j' * 7 + b'\n', "Installation cancelled")
-print("PASS interactive TUI menu, Enter selection, navigation, exit handling, and NO_COLOR mode")
+# Exercise the terminal CSI arrow-key sequence as well as vi-style navigation.
+exercise_menu(False, b'\x1b[B' * 7 + b'\n', "Installation cancelled")
+# Up from the first item wraps to Exit, matching the menu's documented wraparound.
+exercise_menu(False, b'\x1b[A\n', "Installation cancelled")
+print("PASS interactive TUI menu, Enter selection, arrow/j-k navigation, wraparound, exit handling, and NO_COLOR mode")
 PY
 
