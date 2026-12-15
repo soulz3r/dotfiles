@@ -236,7 +236,7 @@ quit_advanced=run_pty(b"6\nq\n","Cancelled")
 print("PASS q quits from Advanced")
 
 dry=run_pty(b"6\n1\n","Dry run complete", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
-assert "Full log:" in dry
+assert "No log written (dry run)." in dry
 print("PASS menu dry-run path")
 
 declined=run_pty(b"1\nn\n","Proceed with full", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
