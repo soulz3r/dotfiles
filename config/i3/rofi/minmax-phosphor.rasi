@@ -1,40 +1,142 @@
+/* MinMax Phosphor · Rofi
+ * Shared launcher theme for drun, run, window, and session menus.
+ */
 * {
     font: "Maple Mono NF 10";
+
     background: #151822F2;
-    background-alt: #1B1F2A;
-    foreground: #C6CAD8;
-    selected: #3A4057;
-    active: #91DF79;
-    urgent: #E58D91;
+    surface: #1B1F2A;
+    elevated: #2A2F44;
+    selection: #3A4057;
     border: #414458;
+
+    foreground: #C6CAD8;
+    bright: #D7E9C3;
+    muted: #62677F;
+    disabled: #777D99;
+
+    green: #91DF79;
+    amber: #F2AD72;
+    red: #E58D91;
+    blue: #8DBCF0;
+    violet: #BDA7F2;
+    cyan: #83D9D0;
+
+    background-color: @background;
+    text-color: @foreground;
 }
+
 window {
-    width: 42%;
-    border: 2px;
+    location: center;
+    anchor: center;
+    width: 38%;
+    border: 1px;
     border-radius: 12px;
     border-color: @border;
     background-color: @background;
-    padding: 14px;
+    padding: 16px;
 }
+
 mainbox {
     background-color: transparent;
-    children: [ inputbar, message, listview ];
     spacing: 12px;
+    children: [ inputbar, message, listview ];
 }
+
 inputbar {
-    background-color: @background-alt;
+    background-color: @surface;
     border: 1px;
     border-color: @border;
     border-radius: 8px;
     padding: 10px 12px;
-    children: [ prompt, entry ];
+    spacing: 10px;
+    children: [ prompt, entry, case-indicator ];
+}
+
+prompt {
+    background-color: transparent;
+    text-color: @green;
+}
+
+entry {
+    background-color: transparent;
+    text-color: @foreground;
+    placeholder: "Search";
+    placeholder-color: @disabled;
+}
+
+case-indicator {
+    background-color: transparent;
+    text-color: @muted;
+}
+
+message {
+    background-color: transparent;
+    text-color: @muted;
+    padding: 0 4px;
+}
+
+textbox {
+    background-color: transparent;
+    text-color: inherit;
+}
+
+listview {
+    columns: 1;
+    lines: 8;
+    fixed-height: true;
+    cycle: true;
+    scrollbar: false;
+    spacing: 4px;
+    background-color: transparent;
+}
+
+element {
+    background-color: transparent;
+    text-color: @foreground;
+    border-radius: 7px;
+    padding: 8px 10px;
     spacing: 10px;
 }
-prompt { text-color: @active; background-color: transparent; }
-entry { text-color: @foreground; background-color: transparent; placeholder: "Search"; placeholder-color: #777D99; }
-message { background-color: transparent; text-color: #777D99; }
-listview { columns: 1; lines: 8; fixed-height: true; cycle: true; scrollbar: false; spacing: 5px; background-color: transparent; }
-element { padding: 8px 10px; border-radius: 7px; background-color: transparent; text-color: @foreground; }
-element selected { background-color: @selected; text-color: #D7E9C3; }
-element-text { background-color: transparent; text-color: inherit; }
-element-icon { size: 22px; background-color: transparent; margin: 0 10px 0 0; }
+
+element normal.normal {
+    background-color: transparent;
+    text-color: @foreground;
+}
+
+element selected.normal {
+    background-color: @selection;
+    text-color: @bright;
+}
+
+element alternate.normal {
+    background-color: transparent;
+    text-color: @foreground;
+}
+
+element urgent.normal {
+    background-color: transparent;
+    text-color: @red;
+}
+
+element active.normal {
+    background-color: transparent;
+    text-color: @cyan;
+}
+
+element-icon {
+    size: 22px;
+    background-color: transparent;
+    margin: 0 2px 0 0;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: inherit;
+    vertical-align: 0.5;
+}
+
+scrollbar {
+    handle-width: 0px;
+    background-color: transparent;
+}
