@@ -14,11 +14,24 @@ ui_add_event() {
 	if [[ -n "${INSTALL_RUN_LOG:-}" ]]; then
 		printf '[%s] %-5s %s\n' "$(date '+%H:%M:%S')" "$kind" "$message" >>"$INSTALL_RUN_LOG"
 	fi
-	case "$kind" in
-		error) printf '  %s %s\n' "$symbol" "$message" >&2;;
-		warn) ((UI_QUIET)) || printf '  %s %s\n' "$symbol" "$message" >&2;;
-		*) ((UI_QUIET)) || printf '  %s %s\n' "$symbol" "$message";;
-	esac
+	if ((UI_INTERACTIVE)) && [[ -w /dev/tty ]]; then
+		case "$kind" in
+			error|warn|done) printf '  %s %s\\n' "$symbol" "$message" >/dev/tty;;
+			info)
+				case "$message" in
+					*[Aa]lready*|*[Ss]kipped*|*[Ss]kipping*) printf '  %s %s\\n' "$symbol" "$message" >/dev/tty;;
+				esac
+				;;
+			step|running) ((UI_VERBOSE)) && printf '  %s %s\\n' "$symbol" "$message" >/dev/tty;;
+		esac
+	else
+		case "$kind" in
+			error) printf '  %s %s\\n' "$symbol" "$message" >&2;;
+			warn) ((UI_QUIET)) || printf '  %s %s\\n' "$symbol" "$message" >&2;;
+			step|running) ((UI_QUIET || !UI_VERBOSE)) || printf '  %s %s\\n' "$symbol" "$message";;
+			*) ((UI_QUIET)) || printf '  %s %s\\n' "$symbol" "$message";;
+		esac
+	fi
 }
 ui_step() { ui_add_event step "$*"; }
 ui_success() { ui_add_event done "$*"; }
