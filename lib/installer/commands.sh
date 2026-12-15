@@ -8,17 +8,17 @@ Options: --dry-run --yes --force --ask --verbose --quiet --profile NAME
 EOF
 }
 parse_installer_args() {
-	INSTALL_COMMAND="" INSTALL_DRY_RUN=0 INSTALL_YES=0 INSTALL_VERBOSE=0 INSTALL_QUIET=0
+	INSTALL_COMMAND="" INSTALL_COMMAND_SET=0 INSTALL_DRY_RUN=0 INSTALL_YES=0 INSTALL_VERBOSE=0 INSTALL_QUIET=0
 	INSTALL_FORCE=0 INSTALL_ASK=0 INSTALL_COMPONENT="" INSTALL_PROFILE="${INSTALL_PROFILE:-desktop}" INSTALL_OPTIONAL=()
 	while (($#)); do
 		case "$1" in
 			full|packages|link|repair|status)
 				[[ -z "$INSTALL_COMMAND" ]] || { ui_error "Only one primary command may be selected"; return 2; }
-				INSTALL_COMMAND="$1";;
-			-i|--install) INSTALL_COMMAND=packages;;
-			-l|--link) INSTALL_COMMAND=link;;
-			-r|--repair) INSTALL_COMMAND=repair;;
-			-c|--check) INSTALL_COMMAND=status;;
+				INSTALL_COMMAND="$1"; INSTALL_COMMAND_SET=1;;
+			-i|--install) INSTALL_COMMAND=packages; INSTALL_COMMAND_SET=1;;
+			-l|--link) INSTALL_COMMAND=link; INSTALL_COMMAND_SET=1;;
+			-r|--repair) INSTALL_COMMAND=repair; INSTALL_COMMAND_SET=1;;
+			-c|--check) INSTALL_COMMAND=status; INSTALL_COMMAND_SET=1;;
 			--deja|--cliamp|--fonts|--yt-dlp) INSTALL_OPTIONAL+=("$1");;
 			--dry-run) INSTALL_DRY_RUN=1;;
 			--yes|-y) INSTALL_YES=1;;
@@ -39,10 +39,11 @@ parse_installer_args() {
 		esac
 		shift
 	done
-	[[ -n "$INSTALL_COMMAND" ]] || INSTALL_COMMAND=full
-	if (("${#INSTALL_OPTIONAL[@]}"==1)) && [[ "$INSTALL_COMMAND" == full ]]; then
+	if ((INSTALL_COMMAND_SET==0)) && (("${#INSTALL_OPTIONAL[@]}"==1)); then
 		INSTALL_COMMAND="${INSTALL_OPTIONAL[0]}"
 		INSTALL_OPTIONAL=()
+	else
+		[[ -n "$INSTALL_COMMAND" ]] || INSTALL_COMMAND=full
 	fi
 	if ((INSTALL_FORCE && INSTALL_ASK)); then ui_error "--force and --ask cannot be used together"; return 2; fi
 	UI_YES="$INSTALL_YES" UI_VERBOSE="$INSTALL_VERBOSE" UI_QUIET="$INSTALL_QUIET"
