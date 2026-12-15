@@ -32,8 +32,11 @@ When launched in a terminal, `./install` opens the centered MinMax
 installer menu. Select **Install everything** to run the complete setup, or
 choose an individual operation. In non-interactive sessions, `./install`
 keeps its automatic full-install behavior. The dashboard reports stage status,
-recent activity, and useful failure output. Set `NO_COLOR=1` or redirect
-output to use its plain-text renderer.
+recent activity, and useful failure output. When it finishes, it restores the
+terminal and prints a final report plus recent output, so the result remains
+visible in scrollback. Full run logs are kept under
+`$XDG_STATE_HOME/dotfiles/logs` (default: `~/.local/state/dotfiles/logs`).
+Set `NO_COLOR=1` or redirect output to use its plain-text renderer.
 
 The full install configures the platform package set, links supported
 configurations, and synchronizes and verifies Neovim plugins on supported
@@ -60,5 +63,8 @@ replacement.
 - `config/bash`, `config/zsh`, `config/fish`: shell startup and shell-native behavior.
 - `config/nvim`, `config/vim`, `config/tmux`, and other application directories:
   native application configuration.
-- `utils/`: platform detection, package manifests, installation, and linking.
+- `packages/<platform>/`: declarative package manifests, split by purpose.
+- `installers/`: shared, Arch, and FreeBSD installation operations.
+- `utils/`: compatibility loaders, platform detection, linking, and the optional UI.
+- `docs/ARCHITECTURE.md` and `docs/PLATFORMS.md`: module boundaries and support claims.
 - `tests/`: syntax, manifest, linking, and platform-behavior checks.
