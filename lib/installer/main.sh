@@ -13,9 +13,9 @@ installer_signal_exit() {
 installer_print_report() {
 	local status="$1"
 	if [[ -n "${INSTALL_RUN_LOG:-}" ]]; then
-		print_final_report "$status" | tee -a "$INSTALL_RUN_LOG"
+		ui_summary "$status" | tee -a "$INSTALL_RUN_LOG"
 	else
-		print_final_report "$status"
+		ui_summary "$status"
 	fi
 }
 
@@ -142,8 +142,8 @@ installer_main() {
 		return "$result"
 	fi
 
-	if [[ -n "$INSTALL_RUN_LOG" ]]; then print_install_plan | tee -a "$INSTALL_RUN_LOG" || return 1
-	else print_install_plan || return 1; fi
+	if [[ -n "$INSTALL_RUN_LOG" ]]; then ui_show_plan | tee -a "$INSTALL_RUN_LOG" || return 1
+	else ui_show_plan || return 1; fi
 	if ((INSTALL_DRY_RUN)); then
 		printf '\nDry run complete. No changes were made.\n'
 		installer_print_report 0
