@@ -104,7 +104,6 @@ check_installation() {
 				required_commands+=(ffmpeg mpv)
 			fi
 			for command_name in "${required_commands[@]}"; do
-			for command_name in "${required_commands[@]}"; do
 				if command -v "$command_name" >/dev/null 2>&1; then
 					ui_success "Executable available: $command_name"
 				else
