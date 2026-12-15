@@ -310,7 +310,10 @@ def exercise_signal_cleanup():
     if "\x1b[?1049l" not in output or "\x1b[?25h" not in output:
         raise SystemExit("installer did not restore the alternate screen and cursor after SIGTERM")
     if not terminal_restored:
-        raise SystemExit("installer did not restore terminal input settings after SIGTERM")
+        raise SystemExit(
+            "installer did not restore terminal input settings after SIGTERM: "
+            f"before={original!r} after={termios.tcgetattr(slave) if False else 'captured before close'}"
+        )
 
 
 exercise_askpass()
