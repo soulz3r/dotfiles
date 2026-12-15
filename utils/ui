@@ -23,6 +23,7 @@ ui_refresh_size() {
 	fi
 	[[ "$UI_COLUMNS" =~ ^[0-9]+$ ]] || UI_COLUMNS=80
 	((UI_COLUMNS<20)) && UI_COLUMNS=20
+	return 0
 }
 ui_shutdown() { :; }
 ui_begin() { UI_PLATFORM="${1:-unknown}"; }
