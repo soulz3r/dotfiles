@@ -13,3 +13,90 @@ if printf '%s\n' "$output" | grep -q "$(printf '\033')"; then echo "FAIL NO_COLO
 if [[ "$UI_INTERACTIVE" -ne 0 ]]; then echo "FAIL UI test unexpectedly entered interactive mode" >&2; exit 1; fi
 ui_shutdown
 echo "PASS centered installer output and plain-message fallback"
+ROOT="$ROOT" python3 - <<'PY'
+import errno
+import fcntl
+import os
+import pty
+import select
+import subprocess
+import termios
+import time
+
+root = os.environ["ROOT"]
+
+def exercise_menu(no_color):
+    master, slave = pty.openpty()
+    env = os.environ.copy()
+    env.update({"TERM": "xterm-256color", "COLUMNS": "80", "LINES": "24"})
+    if no_color:
+        env["NO_COLOR"] = "1"
+    else:
+        env.pop("NO_COLOR", None)
+
+    def attach_terminal():
+        os.setsid()
+        fcntl.ioctl(0, termios.TIOCSCTTY, 0)
+
+    process = subprocess.Popen(
+        ["bash", "install"], cwd=root, stdin=slave, stdout=slave, stderr=slave,
+        env=env, preexec_fn=attach_terminal, close_fds=True,
+    )
+    os.close(slave)
+    chunks = []
+    deadline = time.monotonic() + 4
+    try:
+        while time.monotonic() < deadline:
+            ready, _, _ = select.select([master], [], [], 0.1)
+            if ready:
+                try:
+                    part = os.read(master, 65536)
+                except OSError as exc:
+                    if exc.errno == errno.EIO:
+                        break
+                    raise
+                if not part:
+                    break
+                chunks.append(part)
+                if b"Choose what the installer should do" in b"".join(chunks):
+                    break
+            if process.poll() is not None:
+                break
+
+        if process.poll() is None:
+            os.write(master, b"q")
+        status = process.wait(timeout=5)
+        while True:
+            ready, _, _ = select.select([master], [], [], 0.1)
+            if not ready:
+                break
+            try:
+                part = os.read(master, 65536)
+            except OSError as exc:
+                if exc.errno == errno.EIO:
+                    break
+                raise
+            if not part:
+                break
+            chunks.append(part)
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait()
+        os.close(master)
+
+    output = b"".join(chunks).decode("utf-8", errors="replace")
+    if status != 0:
+        raise SystemExit(f"interactive menu exited with status {status}")
+    if "Choose what the installer should do" not in output or "Install everything" not in output:
+        raise SystemExit("interactive TUI menu did not render its expected choices")
+    if "\x1b[?25h" not in output:
+        raise SystemExit("interactive TUI did not restore the terminal cursor")
+    if no_color and "\x1b[38;2;" in output:
+        raise SystemExit("NO_COLOR did not disable terminal color sequences")
+
+exercise_menu(False)
+exercise_menu(True)
+print("PASS interactive TUI menu, exit handling, and NO_COLOR mode")
+PY
+
