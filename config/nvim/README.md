@@ -1,11 +1,12 @@
 # CVIM
 
-Full-featured Arch Neovim configuration for Neovim 0.12+.
+PC Neovim configuration for Arch Linux and FreeBSD, targeting Neovim 0.12+.
+Termux uses the separate profile in `config/nvim-termux`.
 
 - Mini.files is the file explorer. No NvimTree.
 - Native LSP APIs (vim.lsp.config / vim.lsp.enable). No Mason.
 - C/C++ and project workflows are provided by `soulz3r/yap.nvim`, including C23 scaffolding, include formatting, clangd, LLDB/CodeLLDB, CMake and CTest.
-- Telescope, nvim-cmp, LuaSnip, Treesitter, DAP, Gitsigns, Diffview, Trouble, Lualine, Bufferline and Markdown rendering.
+- Telescope, Blink.cmp, friendly-snippets, Treesitter, DAP, Gitsigns, Diffview, Trouble, Lualine, Bufferline and Markdown rendering.
 - Theme registry with persistent selection and cycling: :Theme, :ThemeNext, :ThemePrev.
 - Colorizer previews hexadecimal and CSS color values; nvim-ufo provides LSP/indent folding.
 - Editing defaults follow SalarAlo: 8-column hard tabs, relative numbers, cursorline, marker folds, and no wrapping.
@@ -17,7 +18,7 @@ Full-featured Arch Neovim configuration for Neovim 0.12+.
 ## Arch dependencies
 
 Install system tools with pacman: `sudo pacman -S --needed neovim git ripgrep fd clang llvm lldb cmake ninja fmt make bash-language-server lua-language-server`.
-Neovim enables `bashls`, `lua_ls`, and `clangd` through its native LSP API. The packages above provide all three executables (`bash-language-server`, `lua-language-server`, and `clangd`, supplied by the `clang` package). Install optional servers separately when needed, such as pyright, rust-analyzer, typescript-language-server, and tinymist. For Telescope FZF, install make and a C compiler. For Typst preview, install typst, tinymist, and websocat. Godot integration expects Godot to use the project-local `godothost` Neovim server.
+Neovim enables `bashls`, `lua_ls`, and `clangd` through its native LSP API. Completion is provided by Blink.cmp, with capabilities shared with the native LSP clients. The packages above provide all three executables (`bash-language-server`, `lua-language-server`, and `clangd`, supplied by the `clang` package). Install optional servers separately when needed, such as pyright, rust-analyzer, typescript-language-server, and tinymist. For Telescope FZF, install make and a C compiler. For Typst preview, install typst, tinymist, and websocat. Godot integration expects Godot to use the project-local `godothost` Neovim server.
 
 For Markdown preview, install Node.js/npm. lazy.nvim bootstraps itself and installs plugin specs on first launch. Treesitter installs parsers through its plugin. External tools remain system-managed; Mason is intentionally not used.
 
