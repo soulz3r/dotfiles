@@ -25,7 +25,19 @@ run_stage() {
 	ui_stage "$INSTALL_STAGE_INDEX" "$INSTALL_STAGE_TOTAL" "$name"
 	if ((UI_INTERACTIVE)); then
 		: >"$UI_LOG_FILE"
-		if "$@" >"$UI_LOG_FILE" 2>&1; then status=0; else status=$?; fi
+		"$@" >"$UI_LOG_FILE" 2>&1 &
+		local stage_pid=$! last_activity=""
+		while jobs -pr | grep -qx "$stage_pid"; do
+			local current_activity=""
+			current_activity="$(tail -n 1 "$UI_LOG_FILE" 2>/dev/null || true)"
+			if [[ -n "$current_activity" && "$current_activity" != "$last_activity" ]]; then
+				ui_log "$current_activity"
+				last_activity="$current_activity"
+			fi
+			ui_tick
+			sleep 0.25
+		done
+		if wait "$stage_pid"; then status=0; else status=$?; fi
 	else
 		if "$@"; then status=0; else status=$?; fi
 	fi
