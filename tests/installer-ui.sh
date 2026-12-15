@@ -62,7 +62,7 @@ def run_pty(keys, expected, env_extra=None, interrupt=False, columns=80, command
     master, slave=pty.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, columns, 0, 0))
     env=os.environ.copy()
-    env.update({"TERM":"xterm-256color","XDG_STATE_HOME":os.environ["XDG_STATE_HOME"],"ROOT":root})
+    env.update({"TERM":"xterm-256color","XDG_STATE_HOME":os.environ["XDG_STATE_HOME"],"ROOT":root,"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
     env.update(env_extra or {})
     def attach():
         os.setsid()
@@ -118,8 +118,14 @@ advanced=run_pty(b"6\nb\nq\n","Advanced")
 assert "Dry-run / show plan only" in advanced
 print("PASS Advanced menu back-navigation")
 
-compositor=run_pty(b"6\n7\nb\nb\nq\n","Choose Arch compositor")
-assert "1 i3" in compositor and "2 Hyprland" in compositor
+compositor_script = r'''
+source "$ROOT/utils/ui"
+ui_init
+ui_begin arch
+ui_advanced_menu
+printf "result=%s\\n" "$UI_MENU_RESULT"
+'''
+compositor=run_pty(b"7\n1\n","result=compositor-i3",command=compositor_script)
 print("PASS Advanced compositor selection")
 
 escaped=run_pty(b"6\n\x1b\nq\n","What do you want to do?")
