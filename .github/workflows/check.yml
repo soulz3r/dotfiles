@@ -27,6 +27,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y fish zsh tmux
 
+      - name: Install Neovim 0.13
+        run: |
+          mkdir -p "$HOME/.local/neovim"
+          curl -fsSL https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-linux-x86_64.tar.gz \
+            | tar -xz --strip-components=1 -C "$HOME/.local/neovim"
+          echo "$HOME/.local/neovim/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/neovim/bin/bin/nvim" --version | head -n 1
+
       - name: Validate shell syntax, platform manifests, and themes
         run: bash tests/check.sh
 
@@ -35,6 +43,18 @@ jobs:
 
       - name: Exercise Termux installer with a mocked pkg command
         run: bash tests/termux-smoke.sh
+
+      - name: Test PC Neovim 0.13 configuration
+        run: |
+          cd config/nvim
+          nvim --headless -u NONE -l tests/run.lua
+          nvim --headless -u NONE -l tests/startup.lua
+
+      - name: Test Termux Neovim 0.13 configuration
+        run: |
+          cd config/nvim-termux
+          nvim --headless -u NONE -l tests/run.lua
+          nvim --headless -u NONE -l tests/startup.lua
 
       - name: Smoke-test tmux configuration
         run: |
