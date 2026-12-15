@@ -1,2 +1,1 @@
-#!/usr/bin/env bash
-ui_summary() { print_final_report "$1"; }
+ui_summary() { ui_transition SUMMARY || return 1; print_final_report "$1"; }
