@@ -339,7 +339,13 @@ install_neovim_plugins() {
 	fi
 
 	ui_step "Bootstrapping lazy.nvim and synchronizing Neovim plugins"
-	if ! nvim --headless "+Lazy! sync" +qa; then
+	local sync_status=0
+	if [[ "$PLATFORM" == "termux" ]]; then
+		NVIM_APPNAME=nvim-termux nvim --headless "+Lazy! sync" +qa || sync_status=$?
+	else
+		nvim --headless "+Lazy! sync" +qa || sync_status=$?
+	fi
+	if ((sync_status != 0)); then
 		ui_error "Neovim plugin synchronization failed"
 		return 1
 	fi
