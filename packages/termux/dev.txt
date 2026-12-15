@@ -1,0 +1,9 @@
+# Development tools and editors
+neovim
+clang
+lldb
+make
+cmake
+pkg-config
+nodejs
+python
