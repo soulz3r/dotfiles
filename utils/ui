@@ -67,12 +67,12 @@ draw "$((modal_top+2))" "│$(printf '%*s' "$inner" '')│"
 label="  $prompt"; (("${#label}">inner)) && label="${label:0:inner}"
 printf -v padded '%-*s' "$inner" "$label"; draw "$((modal_top+3))" "│${padded}│"
 draw "$((modal_top+4))" "│  ┌${field_edge}┐$(printf '%*s' "$((inner-field_width-6))" '')│"
-draw "$((modal_top+5))" "│  │${field_spaces}│$(printf '%*s' "$((inner-field_width-6))" '')│"
+draw "$((modal_top+5))" "│  │${field_spaces}│$(printf '%*s' "$((inner-field_width-4))" '')│"
 draw "$((modal_top+6))" "│  └${field_edge}┘$(printf '%*s' "$((inner-field_width-6))" '')│"
 hint='  Enter to submit  ·  Esc to cancel'; hint="${hint:0:inner}"
 printf -v padded '%-*s' "$inner" "$hint"
 draw "$((modal_top+7))" "│${padded}│"; draw "$((modal_top+8))" "╰${edge}╯"
-field_row=$((modal_top+5)); field_col=$((left+4))
+field_row=$((modal_top+5)); field_col=$((left+5))
 printf '\033[%s;%sH' "$field_row" "$field_col" >&4
 while :; do
 	char=""; IFS= read -r -N 1 -u 4 char || exit 1
