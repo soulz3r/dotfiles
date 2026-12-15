@@ -14,15 +14,20 @@ ui_info() { :; }
 ui_warn() { :; }
 ui_error() { :; }
 run_privileged() {
-	if [[ "$1" == "pkg" && "$2" == "install" ]]; then
-		local arg package_count=0
-		MOCK_INSTALL_CALLS+=("$*")
-		for arg in "${@:4}"; do
-			[[ "$arg" == -* ]] || package_count=$((package_count + 1))
-		done
-		if [[ "${MOCK_FAIL_BATCH:-0}" == "1" && "$package_count" -gt 1 ]]; then
-			return 1
+	if [[ "$1" == "pkg" ]]; then
+		shift
+		if [[ "$1" == "install" ]]; then
+			local arg package_count=0
+			MOCK_INSTALL_CALLS+=("pkg $*")
+			for arg in "${@:4}"; do
+				[[ "$arg" == -* ]] || package_count=$((package_count + 1))
+			done
+			if [[ "${MOCK_FAIL_BATCH:-0}" == "1" && "$package_count" -gt 1 ]]; then
+				return 1
+			fi
 		fi
+		pkg "$@"
+		return $?
 	fi
 	"$@"
 }
