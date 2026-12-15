@@ -2,33 +2,29 @@
 
 ask_yes_no() {
 	local yn
-	read -rp "Continue? [Y/n]: " yn
-
-	case "${yn,,}" in
-	n | no) return 1 ;;
-	*) return 0 ;;
-	esac
+	if [[ ! -t 0 ]]; then
+		ui_warn "No interactive input is available; leaving the existing file untouched"
+		return 1
+	fi
+	read -rp "  Replace it? [y/N]: " yn
+	case "${yn,,}" in y | yes) return 0 ;; *) return 1 ;; esac
 }
 
 detect_platform() {
 	PLATFORM="unknown"
-
 	if [[ -n "${TERMUX_VERSION:-}" ]]; then
 		PLATFORM="termux"
-	elif [[ "$OSTYPE" == msys* ||
-		"$OSTYPE" == cygwin* ||
-		"$OSTYPE" == mingw* ]]; then
+	elif [[ "$OSTYPE" == msys* || "$OSTYPE" == cygwin* || "$OSTYPE" == mingw* ]]; then
 		PLATFORM="windows"
 	elif [[ "$(uname -s)" == "FreeBSD" ]]; then
 		PLATFORM="freebsd"
 	elif [[ -f /etc/arch-release ]]; then
 		PLATFORM="arch"
 	fi
-
 	export PLATFORM
 }
 
-# MinMax Phosphor spectral palette. Keep output plain in pipes and logs.
+# MinMax Phosphor palette. Keep redirected output readable and ANSI-free.
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
 	MINMAX_RESET=$'\033[0m'
 	MINMAX_BRIGHT=$'\033[38;2;215;233;195m'
@@ -37,6 +33,8 @@ if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
 	MINMAX_DIM=$'\033[38;2;120;155;120m'
 	MINMAX_AMBER=$'\033[38;2;242;173;114m'
 	MINMAX_RED=$'\033[38;2;229;141;145m'
+	MINMAX_CYAN=$'\033[38;2;131;217;208m'
+	MINMAX_VIOLET=$'\033[38;2;189;167;242m'
 else
 	MINMAX_RESET=''
 	MINMAX_BRIGHT=''
@@ -45,39 +43,57 @@ else
 	MINMAX_DIM=''
 	MINMAX_AMBER=''
 	MINMAX_RED=''
+	MINMAX_CYAN=''
+	MINMAX_VIOLET=''
 fi
 
 ui_banner() {
-	printf '\n%b╭──────────────────────────────────────────────────╮%b\n' "$MINMAX_MID" "$MINMAX_RESET"
-	printf '%b│  MINMAX DOTFILES                                  │%b\n' "$MINMAX_BRIGHT" "$MINMAX_RESET"
-	printf '%b│  Cross-platform environment installer            │%b\n' "$MINMAX_DIM" "$MINMAX_RESET"
-	printf '%b╰──────────────────────────────────────────────────╯%b\n' "$MINMAX_MID" "$MINMAX_RESET"
+	printf '\n%b╭──────────────────────────────────────────────────────────────╮%b\n' "$MINMAX_MID" "$MINMAX_RESET"
+	printf '%b│%b  %bMINMAX%b  %b/%b  %bDOTFILES%b                                          %b│%b\n' \
+		"$MINMAX_MID" "$MINMAX_RESET" "$MINMAX_BRIGHT" "$MINMAX_RESET" "$MINMAX_DIM" "$MINMAX_RESET" "$MINMAX_CYAN" "$MINMAX_RESET" "$MINMAX_MID" "$MINMAX_RESET"
+	printf '%b│%b  Cross-platform environment installer                         %b│%b\n' "$MINMAX_MID" "$MINMAX_RESET" "$MINMAX_MID" "$MINMAX_RESET"
+	printf '%b│%b  Arch Linux  ·  FreeBSD  ·  Termux                             %b│%b\n' "$MINMAX_MID" "$MINMAX_RESET" "$MINMAX_DIM" "$MINMAX_RESET"
+	printf '%b╰──────────────────────────────────────────────────────────────╯%b\n' "$MINMAX_MID" "$MINMAX_RESET"
 }
 
 ui_heading() {
 	printf '\n%b%s%b\n' "$MINMAX_BRIGHT" "$*" "$MINMAX_RESET"
+	ui_rule
 }
 
 ui_rule() {
-	printf '%b%s%b\n' "$MINMAX_DIM" '────────────────────────────────────────' "$MINMAX_RESET"
+	printf '%b──────────────────────────────────────────────────────────────%b\n' "$MINMAX_DIM" "$MINMAX_RESET"
+}
+
+ui_stage() {
+	local index="$1" total="$2" label="$3"
+	printf '\n%b[%02d/%02d]%b  %b%s%b\n' "$MINMAX_VIOLET" "$index" "$total" "$MINMAX_RESET" "$MINMAX_BRIGHT" "$label" "$MINMAX_RESET"
 }
 
 ui_step() {
-	printf '%b›%b %s\n' "$MINMAX_MID" "$MINMAX_RESET" "$*"
+	printf '  %b◇%b %s\n' "$MINMAX_MID" "$MINMAX_RESET" "$*"
 }
 
 ui_success() {
-	printf '%b✓%b %s\n' "$MINMAX_FG" "$MINMAX_RESET" "$*"
+	printf '  %b✓%b %s\n' "$MINMAX_FG" "$MINMAX_RESET" "$*"
 }
 
 ui_info() {
-	printf '%b·%b %s\n' "$MINMAX_DIM" "$MINMAX_RESET" "$*"
+	printf '  %b·%b %s\n' "$MINMAX_DIM" "$MINMAX_RESET" "$*"
 }
 
 ui_warn() {
-	printf '%b!%b %s\n' "$MINMAX_AMBER" "$MINMAX_RESET" "$*" >&2
+	printf '  %b!%b %s\n' "$MINMAX_AMBER" "$MINMAX_RESET" "$*" >&2
 }
 
 ui_error() {
-	printf '%b✗%b %s\n' "$MINMAX_RED" "$MINMAX_RESET" "$*" >&2
+	printf '  %b✗%b %s\n' "$MINMAX_RED" "$MINMAX_RESET" "$*" >&2
+}
+
+ui_kv() {
+	printf '  %b%-16s%b %s\n' "$MINMAX_DIM" "$1" "$MINMAX_RESET" "$2"
+}
+
+ui_divider() {
+	printf '%b  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·%b\n' "$MINMAX_DIM" "$MINMAX_RESET"
 }
