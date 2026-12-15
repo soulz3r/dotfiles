@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-tmp="$(mktemp -d)"
+tmp="$(mktemp -d)"\nTMPDIR="$tmp"\nexport TMPDIR
 trap 'rm -rf "$tmp"' EXIT
 source "$ROOT/utils/ui"
 source "$ROOT/lib/installer/stages.sh"
@@ -21,5 +21,5 @@ else
 fi
 [[ "${INSTALL_FAILED[0]}" == "Failing test stage" ]]
 grep -Fq 'deliberate failure' "$INSTALL_RUN_LOG"
-[[ ! -e "$tmp/run.log".fifo ]]
+! find "$tmp" -name "*.fifo" -print -quit | grep -q .
 echo "PASS stage output capture, live persistent logging, and failure status"
