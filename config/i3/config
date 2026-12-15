@@ -1,16 +1,22 @@
 # MinMax Phosphor i3 desktop
 set $mod Mod4
 set $term kitty
+# Canonical MinMax Phosphor roles from minmax.nvim.
 set $background #151822
-set $surface #1B1F2A
-set $elevated #2A2F44
+set $surface #151822
+set $selection #3A4057
 set $border #414458
-set $comment #62677F
-set $dim #789B78
+set $muted #62677F
+set $disabled #777D99
 set $foreground #C6CAD8
 set $bright #D7E9C3
+set $signature #B8E49B
 set $green #91DF79
+set $cyan #83D9D0
+set $blue #8DBCF0
+set $violet #BDA7F2
 set $amber #F2AD72
+set $yellow #E8D58E
 set $red #E58D91
 
 # Workspace variables precede all bindings and assignments.
@@ -39,11 +45,13 @@ gaps inner 8
 gaps outer 3
 smart_gaps on
 
-client.focused          $green       $surface     $bright      $green       $green
-client.focused_inactive $border      $surface     $foreground  $border      $border
-client.unfocused        $background  $background $comment     $background  $background
-client.urgent           $red         $surface     $bright      $red         $red
-client.placeholder      $background  $background $foreground  $background  $background
+# i3 client color order: border, background, text, indicator, child_border.
+# Focus uses MinMax's signature phosphor; inactive windows use graphite borders.
+client.focused          $signature  $background $bright      $cyan      $signature
+client.focused_inactive $border     $background $foreground  $border    $border
+client.unfocused        $border     $background $muted       $border    $border
+client.urgent           $red        $background $bright      $red       $red
+client.placeholder      $border     $background $disabled    $border    $border
 client.background       $background
 
 exec_always --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/session"'
@@ -170,10 +178,10 @@ bar {
         background $background
         statusline $foreground
         separator $border
-        focused_workspace  $surface     $green      $bright
-        active_workspace   $elevated   $border     $foreground
-        inactive_workspace $background $background $dim
-        urgent_workspace   $surface    $red        $bright
-        binding_mode       $surface    $amber      $background
+        focused_workspace  $background  $signature  $bright
+        active_workspace   $selection   $border     $foreground
+        inactive_workspace $background $background  $muted
+        urgent_workspace   $background  $red        $bright
+        binding_mode       $background  $amber      $background
     }
 }
