@@ -260,6 +260,13 @@ for value in ("fg=#B8E49B", "fg=#151822", "bg=#D7E9C3", "fg=#E58D91"):
     if value not in tmux:
         raise SystemExit(f"tmux MinMax palette is missing: {value}")
 
+fzf = read("config/tools/fzf/defaults")
+for value in ("fg:#C6CAD8,bg:#151822", "fg+:#D7E9C3,bg+:#3A4057",
+              "prompt:bold:#91DF79", "pointer:bold:#BDA7F2",
+              "marker:bold:#E58D91", "spinner:#8DBCF0"):
+    if value not in fzf:
+        raise SystemExit(f"FZF MinMax palette is missing: {value}")
+
 cliamp = tomllib.loads(read("config/cliamp/themes/minmax-phosphor.toml"))
 expected_cliamp = {
     "bg": "#151822", "fg": "#B8E49B", "bright_fg": "#D7E9C3",
