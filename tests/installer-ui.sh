@@ -21,6 +21,9 @@ import pty
 import select
 import struct
 import subprocess
+import tempfile
+import shutil
+import pathlib
 import termios
 import time
 
@@ -31,6 +34,8 @@ def exercise_menu(no_color, input_bytes=b'q', expected_text=None, extra_env=None
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
     env = os.environ.copy()
     env.update({"TERM": "xterm-256color", "COLUMNS": "80", "LINES": "24"})
+    state_dir = tempfile.mkdtemp(prefix="dotfiles-installer-state-")
+    env["XDG_STATE_HOME"] = state_dir
     env.update(extra_env or {})
     if no_color:
         env["NO_COLOR"] = "1"
@@ -133,6 +138,7 @@ def exercise_menu(no_color, input_bytes=b'q', expected_text=None, extra_env=None
 
     output = b"".join(chunks).decode("utf-8", errors="replace")
     if status != 0:
+        shutil.rmtree(state_dir, ignore_errors=True)
         raise SystemExit(f"interactive menu exited with status {status}")
     if "Choose what the installer should do" not in output or "Install everything" not in output:
         raise SystemExit("interactive TUI menu did not render its expected choices")
@@ -150,9 +156,22 @@ def exercise_menu(no_color, input_bytes=b'q', expected_text=None, extra_env=None
     if "\x1b[?25l" not in output:
         raise SystemExit("interactive TUI did not hide the cursor during normal navigation")
     if expected_text and expected_text not in output:
+        shutil.rmtree(state_dir, ignore_errors=True)
         raise SystemExit(f"interactive TUI did not execute selected menu action: {expected_text}")
+    shutil.rmtree(state_dir, ignore_errors=True)
     if no_color and "\x1b[38;2;" in output:
         raise SystemExit("NO_COLOR did not disable terminal color sequences")
+    if "FINAL REPORT" not in output:
+        raise SystemExit("installer did not leave a visible final report after the TUI closed")
+    if output.index("\x1b[?1049l") > output.index("FINAL REPORT"):
+        raise SystemExit("final report was printed before restoring the user's normal terminal screen")
+    log_files = list(pathlib.Path(state_dir, "dotfiles", "logs").glob("install-*.log"))
+    if not log_files:
+        raise SystemExit("installer did not preserve a persistent run log")
+    if expected_text == "Dry run only":
+        log_text = log_files[0].read_text()
+        if "Preview installation" not in log_text:
+            raise SystemExit("persistent run log did not record the completed stage")
 
 exercise_menu(False)
 exercise_menu(True)
