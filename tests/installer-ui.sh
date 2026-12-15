@@ -97,7 +97,7 @@ def exercise_menu(no_color, exit_key=b'q'):
 
 exercise_menu(False)
 exercise_menu(True)
-exercise_menu(False, b'\\x1b')
+exercise_menu(False, b'\x1b')
 print("PASS interactive TUI menu, exit handling, and NO_COLOR mode")
 PY
 
