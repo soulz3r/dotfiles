@@ -134,7 +134,8 @@ ui_panel_row() {
 }
 
 ui_screen_line() {
-	local value="$1" color="${2:-}" padding
+	local value="$1" color="${2:-}" padding max_width=$((UI_COLUMNS - 4))
+	if ((${#value} > max_width)); then value="${value:0:max_width}"; fi
 	padding=$(((UI_COLUMNS - ${#value}) / 2)); ((padding < 0)) && padding=0
 	printf '\033[2K%*s%b%s%b\n' "$padding" "" "$color" "$value" "$MINMAX_RESET" >&"$UI_OUTPUT_FD"
 }
@@ -175,7 +176,7 @@ ui_render() {
 		ui_screen_line "Preparing installation stages..." "$MINMAX_DIM"; rendered=$((rendered + 1))
 	else
 		for ((index = 0; index < ${#summary[@]}; index++)); do
-			((index >= 8)) && break
+			((index >= 5)) && break
 			case "${UI_STAGE_STATES[index]}" in
 				done) message="$MINMAX_FG" ;; running) message="$MINMAX_CYAN" ;;
 				failed) message="$MINMAX_RED" ;; *) message="$MINMAX_DIM" ;;
@@ -185,7 +186,7 @@ ui_render() {
 	fi
 	ui_screen_line ""; rendered=$((rendered + 1))
 	ui_screen_line "ACTIVITY" "$MINMAX_BRIGHT"; rendered=$((rendered + 1))
-	start=$((event_count - 6)); ((start < 0)) && start=0
+	start=$((event_count - 5)); ((start < 0)) && start=0
 	if ((event_count == 0)); then
 		ui_screen_line "Waiting for activity..." "$MINMAX_DIM"; rendered=$((rendered + 1))
 	else
