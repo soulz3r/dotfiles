@@ -28,6 +28,7 @@ done < <(find config/tools -type f -name '*.sh' -print0)
 
 pass "Bash syntax"
 
+bash tests/i3-smoke.sh || fail "i3 desktop regression tests"
 bash tests/freebsd-installer.sh || fail "FreeBSD installer regression tests"
 bash tests/termux-smoke.sh || fail "Termux installer regression tests"
 bash tests/xdg-paths.sh || fail "XDG path normalization tests"

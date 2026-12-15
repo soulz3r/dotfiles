@@ -25,7 +25,7 @@ jobs:
       - name: Install shell parsers and tmux
         run: |
           sudo apt-get update
-          sudo apt-get install -y fish zsh tmux
+          sudo apt-get install -y fish zsh tmux i3-wm rofi
 
       - name: Install Neovim 0.13
         run: |
@@ -37,6 +37,9 @@ jobs:
 
       - name: Validate shell syntax, platform manifests, and themes
         run: bash tests/check.sh
+
+      - name: Validate i3 desktop configuration
+        run: bash tests/i3-smoke.sh
 
       - name: Validate Codex config linking
         run: bash tests/codex-linking.sh
@@ -84,7 +87,7 @@ jobs:
           release: "15.1"
           prepare: |
             pkg update -f
-            pkg install -y bash fish zsh tmux python3 neovim git
+            pkg install -y bash fish zsh tmux python3 neovim git i3 rofi
           run: |
             bash tests/freebsd-package-catalogue.sh
             bash tests/check.sh

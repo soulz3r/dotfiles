@@ -1,46 +1,93 @@
-# i3
+# MinMax Phosphor i3 desktop
 
-MinMax Phosphor i3 configuration for Arch Linux and FreeBSD.
+A modular X11 desktop for Arch Linux and FreeBSD. i3 is the window manager;
+Picom provides compositing, while Rofi, Dunst, and small scripts provide the
+desktop shell.
+
+## Features
+
+- MinMax Phosphor palette, 8px inner gaps, 3px outer gaps, and matching i3bar.
+- Named workspaces, Vim-style navigation, resize mode, scratchpad, floating
+  windows, application placement, and dialog rules.
+- Picom balanced, performance, and XRender compatibility profiles.
+- Upstream Picom open/close/show/hide animations. Geometry animations are
+  intentionally disabled because upstream documents them as experimental.
+- Selective launcher blur, rounded corners, soft shadows, and VSync.
+- Rofi application, command, window, and power menus.
+- Dunst notification styling and xsettingsd GTK/font/cursor settings.
+- CopyQ clipboard history, Flameshot screenshots, feh wallpaper restore/random.
+- Native audio volume keys: pactl on Linux and mixer(8) on FreeBSD.
+- xss-lock/i3lock idle locking, DPMS timeouts, and optional PolicyKit agent.
+- Display helper prefers 1366x768 at 75Hz when supported.
 
 ## Keybindings
 
 | Keys | Action |
 | --- | --- |
-| Super + Enter | Open Kitty |
+| Super + Enter | Kitty |
 | Super + D | Application launcher |
 | Super + Shift + D | Command launcher |
 | Super + Shift + W | Window switcher |
-| Super + H/J/K/L | Focus direction |
+| Super + H/J/K/L | Focus |
 | Super + Shift + H/J/K/L | Move window |
-| Super + R | Enter resize mode |
+| Super + R | Resize mode |
 | H/J/K/L or arrows | Resize in resize mode |
 | Escape / Enter | Leave resize mode |
 | Super + 1..0 | Switch workspace 1..10 |
 | Super + Shift + 1..0 | Move window to workspace |
+| Super + Ctrl + Left/Right | Previous/next workspace |
 | Super + Tab | Previous workspace |
+| Super + Space | Toggle focus between tiling/floating |
 | Super + Shift + Space | Toggle floating |
-| Super + Space | Toggle tiling/floating focus |
 | Super + Minus | Show scratchpad |
 | Super + Shift + Minus | Send window to scratchpad |
 | Super + F | Fullscreen |
 | Super + B / V | Horizontal / vertical split |
 | Super + S / W / E | Stacking / tabbed / split layout |
-| Super + Shift + V | Clipboard history (CopyQ) |
-| Print | Region screenshot |
-| Super + Print | Fullscreen screenshot |
+| Super + Shift + P | Power menu |
 | Super + Shift + X | Lock screen |
-| Super + Shift + C | Reload configuration |
+| Super + Shift + O | Random wallpaper |
+| Super + Shift + V | CopyQ clipboard history |
+| Print / Super + Print | Region / fullscreen screenshot |
+| Super + F12 | Toggle balanced/performance compositor |
+| Super + Shift + F12 | Performance compositor profile |
+| Super + Shift + C | Reload i3 configuration |
 | Super + Ctrl + R | Restart i3 |
-| Super + Shift + E | Exit prompt |
 
-Optional integrations (Picom, Dunst, Flameshot, playerctl, brightnessctl,
-NetworkManager applet, and dex) are started or called only when installed.
-The display helper prefers HDMI-A-0 at 1366x768/75 Hz when that mode exists,
-otherwise it uses the primary output's preferred mode. TearFree is attempted
-only when the driver exposes the property.
+## Picom profiles
 
-## Dependencies
+The selected profile is stored under XDG_STATE_HOME/i3/picom-profile
+(default: ~/.local/state/i3/picom-profile).
 
-Required for the core workflow: i3, i3status, Kitty, and Rofi.
-Recommended extras: i3lock, xss-lock, Picom, Dunst, Flameshot, CopyQ, dex,
-playerctl, brightnessctl, and feh.
+- balanced: GLX, VSync, damage tracking, subtle shadows, selective Rofi blur,
+  and short window open/close animations.
+- performance: GLX, VSync, and damage tracking with decorative effects off.
+- compat: XRender fallback with conservative shadows and fades.
+
+Use the manager directly:
+
+    ~/.config/i3/scripts/compositor status
+    ~/.config/i3/scripts/compositor set balanced
+    ~/.config/i3/scripts/compositor set performance
+    ~/.config/i3/scripts/compositor set compat
+    ~/.config/i3/scripts/compositor stop
+
+Picom's GLX backend requires working OpenGL support. If it causes artifacts or
+fails to start, select compat. Blur is limited to Rofi. Upstream Picom can
+animate window lifecycle events; i3 workspace transitions themselves are not
+animated by Picom.
+
+## Wallpaper
+
+Place images in ~/Pictures/Wallpapers, then use Super + Shift + O or:
+
+    ~/.config/i3/scripts/wallpaper random
+    ~/.config/i3/scripts/wallpaper set /path/to/image.jpg
+
+The current image is saved under ~/.local/state/i3/wallpaper. No wallpaper is
+bundled, and the user's existing wallpaper is not removed.
+
+## Optional integrations
+
+The desktop still starts if optional applications are missing. NetworkManager's
+applet is started only when present; FreeBSD's OSS mixer is supported directly.
