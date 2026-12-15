@@ -203,7 +203,7 @@ def exercise_askpass():
                         break
                     raise
                 chunks.append(part)
-                if b"Password  [" in b"".join(chunks):
+                if b"AUTHENTICATION REQUIRED" in b"".join(chunks):
                     break
         if process.poll() is None:
             os.write(master, b"secret123\n")
@@ -240,8 +240,8 @@ def exercise_askpass():
     output = b"".join(chunks).decode("utf-8", errors="replace")
     if status != 0 or "Administrator password" not in output:
         raise SystemExit("sudo askpass did not render its custom authentication prompt")
-    if "╭" not in output or "╰" not in output:
-        raise SystemExit("sudo askpass did not render a bordered password input modal")
+    if "╭" not in output or "╰" not in output or "┌" not in output or "└" not in output:
+        raise SystemExit("sudo askpass did not render a bordered password input field")
     if "*********" not in output or "CAPTURED:secret123" not in output:
         raise SystemExit("sudo askpass did not mask input and return the entered password")
     if "STTY_RESTORED" not in output:
@@ -306,7 +306,7 @@ def exercise_confirm(input_key=b"y", expected="yes"):
     output = b"".join(chunks).decode("utf-8", errors="replace")
     if status != 0 or f"CONFIRM:{expected}" not in output:
         raise SystemExit("y/n confirmation did not return the selected answer")
-    if "╭" not in output or "╰" not in output:
+    if "╭" not in output or "╰" not in output or "┌" not in output or "└" not in output:
         raise SystemExit("y/n confirmation field is not visibly bordered")
 
 
