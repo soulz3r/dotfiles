@@ -22,6 +22,30 @@ package_installed_count() {
 	printf '%s' "$count"
 }
 
+
+# Print three Termux package counts: current, upgradeable, and missing.
+# apt-cache policy compares installed versions with repository candidates.
+termux_package_plan_counts() {
+	local package status installed candidate policy
+	local current=0 updates=0 missing=0
+	for package in "${TERMUX_PACKAGES[@]}"; do
+		status="$(dpkg-query -W -f='${Status}' "$package" 2>/dev/null || true)"
+		if [[ "$status" != "install ok installed" ]]; then
+			missing=$((missing+1))
+			continue
+		fi
+		policy="$(apt-cache policy "$package" 2>/dev/null || true)"
+		installed="$(awk '/^[[:space:]]*Installed:/ {print $2; exit}' <<< "$policy")"
+		candidate="$(awk '/^[[:space:]]*Candidate:/ {print $2; exit}' <<< "$policy")"
+		if [[ -n "$candidate" && "$candidate" != "(none)" && -n "$installed" && "$installed" != "$candidate" ]]; then
+			updates=$((updates+1))
+		else
+			current=$((current+1))
+		fi
+	done
+	printf '%s %s %s' "$current" "$updates" "$missing"
+}
+
 print_install_plan() {
 	local total=0 installed=0 targets=0
 	ui_heading "Plan"
@@ -37,7 +61,13 @@ print_install_plan() {
 			esac
 			installed="$(package_installed_count)"
 			INSTALL_PACKAGE_TOTAL="$total" INSTALL_PACKAGE_ALREADY="$installed"
-			((UI_QUIET)) || printf '  %s Packages       %s requested  ·  %s already present  ·  %s to install\n' "$UI_GLYPH_BULLET" "$total" "$installed" "$((total-installed))"
+			if [[ "$PLATFORM" == termux ]]; then
+				local current updates missing
+				read -r current updates missing <<< "$(termux_package_plan_counts)"
+				((UI_QUIET)) || printf '  %s Packages       %s requested  ·  %s current  ·  %s need updates  ·  %s missing\\n' "$UI_GLYPH_BULLET" "$total" "$current" "$updates" "$missing"
+			else
+				((UI_QUIET)) || printf '  %s Packages       %s requested  ·  %s already present  ·  %s missing\\n' "$UI_GLYPH_BULLET" "$total" "$installed" "$((total-installed))"
+			fi
 			;;
 	esac
 	case "$INSTALL_COMMAND" in
