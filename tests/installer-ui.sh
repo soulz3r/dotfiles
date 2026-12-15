@@ -26,11 +26,12 @@ import time
 
 root = os.environ["ROOT"]
 
-def exercise_menu(no_color, input_bytes=b'q', expected_text=None):
+def exercise_menu(no_color, input_bytes=b'q', expected_text=None, extra_env=None):
     master, slave = pty.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
     env = os.environ.copy()
     env.update({"TERM": "xterm-256color", "COLUMNS": "80", "LINES": "24"})
+    env.update(extra_env or {})
     if no_color:
         env["NO_COLOR"] = "1"
     else:
@@ -133,6 +134,9 @@ exercise_menu(False, b'j' * 7 + b'\n', "Installation cancelled")
 exercise_menu(False, b'\x1b[B' * 7 + b'\n', "Installation cancelled")
 # Up from the first item wraps to Exit, matching the menu's documented wraparound.
 exercise_menu(False, b'\x1b[A\n', "Installation cancelled")
+# Select Preview installation and verify that the chosen action runs.
+exercise_menu(False, b"j" * 5 + b"\n", "Dry run only",
+              {"TERMUX_VERSION": "test-termux", "PREFIX": "/tmp"})
 print("PASS interactive TUI menu, Enter selection, arrow/j-k navigation, wraparound, exit handling, and NO_COLOR mode")
 PY
 

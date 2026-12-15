@@ -16,6 +16,18 @@ UI_STAGE_STATES=()
 UI_EVENTS=()
 UI_META=()
 
+# Safe defaults allow other installer modules to source this file without
+# requiring an interactive terminal initialization first.
+MINMAX_RESET=""
+MINMAX_BRIGHT=""
+MINMAX_MID=""
+MINMAX_FG=""
+MINMAX_DIM=""
+MINMAX_AMBER=""
+MINMAX_RED=""
+MINMAX_CYAN=""
+MINMAX_VIOLET=""
+
 ui_init() {
 	UI_OUTPUT_FD=1
 	UI_INTERACTIVE=0
