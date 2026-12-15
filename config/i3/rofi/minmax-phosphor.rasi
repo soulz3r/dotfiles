@@ -1,11 +1,11 @@
 /* MinMax Phosphor · Rofi
- * Shared launcher theme for drun, run, window, and session menus.
+ * Palette roles mirror soulz3r/minmax.nvim.
  */
 * {
     font: "Maple Mono NF 10";
 
     background: #151822F2;
-    surface: #1B1F2A;
+    surface: #151822;
     elevated: #2A2F44;
     selection: #3A4057;
     border: #414458;
@@ -15,7 +15,8 @@
     muted: #62677F;
     disabled: #777D99;
 
-    green: #91DF79;
+    green: #B8E49B;
+    green-mid: #91DF79;
     amber: #F2AD72;
     red: #E58D91;
     blue: #8DBCF0;
