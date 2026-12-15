@@ -1,0 +1,3 @@
+# Optional AMD Xorg driver and firmware
+xf86-video-amdgpu
+gpu-firmware-kmod
