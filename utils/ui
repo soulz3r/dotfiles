@@ -64,7 +64,6 @@ ui_init() {
 			MINMAX_CYAN=''
 			MINMAX_VIOLET=''
 		fi
-		UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
 		printf '\033[?1049h\033[?25l' >&3
 	else
 		MINMAX_RESET=''
@@ -352,10 +351,10 @@ ui_render_menu() {
 ui_menu() {
 	UI_MENU_LABELS=("Install everything" "Install packages and tools" "Link configurations" "Repair installation" "Check installation" "Preview installation" "Install or update Deja" "Exit")
 	UI_MENU_VALUES=(all packages link repair check preview deja exit)
-	local selected=0 key next_key escape_code count="${#UI_MENU_LABELS[@]}" menu_stty
+	local selected=0 key next_key escape_code count="${#UI_MENU_LABELS[@]}"
 	((UI_INTERACTIVE)) || return 1
 	exec 4</dev/tty || return 1
-	menu_stty="$(stty -g </dev/tty 2>/dev/null || true)"
+	UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
 	stty -echo -icanon min 1 time 0 </dev/tty 2>/dev/null || { exec 4<&-; return 1; }
 	while :; do
 		ui_refresh_size; ui_render_menu "$selected"
@@ -374,7 +373,7 @@ ui_menu() {
 			q|Q) UI_MENU_RESULT="exit"; break ;;
 		esac
 	done
-	if [[ -n "$menu_stty" ]]; then stty "$menu_stty" </dev/tty 2>/dev/null || true; fi
+	if [[ -n "$UI_SAVED_STTY" ]]; then stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true; UI_SAVED_STTY=""; fi
 	exec 4<&-
 	UI_SCREEN_INITIALIZED=0
 	UI_RENDERED_LINES=0
