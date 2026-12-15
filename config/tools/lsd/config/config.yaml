@@ -21,7 +21,7 @@ date: relative
 
 color:
   when: auto
-  theme: default
+  theme: custom
 
 # ==========================================
 # Icons
