@@ -23,7 +23,11 @@ it does not mean every application is available on every operating system.
 | Native package manager | pacman + AUR helper | pkg | pkg |
 | Installer package/link stages | Yes | Yes | Yes |
 
-## Desktop selection\n\nArch desktop installs exactly one compositor package set. Hyprland is the default; choose i3 with `./install full --compositor i3 --yes`. Choose Hyprland explicitly with `--compositor hyprland`. The selected compositor also controls which desktop configuration targets are linked. FreeBSD desktop support remains X11/i3.\n\n## Package-manager behavior
+## Desktop selection
+
+Arch desktop installs exactly one compositor package set. Hyprland is the default; choose i3 with `./install full --compositor i3 --yes`. Choose Hyprland explicitly with `--compositor hyprland`. The selected compositor also controls which desktop configuration targets are linked. FreeBSD desktop support remains X11/i3.
+
+## Package-manager behavior
 
 - Arch uses `pacman` for official packages and `paru` for the AUR. Privileged
   pacman operations use the available `doas` or `sudo` helper.
