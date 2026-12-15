@@ -217,8 +217,14 @@ install_tools() {
 		}
 		ui_step 'Updating Termux package metadata'
 		pkg update || return 1
+		local current=0 updates=0 missing=0
+		INSTALL_PACKAGE_UPDATES=0
+		if declare -F termux_package_plan_counts >/dev/null 2>&1; then
+			read -r current updates missing <<< "$(termux_package_plan_counts)"
+		fi
 		ui_step 'Upgrading installed Termux packages'
 		pkg upgrade -y || return 1
+		INSTALL_PACKAGE_UPDATES="$updates"
 		ui_step 'Installing Termux packages'
 		pkg install -y "${TERMUX_PACKAGES[@]}" || return 1
 		ui_success "Termux package installation complete"
