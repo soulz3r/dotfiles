@@ -13,7 +13,7 @@
 
     foreground: #C6CAD8;
     bright: #D7E9C3;
-    muted: #62677F;
+    comment: #62677F;
     disabled: #777D99;
 
     green: #B8E49B;
@@ -69,12 +69,12 @@ entry {
 
 case-indicator {
     background-color: transparent;
-    text-color: @muted;
+    text-color: @comment;
 }
 
 message {
     background-color: transparent;
-    text-color: @muted;
+    text-color: @comment;
     padding: 0 4px;
 }
 
