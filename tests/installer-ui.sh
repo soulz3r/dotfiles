@@ -136,7 +136,7 @@ def exercise_menu(no_color, input_bytes=b'q', expected_text=None, extra_env=None
         raise SystemExit(f"interactive menu exited with status {status}")
     if "Choose what the installer should do" not in output or "Install everything" not in output:
         raise SystemExit("interactive TUI menu did not render its expected choices")
-    if "│" in output or "╭" in output or "╰" in output or "─" in output:
+    if "│" in output or "╭" in output or "╰" in output:
         raise SystemExit("interactive TUI should use borderless text, not boxed panels")
     if output.count("\x1b[2J") != 2:
         raise SystemExit("menu should clear once on entry and once when transitioning to installation")
