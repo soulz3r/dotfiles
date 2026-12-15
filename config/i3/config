@@ -47,12 +47,11 @@ client.placeholder      $background  $background $foreground  $background  $back
 client.background       $background
 
 exec_always --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/session"'
-exec_always --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/display"'
 
 bindsym $mod+Return exec --no-startup-id $term
-bindsym $mod+d exec --no-startup-id sh -c 'rofi -show drun -config "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/config.rasi"'
-bindsym $mod+Shift+d exec --no-startup-id sh -c 'rofi -show run -config "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/config.rasi"'
-bindsym $mod+Shift+w exec --no-startup-id sh -c 'rofi -show window -config "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/config.rasi"'
+bindsym $mod+d exec --no-startup-id sh -c 'rofi -show drun -config "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/config.rasi" -theme "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/minmax-phosphor.rasi"'
+bindsym $mod+Shift+d exec --no-startup-id sh -c 'rofi -show run -config "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/config.rasi" -theme "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/minmax-phosphor.rasi"'
+bindsym $mod+Shift+w exec --no-startup-id sh -c 'rofi -show window -config "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/config.rasi" -theme "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/minmax-phosphor.rasi"'
 bindsym $mod+q kill
 
 bindsym $mod+h focus left
@@ -148,6 +147,7 @@ bindsym $mod+Shift+x exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.conf
 bindsym $mod+Shift+p exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/power-menu"'
 bindsym $mod+Shift+o exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/wallpaper" random'
 bindsym $mod+Shift+v exec --no-startup-id sh -c 'command -v copyq >/dev/null 2>&1 && copyq toggle'
+bindsym $mod+Shift+n exec --no-startup-id sh -c 'command -v dunstctl >/dev/null 2>&1 && dunstctl history-pop'
 bindsym $mod+F12 exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/compositor" toggle'
 bindsym $mod+Shift+F12 exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/compositor" set performance'
 bindsym $mod+Ctrl+F12 exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/compositor" set compat'

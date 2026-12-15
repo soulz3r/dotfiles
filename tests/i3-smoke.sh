@@ -17,6 +17,7 @@ grep -Fq 'set $ws10 "10"' config/i3/config || fail "workspace 10 is missing"
 grep -Fq 'scripts/session' config/i3/config || fail "session startup is missing"
 grep -Fq 'scripts/audio' config/i3/config || fail "cross-platform audio helper is missing"
 grep -Fq 'scripts/power-menu' config/i3/config || fail "power menu is missing"
+grep -Fq 'dunstctl history-pop' config/i3/config || fail "notification history shortcut is missing"
 grep -Fq 'animations = (' config/i3/picom-balanced.conf || fail "Picom animations are missing"
 grep -Fq 'preset = "appear"' config/i3/picom-balanced.conf || fail "window open animation is missing"
 grep -Fq 'backend = "xrender"' config/i3/picom-compat.conf || fail "XRender fallback is missing"
@@ -33,11 +34,8 @@ else
     printf 'SKIP i3 parser (i3 is not installed)\n'
 fi
 if command -v rofi >/dev/null 2>&1; then
-    rofi_home="$(mktemp -d)"
-    mkdir -p "$rofi_home/.config/i3/rofi"
-    ln -s "$ROOT/config/i3/rofi/minmax-phosphor.rasi" "$rofi_home/.config/i3/rofi/minmax-phosphor.rasi"
-    HOME="$rofi_home" rofi -dump-theme -config "$ROOT/config/i3/rofi/config.rasi" >/dev/null || fail "Rofi theme parser"
-    rm -rf "$rofi_home"
+    rofi -dump-config -config "$ROOT/config/i3/rofi/config.rasi" >/dev/null || fail "Rofi config parser"
+    rofi -dump-theme -theme "$ROOT/config/i3/rofi/minmax-phosphor.rasi" >/dev/null || fail "Rofi theme parser"
     pass "Rofi theme parser"
 else
     printf 'SKIP Rofi parser (rofi is not installed)\n'

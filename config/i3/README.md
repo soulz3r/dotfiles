@@ -48,6 +48,7 @@ desktop shell.
 | Super + Shift + X | Lock screen |
 | Super + Shift + O | Random wallpaper |
 | Super + Shift + V | CopyQ clipboard history |
+| Super + Shift + N | Dunst notification history |
 | Print / Super + Print | Region / fullscreen screenshot |
 | Super + F12 | Toggle balanced/performance compositor |
 | Super + Shift + F12 | Performance compositor profile |

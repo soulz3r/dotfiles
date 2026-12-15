@@ -9,9 +9,10 @@ start_once() {
     if command -v pgrep >/dev/null 2>&1 && pgrep -x "$process_name" >/dev/null 2>&1; then return 0; fi
     nohup "$@" >/dev/null 2>&1 </dev/null &
 }
+"$script_dir/display" >/dev/null 2>&1 || :
 "$script_dir/compositor" start
 start_once dunst dunst --config "$config_dir/dunstrc"
-start_once xsettingsd xsettingsd --config "$config_dir/xsettingsd.conf"
+start_once xsettingsd xsettingsd --config="$config_dir/xsettingsd.conf"
 start_once copyq copyq --start-server
 start_once nm-applet nm-applet
 start_once dex dex --autostart --environment i3

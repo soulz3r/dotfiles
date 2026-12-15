@@ -4,7 +4,7 @@ config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
 config_dir="$config_home/i3"
 script_dir="$config_dir/scripts"
 command -v rofi >/dev/null 2>&1 || { printf 'Rofi is not installed.\n' >&2; exit 1; }
-choice=$(printf '%s\n' 'Lock' 'Suspend' 'Logout' 'Reboot' 'Power off' | rofi -dmenu -i -p 'Session' -config "$config_dir/rofi/config.rasi") || exit 0
+choice=$(printf '%s\n' 'Lock' 'Suspend' 'Logout' 'Reboot' 'Power off' | rofi -dmenu -i -p 'Session' -config "$config_dir/rofi/config.rasi" -theme "$config_dir/rofi/minmax-phosphor.rasi") || exit 0
 run_privileged() {
     if [ "$(id -u)" -eq 0 ]; then "$@"
     elif command -v doas >/dev/null 2>&1; then doas "$@"

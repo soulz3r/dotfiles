@@ -1,4 +1,3 @@
-@theme "~/.config/i3/rofi/minmax-phosphor.rasi"
 configuration {
     modi: "drun,run,window";
     show-icons: true;
