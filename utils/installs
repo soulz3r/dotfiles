@@ -517,16 +517,20 @@ install_neovim_plugins() {
 
 
 run_privileged() {
+	local status=0
+	if ((${UI_INTERACTIVE:-0})); then printf '\033[?25h' >&"${UI_OUTPUT_FD:-1}"; fi
 	if [[ "$(id -u)" -eq 0 ]]; then
-		"$@"
+		if "$@"; then status=0; else status=$?; fi
 	elif command -v doas >/dev/null 2>&1; then
-		doas "$@"
+		if doas "$@"; then status=0; else status=$?; fi
 	elif command -v sudo >/dev/null 2>&1; then
-		sudo "$@"
+		if sudo "$@"; then status=0; else status=$?; fi
 	else
 		ui_error "Root privileges required; install doas or sudo, or run as root"
-		return 1
+		status=1
 	fi
+	if ((${UI_INTERACTIVE:-0})); then printf '\033[?25l' >&"${UI_OUTPUT_FD:-1}"; fi
+	return "$status"
 }
 
 install_maple_font_freebsd() {

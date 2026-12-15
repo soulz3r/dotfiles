@@ -28,7 +28,14 @@ cd ~/Projects/dotfiles
 ./install
 ```
 
-The default command installs the platform's package set, links supported
+When launched in a terminal, `./install` opens the centered MinMax
+installer menu. Select **Install everything** to run the complete setup, or
+choose an individual operation. In non-interactive sessions, `./install`
+keeps its automatic full-install behavior. The dashboard reports stage status,
+recent activity, and useful failure output. Set `NO_COLOR=1` or redirect
+output to use its plain-text renderer.
+
+The full install configures the platform package set, links supported
 configurations, and synchronizes and verifies Neovim plugins on supported
 platforms. The FreeBSD profile builds CLIAMP from source with the native
 compatibility patches and audio dependencies required by its OSS-backed ALSA

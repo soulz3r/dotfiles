@@ -8,6 +8,7 @@ UI_PANEL_WIDTH=72
 UI_INNER_WIDTH=68
 UI_SECTION="Preparing installer"
 UI_PLATFORM="unknown"
+UI_STAGE_TOTAL=0
 UI_LOG_FILE=""
 UI_SAVED_STTY=""
 UI_STAGE_NAMES=()
@@ -18,7 +19,7 @@ UI_META=()
 ui_init() {
 	UI_OUTPUT_FD=1
 	UI_INTERACTIVE=0
-	if [[ -t 1 && -t 0 && -r /dev/tty && -z "\${NO_COLOR:-}" && "\${TERM:-dumb}" != "dumb" ]]; then
+	if [[ -t 1 && -t 0 && -r /dev/tty && -z "${NO_COLOR:-}" && "${TERM:-dumb}" != "dumb" ]]; then
 		exec 3>&1
 		UI_OUTPUT_FD=3
 		UI_INTERACTIVE=1
@@ -44,7 +45,7 @@ ui_init() {
 		MINMAX_VIOLET=''
 	fi
 	if ((UI_INTERACTIVE)); then
-		UI_LOG_FILE="$(mktemp "\${TMPDIR:-/tmp}/minmax-installer.XXXXXX")" || {
+		UI_LOG_FILE="$(mktemp "${TMPDIR:-/tmp}/minmax-installer.XXXXXX")" || {
 			printf '\033[?25h' >&3
 			exec 3>&-
 			UI_INTERACTIVE=0
@@ -57,13 +58,13 @@ ui_init() {
 
 ui_refresh_size() {
 	local size rows columns
-	UI_COLUMNS="\${COLUMNS:-80}"
-	UI_LINES="\${LINES:-24}"
+	UI_COLUMNS="${COLUMNS:-80}"
+	UI_LINES="${LINES:-24}"
 	if ((UI_INTERACTIVE)) && command -v stty >/dev/null 2>&1; then
 		size="$(stty size </dev/tty 2>/dev/null || true)"
 		if [[ "$size" =~ ^([0-9]+)[[:space:]]+([0-9]+)$ ]]; then
-			rows="\${BASH_REMATCH[1]}"
-			columns="\${BASH_REMATCH[2]}"
+			rows="${BASH_REMATCH[1]}"
+			columns="${BASH_REMATCH[2]}"
 			UI_LINES="$rows"
 			UI_COLUMNS="$columns"
 		fi
@@ -80,69 +81,71 @@ ui_refresh_size() {
 ui_emit() { printf '%b' "$*" >&"$UI_OUTPUT_FD"; }
 
 ui_center_line() {
-	local value="$1" color="\${2:-}"
-	local padding=$(((UI_COLUMNS - \${#1}) / 2))
+	local value="$1" color="${2:-}"
+	local padding=$(((UI_COLUMNS - ${#1}) / 2))
 	((padding < 0)) && padding=0
 	printf '%*s%b%s%b\n' "$padding" "" "$color" "$value" "$MINMAX_RESET" >&"$UI_OUTPUT_FD"
 }
 
 ui_frame_border() {
-	local side="$1" fill
+	local left="$1" right="$2" fill
 	printf -v fill '%*s' "$((UI_PANEL_WIDTH - 2))" ''
-	fill="\${fill// /─}"
-	ui_center_line "\${side}\${fill}\${side}" "$MINMAX_MID"
+	fill="${fill// /─}"
+	ui_center_line "${left}${fill}${right}" "$MINMAX_MID"
 }
 
 ui_panel_row() {
 	local value="$1"
 	local padding=$(((UI_COLUMNS - UI_PANEL_WIDTH) / 2))
 	((padding < 0)) && padding=0
-	if ((\${#value} > UI_INNER_WIDTH)); then value="\${value:0:UI_INNER_WIDTH}"; fi
+	if ((${#value} > UI_INNER_WIDTH)); then value="${value:0:UI_INNER_WIDTH}"; fi
 	printf '%*s%b│%b %-*s %b│%b\n' "$padding" "" "$MINMAX_MID" "$MINMAX_RESET" "$UI_INNER_WIDTH" "$value" "$MINMAX_MID" "$MINMAX_RESET" >&"$UI_OUTPUT_FD"
 }
 
 ui_render() {
 	((UI_INTERACTIVE)) || return 0
 	ui_refresh_size
-	local stage_count="\${#UI_STAGE_NAMES[@]}" event_count="\${#UI_EVENTS[@]}"
-	local rows=$((16 + stage_count + (event_count < 5 ? event_count : 5)))
+	local stage_count="${#UI_STAGE_NAMES[@]}" event_count="${#UI_EVENTS[@]}" meta_count="${#UI_META[@]}"
+	local visible_events="$event_count"
+	((visible_events > 5)) && visible_events=5
+	local rows=$((12 + stage_count + meta_count + visible_events))
 	local top_padding=$(((UI_LINES - rows) / 2))
 	local index done_count=0 percent filled bar_width=24 bar="" message start
 	((top_padding < 0)) && top_padding=0
 	ui_emit $'\033[2J\033[H'
 	for ((index = 0; index < top_padding; index++)); do ui_emit $'\n'; done
-	ui_frame_border '╭'
+	ui_frame_border '╭' '╮'
 	ui_panel_row "MINMAX  /  DOTFILES"
 	ui_panel_row "Cross-platform environment installer"
-	ui_frame_border '├'
-	ui_panel_row "SYSTEM      \${UI_PLATFORM}"
-	for message in "\${UI_META[@]}"; do ui_panel_row "$message"; done
-	ui_frame_border '├'
+	ui_frame_border '├' '┤'
+	ui_panel_row "SYSTEM      ${UI_PLATFORM}"
+	for message in "${UI_META[@]}"; do ui_panel_row "$message"; done
+	ui_frame_border '├' '┤'
 	ui_panel_row "$UI_SECTION"
 	ui_panel_row "INSTALLATION PROGRESS"
-	for message in "\${UI_STAGE_STATES[@]}"; do [[ "$message" == "done" ]] && done_count=$((done_count + 1)); done
-	if ((\${UI_STAGE_TOTAL:-0} > 0)); then percent=$((done_count * 100 / UI_STAGE_TOTAL)); else percent=0; fi
+	for message in "${UI_STAGE_STATES[@]}"; do [[ "$message" == "done" ]] && done_count=$((done_count + 1)); done
+	if ((${UI_STAGE_TOTAL:-0} > 0)); then percent=$((done_count * 100 / UI_STAGE_TOTAL)); else percent=0; fi
 	filled=$((percent * bar_width / 100))
 	for ((index = 0; index < bar_width; index++)); do if ((index < filled)); then bar+="━"; else bar+="─"; fi; done
-	ui_panel_row "[\${bar}] \${percent}%  (\${done_count}/\${UI_STAGE_TOTAL:-0})"
+	ui_panel_row "[${bar}] ${percent}%  (${done_count}/${UI_STAGE_TOTAL:-0})"
 	for ((index = 0; index < stage_count; index++)); do
-		case "\${UI_STAGE_STATES[index]}" in
-			done) message="✓  \${UI_STAGE_NAMES[index]}  [DONE]" ;;
-			running) message="●  \${UI_STAGE_NAMES[index]}  [RUNNING]" ;;
-			failed) message="✗  \${UI_STAGE_NAMES[index]}  [FAILED]" ;;
-			skipped) message="·  \${UI_STAGE_NAMES[index]}  [SKIPPED]" ;;
-			*) message="○  \${UI_STAGE_NAMES[index]}  [PENDING]" ;;
+		case "${UI_STAGE_STATES[index]}" in
+			done) message="✓  ${UI_STAGE_NAMES[index]}  [DONE]" ;;
+			running) message="●  ${UI_STAGE_NAMES[index]}  [RUNNING]" ;;
+			failed) message="✗  ${UI_STAGE_NAMES[index]}  [FAILED]" ;;
+			skipped) message="·  ${UI_STAGE_NAMES[index]}  [SKIPPED]" ;;
+			*) message="○  ${UI_STAGE_NAMES[index]}  [PENDING]" ;;
 		esac
 		ui_panel_row "$message"
 	done
-	ui_frame_border '├'
+	ui_frame_border '├' '┤'
 	ui_panel_row "ACTIVITY"
 	start=$((event_count - 5))
 	((start < 0)) && start=0
 	if ((event_count == 0)); then ui_panel_row "Waiting for installer activity..."; else
-		for ((index = start; index < event_count; index++)); do ui_panel_row "\${UI_EVENTS[index]}"; done
+		for ((index = start; index < event_count; index++)); do ui_panel_row "${UI_EVENTS[index]}"; done
 	fi
-	ui_frame_border '╰'
+	ui_frame_border '╰' '╯'
 }
 
 ui_add_event() {
@@ -152,9 +155,9 @@ ui_add_event() {
 		done) symbol="✓" ;; warn) symbol="!" ;; error) symbol="✗" ;;
 		step) symbol="◇" ;; output) symbol="›" ;; skip) symbol="·" ;; *) symbol="·" ;;
 	esac
-	message="\${message//$'\n'/ }"
+	message="${message//$'\n'/ }"
 	UI_EVENTS+=("$symbol  $message")
-	if ((\${#UI_EVENTS[@]} > 30)); then UI_EVENTS=("\${UI_EVENTS[@]: -30}"); fi
+	if ((${#UI_EVENTS[@]} > 30)); then UI_EVENTS=("${UI_EVENTS[@]: -30}"); fi
 	if ((UI_INTERACTIVE)); then ui_render; else
 		case "$kind" in
 			done) printf '  %b✓%b %s\n' "$MINMAX_FG" "$MINMAX_RESET" "$message" >&"$UI_OUTPUT_FD" ;;
@@ -168,7 +171,7 @@ ui_add_event() {
 	fi
 }
 
-ui_begin() { UI_PLATFORM="\${1:-\${PLATFORM:-unknown}}"; UI_SECTION="Starting installation"; ui_render; }
+ui_begin() { UI_PLATFORM="${1:-${PLATFORM:-unknown}}"; UI_SECTION="Starting installation"; ui_render; }
 
 ui_banner() {
 	if ((UI_INTERACTIVE)); then ui_render; return 0; fi
@@ -198,8 +201,8 @@ ui_stage_plan() {
 ui_stage() {
 	local index="$1" total="$2" label="$3"
 	UI_STAGE_TOTAL="$total"
-	while ((\${#UI_STAGE_NAMES[@]} < index)); do
-		UI_STAGE_NAMES+=("Stage $((\${#UI_STAGE_NAMES[@]} + 1))")
+	while ((${#UI_STAGE_NAMES[@]} < index)); do
+		UI_STAGE_NAMES+=("Stage $((${#UI_STAGE_NAMES[@]} + 1))")
 		UI_STAGE_STATES+=("pending")
 	done
 	UI_STAGE_NAMES[index-1]="$label"; UI_STAGE_STATES[index-1]="running"
@@ -209,7 +212,7 @@ ui_stage() {
 }
 ui_stage_result() {
 	local index="$1" state="$2"
-	if ((index > 0 && index <= \${#UI_STAGE_STATES[@]})); then UI_STAGE_STATES[index-1]="$state"; fi
+	if ((index > 0 && index <= ${#UI_STAGE_STATES[@]})); then UI_STAGE_STATES[index-1]="$state"; fi
 	ui_render
 }
 
@@ -223,8 +226,8 @@ ui_log() { ui_add_event output "$*"; }
 ui_kv() {
 	local key="$1"; shift
 	local value="$*"
-	UI_META+=("\${key}: \${value}")
-	if ((\${#UI_META[@]} > 4)); then UI_META=("\${UI_META[@]: -4}"); fi
+	UI_META+=("${key}: ${value}")
+	if ((${#UI_META[@]} > 4)); then UI_META=("${UI_META[@]: -4}"); fi
 	if ((UI_INTERACTIVE)); then ui_render; else
 		printf '  %b%-16s%b %s\n' "$MINMAX_DIM" "$key" "$MINMAX_RESET" "$value" >&"$UI_OUTPUT_FD"
 	fi
@@ -233,28 +236,28 @@ ui_divider() { ((UI_INTERACTIVE)) && return 0; printf '%b  ·  ·  ·  ·  ·  �
 
 ui_render_menu() {
 	local selected="$1" index value rows top_padding
-	rows=$((9 + \${#UI_MENU_LABELS[@]})); top_padding=$(((UI_LINES - rows) / 2))
+	rows=$((9 + ${#UI_MENU_LABELS[@]})); top_padding=$(((UI_LINES - rows) / 2))
 	((top_padding < 0)) && top_padding=0
 	ui_emit $'\033[2J\033[H'
 	for ((index = 0; index < top_padding; index++)); do ui_emit $'\n'; done
-	ui_frame_border '╭'
+	ui_frame_border '╭' '╮'
 	ui_panel_row "MINMAX  /  DOTFILES"
 	ui_panel_row "Choose what the installer should do"
-	ui_frame_border '├'
-	for ((index = 0; index < \${#UI_MENU_LABELS[@]}; index++)); do
-		if ((index == selected)); then value="›  \${UI_MENU_LABELS[index]}"; else value="   \${UI_MENU_LABELS[index]}"; fi
+	ui_frame_border '├' '┤'
+	for ((index = 0; index < ${#UI_MENU_LABELS[@]}; index++)); do
+		if ((index == selected)); then value="›  ${UI_MENU_LABELS[index]}"; else value="   ${UI_MENU_LABELS[index]}"; fi
 		ui_panel_row "$value"
 	done
-	ui_frame_border '├'
+	ui_frame_border '├' '┤'
 	ui_panel_row "↑ / ↓ or j / k to navigate"
 	ui_panel_row "Enter to select  ·  q or Esc to exit"
-	ui_frame_border '╰'
+	ui_frame_border '╰' '╯'
 }
 
 ui_menu() {
 	UI_MENU_LABELS=("Install everything" "Install packages and tools" "Link configurations" "Repair installation" "Check installation" "Preview installation" "Install or update Deja" "Exit")
 	UI_MENU_VALUES=(all packages link repair check preview deja exit)
-	local selected=0 key next_key escape_code count="\${#UI_MENU_LABELS[@]}"
+	local selected=0 key next_key escape_code count="${#UI_MENU_LABELS[@]}"
 	((UI_INTERACTIVE)) || return 1
 	exec 4</dev/tty || return 1
 	UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
@@ -272,7 +275,7 @@ ui_menu() {
 				;;
 			k) selected=$(((selected + count - 1) % count)) ;;
 			j) selected=$(((selected + 1) % count)) ;;
-			$'\n'|$'\r') UI_MENU_RESULT="\${UI_MENU_VALUES[selected]}"; break ;;
+			$'\n'|$'\r') UI_MENU_RESULT="${UI_MENU_VALUES[selected]}"; break ;;
 			q|Q) UI_MENU_RESULT="exit"; break ;;
 		esac
 	done
