@@ -79,5 +79,6 @@ install_arch_fonts() {
 		return 0
 	fi
 	ui_step "Installing optional Maple Mono NF font"
-	paru -S --needed maplemono-nf
+	paru -S --needed maplemono-nf || return 1
+	INSTALL_FONT_INSTALLED=1
 }
