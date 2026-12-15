@@ -138,6 +138,8 @@ grep -Fq 'link_zsh' utils/symlinks || fail "Cross-platform Zsh linking is missin
 grep -Fq 'link_nvim' utils/symlinks || fail "Cross-platform Neovim linking is missing"
 grep -Fq '<family>Maple Mono NF CN</family>' config/fontconfig/60-maple-mono.conf || fail "Fontconfig must fall back to the FreeBSD Maple Mono NF CN family"
 grep -Fq 'install-$(date +%Y%m%d-%H%M%S).XXXXXX' install || fail "Installer failure log template must be compatible with BSD mktemp"
+grep -Fq 'make_command="gmake"' utils/installs || fail "FreeBSD Deja builds must use GNU Make rather than BSD make"
+grep -Fq '"$make_command" build' utils/installs || fail "Deja build must use the platform-selected Make executable"
 grep -Fq 'run_privileged systemctl enable --now dotfiles-disable-gpp0-wakeup.service' utils/symlinks || fail "GPP0 workaround must honor doas/sudo privilege selection"
 ! grep -Fq 'install_gpp0_wakeup_fix || return 1' utils/symlinks || fail "hardware-specific GPP0 workaround must not run during generic linking"
 grep -Fq -- '--gpp0-wakeup' install || fail "GPP0 workaround must be an explicit opt-in installer action"
