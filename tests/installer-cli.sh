@@ -29,6 +29,10 @@ if parse_installer_args full --force --ask; then
 	echo "FAIL conflicting overwrite flags were accepted" >&2
 	exit 1
 fi
+if parse_installer_args full --yes --ask; then
+	echo "FAIL --yes and --ask were accepted together" >&2
+	exit 1
+fi
 if parse_installer_args full --verbose --quiet; then
 	echo "FAIL conflicting output flags were accepted" >&2
 	exit 1
