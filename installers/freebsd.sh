@@ -459,7 +459,6 @@ install_freebsd_packages() {
 		fi
 	done
 
-	install_maple_font_freebsd || package_failures=1
 
 	if ((package_failures)); then
 		ui_error "FreeBSD setup did not complete successfully"
