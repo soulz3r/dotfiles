@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-tmp="$(mktemp -d)"\nTMPDIR="$tmp"\nexport TMPDIR
+tmp="$(mktemp -d)"
+TMPDIR="$tmp"
+export TMPDIR
 trap 'rm -rf "$tmp"' EXIT
 source "$ROOT/utils/ui"
 source "$ROOT/lib/installer/stages.sh"
