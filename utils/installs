@@ -589,10 +589,8 @@ install_freebsd_packages() {
 
 	local -a available_packages=()
 	local -a packages_to_check=()
-	local -a safe_packages=()
 	local -a installed_packages=()
-	local -a skipped_packages=()
-	local package package_result
+	local package
 	local package_failures=0
 
 	for package in "${FREEBSD_PACKAGES[@]}"; do
@@ -605,7 +603,7 @@ install_freebsd_packages() {
 		if [[ -n "${search_result//[[:space:]]/}" ]]; then
 			available_packages+=("$package")
 		else
-			ui_warn "Required package is unavailable in the configured FreeBSD repositories: $package"
+			ui_error "Required package is unavailable in the configured FreeBSD repositories: $package"
 			package_failures=1
 		fi
 	done
@@ -615,8 +613,9 @@ install_freebsd_packages() {
 		return 1
 	fi
 
-	# pkg info is authoritative for installed state. Already-installed
-	# packages must not be sent through the dependency planner or installer.
+	# Ask pkg which manifest entries are already installed. pkg itself handles
+	# dependency resolution; do not second-guess its dry-run output or filter
+	# dependencies such as linux_base-rl9 out of the installation plan.
 	for package in "${available_packages[@]}"; do
 		if pkg info -e "$package" >/dev/null 2>&1; then
 			installed_packages+=("$package")
@@ -630,98 +629,32 @@ install_freebsd_packages() {
 	fi
 
 	if (("${#packages_to_check[@]}" > 0)); then
-		ui_step "Checking dependencies for ${#packages_to_check[@]} remaining packages"
-		local package_plan_file
-		package_plan_file="$(mktemp "${TMPDIR:-/tmp}/dotfiles-pkg-plan.XXXXXX")" || return 1
-
-		# Resolve each package without installing it. Some ports pull in
-		# linux_base-rl9, which this native FreeBSD setup does not enable.
-		if ! run_privileged sh -c '
-			for package do
-				output=$(pkg install -U -n -y "$package" 2>&1)
-				status=$?
-				if [ "$status" -ne 0 ]; then
-					printf "FAIL|%s\n" "$package"
-				elif printf "%s\n" "$output" | grep -Eq "linux_base-rl9([[:space:]-]|$)"; then
-					printf "LINUX|%s\n" "$package"
-				else
-					printf "OK|%s\n" "$package"
-				fi
-			done
-		' sh "${packages_to_check[@]}" > "$package_plan_file"; then
-			rm -f -- "$package_plan_file"
-			ui_error "FreeBSD package dependency preflight could not run"
-			return 1
+		ui_step "Installing ${#packages_to_check[@]} missing FreeBSD packages"
+		# Install the complete missing set in one pkg transaction so pkg can
+		# resolve dependencies and conflicts using its own solver.
+		if ! run_privileged pkg install -U -y "${packages_to_check[@]}"; then
+			ui_warn "Batch package installation did not complete; retrying remaining packages individually"
 		fi
-
-		while IFS= read -r package_result || [[ -n "$package_result" ]]; do
-			case "$package_result" in
-			OK\|*)
-				safe_packages+=("${package_result#OK|}")
-				;;
-			LINUX\|*)
-				package="${package_result#LINUX|}"
-				ui_warn "Skipping $package because it requires linux_base-rl9, which this setup does not enable"
-				skipped_packages+=("$package")
-				;;
-			FAIL\|*)
-				package="${package_result#FAIL|}"
-				ui_warn "FreeBSD could not resolve dependencies for required package: $package"
-				package_failures=1
-				;;
-			'')
-				;;
-			*)
-				ui_warn "Unexpected FreeBSD package preflight result: $package_result"
-				package_failures=1
-				;;
-			esac
-		done < "$package_plan_file"
-		rm -f -- "$package_plan_file"
 	fi
 
-	if (("${#safe_packages[@]}" > 0)); then
-		ui_step "Installing ${#safe_packages[@]} FreeBSD packages"
-		if ! run_privileged pkg install -U -y "${safe_packages[@]}"; then
-			ui_warn "Batch installation failed; retrying packages individually"
-			local install_report
-			install_report="$(run_privileged sh -c '
-				failed=0
-				for package do
-					if ! pkg install -U -y "$package"; then
-						printf "FAIL|%s\n" "$package"
-						failed=1
-					fi
-				done
-				exit "$failed"
-			' sh "${safe_packages[@]}" 2>&1)" || {
-				printf '%s\n' "$install_report"
-				ui_warn "One or more individual FreeBSD package installations failed"
-				package_failures=1
-			}
-		fi
-	elif (("${#installed_packages[@]}" == 0)) && (("${#packages_to_check[@]}" > 0)); then
-		ui_warn "No packages were eligible for installation after dependency checks"
-	fi
-
-	# A successful pkg exit status is not enough: verify every eligible
-	# package against the installed database so a partial batch cannot pass.
+	# Verify the installed database, not the pkg command's exit status. If the
+	# batch was partial or failed, retry each package that is still missing.
 	for package in "${available_packages[@]}"; do
 		if pkg info -e "$package" >/dev/null 2>&1; then
 			continue
 		fi
-		local intentionally_skipped=0
-		for skipped in "${skipped_packages[@]}"; do
-			if [[ "$skipped" == "$package" ]]; then
-				intentionally_skipped=1
-				break
-			fi
-		done
-		if ((intentionally_skipped)); then
+
+		ui_step "Retrying missing package: $package"
+		if ! run_privileged pkg install -U -y "$package"; then
+			ui_error "Could not install required FreeBSD package: $package"
+			package_failures=1
 			continue
 		fi
-		ui_error "Package installation did not produce an installed package: $package"
-		package_failures=1
+
+		if ! pkg info -e "$package" >/dev/null 2>&1; then
+			ui_error "pkg completed without registering the required package: $package"
+			package_failures=1
+		fi
 	done
 
 	install_maple_font_freebsd || package_failures=1
