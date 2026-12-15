@@ -68,5 +68,5 @@ FREEBSD_PACKAGES=(
 
 FREEBSD_DOTS=(
 	"$CONFIG_DIR/fish"
-	"$CONFIG_DIR/nvim" "$CONFIG_DIR/i3" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux"
+	"$CONFIG_DIR/nvim" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux"
 )
