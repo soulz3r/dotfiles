@@ -121,6 +121,7 @@ ui_render() {
 	ui_refresh_size
 	local i done_count=0 failed_count=0 running_count=0 processed=0 percent=0
 	local bar_width filled bar="" activity_top activity_rows start row message moving=0 remaining=0
+	local stage_rows stage_start
 	local -a summary=()
 	for ((i=0;i<${#UI_STAGE_NAMES[@]};i++)); do
 		case "${UI_STAGE_STATES[i]}" in
@@ -145,21 +146,34 @@ ui_render() {
 		else bar+="─"; fi
 	done
 	local -a spinner=('◐' '◓' '◑' '◒')
-	ui_put 1 "MINMAX  /  DOTFILES" "$MINMAX_BRIGHT"
-	ui_put 2 "Cross-platform environment installer" "$MINMAX_DIM"
-	ui_put 3 "$UI_PLATFORM" "$MINMAX_MID"
-	ui_put 5 "INSTALLATION" "$MINMAX_BRIGHT"
-	ui_put 6 "${spinner[UI_SPINNER_FRAME%4]}  $UI_SECTION" "$MINMAX_CYAN"
-	ui_put 8 "[$bar]  $percent%" "$MINMAX_MID"
-	ui_put 9 "$processed/$UI_STAGE_TOTAL stages complete  ·  $running_count running  ·  $failed_count failed" "$MINMAX_DIM"
-	ui_put 11 "STAGES" "$MINMAX_BRIGHT"
-	for ((i=0;i<4;i++)); do
+
+	if ((UI_LINES<18)); then
+		ui_put 1 "MINMAX  /  DOTFILES" "$MINMAX_BRIGHT"
+		ui_put 2 "$UI_SECTION" "$MINMAX_CYAN"
+		ui_put 3 "[$bar]  $percent%" "$MINMAX_MID"
+		ui_put 4 "$processed/$UI_STAGE_TOTAL stages  ·  $failed_count failed" "$MINMAX_DIM"
+		ui_put 6 "STAGES" "$MINMAX_BRIGHT"
+		stage_rows=2; stage_start=7; activity_top=9
+	else
+		ui_put 1 "MINMAX  /  DOTFILES" "$MINMAX_BRIGHT"
+		ui_put 2 "Cross-platform environment installer" "$MINMAX_DIM"
+		ui_put 3 "$UI_PLATFORM" "$MINMAX_MID"
+		ui_put 5 "INSTALLATION" "$MINMAX_BRIGHT"
+		ui_put 6 "${spinner[UI_SPINNER_FRAME%4]}  $UI_SECTION" "$MINMAX_CYAN"
+		ui_put 8 "[$bar]  $percent%" "$MINMAX_MID"
+		ui_put 9 "$processed/$UI_STAGE_TOTAL stages complete  ·  $running_count running  ·  $failed_count failed" "$MINMAX_DIM"
+		ui_put 11 "STAGES" "$MINMAX_BRIGHT"
+		stage_start=12
+		if ((UI_LINES<22)); then stage_rows=2; activity_top=15
+		else stage_rows=4; activity_top=17; fi
+	fi
+
+	for ((i=0;i<stage_rows;i++)); do
 		if ((i<${#summary[@]})); then
 			case "${UI_STAGE_STATES[i]}" in done) message="$MINMAX_FG";; running) message="$MINMAX_CYAN";; failed) message="$MINMAX_RED";; *) message="$MINMAX_DIM";; esac
-			ui_put "$((12+i))" "${summary[i]}" "$message"
-		else ui_put "$((12+i))" ""; fi
+			ui_put "$((stage_start+i))" "${summary[i]}" "$message"
+		else ui_put "$((stage_start+i))" ""; fi
 	done
-	activity_top=17; ((UI_LINES<22)) && activity_top=16
 	ui_put "$activity_top" "ACTIVITY" "$MINMAX_BRIGHT"
 	activity_rows=$((UI_LINES-activity_top-1)); ((activity_rows<1)) && activity_rows=1
 	start=$(("${#UI_EVENTS[@]}"-activity_rows)); ((start<0)) && start=0
@@ -170,7 +184,6 @@ ui_render() {
 	done
 	UI_SCREEN_INITIALIZED=1
 }
-
 ui_add_event() {
 	local kind="$1"; shift; local message="$*" symbol
 	case "$kind" in done) symbol="✓";; warn) symbol="!";; error) symbol="✗";; step) symbol="◇";; output) symbol="›";; skip) symbol="·";; *) symbol="·";; esac
