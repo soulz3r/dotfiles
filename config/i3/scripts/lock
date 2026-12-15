@@ -1,0 +1,4 @@
+#!/bin/sh
+set -u
+command -v i3lock >/dev/null 2>&1 || { printf 'i3lock is not installed.\n' >&2; exit 1; }
+exec i3lock --color=151822

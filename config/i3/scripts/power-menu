@@ -1,0 +1,24 @@
+#!/bin/sh
+set -u
+config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
+config_dir="$config_home/i3"
+script_dir="$config_dir/scripts"
+command -v rofi >/dev/null 2>&1 || { printf 'Rofi is not installed.\n' >&2; exit 1; }
+choice=$(printf '%s\n' 'Lock' 'Suspend' 'Logout' 'Reboot' 'Power off' | rofi -dmenu -i -p 'Session' -config "$config_dir/rofi/config.rasi") || exit 0
+run_privileged() {
+    if [ "$(id -u)" -eq 0 ]; then "$@"
+    elif command -v doas >/dev/null 2>&1; then doas "$@"
+    elif command -v sudo >/dev/null 2>&1; then sudo "$@"
+    else printf 'doas or sudo is required for this power action.\n' >&2; return 1
+    fi
+}
+case "$choice" in
+    Lock) "$script_dir/lock" ;;
+    Suspend)
+        "$script_dir/lock"; sleep 1
+        case "$(uname -s)" in FreeBSD) run_privileged acpiconf -s 3 ;; *) systemctl suspend ;; esac ;;
+    Logout) i3-msg exit ;;
+    Reboot) case "$(uname -s)" in FreeBSD) run_privileged shutdown -r now ;; *) systemctl reboot ;; esac ;;
+    "Power off") case "$(uname -s)" in FreeBSD) run_privileged shutdown -p now ;; *) systemctl poweroff ;; esac ;;
+    *) exit 0 ;;
+esac

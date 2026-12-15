@@ -1,0 +1,26 @@
+#!/bin/sh
+set -u
+wallpaper_dir=${MINMAX_WALLPAPER_DIR:-"$HOME/Pictures/Wallpapers"}
+usage() { printf 'Usage: %s {restore|random|set IMAGE}\n' "$0" >&2; }
+set_wallpaper() {
+    image=$1
+    [ -f "$image" ] || { printf 'Wallpaper not found: %s\n' "$image" >&2; return 1; }
+    command -v feh >/dev/null 2>&1 || { printf 'feh is not installed.\n' >&2; return 1; }
+    feh --no-fehbg --bg-fill "$image"
+    mkdir -p "$HOME/.local/state/i3" || return 1
+    printf '%s\n' "$image" > "$HOME/.local/state/i3/wallpaper"
+}
+case "${1:-}" in
+    restore)
+        if [ -r "$HOME/.local/state/i3/wallpaper" ]; then
+            IFS= read -r image < "$HOME/.local/state/i3/wallpaper" || exit 0
+            set_wallpaper "$image"
+        elif [ -r "$HOME/.fehbg" ]; then sh "$HOME/.fehbg"; fi ;;
+    random)
+        [ -d "$wallpaper_dir" ] || { printf 'Wallpaper directory does not exist: %s\n' "$wallpaper_dir" >&2; exit 1; }
+        selected=$(find "$wallpaper_dir" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.bmp' \) -print | awk 'BEGIN { srand() } { files[NR] = $0 } END { if (NR) print files[int(rand() * NR) + 1] }')
+        [ -n "$selected" ] || { printf 'No supported images found in %s\n' "$wallpaper_dir" >&2; exit 1; }
+        set_wallpaper "$selected" ;;
+    set) [ "$#" -eq 2 ] || { usage; exit 2; }; set_wallpaper "$2" ;;
+    *) usage; exit 2 ;;
+esac

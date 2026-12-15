@@ -1,0 +1,65 @@
+[global]
+    monitor = 0
+    follow = mouse
+    width = (340, 420)
+    height = 180
+    origin = top-right
+    offset = 14x14
+    notification_limit = 6
+    progress_bar = true
+    progress_bar_height = 6
+    progress_bar_min_width = 160
+    progress_bar_max_width = 340
+    indicate_hidden = yes
+    transparency = 4
+    separator_height = 2
+    padding = 14
+    horizontal_padding = 14
+    text_icon_padding = 10
+    frame_width = 1
+    frame_color = "#414458"
+    separator_color = frame
+    sort = yes
+    font = Maple Mono NF 9
+    line_height = 0
+    markup = full
+    format = "<b>%s</b>\n%b"
+    alignment = left
+    vertical_alignment = center
+    show_age_threshold = 60
+    ellipsize = middle
+    ignore_newline = no
+    stack_duplicates = true
+    hide_duplicate_count = false
+    show_indicators = yes
+    icon_position = left
+    min_icon_size = 24
+    max_icon_size = 48
+    sticky_history = yes
+    history_length = 20
+    browser = xdg-open
+    always_run_script = true
+    title = Dunst
+    class = Dunst
+    corner_radius = 10
+    mouse_left_click = close_current
+    mouse_middle_click = do_action
+    mouse_right_click = close_all
+
+[urgency_low]
+    background = "#1B1F2A"
+    foreground = "#789B78"
+    frame_color = "#414458"
+    timeout = 4
+
+[urgency_normal]
+    background = "#1B1F2A"
+    foreground = "#C6CAD8"
+    frame_color = "#91DF79"
+    timeout = 6
+
+[urgency_critical]
+    background = "#2A1F2A"
+    foreground = "#F0A7AA"
+    frame_color = "#E58D91"
+    timeout = 0

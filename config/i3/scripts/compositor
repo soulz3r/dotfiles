@@ -1,0 +1,40 @@
+#!/bin/sh
+set -u
+config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
+state_home=${XDG_STATE_HOME:-"$HOME/.local/state"}
+config_dir="$config_home/i3"
+state_dir="$state_home/i3"
+profile_file="$state_dir/picom-profile"
+mkdir -p "$state_dir" || exit 1
+profile=balanced
+if [ -r "$profile_file" ]; then IFS= read -r profile < "$profile_file" || profile=balanced; fi
+notify() { command -v notify-send >/dev/null 2>&1 && notify-send "MinMax compositor" "$1" >/dev/null 2>&1 || :; }
+save_profile() {
+    case "$1" in balanced|performance|compat) profile=$1 ;; *) printf 'Usage: %s set {balanced|performance|compat}\n' "$0" >&2; exit 2 ;; esac
+    printf '%s\n' "$profile" > "$profile_file"
+}
+start_compositor() {
+    command -v picom >/dev/null 2>&1 || { notify "Picom is not installed; continuing without compositing."; return 0; }
+    config="$config_dir/picom-$profile.conf"
+    [ -r "$config" ] || { printf 'Picom profile not found: %s\n' "$config" >&2; return 1; }
+    pgrep -x picom >/dev/null 2>&1 && return 0
+    nohup picom --config "$config" >/dev/null 2>&1 </dev/null &
+    sleep 1
+    pgrep -x picom >/dev/null 2>&1 && { notify "Profile: $profile"; return 0; }
+    notify "Picom failed to start. Try the compatibility profile."
+    return 1
+}
+action=${1:-status}
+case "$action" in
+    start) start_compositor ;;
+    restart) pkill -x picom >/dev/null 2>&1 || :; start_compositor ;;
+    toggle)
+        if [ "$profile" = balanced ]; then profile=performance; else profile=balanced; fi
+        save_profile "$profile"; pkill -x picom >/dev/null 2>&1 || :; start_compositor ;;
+    set)
+        [ "$#" -eq 2 ] || { printf 'Usage: %s set {balanced|performance|compat}\n' "$0" >&2; exit 2; }
+        save_profile "$2"; pkill -x picom >/dev/null 2>&1 || :; start_compositor ;;
+    stop) pkill -x picom >/dev/null 2>&1 || : ;;
+    status) printf '%s\n' "$profile" ;;
+    *) printf 'Usage: %s {start|restart|toggle|set PROFILE|stop|status}\n' "$0" >&2; exit 2 ;;
+esac

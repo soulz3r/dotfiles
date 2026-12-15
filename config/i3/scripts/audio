@@ -1,0 +1,23 @@
+#!/bin/sh
+set -u
+action=${1:-}
+if command -v pactl >/dev/null 2>&1; then
+    case "$action" in
+        up) pactl set-sink-volume @DEFAULT_SINK@ +5% ;;
+        down) pactl set-sink-volume @DEFAULT_SINK@ -5% ;;
+        mute) pactl set-sink-mute @DEFAULT_SINK@ toggle ;;
+        mic) pactl set-source-mute @DEFAULT_SOURCE@ toggle ;;
+        *) printf 'Usage: %s {up|down|mute|mic}\n' "$0" >&2; exit 2 ;;
+    esac
+elif command -v mixer >/dev/null 2>&1; then
+    case "$action" in
+        up) mixer vol=+5% ;;
+        down) mixer vol=-5% ;;
+        mute) mixer vol.mute=toggle ;;
+        mic) mixer mic.mute=toggle ;;
+        *) printf 'Usage: %s {up|down|mute|mic}\n' "$0" >&2; exit 2 ;;
+    esac
+else
+    printf 'No supported volume controller found (pactl or mixer).\n' >&2
+    exit 1
+fi
