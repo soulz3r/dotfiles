@@ -300,15 +300,16 @@ def exercise_signal_cleanup():
         if process.poll() is None:
             process.kill()
             process.wait()
+        terminal_restored = termios.tcgetattr(slave) == original
         os.close(master)
         os.close(slave)
 
     output = b"".join(chunks).decode("utf-8", errors="replace")
     if status != 143:
         raise SystemExit(f"installer SIGTERM exit status was {status}, expected 143")
-    if "\\x1b[?1049l" not in output or "\\x1b[?25h" not in output:
+    if "\x1b[?1049l" not in output or "\x1b[?25h" not in output:
         raise SystemExit("installer did not restore the alternate screen and cursor after SIGTERM")
-    if termios.tcgetattr(slave) != original:
+    if not terminal_restored:
         raise SystemExit("installer did not restore terminal input settings after SIGTERM")
 
 
