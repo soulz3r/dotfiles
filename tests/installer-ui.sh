@@ -26,7 +26,7 @@ import time
 
 root = os.environ["ROOT"]
 
-def exercise_menu(no_color, exit_key=b'q'):
+def exercise_menu(no_color, input_bytes=b'q', expected_text=None):
     master, slave = pty.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
     env = os.environ.copy()
@@ -66,7 +66,7 @@ def exercise_menu(no_color, exit_key=b'q'):
                 break
 
         if process.poll() is None:
-            os.write(master, exit_key)
+            os.write(master, input_bytes)
         status = process.wait(timeout=5)
         while True:
             ready, _, _ = select.select([master], [], [], 0.1)
@@ -94,12 +94,17 @@ def exercise_menu(no_color, exit_key=b'q'):
         raise SystemExit("interactive TUI menu did not render its expected choices")
     if "\x1b[?25h" not in output:
         raise SystemExit("interactive TUI did not restore the terminal cursor")
+    if expected_text and expected_text not in output:
+        raise SystemExit(f"interactive TUI did not execute selected menu action: {expected_text}")
     if no_color and "\x1b[38;2;" in output:
         raise SystemExit("NO_COLOR did not disable terminal color sequences")
 
 exercise_menu(False)
 exercise_menu(True)
 exercise_menu(False, b'\x1b')
-print("PASS interactive TUI menu, exit handling, and NO_COLOR mode")
+# Navigate to Exit with j, then select it with Enter. This catches the
+# regression where Bash read -n consumes input but never returns newline.
+exercise_menu(False, b'j' * 7 + b'\n', "Installation cancelled")
+print("PASS interactive TUI menu, Enter selection, navigation, exit handling, and NO_COLOR mode")
 PY
 
