@@ -3,7 +3,9 @@ set $mod Mod4
 set $term kitty
 # Canonical MinMax Phosphor roles from minmax.nvim.
 set $background #151822
-set $surface #151822
+set $surface #22283A
+set $elevated #2A2F44
+set $overlay #30384F
 set $selection #3A4057
 set $border #414458
 set $muted #62677F
