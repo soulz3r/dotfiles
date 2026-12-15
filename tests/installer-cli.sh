@@ -10,6 +10,24 @@ parse_installer_args full --yes --verbose --force --profile terminal
 [[ "$INSTALL_PROFILE" == terminal ]]
 parse_installer_args full --profile desktop --compositor i3
 [[ "$INSTALL_COMPOSITOR" == i3 && "$INSTALL_PROFILE" == desktop ]]
+PLATFORM=termux
+if parse_installer_args full --yt-dlp; then
+	echo "FAIL unsupported Termux yt-dlp stage was accepted" >&2
+	exit 1
+fi
+PLATFORM=arch
+parse_installer_args full --gpp0-wakeup
+[[ "${INSTALL_OPTIONAL[0]}" == --gpp0-wakeup ]]
+PLATFORM=freebsd
+INSTALL_COMPOSITOR=i3
+parse_installer_args full --profile desktop
+[[ "$INSTALL_COMPOSITOR" == i3 ]]
+INSTALL_COMPOSITOR=hyprland
+if parse_installer_args full --profile desktop; then
+	echo "FAIL unsupported FreeBSD Hyprland profile was accepted" >&2
+	exit 1
+fi
+PLATFORM=
 INSTALL_PROFILE=desktop INSTALL_COMPOSITOR=hyprland
 source "$ROOT/utils/packages"
 [[ " ${ARCH_PACKAGES[*]} " == *" hyprland "* && " ${ARCH_PACKAGES[*]} " != *" i3-wm "* ]]
