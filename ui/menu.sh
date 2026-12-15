@@ -5,7 +5,7 @@ ui_menu() {
 	ui_transition MENU || return 1
 	while :; do
 		ui_header "dotfiles" >/dev/tty
-		printf '\nWhat do you want to do?\nEnter selects Full setup.\n' >/dev/tty
+		printf '\nWhat do you want to do?\nEnter selects Full setup.\nUnmanaged files are kept unless you choose --force or --ask.\n' >/dev/tty
 		printf '  1  Full setup                 Packages + configs + Neovim\n  2  Packages only              Install / update packages and tools\n  3  Link configurations        Symlink managed configs\n  4  Repair                     Re-link + re-sync plugins\n  5  Status                     Read-only diagnosis\n  6  Advanced                   Optional source builds and settings\n  q  Quit\n\n  > ' >/dev/tty
 		IFS= read -r choice </dev/tty || return 1
 		case "$choice" in
@@ -63,6 +63,16 @@ ui_advanced_menu() {
 					2) UI_MENU_RESULT=component-editors; return 0;;
 					3) UI_MENU_RESULT=component-desktop; return 0;;
 					4) UI_MENU_RESULT=component-tools; return 0;;
+					q|Q) UI_MENU_RESULT=exit; return 0;;
+				esac
+				;;
+			7)
+				printf 'Compositor: 1 i3  2 Hyprland  b back\\n  > ' >/dev/tty
+				IFS= read -r choice </dev/tty || return 1
+				case "$choice" in
+					1) UI_MENU_RESULT=compositor-i3; return 0;;
+					2) UI_MENU_RESULT=compositor-hyprland; return 0;;
+					b|"$UI_ESCAPE"|'') ;;
 					q|Q) UI_MENU_RESULT=exit; return 0;;
 				esac
 				;;
