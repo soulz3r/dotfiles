@@ -23,7 +23,7 @@
     font = Maple Mono NF 9
     line_height = 0
     markup = full
-    format = "<b>%s</b>\n%b"
+    format = "<b>%s</b>\\n%b"
     alignment = left
     vertical_alignment = center
     show_age_threshold = 60
@@ -47,19 +47,19 @@
     mouse_right_click = close_all
 
 [urgency_low]
-    background = "#1B1F2A"
+    background = "#151822"
     foreground = "#789B78"
     frame_color = "#414458"
     timeout = 4
 
 [urgency_normal]
-    background = "#1B1F2A"
+    background = "#151822"
     foreground = "#C6CAD8"
-    frame_color = "#91DF79"
+    frame_color = "#B8E49B"
     timeout = 6
 
 [urgency_critical]
-    background = "#2A1F2A"
-    foreground = "#F0A7AA"
+    background = "#151822"
+    foreground = "#E58D91"
     frame_color = "#E58D91"
     timeout = 0
