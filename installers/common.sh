@@ -173,7 +173,7 @@ run_privileged() {
 		return 1
 	fi
 	if [[ -w /dev/tty ]]; then
-		printf 'The next step requires administrator privileges. You may be prompted for your password.\n' >/dev/tty
+		printf 'Administrator privileges are required to run: %s\nYou may be prompted for your password.\n' "$*" >/dev/tty
 	else
 		ui_info "The next step requires administrator privileges. You may be prompted for your password."
 	fi
