@@ -63,13 +63,17 @@ print_install_plan() {
 		case "$INSTALL_COMMAND" in full|packages|link|repair) printf '  %s Optional       none\n' "$UI_GLYPH_BULLET";; esac
 	fi
 	ui_heading "Notes"
-	ui_info "Some package steps require administrator privileges."
-	ui_info "Source builds are separate optional stages."
+	case "$INSTALL_COMMAND" in full|packages) ui_info "Package installation may require administrator privileges.";; esac
+	case "$INSTALL_COMMAND" in --deja|--cliamp|--fonts|--yt-dlp) ui_info "This optional stage may download or compile additional software.";; esac
+	(("${#INSTALL_OPTIONAL[@]}">0)) && ui_info "Optional stages selected: ${INSTALL_OPTIONAL[*]}."
 }
 
 print_final_report() {
 	local status="$1" item elapsed
 	elapsed=$((SECONDS-INSTALL_STARTED))
+	if ((INSTALL_CANCELLED)); then printf '\nCancelled\n'
+	elif ((status==0)); then printf '\nCompleted\n'
+	else printf '\nFailed\n'; fi
 	printf '\nResults\n'
 	printf '  %s %s stage(s) completed\n' "$UI_GLYPH_DONE" "${#INSTALL_COMPLETED[@]}"
 	printf '  %s %s stage(s) failed\n' "$UI_GLYPH_FAILED" "${#INSTALL_FAILED[@]}"
