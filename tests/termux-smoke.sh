@@ -58,6 +58,7 @@ if install_tools >/dev/null 2>&1; then
 	echo "FAIL Termux upgrade errors must propagate" >&2
 	exit 1
 fi
+[[ "$INSTALL_PACKAGE_UPDATES" == 0 ]] || { echo "FAIL failed upgrade was reported as successful"; exit 1; }
 
 echo "PASS Termux detection and pkg command flow"
 echo "PASS Termux package-manager failures propagate"
