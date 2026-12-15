@@ -210,6 +210,7 @@ installer_main() {
 			((run_status==0)) || break
 		done
 	fi
+	if ((run_status==0)) && [[ "$INSTALL_COMMAND" == full ]]; then INSTALL_NEXT_STEPS+=("Run ./install status for a read-only health check."); fi
 	installer_print_report "$run_status"
 	return "$run_status"
 }
