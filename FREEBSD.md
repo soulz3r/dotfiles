@@ -29,7 +29,7 @@ Run `./install --deja`, `./install --cliamp`, `./install --fonts`, or
 `./install full --profile terminal --yes` for a terminal-only profile or
 `./install full --profile minimal --yes` for the minimal profile.
 
-Use `./install i` for packages only, `./install l` to link configs, or
+Use `./install -i` for packages only, `./install -l` to link configs, or
 `./install --repair` to repair links and synchronize Neovim plugins. Use
 `./install --check` for read-only diagnostics and `./install --dry-run` to
 preview the default installation plan. See [PLATFORMS.md](PLATFORMS.md) for
