@@ -36,7 +36,7 @@ run_stage() {
 
 		INSTALL_FAILURE_LOG="${INSTALL_RUN_LOG:-$stage_log}"
 		ui_stage_result "$INSTALL_STAGE_INDEX" failed
-		ui_error "$name failed (exit $status)"
+		ui_info "Exit status: $status"
 		if ((!UI_INTERACTIVE)); then
 			INSTALL_FAILED+=("$name")
 			ui_error "Details are in: $INSTALL_FAILURE_LOG"
@@ -52,7 +52,6 @@ run_stage() {
 			2)
 				INSTALL_SKIPPED+=("$name")
 				ui_stage_result "$INSTALL_STAGE_INDEX" skipped
-				ui_warn "$name skipped after failure"
 				rm -f -- "$stage_log"
 				return 0;;
 			3) tail -n 30 "$INSTALL_RUN_LOG" 2>/dev/null | less -R 2>/dev/null || tail -n 30 "$stage_log";;
