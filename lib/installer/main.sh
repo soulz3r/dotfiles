@@ -19,39 +19,54 @@ installer_print_report() {
 	fi
 }
 
+installer_ui_stage_plan() {
+	local -a names=("$@")
+	local optional
+	for optional in "${INSTALL_OPTIONAL[@]}"; do
+		case "$optional" in
+			--deja) names+=("Optional Deja source build");;
+			--cliamp) names+=("Optional CLIAMP source build");;
+			--fonts) names+=("Optional font installation");;
+			--yt-dlp) names+=("Optional managed yt-dlp environment");;
+			--gpp0-wakeup) names+=("Optional GPP0 wakeup workaround");;
+		esac
+	done
+	INSTALL_STAGE_TOTAL="${#names[@]}"
+	ui_stage_plan "${names[@]}"
+}
+
 installer_run_selected() {
 	local status=0 action
 	case "$INSTALL_COMMAND" in
 		full)
-			INSTALL_STAGE_TOTAL=3
-			ui_stage_plan "Packages" "Configurations" "Neovim"
+			installer_ui_stage_plan "Packages" "Configurations" "Neovim"
 			run_stage "Packages" install_tools || status=$?
 			if ((status==0)); then run_stage "Configurations" link || status=$?; fi
 			if ((status==0)); then run_stage "Neovim plugin sync and verification" install_neovim_plugins || status=$?; fi
 			;;
 		packages)
-			INSTALL_STAGE_TOTAL=1; ui_stage_plan "Packages"
+			installer_ui_stage_plan "Packages"
 			run_stage "Packages" install_tools || status=$?
 			;;
 		link)
-			INSTALL_STAGE_TOTAL=1; ui_stage_plan "Configurations"
+			installer_ui_stage_plan "Configurations"
 			run_stage "Configurations" link || status=$?
 			;;
 		repair)
-			INSTALL_STAGE_TOTAL=2; ui_stage_plan "Configurations" "Neovim"
+			installer_ui_stage_plan "Configurations" "Neovim"
 			run_stage "Configurations" link || status=$?
 			if ((status==0)); then run_stage "Neovim plugin sync and verification" install_neovim_plugins || status=$?; fi
 			;;
 		status)
-			INSTALL_STAGE_TOTAL=1; ui_stage_plan "Diagnostics"
+			installer_ui_stage_plan "Diagnostics"
 			run_stage "Installation status" check_installation || status=$?
 			;;
 		--deja)
-			INSTALL_STAGE_TOTAL=1; ui_stage_plan "Deja source build"
+			installer_ui_stage_plan "Deja source build"
 			run_stage "Deja source build" install_deja || status=$?
 			;;
 		--cliamp)
-			INSTALL_STAGE_TOTAL=1; ui_stage_plan "CLIAMP optional install"
+			installer_ui_stage_plan "CLIAMP optional install"
 			case "$PLATFORM" in
 				freebsd) run_stage "CLIAMP source build" install_cliamp_freebsd || status=$?;;
 				arch) run_stage "CLIAMP AUR install" install_arch_cliamp || status=$?;;
@@ -60,20 +75,20 @@ installer_run_selected() {
 			;;
 		--yt-dlp)
 			[[ "$PLATFORM" == freebsd ]] || { ui_error "Managed yt-dlp is currently supported only on FreeBSD"; return 2; }
-			INSTALL_STAGE_TOTAL=1; ui_stage_plan "Managed yt-dlp environment"
+			installer_ui_stage_plan "Managed yt-dlp environment"
 			run_stage "Managed yt-dlp environment" install_yt_dlp_freebsd || status=$?
 			;;
 		--gpp0-wakeup)
 			[[ "$PLATFORM" == arch ]] || { ui_error "GPP0 wakeup workaround is supported only on Arch"; return 2; }
-			INSTALL_STAGE_TOTAL=1; ui_stage_plan "GPP0 wakeup workaround"
+			installer_ui_stage_plan "GPP0 wakeup workaround"
 			run_stage "GPP0 wakeup workaround" install_gpp0_wakeup_fix || status=$?
 			;;
 		--fonts)
 			if [[ "$PLATFORM" == freebsd ]]; then
-				INSTALL_STAGE_TOTAL=1; ui_stage_plan "Maple Mono font"
+				installer_ui_stage_plan "Maple Mono font"
 				run_stage "Maple Mono font" install_maple_font_freebsd || status=$?
 			elif [[ "$PLATFORM" == arch ]]; then
-				INSTALL_STAGE_TOTAL=1; ui_stage_plan "Optional font package"
+				installer_ui_stage_plan "Optional font package"
 				run_stage "Optional font package" install_arch_fonts || status=$?
 			else ui_error "Optional font installation is not configured for $PLATFORM"; return 2; fi
 			;;
@@ -182,11 +197,11 @@ installer_main() {
 		local optional_action
 		for optional_action in "${INSTALL_OPTIONAL[@]}"; do
 			case "$optional_action" in
-				--deja) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); run_stage "Optional Deja source build" install_deja || run_status=$?;;
-				--cliamp) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); if [[ "$PLATFORM" == freebsd ]]; then run_stage "Optional CLIAMP source build" install_cliamp_freebsd || run_status=$?; elif [[ "$PLATFORM" == arch ]]; then run_stage "Optional CLIAMP AUR install" install_arch_cliamp || run_status=$?; else ui_error "CLIAMP is not configured for $PLATFORM"; run_status=2; fi;;
-				--yt-dlp) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); run_stage "Optional managed yt-dlp environment" install_yt_dlp_freebsd || run_status=$?;;
-				--fonts) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); if [[ "$PLATFORM" == freebsd ]]; then run_stage "Optional Maple Mono font" install_maple_font_freebsd || run_status=$?; else run_stage "Optional font package" install_arch_fonts || run_status=$?; fi;;
-				--gpp0-wakeup) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); run_stage "Optional GPP0 wakeup workaround" install_gpp0_wakeup_fix || run_status=$?;;
+				--deja) run_stage "Optional Deja source build" install_deja || run_status=$?;;
+				--cliamp) if [[ "$PLATFORM" == freebsd ]]; then run_stage "Optional CLIAMP source build" install_cliamp_freebsd || run_status=$?; elif [[ "$PLATFORM" == arch ]]; then run_stage "Optional CLIAMP AUR install" install_arch_cliamp || run_status=$?; else ui_error "CLIAMP is not configured for $PLATFORM"; run_status=2; fi;;
+				--yt-dlp) run_stage "Optional managed yt-dlp environment" install_yt_dlp_freebsd || run_status=$?;;
+				--fonts) if [[ "$PLATFORM" == freebsd ]]; then run_stage "Optional Maple Mono font" install_maple_font_freebsd || run_status=$?; else run_stage "Optional font package" install_arch_fonts || run_status=$?; fi;;
+				--gpp0-wakeup) run_stage "Optional GPP0 wakeup workaround" install_gpp0_wakeup_fix || run_status=$?;;
 			esac
 			((run_status==0)) || break
 		done
