@@ -227,18 +227,23 @@ link_zsh() {
 
 
 link() {
+	local linked_before="${INSTALL_LINKED_COUNT:-0}"
 	detect_platform
 	link_legacy_cleanup || return 1
-	ui_heading "Linking configuration"
+	ui_step "Linking managed configurations"
 	if [[ -n "${INSTALL_COMPONENT:-}" ]]; then
 		local -a component_dots=()
 		case "$INSTALL_COMPONENT" in
 			shells)
+				local component_links_before="${INSTALL_LINKED_COUNT:-0}"
+				ui_step "Shells"
 				component_dots=("$CONFIG_DIR/fish")
 				link_array component_dots || return 1
 				link_zsh || return 1
 				link_bash || return 1
-				INSTALL_NEXT_STEPS+=("Restart the shell or log out and back in to load the updated shell configuration.")
+				if ((INSTALL_LINKED_COUNT > component_links_before)); then
+					if ((INSTALL_LINKED_COUNT > linked_before)); then INSTALL_NEXT_STEPS+=("Restart the shell or log out and back in to load the updated shell configuration."); fi
+				fi
 				;;
 			editors)
 				link_vim || return 1
@@ -260,7 +265,8 @@ link() {
 				fi
 				;;
 			tools)
-				link_tools || return 1
+				ui_step "Shared tools"
+		link_tools || return 1
 				link_git || return 1
 				link_lsd || return 1
 				link_starship || return 1
@@ -275,11 +281,12 @@ link() {
 	case "$PLATFORM" in
 	freebsd)
 		link_tools || return 1
-		if [[ "${INSTALL_PROFILE:-desktop}" == desktop ]]; then link_i3 || return 1; link_xinitrc || return 1; fi
+		if [[ "${INSTALL_PROFILE:-desktop}" == desktop ]]; then ui_step "Desktop"; link_i3 || return 1; link_xinitrc || return 1; fi
 		link_array FREEBSD_DOTS || return 1
 		link_git || return 1
 		link_lsd || return 1
 		link_starship || return 1
+		ui_step "Editors"
 		link_vim || return 1
 		link_nvim || return 1
 		link_bat || return 1
@@ -287,12 +294,14 @@ link() {
 		link_fontconfig || return 1
 		link_codex || return 1
 		link_cliamp || return 1
+		ui_step "Shells"
 		link_zsh || return 1
 		link_bash || return 1
 		link_tmux || return 1
 		;;
 	arch)
 		link_tools || return 1
+		if [[ "${INSTALL_PROFILE:-desktop}" == desktop ]]; then ui_step "Desktop"; fi
 		if [[ "${INSTALL_PROFILE:-desktop}" == desktop && "${INSTALL_COMPOSITOR:-hyprland}" == i3 ]]; then link_i3 || return 1; link_xinitrc || return 1; fi
 		remove_legacy_yazi_link || return 1
 		link_array ARCH_DOTS || return 1
