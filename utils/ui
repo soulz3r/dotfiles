@@ -208,13 +208,18 @@ ui_kv() {
 ui_divider() { ((UI_INTERACTIVE)) || printf '%s\n' '  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·'; }
 
 ui_render_menu() {
-	local selected="$1" i value menu_height top
-	menu_height=$(("${#UI_MENU_LABELS[@]}"+6)); top=$(((UI_LINES-menu_height)/2)); ((top<1)) && top=1
+	local selected="$1" i value visible start_index top menu_height
+	visible=$((UI_LINES-6)); ((visible>8)) && visible=8; ((visible<4)) && visible=4
+	((visible>${#UI_MENU_LABELS[@]})) && visible="${#UI_MENU_LABELS[@]}"
+	start_index=$((selected-visible/2)); ((start_index<0)) && start_index=0
+	((start_index+visible>${#UI_MENU_LABELS[@]})) && start_index=$(("${#UI_MENU_LABELS[@]}"-visible))
+	menu_height=$((visible+6)); top=$(((UI_LINES-menu_height)/2)); ((top<1)) && top=1
 	ui_put "$top" "MINMAX  /  DOTFILES" "$MINMAX_BRIGHT"
 	ui_put "$((top+1))" "Choose what the installer should do" "$MINMAX_DIM"
-	for ((i=0;i<${#UI_MENU_LABELS[@]};i++)); do
-		if ((i==selected)); then value="›  ${UI_MENU_LABELS[i]}"; ui_put "$((top+3+i))" "$value" "$MINMAX_BRIGHT"
-		else value="   ${UI_MENU_LABELS[i]}"; ui_put "$((top+3+i))" "$value" "$MINMAX_FG"; fi
+	for ((i=0;i<visible;i++)); do
+		local item=$((start_index+i))
+		if ((item==selected)); then value="›  ${UI_MENU_LABELS[item]}"; ui_put "$((top+3+i))" "$value" "$MINMAX_BRIGHT"
+		else value="   ${UI_MENU_LABELS[item]}"; ui_put "$((top+3+i))" "$value" "$MINMAX_FG"; fi
 	done
 	ui_put "$((top+menu_height-2))" "↑ / ↓ or j / k to navigate" "$MINMAX_DIM"
 	ui_put "$((top+menu_height-1))" "Enter to select  ·  q or Esc to exit" "$MINMAX_DIM"
@@ -249,23 +254,31 @@ ui_menu() {
 
 # Draw a real in-place confirmation control. Yes is the default only on Enter.
 ui_confirm() {
-	local prompt="$*" key width top left inner edge padded row
+	local prompt="$*" key width top left inner edge padded row choice
 	((UI_INTERACTIVE)) || return 1
 	exec 4</dev/tty || return 1
 	[[ -n "$UI_SAVED_STTY" ]] || UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
 	stty -echo -icanon min 1 time 0 </dev/tty 2>/dev/null || { exec 4<&-; return 1; }
-	width=$((UI_COLUMNS-8)); ((width>64)) && width=64; ((width<20)) && width=20
+	width=$((UI_COLUMNS-8)); ((width>64)) && width=64; ((width<22)) && width=22
 	inner=$((width-2)); left=$(((UI_COLUMNS-width)/2+1)); top=$((UI_LINES/2-2)); ((top<1)) && top=1
 	printf -v edge '%*s' "$inner" ''; edge="${edge// /─}"
+	prompt="${prompt:0:inner}"
+	printf -v padded '%-*s' "$inner" '  CONFIRM ACTION'
 	printf '\033[%s;%sH╭%s╮' "$top" "$left" "$edge" >&"$UI_OUTPUT_FD"
-	printf '\033[%s;%sH│%*s│' "$((top+1))" "$left" "$inner" "" >&"$UI_OUTPUT_FD"
+	printf '\033[%s;%sH│%s│' "$((top+1))" "$left" "$padded" >&"$UI_OUTPUT_FD"
+	printf '\033[%s;%sH│%*s│' "$((top+2))" "$left" "$inner" "" >&"$UI_OUTPUT_FD"
 	printf -v padded '%-*s' "$inner" "  $prompt"; printf '\033[%s;%sH│%s│' "$((top+2))" "$left" "${padded:0:inner}" >&"$UI_OUTPUT_FD"
-	printf -v padded '%-*s' "$inner" '  [Y] Yes      [N] No      [Esc] Cancel'
+	if ((inner>=38)); then choice='  [Y] Yes      [N] No      [Esc] Cancel'; else choice='  [y] Yes   [n] No'; fi
+	printf -v padded '%-*s' "$inner" "$choice"; padded="${padded:0:inner}"
 	printf '\033[%s;%sH│%s│' "$((top+3))" "$left" "$padded" >&"$UI_OUTPUT_FD"
 	printf '\033[%s;%sH╰%s╯' "$((top+4))" "$left" "$edge" >&"$UI_OUTPUT_FD"
 	while :; do
 		key=""; read -r -s -N 1 -u 4 key || key=n
-		case "$key" in y|Y) UI_CONFIRM_RESULT=1; break;; n|N|$'\x1b'|q|Q) UI_CONFIRM_RESULT=0; break;; $'\n'|$'\r') UI_CONFIRM_RESULT=1; break;; esac
+		case "$key" in
+			y|Y) UI_CONFIRM_RESULT=1; break ;;
+			n|N|$'\x1b'|q|Q) UI_CONFIRM_RESULT=0; break ;;
+			$'\n'|$'\r') UI_CONFIRM_RESULT=1; break ;;
+		esac
 	done
 	[[ -n "$UI_SAVED_STTY" ]] && stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true
 	exec 4<&-
