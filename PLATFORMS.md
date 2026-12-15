@@ -33,7 +33,10 @@ it does not mean every application is available on every operating system.
   package against the installed database, and retries only packages that remain
   missing. Unavailable required packages or packages still missing after retry
   make the install stage fail. Dependency resolution is delegated to `pkg`;
-  the installer does not parse or rewrite pkg's dependency plan.
+  the installer does not parse or rewrite pkg's dependency plan. On AMD display
+  hardware, it additionally detects the PCI graphics controller and installs
+  `xf86-video-amdgpu` plus `gpu-firmware-kmod`; kernel module loading remains
+  an explicit system-administration step.
 - Deja is built from source at the pinned upstream release with Go and CGO on
   all three platforms. The installer requires a working C compiler for the
   SQLite driver, installs the binary into `~/.local/bin`, and imports the
