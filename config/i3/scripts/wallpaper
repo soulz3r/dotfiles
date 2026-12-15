@@ -1,20 +1,23 @@
 #!/bin/sh
 set -u
 wallpaper_dir=${MINMAX_WALLPAPER_DIR:-"$HOME/Pictures/Wallpapers"}
-state_home=${XDG_STATE_HOME:-"$HOME/.local/state"}
+state_home=\${XDG_STATE_HOME:-"$HOME/.local/state"}
+case "$state_home" in /*) ;; *) state_home="$HOME/.local/state" ;; esac
+state_file="$state_home/i3/wallpaper"
 usage() { printf 'Usage: %s {restore|random|set IMAGE}\n' "$0" >&2; }
 set_wallpaper() {
     image=$1
+    case "$image" in /*) ;; *) image="$PWD/$image" ;; esac
     [ -f "$image" ] || { printf 'Wallpaper not found: %s\n' "$image" >&2; return 1; }
     command -v feh >/dev/null 2>&1 || { printf 'feh is not installed.\n' >&2; return 1; }
     feh --no-fehbg --bg-fill "$image"
     mkdir -p "$state_home/i3" || return 1
-    printf '%s\n' "$image" > "$HOME/.local/state/i3/wallpaper"
+    printf '%s\n' "$image" > "$state_file"
 }
 case "${1:-}" in
     restore)
-        if [ -r "$HOME/.local/state/i3/wallpaper" ]; then
-            IFS= read -r image < "$HOME/.local/state/i3/wallpaper" || exit 0
+        if [ -r "$state_file" ]; then
+            IFS= read -r image < "$state_file" || exit 0
             set_wallpaper "$image"
         elif [ -r "$HOME/.fehbg" ]; then sh "$HOME/.fehbg"; fi ;;
     random)

@@ -27,11 +27,13 @@ it does not mean every application is available on every operating system.
 
 - Arch uses `pacman` for official packages and `paru` for the AUR. Privileged
   pacman operations use the available `doas` or `sudo` helper.
-- FreeBSD refreshes the configured `pkg` catalogue once, checks each requested
-  package, and preflights dependency plans before installing. Missing required
-  packages and failed dependency checks make the install stage fail. Packages
-  whose dependency plan pulls in `linux_base-rl9` are intentionally skipped,
-  because this profile does not enable Linux compatibility.
+- FreeBSD refreshes the configured `pkg` catalogue once and verifies that
+  every requested package name exists in the configured repositories. It then
+  installs all missing requested packages in one transaction, verifies each
+  package against the installed database, and retries only packages that remain
+  missing. Unavailable required packages or packages still missing after retry
+  make the install stage fail. Dependency resolution is delegated to `pkg`;
+  the installer does not parse or rewrite pkg's dependency plan.
 - Deja is built from source at the pinned upstream release with Go and CGO on
   all three platforms. The installer requires a working C compiler for the
   SQLite driver, installs the binary into `~/.local/bin`, and imports the
@@ -83,6 +85,4 @@ substitute for running the installer on a physical Android device inside
 Termux. A final device check is still required for Android package availability,
 Termux:API permissions, and device-specific behavior.
 
-Windows is intentionally marked unsupported. The presence of a Windows
-package list does not imply that the installer currently implements Windows
-installation or configuration linking.
+Windows is intentionally unsupported. The installer does not implement Windows package installation or configuration linking.

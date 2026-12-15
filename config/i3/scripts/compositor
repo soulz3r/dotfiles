@@ -1,13 +1,16 @@
 #!/bin/sh
 set -u
-config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
-state_home=${XDG_STATE_HOME:-"$HOME/.local/state"}
+config_home=\${XDG_CONFIG_HOME:-"$HOME/.config"}
+state_home=\${XDG_STATE_HOME:-"$HOME/.local/state"}
+case "$config_home" in /*) ;; *) config_home="$HOME/.config" ;; esac
+case "$state_home" in /*) ;; *) state_home="$HOME/.local/state" ;; esac
 config_dir="$config_home/i3"
 state_dir="$state_home/i3"
 profile_file="$state_dir/picom-profile"
 mkdir -p "$state_dir" || exit 1
 profile=balanced
 if [ -r "$profile_file" ]; then IFS= read -r profile < "$profile_file" || profile=balanced; fi
+case "$profile" in balanced|performance|compat) ;; *) profile=balanced ;; esac
 notify() { command -v notify-send >/dev/null 2>&1 && notify-send "MinMax compositor" "$1" >/dev/null 2>&1 || :; }
 save_profile() {
     case "$1" in balanced|performance|compat) profile=$1 ;; *) printf 'Usage: %s set {balanced|performance|compat}\n' "$0" >&2; exit 2 ;; esac

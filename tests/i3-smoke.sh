@@ -66,4 +66,50 @@ backup="$(find "$XDG_CONFIG_HOME/i3" -maxdepth 1 -name 'config.backup.*' -print 
 [[ -n "$backup" ]] || fail "existing i3 config was not backed up"
 [[ "$(cat "$backup")" == "old user config" ]] || fail "backup content is incorrect"
 link_i3 || fail "idempotent i3 config merge"
+
 pass "safe, idempotent i3 config linking"
+
+# Wallpaper persistence follows XDG_STATE_HOME and stores a restorable absolute path.
+wallpaper_tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp" "$wallpaper_tmp"' EXIT
+mkdir -p "$wallpaper_tmp/bin" "$wallpaper_tmp/home/Pictures"
+cat > "$wallpaper_tmp/bin/feh" <<'EOF'
+#!/bin/sh
+exit 0
+EOF
+chmod +x "$wallpaper_tmp/bin/feh"
+: > "$wallpaper_tmp/home/Pictures/test.png"
+HOME="$wallpaper_tmp/home" XDG_STATE_HOME="$wallpaper_tmp/state" PATH="$wallpaper_tmp/bin:$PATH" \
+    sh config/i3/scripts/wallpaper set "$wallpaper_tmp/home/Pictures/test.png" || fail "wallpaper state write"
+[[ -f "$wallpaper_tmp/state/i3/wallpaper" ]] || fail "wallpaper must persist under XDG_STATE_HOME"
+[[ ! -e "$wallpaper_tmp/home/.local/state/i3/wallpaper" ]] || fail "wallpaper must not bypass XDG_STATE_HOME"
+HOME="$wallpaper_tmp/home" XDG_STATE_HOME=relative PATH="$wallpaper_tmp/bin:$PATH" \
+    sh config/i3/scripts/wallpaper set "$wallpaper_tmp/home/Pictures/test.png" || fail "relative XDG_STATE_HOME fallback"
+[[ -f "$wallpaper_tmp/home/.local/state/i3/wallpaper" ]] || fail "relative XDG_STATE_HOME must use the standard state path"
+
+# Display selection must prefer the primary output and never force a machine-specific mode.
+cat > "$wallpaper_tmp/bin/xrandr" <<'EOF'
+#!/bin/sh
+printf '%s\n' "$*" >> "$XRANDR_LOG"
+if [ "$1" = "--query" ]; then
+    cat <<'OUT'
+HDMI-A-0 connected 1366x768+0+0
+   1366x768 75.00*+
+DP-1 connected primary 1920x1080+1366+0
+   1920x1080 60.00*+
+OUT
+fi
+EOF
+chmod +x "$wallpaper_tmp/bin/xrandr"
+XRANDR_LOG="$wallpaper_tmp/xrandr.log" HOME="$wallpaper_tmp/home" PATH="$wallpaper_tmp/bin:$PATH" \
+    sh config/i3/scripts/display
+grep -Fq -- '--output DP-1 --auto' "$wallpaper_tmp/xrandr.log" || fail "display helper must prefer primary output and its preferred mode"
+! grep -Fq -- '--output HDMI-A-0 --mode 1366x768' "$wallpaper_tmp/xrandr.log" || fail "display helper must not force the old machine-specific mode"
+pass "XDG wallpaper persistence and portable display selection"
+
+# A relative XDG_STATE_HOME must fall back instead of writing into the working directory.
+mkdir -p "$wallpaper_tmp/home/.local/state/i3"
+printf 'compat\n' > "$wallpaper_tmp/home/.local/state/i3/picom-profile"
+profile="$(HOME="$wallpaper_tmp/home" XDG_STATE_HOME=relative sh config/i3/scripts/compositor status)"
+[[ "$profile" == "compat" ]] || fail "compositor must normalize relative XDG_STATE_HOME"
+pass "compositor XDG state normalization"

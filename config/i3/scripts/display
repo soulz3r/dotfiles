@@ -1,35 +1,43 @@
 #!/bin/sh
-# Prefer the existing HDMI-A-0 1366x768@75 setup when supported.
-# On other machines, select the primary connected output's preferred mode.
+# Use the primary connected output's preferred mode by default.
+# Optional overrides: MINMAX_DISPLAY_MODE and MINMAX_DISPLAY_RATE.
 
 command -v xrandr >/dev/null 2>&1 || exit 0
-
 outputs=$(xrandr --query 2>/dev/null) || exit 0
+
 output=$(printf '%s\n' "$outputs" | awk '
-    $2 == "connected" && $1 == "HDMI-A-0" { print $1; found=1; exit }
-    $2 == "connected" && / primary / { primary=$1 }
-    $2 == "connected" && first == "" { first=$1 }
+    $2 == "connected" {
+        if ($0 ~ / primary /) primary=$1
+        if (first == "") first=$1
+    }
     END {
-        if (!found) {
-            if (primary != "") print primary
-            else if (first != "") print first
-        }
+        if (primary != "") print primary
+        else if (first != "") print first
     }
 ')
 
 [ -n "$output" ] || exit 0
 
-if printf '%s\n' "$outputs" | awk -v target="$output" '
-    $2 == "connected" || $2 == "disconnected" {
-        in_output = ($1 == target)
-        next
-    }
-    in_output && $1 == "1366x768" {
-        for (i=2; i<=NF; i++) if ($i ~ /^75(\.00)?[*+]*$/) found=1
-    }
-    END { exit !found }
-'; then
-    xrandr --output "$output" --mode 1366x768 --rate 75
+if [ -n "\${MINMAX_DISPLAY_MODE:-}" ]; then
+    if printf '%s\n' "$outputs" | awk -v target="$output" -v mode="$MINMAX_DISPLAY_MODE" '
+        $2 == "connected" || $2 == "disconnected" {
+            in_output = ($1 == target)
+            next
+        }
+        in_output && $1 == mode { found=1 }
+        END { exit !found }
+    '; then
+        if [ -n "\${MINMAX_DISPLAY_RATE:-}" ]; then
+            xrandr --output "$output" --mode "$MINMAX_DISPLAY_MODE" --rate "$MINMAX_DISPLAY_RATE" ||
+                xrandr --output "$output" --auto
+        else
+            xrandr --output "$output" --mode "$MINMAX_DISPLAY_MODE" ||
+                xrandr --output "$output" --auto
+        fi
+    else
+        printf 'Requested display mode is unavailable: %s on %s\n' "$MINMAX_DISPLAY_MODE" "$output" >&2
+        xrandr --output "$output" --auto
+    fi
 else
     xrandr --output "$output" --auto
 fi

@@ -7,7 +7,7 @@ ARCH_PACKAGES=(
 	vim kitty tmux xclip fastfetch fzf ripgrep fd bat wl-clipboard yazi lazygit gtk3
 	chafa imagemagick lsd btop neovim
 	i3-wm i3status i3lock xss-lock rofi dunst picom feh flameshot copyq xsettingsd playerctl polkit-gnome xorg-xrandr
-	hyprland waybar hyprlauncher hyprlock hypridle xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire wireplumber brightnessctl playerctl
+	hyprland waybar hyprlauncher hyprlock hypridle xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire wireplumber brightnessctl
 	# C/C++ toolchain and debugger. clang provides clangd; lldb provides lldb-dap.
 	clang llvm lldb cmake make ninja fmt pkgconf tree-sitter-cli
 	# Neovim providers and language servers.
@@ -31,13 +31,6 @@ TERMUX_PACKAGES=(
 	fastfetch fzf ripgrep fd bat chafa imagemagick lsd lazygit yazi tmux
 	ffmpeg mpv python-yt-dlp yt-dlp-ejs
 	neovim clang lldb make cmake pkg-config nodejs python
-)
-
-WINDOWS_PACKAGES=(
-	Git.Git Microsoft.PowerShell Starship.Starship Fastfetch-cli.Fastfetch
-	junegunn.fzf BurntSushi.ripgrep.MSVC sharkdp.fd sharkdp.bat ImageMagick.ImageMagick
-	Neovim.Neovim LLVM.LLVM Kitware.CMake Ninja-build.Ninja OpenJS.NodeJS Python.Python.3.13
-	Zen-Team.Zen-Browser
 )
 
 ARCH_DOTS=(

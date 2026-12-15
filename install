@@ -16,6 +16,7 @@ INSTALL_FAILED=()
 INSTALL_STARTED=$SECONDS
 INSTALL_STAGE_INDEX=0
 INSTALL_STAGE_TOTAL=0
+INSTALL_FAILURE_LOG=""
 
 run_stage() {
 	local name="$1" status=0 line
@@ -38,8 +39,23 @@ run_stage() {
 	ui_stage_result "$INSTALL_STAGE_INDEX" failed
 	ui_error "$name failed (exit ${status})"
 	if ((UI_INTERACTIVE)) && [[ -s "$UI_LOG_FILE" ]]; then
+		if [[ -z "$INSTALL_FAILURE_LOG" ]]; then
+			local state_home="${XDG_STATE_HOME:-$HOME/.local/state}"
+			[[ "$state_home" == /* ]] || state_home="$HOME/.local/state"
+			local log_dir="$state_home/dotfiles/logs"
+			if mkdir -p -- "$log_dir"; then
+				INSTALL_FAILURE_LOG="$(mktemp "$log_dir/install-$(date +%Y%m%d-%H%M%S).XXXXXX.log" 2>/dev/null || true)"
+			fi
+		fi
+		if [[ -n "$INSTALL_FAILURE_LOG" ]]; then
+			{
+				printf '\n===== %s (exit %s) =====\n' "$name" "$status"
+				cat "$UI_LOG_FILE"
+			} >> "$INSTALL_FAILURE_LOG"
+			ui_info "Complete stage output saved to: $INSTALL_FAILURE_LOG"
+		fi
 		ui_info "Last installer output lines:"
-		while IFS= read -r line; do ui_log "$line"; done < <(tail -n 6 "$UI_LOG_FILE")
+		while IFS= read -r line; do ui_log "$line"; done < <(tail -n 12 "$UI_LOG_FILE")
 	fi
 	return 1
 }
@@ -65,6 +81,7 @@ print_install_report() {
 		ui_error "Needs attention"
 		for item in "${INSTALL_FAILED[@]}"; do ui_error "$item"; done
 		ui_info "Re-run ./install --repair after resolving the reported errors."
+		[[ -z "$INSTALL_FAILURE_LOG" ]] || ui_info "Full failure log: $INSTALL_FAILURE_LOG"
 		return 1
 	fi
 
@@ -85,6 +102,7 @@ Options:
   -c, --check     Diagnose the current installation without changing it
       --dry-run   Preview the default installation without changing anything
   -d, --deja      Install or update Deja
+      --gpp0-wakeup  Enable the optional Arch/systemd GPP0 workaround
   -h, --help      Show this help
 EOF
 }
@@ -121,7 +139,12 @@ check_installation() {
 	case "$PLATFORM" in
 		freebsd)
 			for command_name in pkg fetch sha256; do
-				if command -v "$command_name" >/dev/null 2>&1; then ui_success "Found $command_name"; else ui_warn "Missing command: $command_name"; fi
+				if command -v "$command_name" >/dev/null 2>&1; then
+					ui_success "Found $command_name"
+				else
+					ui_error "Missing required command: $command_name"
+					failures=$((failures + 1))
+				fi
 			done
 			ui_step "Verifying every requested FreeBSD package"
 			local missing_packages=0
@@ -137,7 +160,7 @@ check_installation() {
 				ui_error "$missing_packages requested FreeBSD package(s) are missing; run ./install --install"
 				failures=$((failures + missing_packages))
 			fi
-			for command_name in zoxide lsd fzf starship rg fd bat btop fastfetch yazi lazygit nvim tmux kitty; do
+			for command_name in zoxide lsd fzf starship rg fd bat btop fastfetch yazi lazygit nvim tmux kitty i3 i3status rofi dunst picom feh xclip xrandr playerctl flameshot copyq xsettingsd deno gmake pkg-config deja yt-dlp cliamp; do
 				if command -v "$command_name" >/dev/null 2>&1; then
 					ui_success "Executable available: $command_name"
 				else
@@ -147,10 +170,58 @@ check_installation() {
 			done
 			;;
 		arch)
-			if command -v pacman >/dev/null 2>&1; then ui_success "Found pacman"; else ui_error "Missing pacman"; failures=$((failures + 1)); fi
+			if command -v pacman >/dev/null 2>&1; then
+				ui_success "Found pacman"
+			else
+				ui_error "Missing pacman"
+				failures=$((failures + 1))
+			fi
+			for package in "${ARCH_PACKAGES[@]}" "${AUR_PACKAGES[@]}"; do
+				if pacman -Q "$package" >/dev/null 2>&1; then
+					ui_success "Installed: $package"
+				else
+					ui_error "Missing package: $package"
+					failures=$((failures + 1))
+				fi
+			done
+			if command -v paru >/dev/null 2>&1; then ui_success "AUR helper available"; else ui_error "Missing executable: paru"; failures=$((failures + 1)); fi
+			for command_name in zsh fish zoxide starship rg fd bat fastfetch fzf yazi lazygit nvim tmux kitty i3 i3status rofi dunst picom feh xclip xrandr playerctl flameshot copyq xsettingsd hyprland waybar clang clangd lldb cmake ninja node npm python go ffmpeg mpv yt-dlp deja cliamp; do
+				if command -v "$command_name" >/dev/null 2>&1; then
+					ui_success "Executable available: $command_name"
+				else
+					ui_error "Missing executable: $command_name"
+					failures=$((failures + 1))
+				fi
+			done
 			;;
 		termux)
-			if [[ -n "${PREFIX:-}" && -x "$PREFIX/bin/pkg" ]]; then ui_success "Termux package manager is available"; else ui_error "Termux pkg is unavailable"; failures=$((failures + 1)); fi
+			if [[ -n "${PREFIX:-}" && -x "$PREFIX/bin/pkg" ]]; then
+				ui_success "Termux package manager is available"
+			else
+				ui_error "Termux pkg is unavailable"
+				failures=$((failures + 1))
+			fi
+			if ! command -v dpkg-query >/dev/null 2>&1; then
+				ui_error "Missing dpkg-query; cannot verify the Termux package database"
+				failures=$((failures + 1))
+			else
+				for package in "${TERMUX_PACKAGES[@]}"; do
+					if [[ "$(dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null || true)" == "installed" ]]; then
+						ui_success "Installed: $package"
+					else
+						ui_error "Missing package: $package"
+						failures=$((failures + 1))
+					fi
+				done
+			fi
+			for command_name in zsh fish zoxide starship rg fd bat fastfetch fzf yazi nvim tmux clang lldb cmake node npm python ffmpeg mpv yt-dlp deja; do
+				if command -v "$command_name" >/dev/null 2>&1; then
+					ui_success "Executable available: $command_name"
+				else
+					ui_error "Missing executable: $command_name"
+					failures=$((failures + 1))
+				fi
+			done
 			;;
 		*) ui_error "Unsupported platform: $PLATFORM"; failures=$((failures + 1)) ;;
 	esac
@@ -213,6 +284,9 @@ do_stuff() {
 			;;
 		d | -d | --deja)
 			run_stage "Deja installation" install_deja || return 1
+			;;
+		--gpp0-wakeup)
+			run_stage "Optional GPP0 wakeup workaround" install_gpp0_wakeup_fix || return 1
 			;;
 		*)
 			ui_error "Unknown option: $action"

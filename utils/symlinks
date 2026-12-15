@@ -242,8 +242,7 @@ link_cliamp() {
 		:
 	else
 		status=$?
-		((status == 2)) && return 0
-		return 1
+		((status == 2)) || return 1
 	fi
 
 	# The shared config points CLIAMP at ~/.local/bin/yt-dlp. On Arch, keep
@@ -445,7 +444,7 @@ link_i3() {
 		elif [[ -e "$dest_file" || -L "$dest_file" ]]; then
 			ui_warn "Destination already exists: $dest_file"
 			if ask_yes_no; then
-				backup="$dest_file.backup.$(date +%Y%m%d-%H%M%S)"
+				backup="$dest_file.backup.$(date +%Y%m%d-%H%M%S).$"
 				mv -- "$dest_file" "$backup" || return 1
 				ui_info "Preserved previous file: $backup"
 				if ! link_dot "$source_file" "$dest_file"; then
@@ -484,7 +483,21 @@ install_gpp0_wakeup_fix() {
 		return 1
 	}
 
-	read -rp "Enable the hardware-specific GPP0 wakeup workaround? [y/N]: " answer
+	[[ "$PLATFORM" == "arch" ]] || {
+		ui_error "The GPP0 wakeup workaround is supported only on Arch Linux"
+		return 1
+	}
+	command -v systemctl >/dev/null 2>&1 || {
+		ui_error "systemctl is unavailable; this optional workaround requires systemd"
+		return 1
+	}
+	[[ -r /dev/tty ]] || {
+		ui_error "The GPP0 workaround requires an interactive terminal"
+		return 1
+	}
+	local answer
+	printf 'Enable the hardware-specific GPP0 wakeup workaround? [y/N]: ' >/dev/tty
+	IFS= read -r answer </dev/tty || answer=
 	case "${answer,,}" in
 	y | yes) ;;
 	*)
@@ -493,16 +506,11 @@ install_gpp0_wakeup_fix() {
 		;;
 	esac
 
-	command -v sudo >/dev/null 2>&1 || {
-		ui_error "sudo is required to install the GPP0 wakeup service"
-		return 1
-	}
-
 	ui_step "Installing persistent GPP0 wakeup workaround"
-	sudo install -D -m 644 "$unit_source" "$unit_dest" || return 1
-	sudo install -D -m 755 "$PROJECT_ROOT/config/systemd/disable-gpp0-wakeup" /usr/local/libexec/dotfiles-disable-gpp0-wakeup || return 1
-	sudo systemctl daemon-reload || return 1
-	sudo systemctl enable --now dotfiles-disable-gpp0-wakeup.service || return 1
+	run_privileged install -D -m 644 "$unit_source" "$unit_dest" || return 1
+	run_privileged install -D -m 755 "$PROJECT_ROOT/config/systemd/disable-gpp0-wakeup" /usr/local/libexec/dotfiles-disable-gpp0-wakeup || return 1
+	run_privileged systemctl daemon-reload || return 1
+	run_privileged systemctl enable --now dotfiles-disable-gpp0-wakeup.service || return 1
 	ui_success "GPP0 wakeup workaround enabled at boot"
 }
 
@@ -1014,7 +1022,6 @@ link() {
 	arch)
 		link_tools || return 1
 		link_i3 || return 1
-		install_gpp0_wakeup_fix || return 1
 		remove_legacy_yazi_link || return 1
 		link_array ARCH_DOTS || return 1
 		link_git || return 1
