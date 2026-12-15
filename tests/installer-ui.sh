@@ -280,7 +280,7 @@ def exercise_signal_cleanup():
         if b"Enter to select" not in b"".join(chunks):
             raise SystemExit("installer did not reach the interactive menu for signal test")
         # Ctrl+C is delivered by the PTY because ISIG remains enabled in menu mode.
-        os.write(master, b"\\x03")
+        os.write(master, b"\x03")
         try:
             status = process.wait(timeout=5)
         except subprocess.TimeoutExpired:
