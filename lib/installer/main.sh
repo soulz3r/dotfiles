@@ -84,6 +84,8 @@ installer_run_selected() {
 
 installer_main() {
 	detect_platform
+	if [[ "$PLATFORM" == freebsd && -z "${INSTALL_COMPOSITOR:-}" ]]; then INSTALL_COMPOSITOR=i3; fi
+	if [[ -z "${INSTALL_COMPOSITOR:-}" ]]; then INSTALL_COMPOSITOR=hyprland; fi
 	if [[ -z "${INSTALL_PROFILE:-}" ]]; then
 		if [[ "$PLATFORM" == termux ]]; then INSTALL_PROFILE=terminal; else INSTALL_PROFILE=desktop; fi
 	fi
@@ -99,6 +101,7 @@ installer_main() {
 
 	ui_init
 	ui_begin "$PLATFORM"
+	case "$PLATFORM" in arch|freebsd|termux) ;; windows) ui_error "Windows is detected but not supported. Run the installer on Arch Linux, FreeBSD, or Termux."; return 2;; *) ui_error "Could not identify a supported platform. Supported systems: Arch Linux, FreeBSD 15.x amd64, and Termux. Platform support is documented in PLATFORMS.md."; return 2;; esac
 	if (($#==0)) && ((UI_INTERACTIVE)); then
 		if ui_menu; then
 			case "$UI_MENU_RESULT" in
@@ -121,6 +124,8 @@ installer_main() {
 				component-editors) set -- link --component editors;;
 				component-desktop) set -- link --component desktop;;
 				component-tools) set -- link --component tools;;
+				compositor-i3) INSTALL_COMPOSITOR=i3; set -- full --compositor i3;;
+				compositor-hyprland) INSTALL_COMPOSITOR=hyprland; set -- full --compositor hyprland;;
 				*) INSTALL_CANCELLED=1; installer_print_report 0; return 0;;
 			esac
 		else INSTALL_CANCELLED=1; installer_print_report 0; return 0; fi
@@ -134,6 +139,7 @@ installer_main() {
 	ui_heading "$INSTALL_COMMAND"
 	ui_kv "Platform" "$PLATFORM"
 	ui_kv "Profile" "$INSTALL_PROFILE"
+	if [[ "$PLATFORM" == arch && "$INSTALL_PROFILE" == desktop ]]; then ui_kv "Compositor" "$INSTALL_COMPOSITOR"; fi
 	[[ -z "$INSTALL_RUN_LOG" ]] || ui_kv "Log" "$INSTALL_RUN_LOG"
 
 	if [[ "$INSTALL_COMMAND" == status ]]; then
