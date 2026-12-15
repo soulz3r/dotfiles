@@ -115,6 +115,7 @@ for required in bash fish starship less termux-api fastfetch fzf chafa imagemagi
 done
 grep -Fq 'PLATFORM="freebsd"' utils/common || fail "FreeBSD platform detection is missing"
 grep -Fq 'install_freebsd_packages' utils/installs || fail "FreeBSD package installer is missing"
+grep -Fq 'source_dir="$build_dir/source"' utils/installs || fail "CLIAMP source checkout must not collide with its binary output path"
 grep -Fq 'ensure_freebsd_deno' utils/installs || fail "FreeBSD yt-dlp setup must install Deno when missing"
 grep -Fq 'pkg install -U -y deno' utils/installs || fail "FreeBSD installer must install Deno before checking its executable"
 grep -Fq 'NVIM_APPNAME=nvim-termux nvim --headless' utils/installs || fail "Termux plugin sync must select its dedicated Neovim profile"
