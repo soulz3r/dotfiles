@@ -38,6 +38,7 @@ check_existing() {
 		ui_warn "Destination already exists: $dest_path"
 
 		if ! ask_yes_no "$dest_path"; then
+			INSTALL_LINK_SKIPPED_COUNT=$((${INSTALL_LINK_SKIPPED_COUNT:-0}+1))
 			ui_info "Skipped: $dest_path"
 			return 2
 		fi
@@ -113,4 +114,3 @@ prepare_tool_config_dir() {
 
 	mkdir -p -- "$dest_dir"
 }
-			INSTALL_LINK_SKIPPED_COUNT=$((${INSTALL_LINK_SKIPPED_COUNT:-0}+1))
