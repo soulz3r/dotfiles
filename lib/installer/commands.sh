@@ -2,98 +2,67 @@
 
 show_help() {
 	cat <<'EOF'
-Usage: ./install [option]
+Usage: ./install [command] [options]
 
-Run without options to install packages and link configurations.
+Commands:
+  full              Packages + configurations + Neovim (default)
+  packages          Install / update platform packages and required tools
+  link              Link managed configurations
+  repair            Re-link configurations and synchronize Neovim plugins
+  status            Read-only installation diagnosis
 
 Options:
-  -i, --install   Install platform packages and supported tools
-  -l, --link      Link dotfile configurations
-  -r, --repair    Repair links and synchronize Neovim plugins
-  -c, --check     Diagnose the current installation without changing it
-      --dry-run   Preview the default installation without changing anything
-  -d, --deja      Build and install Deja from its pinned source release
-      --cliamp    Build and install CLIAMP from source on FreeBSD
-      --gpp0-wakeup  Enable the optional Arch/systemd GPP0 workaround
-  -h, --help      Show this help
+  --dry-run         Print the plan without changing anything
+  --yes             Accept the plan and safe defaults (non-interactive)
+  --force           Replace conflicting unmanaged files without asking
+  --ask             Ask before replacing conflicting unmanaged files
+  --verbose         Show complete stage output
+  --quiet           Show failures and the final summary only
+  --profile NAME    Select terminal, desktop, or minimal profile
+  --deja            Optional Deja source build
+  --cliamp          Optional FreeBSD CLIAMP source build
+  -h, --help        Show this help
+
+Examples:
+  ./install full --yes
+  ./install packages --yes
+  ./install status
+  ./install repair --yes
+  ./install full --dry-run
 EOF
 }
 
-do_stuff() {
-	if (($# == 1)) && [[ "$1" == "-h" || "$1" == "--help" ]]; then
-		show_help
-		return 0
-	fi
-	ui_banner
-	ui_kv "Platform" "$PLATFORM"
-	ui_kv "Repository" "$PROJECT_ROOT"
-	ui_rule
-
-	local confirm_packages=0 requested_action
-	if (( $# == 0 )); then
-		confirm_packages=1
-	else
-		for requested_action in "$@"; do
-			case "$requested_action" in
-				i|-i|--install|--repair|-r) confirm_packages=1 ;;
-			esac
-		done
-	fi
-	if ((UI_INTERACTIVE && confirm_packages)); then
-		if ! ui_confirm "Install or update $PLATFORM packages and managed tools?"; then
-			INSTALL_CANCELLED=1
-			ui_info "Package installation cancelled; no package changes were made."
-			return 0
-		fi
-	fi
-
-	if (($# == 0)); then
-		INSTALL_STAGE_TOTAL=3
-		local status=0
-		run_stage "Package installation" install_tools || status=1
-		run_stage "Configuration linking" link || status=1
-		run_stage "Neovim plugin synchronization" install_neovim_plugins || status=1
-		return "$status"
-	fi
-
-	if (($# == 1)); then
+parse_installer_args() {
+	INSTALL_COMMAND=""
+	INSTALL_DRY_RUN=0 INSTALL_YES=0 INSTALL_VERBOSE=0 INSTALL_QUIET=0
+	INSTALL_FORCE=0 INSTALL_ASK=0 INSTALL_PROFILE="${INSTALL_PROFILE:-desktop}"
+	INSTALL_OPTIONAL=()
+	while (($#)); do
 		case "$1" in
-			--dry-run) INSTALL_STAGE_TOTAL=1; run_stage "Preview installation" print_install_plan; return $? ;;
-			--check | -c) INSTALL_STAGE_TOTAL=1; run_stage "Installation diagnostics" check_installation; return $? ;;
-			--repair | -r) INSTALL_STAGE_TOTAL=3; local status=0; run_stage "Package and tool repair" install_tools || status=1; run_stage "Configuration repair" link || status=1; run_stage "Neovim plugin synchronization" install_neovim_plugins || status=1; return "$status" ;;
+			full|packages|link|repair|status|--deja|--cliamp)
+				if [[ "$1" == --deja || "$1" == --cliamp ]]; then INSTALL_OPTIONAL+=("$1")
+				elif [[ -z "$INSTALL_COMMAND" ]]; then INSTALL_COMMAND="$1"
+				else ui_error "Only one primary command may be selected"; return 2; fi
+				;;
+			--dry-run) INSTALL_DRY_RUN=1;;
+			--yes|-y) INSTALL_YES=1;;
+			--verbose|-v) INSTALL_VERBOSE=1;;
+			--quiet|-q) INSTALL_QUIET=1;;
+			--force) INSTALL_FORCE=1;;
+			--ask) INSTALL_ASK=1;;
+			--profile)
+				(($#>=2)) || { ui_error "--profile requires a name"; return 2; }
+				INSTALL_PROFILE="$2"; shift
+				case "$INSTALL_PROFILE" in terminal|desktop|minimal) ;; *) ui_error "Unknown profile: $INSTALL_PROFILE"; return 2;; esac
+				;;
+			-h|--help) show_help; INSTALL_COMMAND=help; return 0;;
+			*) ui_error "Unknown option: $1"; show_help >&2; return 2;;
 		esac
-	fi
-
-	local action
-	INSTALL_STAGE_TOTAL=$#
-	for action in "$@"; do
-		case "$action" in
-		i | -i | --install)
-			run_stage "Package installation" install_tools || return 1
-			;;
-		l | -l | --link)
-			run_stage "Configuration linking" link || return 1
-			;;
-		d | -d | --deja)
-			run_stage "Deja source build" install_deja || return 1
-			;;
-		--cliamp)
-			if [[ "$PLATFORM" != freebsd ]]; then ui_error "CLIAMP source build is only supported on FreeBSD"; return 1; fi
-			run_stage "CLIAMP source build" install_cliamp_freebsd || return 1
-			;;
-		--gpp0-wakeup)
-			run_stage "Optional GPP0 wakeup workaround" install_gpp0_wakeup_fix || return 1
-			;;
-		*)
-			ui_error "Unknown option: $action"
-			INSTALL_FAILED+=("Unknown option: $action")
-			return 1
-			;;
-		esac
+		shift
 	done
+	[[ -n "$INSTALL_COMMAND" ]] || INSTALL_COMMAND=full
+	if ((INSTALL_FORCE && INSTALL_ASK)); then ui_error "--force and --ask cannot be used together"; return 2; fi
+	UI_YES="$INSTALL_YES" UI_VERBOSE="$INSTALL_VERBOSE" UI_QUIET="$INSTALL_QUIET"
+	UI_FORCE="$INSTALL_FORCE" UI_ASK="$INSTALL_ASK"
+	export UI_YES UI_VERBOSE UI_QUIET UI_FORCE UI_ASK INSTALL_PROFILE
 }
-
-if (($# == 1)) && [[ "$1" == "-h" || "$1" == "--help" ]]; then
-	show_help
-	exit 0
-fi
