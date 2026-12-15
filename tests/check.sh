@@ -344,6 +344,17 @@ if "nvim-0.12" not in read("config/nvim/init.lua"):
     raise SystemExit("PC Neovim must enforce the supported API baseline")
 if "nvim-0.12" not in read("config/nvim-termux/lua/soul/init.lua"):
     raise SystemExit("Termux Neovim must enforce the supported API baseline")
+telescope = read("config/nvim/lua/plugins/telescope.lua")
+extras = read("config/nvim/lua/plugins/extras.lua")
+if telescope.count('"nvim-telescope/telescope-fzf-native.nvim"') != 1:
+    raise SystemExit("Telescope FZF native must have one canonical plugin declaration")
+if 'vim.fn.executable("gmake")' not in telescope or 'vim.fn.system(make)' not in telescope:
+    raise SystemExit("Telescope FZF native must select GNU make on FreeBSD and make elsewhere")
+if 'pcall(telescope.load_extension, "fzf")' not in telescope:
+    raise SystemExit("Missing Telescope FZF native must not abort Neovim startup")
+if '"nvim-telescope/telescope-fzf-native.nvim"' in extras:
+    raise SystemExit("Telescope FZF native must not be declared a second time in extras")
+
 if "saghen/blink.cmp" not in read("config/nvim/lua/plugins/completion.lua"):
     raise SystemExit("PC Neovim must use Blink.cmp")
 if "nvim-cmp" in read("config/nvim/lua/plugins/completion.lua"):
