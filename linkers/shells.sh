@@ -248,6 +248,10 @@ link() {
 				if [[ "$PLATFORM" == freebsd || ( "$PLATFORM" == arch && "${INSTALL_COMPOSITOR:-hyprland}" == i3 ) ]]; then
 					link_i3 || return 1
 					link_xinitrc || return 1
+					if [[ "$PLATFORM" == arch ]]; then
+						component_dots=("$CONFIG_DIR/launcher")
+						link_array component_dots || return 1
+					fi
 				fi
 				if [[ "$PLATFORM" == arch && "${INSTALL_COMPOSITOR:-hyprland}" == hyprland ]]; then
 					component_dots=("$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/waybar")
