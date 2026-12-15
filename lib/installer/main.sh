@@ -175,13 +175,12 @@ installer_main() {
 	if [[ -n "$INSTALL_RUN_LOG" ]]; then ui_show_plan | tee -a "$INSTALL_RUN_LOG" || return 1
 	else ui_show_plan || return 1; fi
 	if ((INSTALL_DRY_RUN)); then
-		printf '\nDry run complete. No changes were made.\n'
 		installer_print_report 0
 		return 0
 	fi
 	if ((!INSTALL_YES)); then
 		if ((!UI_INTERACTIVE)); then
-			ui_warn "Non-interactive mode requires --yes before making changes. Re-run with --yes."
+			ui_error "Non-interactive mode requires --yes before making changes. Re-run with --yes."
 			installer_print_report 2
 			return 2
 		fi
