@@ -79,8 +79,7 @@ for this cookie-based setup. Other account-backed providers remain user-configur
 through `cliamp setup`.
 
 The installer preserves unmanaged destinations by default. Use `--force` to
-replace them after making a backup, or `--ask` to confirm replacements
-individually. Privileged steps use normal `sudo` or `doas` prompts. Logs are
+replace them after making a backup, or `--ask` for one confirmation covering all unmanaged destinations encountered during linking. Privileged steps use normal `sudo` or `doas` prompts. Logs are
 stored under `~/.local/state/dotfiles/logs/` (or `$XDG_STATE_HOME`).
 
 ## Deliberately left to the user
