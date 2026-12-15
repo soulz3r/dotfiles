@@ -80,4 +80,76 @@ install_freebsd_packages || {
 }
 unset MOCK_INSTALLED
 
+# A missing Deno executable must trigger pkg install before yt-dlp checks it.
+DENO_TEST_ROOT="$(mktemp -d)"
+DENO_BIN="$DENO_TEST_ROOT/bin"
+mkdir -p "$DENO_BIN"
+ORIGINAL_PATH="$PATH"
+PATH="$DENO_BIN"
+DENO_INSTALL_ARGS=""
+DENO_UPGRADE_ARGS=""
+run_privileged() {
+	if [[ "$1" == "pkg" && "$2" == "install" ]]; then
+		DENO_INSTALL_ARGS="$*"
+		printf '#!/bin/sh\nexit 0\n' > "$DENO_BIN/deno"
+		/bin/chmod 755 "$DENO_BIN/deno"
+		return 0
+	fi
+	if [[ "$1" == "pkg" && "$2" == "upgrade" ]]; then
+		DENO_UPGRADE_ARGS="$*"
+		return 0
+	fi
+	return 1
+}
+ensure_freebsd_deno || {
+	echo "FAIL missing Deno should be installed automatically" >&2
+	exit 1
+}
+[[ "$DENO_INSTALL_ARGS" == "pkg install -U -y deno" ]] || {
+	echo "FAIL Deno install command was incorrect: $DENO_INSTALL_ARGS" >&2
+	exit 1
+}
+[[ "$DENO_UPGRADE_ARGS" == "pkg upgrade -y deno" ]] || {
+	echo "FAIL Deno runtime update was not performed: $DENO_UPGRADE_ARGS" >&2
+	exit 1
+}
+PATH="$ORIGINAL_PATH"
+export PATH
+rm -rf -- "$DENO_TEST_ROOT"
+
+# Preserve both Git global config locations when both already exist.
+GIT_TEST_ROOT="$(mktemp -d)"
+export HOME="$GIT_TEST_ROOT/home"
+export XDG_CONFIG_HOME="$GIT_TEST_ROOT/config"
+mkdir -p "$HOME" "$XDG_CONFIG_HOME/git"
+cat > "$HOME/.gitconfig" <<'EOF'
+[user]
+	name = legacy home config
+	email = legacy@example.invalid
+EOF
+cat > "$XDG_CONFIG_HOME/git/config.local" <<'EOF'
+[user]
+	name = xdg local config
+EOF
+source "$ROOT/utils/symlinks"
+link_git || {
+	echo "FAIL Git config linker should preserve both existing global config files" >&2
+	exit 1
+}
+[[ -f "$HOME/.gitconfig" && -f "$XDG_CONFIG_HOME/git/config.local" ]] || {
+	echo "FAIL Git config linker replaced an existing personal config" >&2
+	exit 1
+}
+[[ -L "$XDG_CONFIG_HOME/git/config" && -L "$XDG_CONFIG_HOME/git/ignore" ]] || {
+	echo "FAIL Git defaults were not linked into XDG" >&2
+	exit 1
+}
+[[ "$(git config --global --get user.name)" == "legacy home config" ]] || {
+	echo "FAIL legacy ~/.gitconfig should retain precedence" >&2
+	exit 1
+}
+rm -rf -- "$GIT_TEST_ROOT"
+
 echo "PASS FreeBSD package discovery and dependency failure handling"
+echo "PASS FreeBSD Deno dependency installation"
+echo "PASS Git config coexistence and user-state preservation"
