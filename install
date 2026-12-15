@@ -43,6 +43,12 @@ print_install_report() {
 	ui_kv "Failed" "$failed stage(s)"
 	ui_kv "Elapsed" "${elapsed}s"
 
+	if ((completed > 0)); then
+		for item in "${INSTALL_COMPLETED[@]}"; do
+			printf '    %b✓%b %s\n' "$MINMAX_FG" "$MINMAX_RESET" "$item"
+		done
+	fi
+
 	if ((failed > 0)); then
 		ui_divider
 		ui_error "Needs attention"
