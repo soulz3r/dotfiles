@@ -322,6 +322,13 @@ if termux_fastfetch.get("logo", {}).get("type") != "file-raw":
 if termux_fastfetch.get("logo", {}).get("source") != "~/.config/fastfetch/logo-termux.txt":
     raise SystemExit("Termux Fastfetch must use its platform-specific logo file")
 
+pc_lock = json.loads(read("config/nvim/lazy-lock.json"))
+termux_lock = json.loads(read("config/nvim-termux/lazy-lock.json"))
+pc_minmax = pc_lock.get("minmax.nvim", {}).get("commit")
+termux_minmax = termux_lock.get("minmax.nvim", {}).get("commit")
+if not pc_minmax or pc_minmax != termux_minmax:
+    raise SystemExit("PC and Termux must pin the same MinMax.nvim revision")
+
 if "nvim-0.12" not in read("config/nvim/init.lua"):
     raise SystemExit("PC Neovim must enforce the supported API baseline")
 if "nvim-0.12" not in read("config/nvim-termux/lua/soul/init.lua"):
