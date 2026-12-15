@@ -13,7 +13,7 @@
 
     foreground: #C6CAD8;
     bright: #D7E9C3;
-    muted: #62677F;
+    muted: #536B5B;
     disabled: #777D99;
 
     green: #B8E49B;
