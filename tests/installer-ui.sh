@@ -131,7 +131,8 @@ print("PASS menu dry-run path")
 
 declined=run_pty(b"1\nn\n","Proceed with full", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
 assert "Cancelled" in declined
-print("PASS plan confirmation and safe cancellation")
+assert "Invalid installer UI transition" not in declined
+print("PASS plan-to-confirm transition and safe cancellation")
 
 recovery_script = r'''
 source "$ROOT/utils/ui"
