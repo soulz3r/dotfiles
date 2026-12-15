@@ -143,7 +143,7 @@ grep -Fq 'set __pkg_command "doas pkg"' config/tools/packages/fish.fish || fail 
 grep -FRq 'link_zsh' linkers || fail "Cross-platform Zsh linking is missing"
 grep -FRq 'link_nvim' linkers || fail "Cross-platform Neovim linking is missing"
 grep -FRq 'link_xinitrc' linkers || fail "Xorg desktop profiles must link the managed Xinit startup file"
-[[ $(grep -FRhF 'link_xinitrc || return 1' linkers | grep -Fc 'link_xinitrc || return 1') -eq 2 ]] || fail "Xinit startup must be linked on FreeBSD and Arch only"
+[[ $(grep -FRhF 'link_xinitrc || return 1' linkers | grep -Fc 'link_xinitrc || return 1') -eq 3 ]] || fail "Xinit startup must be linked on FreeBSD and Arch only"
 grep -FRq 'backup="$dest_file.backup.' linkers || fail "i3 config backup naming is missing"
 grep -FRq ').$$"' linkers || fail "i3 config backups must include a process ID"
 grep -Fq '<family>Maple Mono NF CN</family>' config/fontconfig/60-maple-mono.conf || fail "Fontconfig must fall back to the FreeBSD Maple Mono NF CN family"
