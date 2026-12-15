@@ -274,7 +274,12 @@ def exercise_confirm(input_key=b"y", expected="yes"):
         while time.monotonic() < deadline:
             ready, _, _ = select.select([master], [], [], 0.1)
             if ready:
-                chunks.append(os.read(master, 65536))
+                try:
+                    chunks.append(os.read(master, 65536))
+                except OSError as exc:
+                    if exc.errno == errno.EIO:
+                        break
+                    raise
                 if b"[Y] Yes" in b"".join(chunks):
                     break
         if b"[Y] Yes" not in b"".join(chunks):
@@ -284,7 +289,12 @@ def exercise_confirm(input_key=b"y", expected="yes"):
         while process.poll() is None and time.monotonic() < deadline:
             ready, _, _ = select.select([master], [], [], 0.1)
             if ready:
-                chunks.append(os.read(master, 65536))
+                try:
+                    chunks.append(os.read(master, 65536))
+                except OSError as exc:
+                    if exc.errno == errno.EIO:
+                        break
+                    raise
         if process.poll() is None:
             raise SystemExit("y/n confirmation did not accept input")
         status = process.wait(timeout=1)
