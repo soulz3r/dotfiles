@@ -347,7 +347,7 @@ ui_confirm() {
 	printf -v edge '%*s' "$inner" ''; edge="${edge// /─}"
 	field_width=$((inner-6)); ((field_width<8)) && field_width=8
 	printf -v field_edge '%*s' "$((field_width+2))" ''; field_edge="${field_edge// /─}"
-	prompt="${prompt//
+	prompt="${prompt:0:$((inner-4))}"
 	printf -v padded '%-*s' "$inner" '  CONFIRM ACTION'
 	printf '\033[%s;%sH╭%s╮' "$top" "$left" "$edge" >&"$UI_OUTPUT_FD"
 	printf '\033[%s;%sH│%s│' "$((top+1))" "$left" "$padded" >&"$UI_OUTPUT_FD"
