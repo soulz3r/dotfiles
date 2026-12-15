@@ -3,9 +3,9 @@
 # Symlink helpers use the shared installer message API. Load it when this
 # module is sourced directly by maintenance scripts or regression tests.
 if ! declare -F ui_success >/dev/null 2>&1; then
-	_SYMLINKS_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-	source "$_SYMLINKS_DIR/ui"
-	unset _SYMLINKS_DIR
+	_LINKERS_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+	source "$_LINKERS_ROOT/utils/ui"
+	unset _LINKERS_ROOT
 fi
 
 CONFIG_HOME="${XDG_CONFIG_HOME:-}"
