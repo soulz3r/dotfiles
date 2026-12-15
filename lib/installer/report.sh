@@ -65,7 +65,8 @@ print_install_plan() {
 	ui_heading "Notes"
 	case "$INSTALL_COMMAND" in full|packages) ui_info "Package installation may require administrator privileges.";; esac
 	case "$INSTALL_COMMAND" in --deja|--cliamp|--fonts|--yt-dlp) ui_info "This optional stage may download or compile additional software.";; esac
-	(("${#INSTALL_OPTIONAL[@]}">0)) && ui_info "Optional stages selected: ${INSTALL_OPTIONAL[*]}."
+	if (("${#INSTALL_OPTIONAL[@]}">0)); then ui_info "Optional stages selected: ${INSTALL_OPTIONAL[*]}."; fi
+	return 0
 }
 
 print_final_report() {
