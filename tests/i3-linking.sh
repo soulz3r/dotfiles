@@ -33,6 +33,9 @@ declare -F link_i3 >/dev/null || {
 }
 
 link_i3
+link_xinitrc
+[[ -L "$HOME/.xinitrc" ]] || { printf 'FAIL Xinit startup file was not linked\\n' >&2; exit 1; }
+[[ "$(readlink "$HOME/.xinitrc")" == "$CONFIG_DIR/i3/xinitrc" ]] || { printf 'FAIL Xinit startup link points to the wrong source\\n' >&2; exit 1; }
 [[ -L "$CONFIG_HOME/i3/config" ]] || {
     printf 'FAIL i3 config was not linked\n' >&2
     exit 1
@@ -47,6 +50,8 @@ link_i3
 }
 
 link_i3
+link_xinitrc
+[[ -L "$HOME/.xinitrc" ]]
 [[ -L "$CONFIG_HOME/i3/config" ]] || {
     printf 'FAIL repeated i3 linking damaged the configuration\n' >&2
     exit 1

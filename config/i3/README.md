@@ -20,6 +20,8 @@ desktop shell.
 - xss-lock/i3lock idle locking, DPMS timeouts, and optional PolicyKit agent.
 - Display helper prefers the primary connected monitor's preferred mode; explicit mode/rate overrides are available through `MINMAX_DISPLAY_MODE` and `MINMAX_DISPLAY_RATE`.
 
+On Xorg-only installations, run `startx` from a local console; the managed `~/.xinitrc` starts i3. Display managers can launch their i3 session directly.
+
 ## Keybindings
 
 | Keys | Action |

@@ -5,6 +5,7 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 config="config/i3/config"
+sh -n config/i3/xinitrc || fail "Xinit startup script syntax"
 [[ -f "$config" ]] || { printf 'FAIL missing i3 config\n' >&2; exit 1; }
 
 # Every workspace variable must be defined before the first binding/assignment

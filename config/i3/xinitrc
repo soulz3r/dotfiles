@@ -1,0 +1,18 @@
+#!/bin/sh
+# Start the managed i3 session from startx without depending on a login shell.
+config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
+case "$config_home" in /*) ;; *) config_home="$HOME/.config" ;; esac
+XDG_CONFIG_HOME="$config_home"
+export XDG_CONFIG_HOME
+
+environment_file="$XDG_CONFIG_HOME/dotfiles/tools/environment/shared.sh"
+if [ -r "$environment_file" ]; then
+    . "$environment_file"
+fi
+
+export XDG_CURRENT_DESKTOP=i3
+export XDG_SESSION_DESKTOP=i3
+export DESKTOP_SESSION=i3
+export XDG_SESSION_TYPE=x11
+
+exec i3

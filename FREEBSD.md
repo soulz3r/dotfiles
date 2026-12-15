@@ -40,7 +40,7 @@ are linked to their normal XDG locations.
 
 The FreeBSD profile also links Bash, Zsh, Fish, Neovim, Kitty, i3, tmux, standalone
 Vim, Fontconfig, and Codex configuration. The package manifest includes the Xorg server,
-`startx` from `xinit`, and `xset`; starting the graphical session remains an explicit user action.
+`startx` from `xinit`, and `xset`; the installer links a managed `~/.xinitrc` that starts i3. Run `startx` from a local console, or choose i3 from an installed display manager.
 The i3 profile includes native FreeBSD
 volume controls through mixer(8), an X11 display helper, session startup, and
 optional compositor, notification, screenshot, and clipboard integrations.
