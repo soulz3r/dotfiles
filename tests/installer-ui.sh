@@ -133,6 +133,37 @@ declined=run_pty(b"1\nn\n","Proceed with full", {"TERMUX_VERSION":"ci","PREFIX":
 assert "Cancelled" in declined
 print("PASS plan confirmation and safe cancellation")
 
+recovery_script = r'''
+source "$ROOT/utils/ui"
+source "$ROOT/lib/installer/stages.sh"
+ui_init
+ui_begin termux
+INSTALL_COMMAND=full
+INSTALL_PROFILE=terminal
+INSTALL_RUN_LOG="$XDG_STATE_HOME/recovery.log"
+: >"$INSTALL_RUN_LOG"
+INSTALL_STAGE_INDEX=0
+INSTALL_STAGE_TOTAL=1
+INSTALL_COMPLETED=()
+INSTALL_FAILED=()
+INSTALL_SKIPPED=()
+ui_stage_plan "Injected stage"
+attempt=0
+flaky() {
+    attempt=$((attempt+1))
+    if ((attempt==1)); then printf "injected failure\n" >&2; return 1; fi
+    return 0
+}
+run_stage "Injected stage" flaky
+'''
+retried=run_pty(b"1\n","Injected stage completed",command=recovery_script)
+print("PASS failure recovery retry")
+skipped=run_pty(b"2\n","Injected stage skipped",command=recovery_script)
+print("PASS failure recovery skip")
+shown=run_pty(b"3\n5\n","injected failure",{"LESS":"-F -X"},command=recovery_script,expected_status=1)
+print("PASS failure recovery show-log and abort")
+paged=run_pty(b"4\n5\n","injected failure",{"PAGER":"cat"},command=recovery_script,expected_status=1)
+print("PASS failure recovery pager and abort")
 run_pty(b"","Interrupted by INT",interrupt=True)
 print("PASS Ctrl-C without terminal mode changes")
 PY
