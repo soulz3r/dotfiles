@@ -48,9 +48,8 @@ termux_package_plan_counts() {
 
 print_install_plan() {
 	local total=0 installed=0 targets=0
-	ui_heading "Plan"
-	ui_kv "Platform" "$PLATFORM"
-	ui_kv "Profile" "${INSTALL_PROFILE:-desktop}"
+	ui_header "Plan"
+	ui_heading "Actions"
 	local overwrite_mode output_mode execution_mode
 	if ((INSTALL_FORCE)); then overwrite_mode="Back up and replace"; elif ((INSTALL_ASK)); then overwrite_mode="Ask before replacing"; else overwrite_mode="Preserve unmanaged"; fi
 	if ((INSTALL_VERBOSE)); then output_mode="Verbose"; elif ((INSTALL_QUIET)); then output_mode="Quiet"; else output_mode="Normal"; fi
@@ -102,7 +101,8 @@ print_install_plan() {
 		case "$INSTALL_COMMAND" in full|packages|link|repair) ((UI_QUIET)) || printf '  %s Optional       none\n' "$UI_GLYPH_BULLET";; esac
 	fi
 	ui_heading "Notes"
-	case "$INSTALL_COMMAND" in full|link|repair) ui_info "Unmanaged files are preserved by default; use --force for backed-up replacement or --ask for per-file confirmation.";; esac
+	[[ -z "$INSTALL_RUN_LOG" ]] || ui_kv "Log" "$INSTALL_RUN_LOG"
+	case "$INSTALL_COMMAND" in full|link|repair) ui_info "Unmanaged files are preserved by default; --force backs them up and replaces them, while --ask requests one approval for the replacement batch.";; esac
 	case "$INSTALL_COMMAND" in full|packages) ui_info "Package installation may require administrator privileges.";; esac
 	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
 		case "$PLATFORM" in
@@ -117,7 +117,7 @@ print_install_plan() {
 }
 
 print_final_report() {
-	local status="$1" item elapsed package_current=0 package_new=0 package_updated=0
+	local status="$1" item elapsed elapsed_minutes elapsed_seconds package_current=0 package_new=0 package_updated=0
 	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
 		package_current="$(package_installed_count)"
 		package_new=$((package_current-${INSTALL_PACKAGE_ALREADY:-0}))
@@ -125,9 +125,15 @@ print_final_report() {
 		package_updated="${INSTALL_PACKAGE_UPDATES:-0}"
 	fi
 	elapsed=$((SECONDS-INSTALL_STARTED))
+	elapsed_minutes=$((elapsed/60)) elapsed_seconds=$((elapsed%60))
 	if ((INSTALL_CANCELLED)); then ui_header "Cancelled"
 	elif ((status==0)); then ui_header "Completed"
 	else ui_header "Failed"; fi
+	if ((elapsed_minutes>0)); then
+		printf '\n%s finished in %dm %02ds\n' "${INSTALL_COMMAND^}" "$elapsed_minutes" "$elapsed_seconds"
+	else
+		printf '\n%s finished in %ds\n' "${INSTALL_COMMAND^}" "$elapsed_seconds"
+	fi
 	printf '\nResults\n'
 	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
 		if [[ "$PLATFORM" == termux ]]; then
@@ -156,11 +162,7 @@ print_final_report() {
 		printf '\nFinished with errors. Resolve the failed stage(s), then run ./install repair.\n'
 	fi
 	if [[ -n "$INSTALL_RUN_LOG" ]]; then
-		printf '\nFull log: %s\n' "$INSTALL_RUN_LOG"
-		if ((status!=0)); then
-			printf '\nRecent log entries:\n'
-			tail -n 12 "$INSTALL_RUN_LOG" | sed 's/^/  /'
-		fi
+		printf '\nLog saved to: %s\n' "$INSTALL_RUN_LOG"
 	else
 		printf '\nPersistent log unavailable; output above is the only retained report.\n'
 	fi
