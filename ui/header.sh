@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 ui_header() {
-	local title="${1:-dotfiles}" width platform_label
+	local title="${1:-dotfiles}" width platform_label rule
 	((UI_QUIET)) && return 0
 	ui_refresh_size
 	case "$UI_PLATFORM" in
@@ -15,5 +15,8 @@ ui_header() {
 	if [[ "$UI_PLATFORM" == arch && "${INSTALL_PROFILE:-desktop}" == desktop ]]; then
 		printf '  Compositor  %s\n' "${INSTALL_COMPOSITOR:-hyprland}"
 	fi
-	printf '%s\n' '------------------------------------------------------------'
+	width="$UI_COLUMNS"
+	((width>60)) && width=60
+	printf -v rule '%*s' "$width" ''
+	printf '%s\n' "${rule// /-}"
 }
