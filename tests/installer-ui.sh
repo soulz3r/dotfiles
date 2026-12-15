@@ -10,12 +10,42 @@ plain="$(NO_COLOR=1 TERM=dumb bash -c 'source "$1/utils/ui"; ui_init; ui_begin f
 [[ "$plain" != *$'\033'* ]]
 echo "PASS plain output and NO_COLOR"
 
+plan_snapshot="$(TERM=dumb LC_ALL=C bash -c '
+source "$1/utils/ui"
+source "$1/lib/installer/report.sh"
+ui_init
+ui_begin termux
+PLATFORM=termux INSTALL_PROFILE=terminal INSTALL_COMMAND=link
+INSTALL_COMPONENT="" INSTALL_FORCE=0 INSTALL_ASK=0 INSTALL_VERBOSE=0 INSTALL_QUIET=0
+INSTALL_DRY_RUN=1 INSTALL_YES=0 INSTALL_OPTIONAL=() INSTALL_RUN_LOG=""
+TERMUX_DOTS=(one two)
+print_install_plan
+' _ "$ROOT")"
+expected_plan="$(printf '\\nPlan\\n  Platform  Termux    Profile  terminal\\n------------------------------------------------------------\\n\\nActions\\n  %-16s %s\\n  %-16s %s\\n  %-16s %s\\n  * Configurations 2 managed targets (safe linking)\\n  * Optional       none\\n\\nNotes\\n  * Unmanaged files are preserved by default; --force backs them up and replaces them, while --ask requests one approval for the replacement batch.' 'Overwrite' 'Preserve unmanaged' 'Output' 'Normal' 'Execution' 'Dry run')"
+[[ "$plan_snapshot" == "$expected_plan" ]] || { printf 'FAIL plan snapshot mismatch\\n--- actual ---\\n%s\\n' "$plan_snapshot" >&2; exit 1; }
+echo "PASS plan output snapshot"
+
 progress="$(bash -c 'source "$1/utils/ui"; ui_init; ui_begin freebsd; INSTALL_COMMAND=full; INSTALL_PROFILE=desktop; ui_stage_plan Packages Configurations Neovim; ui_stage 1 3 Packages; ui_stage_result 1 done' _ "$ROOT" 2>&1)"
 grep -Fq '[1/3] Packages' <<<"$progress"
 grep -Eq 'Configurations[[:space:]]+(-|–)' <<<"$progress"
 grep -Fq 'Packages completed' <<<"$progress"
 [[ "$progress" != *$'\033'* ]]
 echo "PASS hierarchical progress output"
+
+expected_progress="$(printf '\\nFull setup\\n  Platform  Termux    Profile  terminal\\n------------------------------------------------------------\\n\\nExecution\\n  [1/3] Packages  *\\n  [2/3] Configurations  -\\n  [3/3] Neovim  -\\n  + Packages completed\\n  * [2/3] Configurations\\n  - Configurations skipped')"
+progress_snapshot="$(TERM=dumb LC_ALL=C bash -c '
+source "$1/utils/ui"
+ui_init
+ui_begin termux
+INSTALL_COMMAND=full INSTALL_PROFILE=terminal
+ui_stage_plan Packages Configurations Neovim
+ui_stage 1 3 Packages
+ui_stage_result 1 done
+ui_stage 2 3 Configurations
+ui_stage_result 2 skipped
+' _ "$ROOT")"
+[[ "$progress_snapshot" == "$expected_progress" ]] || { printf 'FAIL progress snapshot mismatch\\n--- actual ---\\n%s\\n' "$progress_snapshot" >&2; exit 1; }
+echo "PASS progress output snapshot"
 
 state_machine="$(bash -c 'source "$1/utils/ui"; ui_transition ADVANCED; ui_transition MENU; ui_transition PLAN; ui_transition CONFIRM; ui_transition RUNNING; ui_transition FAILED; ui_transition RUNNING; ui_transition SUMMARY; if ui_transition RUNNING; then exit 1; fi; printf "%s" "$UI_MODE"' _ "$ROOT" 2>/dev/null)"
 [[ "$state_machine" == SUMMARY ]]
@@ -48,6 +78,23 @@ grep -Fq 'Results' "$tmp/quiet.out"
 TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash "$ROOT/install" full --dry-run --verbose >"$tmp/verbose.out" 2>&1
 grep -Fq 'Plan' "$tmp/verbose.out"
 echo "PASS independent command dry-runs and quiet/verbose modes"
+
+summary_snapshot="$(TERM=dumb LC_ALL=C bash -c '
+source "$1/utils/ui"
+source "$1/lib/installer/report.sh"
+ui_init
+ui_begin termux
+PLATFORM=termux INSTALL_COMMAND=link INSTALL_PROFILE=terminal
+INSTALL_STARTED=$SECONDS INSTALL_CANCELLED=0 INSTALL_DRY_RUN=0
+INSTALL_LINKED_COUNT=2 INSTALL_ALREADY_LINKED_COUNT=1 INSTALL_LINK_SKIPPED_COUNT=0
+INSTALL_COMPLETED=("Configurations") INSTALL_FAILED=() INSTALL_SKIPPED=()
+INSTALL_RUN_LOG="$2/install.log" INSTALL_NEXT_STEPS=()
+HOME="$2/home" PATH=/usr/bin
+ui_summary 0
+' _ "$ROOT" "$tmp" | sed "s|$tmp/install.log|<LOG>|")"
+expected_summary="$(printf '\\nCompleted\\n  Platform  Termux    Profile  terminal\\n------------------------------------------------------------\\n\\nConfigurations finished in 0s\\n\\nResults\\n  Configurations    2 linked, 1 already linked, 0 preserved\\n  + 1 stage(s) completed\\n  x 0 stage(s) failed\\n  - 0 stage(s) skipped\\n  + Configurations\\nCompleted successfully.\\n\\nLog saved to: <LOG>')"
+[[ "$summary_snapshot" == "$expected_summary" ]] || { printf 'FAIL summary snapshot mismatch\\n--- actual ---\\n%s\\n' "$summary_snapshot" >&2; exit 1; }
+echo "PASS summary output snapshot"
 
 bash "$ROOT/install" --help >"$tmp/help.out"
 for option in full packages link repair status --dry-run --yes --force --ask --verbose --quiet --profile; do
@@ -187,6 +234,10 @@ printf "attempts=%s\\n" "$attempt"
 exit "$result"
 '''
 retried=run_pty(b"1\n","Injected stage completed",command=recovery_script)
+assert "The following item failed:" in retried
+assert "Injected stage (exit status 1)" in retried
+assert "Retry failed steps" in retried
+assert "Full log" in retried
 print("PASS failure recovery retry")
 skipped=run_pty(b"2\n","Injected stage skipped",command=recovery_script)
 print("PASS failure recovery skip")
