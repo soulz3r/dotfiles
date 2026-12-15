@@ -36,6 +36,7 @@ ui_add_event() {
 		esac
 	fi
 }
+ui_verbose() { ((UI_VERBOSE)); }
 ui_step() { ui_add_event step "$*"; }
 ui_success() { ui_add_event done "$*"; }
 ui_info() { ((UI_QUIET)) || ui_add_event info "$*"; }
