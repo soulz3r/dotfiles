@@ -286,27 +286,30 @@ ui_menu() {
 
 # Draw a real in-place confirmation control. Enter keeps the safe No default.
 ui_confirm() {
-	local prompt="$*" key width top left inner edge padded row choice
+	local prompt="$*" key width top left inner edge padded row choice field_width field_edge field_text
 	((UI_INTERACTIVE)) || return 1
 	ui_refresh_size
 	exec 4</dev/tty || return 1
-	[[ -n "$UI_SAVED_STTY" ]] || UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
+	UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
 	stty -echo -icanon min 1 time 0 </dev/tty 2>/dev/null || { exec 4<&-; return 1; }
 	[[ -n "$UI_PAUSE_FILE" ]] && : >"$UI_PAUSE_FILE"
 	width=$((UI_COLUMNS-8)); ((width>64)) && width=64; ((width<22)) && width=22
-	inner=$((width-2)); left=$(((UI_COLUMNS-width)/2+1)); top=$((UI_LINES/2-2)); ((top<1)) && top=1
+	inner=$((width-2)); left=$(((UI_COLUMNS-width)/2+1)); top=$(((UI_LINES-7)/2+1)); ((top<1)) && top=1
 	printf -v edge '%*s' "$inner" ''; edge="${edge// /─}"
+	field_width=$((inner-10)); ((field_width<8)) && field_width=8
+	printf -v field_edge '%*s' "$((field_width+2))" ''; field_edge="${field_edge// /─}"
 	prompt="${prompt:0:inner}"
 	printf -v padded '%-*s' "$inner" '  CONFIRM ACTION'
 	printf '\033[%s;%sH╭%s╮' "$top" "$left" "$edge" >&"$UI_OUTPUT_FD"
 	printf '\033[%s;%sH│%s│' "$((top+1))" "$left" "$padded" >&"$UI_OUTPUT_FD"
-	printf -v padded '%-*s' "$inner" "  $prompt"
-	padded="${padded:0:inner}"
+	printf -v padded '%-*s' "$inner" "  $prompt"; padded="${padded:0:inner}"
 	printf '\033[%s;%sH│%s│' "$((top+2))" "$left" "$padded" >&"$UI_OUTPUT_FD"
 	if ((inner>=38)); then choice='  [Y] Yes      [N] No      [Esc] Cancel'; else choice='  [y] Yes   [n] No'; fi
-	printf -v padded '%-*s' "$inner" "$choice"; padded="${padded:0:inner}"
-	printf '\033[%s;%sH│%s│' "$((top+3))" "$left" "$padded" >&"$UI_OUTPUT_FD"
-	printf '\033[%s;%sH╰%s╯' "$((top+4))" "$left" "$edge" >&"$UI_OUTPUT_FD"
+	field_text="${choice:0:$field_width}"
+	printf '\033[%s;%sH│  ┌%s┐%*s│' "$((top+3))" "$left" "$field_edge" "$((inner-field_width-6))" "" >&"$UI_OUTPUT_FD"
+	printf '\033[%s;%sH│  │%-*s│%*s│' "$((top+4))" "$left" "$field_width" "$field_text" "$((inner-field_width-4))" "" >&"$UI_OUTPUT_FD"
+	printf '\033[%s;%sH│  └%s┘%*s│' "$((top+5))" "$left" "$field_edge" "$((inner-field_width-6))" "" >&"$UI_OUTPUT_FD"
+	printf '\033[%s;%sH╰%s╯' "$((top+6))" "$left" "$edge" >&"$UI_OUTPUT_FD"
 	while :; do
 		key=""; read -r -N 1 -u 4 key || key=n
 		case "$key" in
@@ -317,7 +320,7 @@ ui_confirm() {
 	done
 	[[ -n "$UI_SAVED_STTY" ]] && stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true
 	exec 4<&-
-	for ((row=top;row<=top+4;row++)); do printf '\033[%s;1H\033[2K' "$row" >&"$UI_OUTPUT_FD"; done
+	for ((row=top;row<=top+6;row++)); do printf '\033[%s;1H\033[2K' "$row" >&"$UI_OUTPUT_FD"; done
 	[[ -n "$UI_PAUSE_FILE" ]] && rm -f -- "$UI_PAUSE_FILE"
 	ui_render
 	((UI_CONFIRM_RESULT))
