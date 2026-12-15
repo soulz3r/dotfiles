@@ -136,7 +136,7 @@ print_install_plan() {
 }
 
 check_installation() {
-	local failures=0 command_name path
+	local failures=0 command_name path package missing_amd_packages=0
 	ui_heading "Environment diagnostics"
 	ui_kv "Platform" "$PLATFORM"
 	for command_name in bash git; do
@@ -171,6 +171,18 @@ check_installation() {
 			if ((missing_packages > 0)); then
 				ui_error "$missing_packages requested FreeBSD package(s) are missing; run ./install --install"
 				failures=$((failures + missing_packages))
+			fi
+			if freebsd_has_amd_gpu; then
+				ui_step "Verifying AMD graphics driver and firmware packages"
+				for package in "${FREEBSD_AMD_PACKAGES[@]}"; do
+					if pkg info -e "$package" >/dev/null 2>&1; then
+						ui_success "Installed: $package"
+					else
+						ui_error "Missing AMD graphics package: $package"
+						missing_amd_packages=$((missing_amd_packages + 1))
+					fi
+				 done
+				if ((missing_amd_packages > 0)); then failures=$((failures + missing_amd_packages)); fi
 			fi
 			for command_name in zoxide lsd fzf starship rg fd bat btop fastfetch yazi lazygit nvim tmux kitty i3 i3status rofi dunst picom feh xclip Xorg startx xset xrandr playerctl flameshot copyq xsettingsd deno gmake pkg-config deja yt-dlp cliamp; do
 				if command -v "$command_name" >/dev/null 2>&1; then

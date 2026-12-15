@@ -6,7 +6,7 @@ PROJECT_ROOT="$ROOT"
 source "$ROOT/utils/packages"
 
 missing=0
-for package in "${FREEBSD_PACKAGES[@]}"; do
+for package in "${FREEBSD_PACKAGES[@]}" "${FREEBSD_AMD_PACKAGES[@]}"; do
 	result="$(pkg search -U -S name -e "$package" 2>&1)" || {
 		printf 'FAIL repository query for %s: %s\n' "$package" "$result" >&2
 		missing=1

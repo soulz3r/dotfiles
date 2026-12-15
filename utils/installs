@@ -588,6 +588,51 @@ install_maple_font_freebsd() {
 	ui_success "Maple Mono NF CN v7.9 installed for this user"
 }
 
+freebsd_has_amd_gpu() {
+	command -v pciconf >/dev/null 2>&1 || return 1
+	pciconf -lv 2>/dev/null | awk '
+		/^[^[:space:]].*class=0x030000/ { display=1; next }
+		/^[^[:space:]]/ { display=0 }
+		display && /vendor = .*Advanced Micro Devices/ { found=1 }
+		END { exit !found }
+	'
+}
+
+install_freebsd_gpu_support() {
+	[[ "$PLATFORM" == "freebsd" ]] || return 0
+	if ! freebsd_has_amd_gpu; then
+		ui_info "No AMD display controller detected; skipping AMD-specific driver packages"
+		return 0
+	fi
+
+	local -a missing_packages=()
+	local package
+	for package in "${FREEBSD_AMD_PACKAGES[@]}"; do
+		if pkg info -e "$package" >/dev/null 2>&1; then
+			ui_success "AMD graphics package already installed: $package"
+		else
+			missing_packages+=("$package")
+		fi
+	done
+
+	if (("${#missing_packages[@]}" > 0)); then
+		ui_step "Installing AMD Xorg driver and GPU firmware"
+		run_privileged pkg install -U -y "${missing_packages[@]}" || {
+			ui_error "Could not install the AMD graphics driver and firmware packages"
+			return 1
+		}
+	fi
+
+	for package in "${FREEBSD_AMD_PACKAGES[@]}"; do
+		if pkg info -e "$package" >/dev/null 2>&1; then
+			ui_success "Verified AMD graphics package: $package"
+		else
+			ui_error "AMD graphics package is still missing: $package"
+			return 1
+		fi
+	done
+}
+
 install_freebsd_packages() {
 	ui_heading "FreeBSD packages"
 	ui_step "Refreshing the pkg repository catalogue"
@@ -684,6 +729,7 @@ install_tools() {
 			return 1
 		}
 		install_freebsd_packages || return 1
+		install_freebsd_gpu_support || return 1
 		install_deja || return 1
 		install_yt_dlp_freebsd || return 1
 		install_cliamp_freebsd || return 1

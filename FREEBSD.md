@@ -41,9 +41,9 @@ are linked to their normal XDG locations.
 The FreeBSD profile also links Bash, Zsh, Fish, Neovim, Kitty, i3, tmux, standalone
 Vim, Fontconfig, and Codex configuration. The package manifest includes the Xorg server,
 `startx` from `xinit`, and `xset`; the installer links a managed `~/.xinitrc` that starts i3. Run `startx` from a local console, or choose i3 from an installed display manager.
-The i3 profile includes native FreeBSD
-volume controls through mixer(8), an X11 display helper, session startup, and
-optional compositor, notification, screenshot, and clipboard integrations.
+On systems with an AMD display controller, the installer also detects the PCI device and installs `xf86-video-amdgpu` plus `gpu-firmware-kmod`. Loading or enabling kernel modules remains an explicit system-administration step.
+
+The i3 profile includes native FreeBSD volume controls through mixer(8), an X11 display helper, session startup, and optional compositor, notification, screenshot, and clipboard integrations.
 Zsh's system startup file is configured at `/usr/local/etc/zshenv` so its user
 configuration lives under `~/.config/zsh`.
 
