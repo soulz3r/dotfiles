@@ -4,6 +4,7 @@ UI_INTERACTIVE=0 UI_OUTPUT_FD=1 UI_COLUMNS=80 UI_LINES=24
 UI_SECTION="Preparing installer" UI_PLATFORM="unknown" UI_STAGE_TOTAL=0
 UI_LOG_FILE="" UI_ASKPASS_HELPER="" UI_PAUSE_FILE="" UI_SAVED_STTY=""
 UI_SHUTDOWN_DONE=0 UI_SPINNER_FRAME=0 UI_PROGRESS_FRAME=0 UI_SCREEN_INITIALIZED=0
+UI_RAW_INPUT_ACTIVE=0 UI_PENDING_SIGNAL_STATUS=""
 UI_STAGE_NAMES=() UI_STAGE_STATES=() UI_EVENTS=() UI_META=()
 UI_MENU_LABELS=() UI_MENU_VALUES=() UI_MENU_RESULT=""
 MINMAX_RESET="" MINMAX_BRIGHT="" MINMAX_MID="" MINMAX_FG="" MINMAX_DIM=""
@@ -254,10 +255,17 @@ ui_menu() {
 	exec 4</dev/tty || return 1
 	UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
 	stty -echo -icanon min 1 time 0 </dev/tty 2>/dev/null || { exec 4<&-; return 1; }
+	UI_RAW_INPUT_ACTIVE=1
 	while :; do
 		ui_refresh_size
 		ui_render_menu "$selected"
 		key=""; read -r -N 1 -u 4 key || key=q
+		if [[ -n "$UI_PENDING_SIGNAL_STATUS" ]]; then
+			stty "$UI_SAVED_STTY" <&4 2>/dev/null || true
+			UI_SAVED_STTY=""; UI_RAW_INPUT_ACTIVE=0
+			exec 4<&-
+			exit "$UI_PENDING_SIGNAL_STATUS"
+		fi
 		case "$key" in
 			$'\x1b')
 				next_key=""; escape_code=""
@@ -276,6 +284,7 @@ ui_menu() {
 		esac
 	done
 	[[ -n "$UI_SAVED_STTY" ]] && stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true
+	UI_SAVED_STTY=""; UI_RAW_INPUT_ACTIVE=0
 	exec 4<&-
 	# Remove the menu completely before the installation screen takes over.
 	ui_emit $'\033[2J\033[H'
@@ -290,6 +299,7 @@ ui_confirm() {
 	exec 4</dev/tty || return 1
 	UI_SAVED_STTY="$(stty -g </dev/tty 2>/dev/null || true)"
 	stty -echo -icanon min 1 time 0 </dev/tty 2>/dev/null || { exec 4<&-; return 1; }
+	UI_RAW_INPUT_ACTIVE=1
 	[[ -n "$UI_PAUSE_FILE" ]] && : >"$UI_PAUSE_FILE"
 	width=$((UI_COLUMNS-8)); ((width>64)) && width=64; ((width<22)) && width=22
 	inner=$((width-2)); left=$(((UI_COLUMNS-width)/2+1)); top=$(((UI_LINES-7)/2+1)); ((top<1)) && top=1
@@ -310,6 +320,12 @@ ui_confirm() {
 	printf '\033[%s;%sH╰%s╯' "$((top+6))" "$left" "$edge" >&"$UI_OUTPUT_FD"
 	while :; do
 		key=""; read -r -N 1 -u 4 key || key=n
+		if [[ -n "$UI_PENDING_SIGNAL_STATUS" ]]; then
+			stty "$UI_SAVED_STTY" <&4 2>/dev/null || true
+			UI_SAVED_STTY=""; UI_RAW_INPUT_ACTIVE=0
+			exec 4<&-
+			exit "$UI_PENDING_SIGNAL_STATUS"
+		fi
 		case "$key" in
 			y|Y) UI_CONFIRM_RESULT=1; break ;;
 			n|N|$'\x1b'|q|Q) UI_CONFIRM_RESULT=0; break ;;
@@ -317,6 +333,7 @@ ui_confirm() {
 		esac
 	done
 	[[ -n "$UI_SAVED_STTY" ]] && stty "$UI_SAVED_STTY" </dev/tty 2>/dev/null || true
+	UI_SAVED_STTY=""; UI_RAW_INPUT_ACTIVE=0
 	exec 4<&-
 	for ((row=top;row<=top+6;row++)); do printf '\033[%s;1H\033[2K' "$row" >&"$UI_OUTPUT_FD"; done
 	[[ -n "$UI_PAUSE_FILE" ]] && rm -f -- "$UI_PAUSE_FILE"
