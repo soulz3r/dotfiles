@@ -19,6 +19,11 @@ ui_stage() {
 				link) title="Link configurations";;
 				repair) title="Repair";;
 				status) title="Status";;
+				--deja) title="Deja";;
+				--cliamp) title="CLIAMP";;
+				--fonts) title="Fonts";;
+				--yt-dlp) title="Managed yt-dlp";;
+				--gpp0-wakeup) title="GPP0 workaround";;
 				*) title="${INSTALL_COMMAND^}";;
 			esac
 			ui_header "$title"
