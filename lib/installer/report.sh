@@ -64,7 +64,7 @@ print_install_plan() {
 			if [[ "$PLATFORM" == termux ]]; then
 				local current updates missing
 				read -r current updates missing <<< "$(termux_package_plan_counts)"
-				((UI_QUIET)) || printf '  %s Packages       %s requested  ·  %s current  ·  %s need updates  ·  %s missing\\n' "$UI_GLYPH_BULLET" "$total" "$current" "$updates" "$missing"
+				((UI_QUIET)) || printf '  %s Packages       %s requested  ·  %s current  ·  %s need updates  ·  %s missing\n' "$UI_GLYPH_BULLET" "$total" "$current" "$updates" "$missing"
 			else
 				((UI_QUIET)) || printf '  %s Packages       %s requested  ·  %s already present  ·  %s missing\\n' "$UI_GLYPH_BULLET" "$total" "$installed" "$((total-installed))"
 			fi
