@@ -39,4 +39,20 @@ else
 fi
 [[ "${#INSTALL_FAILED[@]}" == 3 ]]
 ! find "$tmp" -name "*.fifo" -print -quit | grep -q .
-echo "PASS stage output capture, live persistent logging, and failure status"
+
+# Verbose mode streams captured stage output; normal mode keeps it in the log.
+INSTALL_STAGE_INDEX=0 INSTALL_STAGE_TOTAL=1 UI_STAGE_RENDERED=0 UI_STAGE_NAMES=() UI_STAGE_STATES=()
+UI_MODE=MENU UI_QUIET=0 UI_VERBOSE=1
+verbose_output="$(run_stage "Verbose output test" bash -c 'printf "verbose payload\\n"')"
+grep -Fq "verbose payload" <<<"$verbose_output"
+UI_STAGE_INDEX=0
+UI_STAGE_TOTAL=1
+UI_STAGE_RENDERED=0
+UI_STAGE_NAMES=()
+UI_STAGE_STATES=()
+UI_MODE=MENU UI_QUIET=0 UI_VERBOSE=0
+normal_output="$(run_stage "Captured output test" bash -c 'printf "hidden payload\\n"')"
+! grep -Fq "hidden payload" <<<"$normal_output"
+grep -Fq "hidden payload" "$INSTALL_RUN_LOG"
+
+echo "PASS stage output capture, verbose streaming, and failure status"
