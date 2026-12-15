@@ -302,6 +302,8 @@ if fastfetch.get("display", {}).get("color", {}).get("keys") != "#B8E49B":
 termux_fastfetch = parse_jsonc("config/tools/fastfetch/config/config.termux.jsonc")
 if termux_fastfetch.get("logo", {}).get("type") != "file-raw":
     raise SystemExit("Termux Fastfetch must use its raw-text logo backend")
+if termux_fastfetch.get("logo", {}).get("source") != "~/.config/fastfetch/logo-termux.txt":
+    raise SystemExit("Termux Fastfetch must use its platform-specific logo file")
 
 if "nvim-0.12" not in read("config/nvim/init.lua"):
     raise SystemExit("PC Neovim must enforce the supported API baseline")
