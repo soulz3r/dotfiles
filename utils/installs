@@ -348,7 +348,26 @@ install_cliamp_freebsd() {
 	ui_success "CLIAMP installed in $binary"
 }
 
+ensure_freebsd_gmake() {
+	if [[ "$PLATFORM" != "freebsd" ]] || command -v gmake >/dev/null 2>&1; then
+		return 0
+	fi
+
+	ui_step "Installing GNU Make for native Neovim extensions"
+	run_privileged pkg install -U -y gmake || {
+		ui_error "Could not install GNU Make (gmake) from the configured FreeBSD repositories"
+		return 1
+	}
+
+	command -v gmake >/dev/null 2>&1 || {
+		ui_error "GNU Make was installed, but gmake is still unavailable on PATH"
+		return 1
+	}
+}
+
 install_neovim_plugins() {
+	ensure_freebsd_gmake || return 1
+
 	if ! command -v nvim >/dev/null 2>&1; then
 		ui_error "Neovim is not installed; cannot install its plugins"
 		return 1
