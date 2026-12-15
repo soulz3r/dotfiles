@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 CONFIG_DIR="$PROJECT_ROOT/config"
 PACKAGE_MANIFEST_DIR="$PROJECT_ROOT/packages"
-INSTALL_COMPOSITOR="${INSTALL_COMPOSITOR:-hyprland}"
 
 # Read package names from plain-text manifests. Blank lines and comments are
 # ignored; package names are data, never evaluated as shell code.
@@ -42,7 +41,7 @@ case "${INSTALL_PROFILE:-desktop}" in
 		;;
 	desktop|*)
 		load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/core.txt"
-		case "$INSTALL_COMPOSITOR" in
+		case "${INSTALL_COMPOSITOR:-hyprland}" in
 			i3) load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/desktop-i3.txt";;
 			hyprland) load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/desktop-hypr.txt";;
 			*) printf 'Unsupported Arch desktop compositor: %s\n' "$INSTALL_COMPOSITOR" >&2; return 1;;
@@ -67,7 +66,7 @@ case "${INSTALL_PROFILE:-desktop}" in
 		FREEBSD_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux")
 		;;
 	desktop|*)
-		if [[ "$INSTALL_COMPOSITOR" == i3 ]]; then
+		if [[ "${INSTALL_COMPOSITOR:-hyprland}" == i3 ]]; then
 			ARCH_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux")
 		else
 			ARCH_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux" "$CONFIG_DIR/waybar")
