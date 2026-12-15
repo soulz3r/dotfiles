@@ -238,7 +238,6 @@ link() {
 				link_array component_dots || return 1
 				link_zsh || return 1
 				link_bash || return 1
-				INSTALL_NEXT_STEPS+=("Restart the shell to load the updated shell configuration.")
 				;;
 			editors)
 				link_vim || return 1
