@@ -152,8 +152,8 @@ installer_main() {
 	if ((!INSTALL_YES)); then
 		if ((!UI_INTERACTIVE)); then
 			ui_warn "Non-interactive mode requires --yes before making changes. Re-run with --yes."
-			installer_print_report 0
-			return 0
+			installer_print_report 2
+			return 2
 		fi
 		ui_confirm "Proceed with $INSTALL_COMMAND for $PLATFORM ($INSTALL_PROFILE)?" yes || {
 			INSTALL_CANCELLED=1
