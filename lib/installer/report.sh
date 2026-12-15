@@ -5,6 +5,7 @@ prepare_run_log() {
 	[[ "$state_home" == /* ]] || state_home="$HOME/.local/state"
 	log_dir="$state_home/dotfiles/logs"
 	mkdir -p -- "$log_dir" 2>/dev/null || { INSTALL_RUN_LOG=""; ui_error "Could not create persistent log directory: $log_dir"; return 1; }
+	log_dir="$(cd -- "$log_dir" && pwd -P)" || { INSTALL_RUN_LOG=""; ui_error "Could not resolve the persistent log directory"; return 1; }
 	stamp="$(date '+%Y-%m-%dT%H-%M-%S')"
 	INSTALL_RUN_LOG="$log_dir/install-$stamp-$$.log"
 	{
