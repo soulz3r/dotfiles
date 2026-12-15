@@ -22,6 +22,10 @@ if parse_installer_args full --yt-dlp; then
 	echo "FAIL unsupported Termux yt-dlp stage was accepted" >&2
 	exit 1
 fi
+if parse_installer_args status --deja; then
+	echo "FAIL optional mutation was accepted with read-only status" >&2
+	exit 1
+fi
 PLATFORM=arch
 parse_installer_args full --gpp0-wakeup
 [[ "${INSTALL_OPTIONAL[0]}" == --gpp0-wakeup ]]
