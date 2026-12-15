@@ -87,10 +87,11 @@ jobs:
           release: "15.1"
           prepare: |
             pkg update -f
-            pkg install -y bash fish zsh tmux python3 neovim git i3 rofi
+            pkg install -y bash fish zsh tmux python3 neovim git i3 rofi go pkgconf alsa-lib alsa-plugins flac libogg libvorbis mpg123
           run: |
             bash tests/freebsd-package-catalogue.sh
             bash tests/check.sh
+            bash tests/freebsd-cliamp-build.sh
             bash tests/codex-linking.sh
             (cd config/nvim && nvim --headless -u NONE -l tests/run.lua && nvim --headless -u NONE -l tests/startup.lua)
             tmux -f config/tmux/tmux.conf -L dotfiles-freebsd-ci new-session -d -s smoke
