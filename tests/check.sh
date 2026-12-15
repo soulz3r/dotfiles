@@ -113,6 +113,8 @@ grep -Fq 'PLATFORM="freebsd"' utils/common || fail "FreeBSD platform detection i
 grep -Fq 'install_freebsd_packages' utils/installs || fail "FreeBSD package installer is missing"
 grep -Fq 'ensure_freebsd_deno' utils/installs || fail "FreeBSD yt-dlp setup must install Deno when missing"
 grep -Fq 'pkg install -U -y deno' utils/installs || fail "FreeBSD installer must install Deno before checking its executable"
+grep -Fq 'NVIM_APPNAME=nvim-termux nvim --headless' utils/installs || fail "Termux plugin sync must select its dedicated Neovim profile"
+grep -Fq 'export NVIM_APPNAME=nvim-termux' config/tools/termux/shared.sh || fail "Termux shells must select the dedicated Neovim profile"
 grep -Fq 'minmax-phosphor-launcher.properties' utils/symlinks || fail "Termux must link the MinMax Launcher palette"
 grep -Fq 'launcher-theme.properties' utils/symlinks || fail "Termux Launcher palette destination is missing"
 grep -Fq 'vim.cmd("filetype on")' config/nvim/tests/run.lua || fail "PC Neovim tests must enable filetype detection with -u NONE"
