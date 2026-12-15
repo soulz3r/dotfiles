@@ -31,17 +31,17 @@ ui_advanced_menu() {
 			2)
 				printf 'Profile: 1 terminal  2 desktop  3 minimal  b back\n  > ' >/dev/tty
 				IFS= read -r choice </dev/tty || return 1
-				case "$choice" in 1) UI_MENU_RESULT=profile-terminal; return 0;; 2) UI_MENU_RESULT=profile-desktop; return 0;; 3) UI_MENU_RESULT=profile-minimal; return 0;; esac;;
+				case "$choice" in 1) UI_MENU_RESULT=profile-terminal; return 0;; 2) UI_MENU_RESULT=profile-desktop; return 0;; 3) UI_MENU_RESULT=profile-minimal; return 0;; q) UI_MENU_RESULT=exit; return 0;; esac;;
 			3)
 				printf 'Source build: 1 Deja  2 CLIAMP  3 fonts  4 managed yt-dlp  b back\n  > ' >/dev/tty
 				IFS= read -r choice </dev/tty || return 1
-				case "$choice" in 1) UI_MENU_RESULT=deja; return 0;; 2) UI_MENU_RESULT=cliamp; return 0;; 3) UI_MENU_RESULT=fonts; return 0;; 4) UI_MENU_RESULT=ytdlp; return 0;; esac;;
+				case "$choice" in 1) UI_MENU_RESULT=deja; return 0;; 2) UI_MENU_RESULT=cliamp; return 0;; 3) UI_MENU_RESULT=fonts; return 0;; 4) UI_MENU_RESULT=ytdlp; return 0;; q) UI_MENU_RESULT=exit; return 0;; esac;;
 			4) UI_MENU_RESULT=force; return 0;;
 			5) UI_MENU_RESULT=verbose; return 0;;
 			6)
 				printf 'Component: 1 shells  2 editors  3 desktop  4 tools  b back\n  > ' >/dev/tty
 				IFS= read -r choice </dev/tty || return 1
-				case "$choice" in 1) UI_MENU_RESULT=component-shells; return 0;; 2) UI_MENU_RESULT=component-editors; return 0;; 3) UI_MENU_RESULT=component-desktop; return 0;; 4) UI_MENU_RESULT=component-tools; return 0;; esac;;
+				case "$choice" in 1) UI_MENU_RESULT=component-shells; return 0;; 2) UI_MENU_RESULT=component-editors; return 0;; 3) UI_MENU_RESULT=component-desktop; return 0;; 4) UI_MENU_RESULT=component-tools; return 0;; q) UI_MENU_RESULT=exit; return 0;; esac;;
 			b|q|
 			*) printf 'Choose a listed number or b.\n' >/dev/tty;;
 		esac
