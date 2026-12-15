@@ -45,8 +45,8 @@ INSTALL_STAGE_INDEX=0 INSTALL_STAGE_TOTAL=1 UI_STAGE_RENDERED=0 UI_STAGE_NAMES=(
 UI_MODE=MENU UI_QUIET=0 UI_VERBOSE=1
 verbose_output="$(run_stage "Verbose output test" bash -c 'printf "verbose payload\\n"')"
 grep -Fq "verbose payload" <<<"$verbose_output"
-UI_STAGE_INDEX=0
-UI_STAGE_TOTAL=1
+INSTALL_STAGE_INDEX=0
+INSTALL_STAGE_TOTAL=1
 UI_STAGE_RENDERED=0
 UI_STAGE_NAMES=()
 UI_STAGE_STATES=()
