@@ -6,7 +6,15 @@ return {
 			{
 				"nvim-telescope/telescope-fzf-native.nvim",
 				build = function(plugin)
-					local make = vim.fn.executable("gmake") == 1 and "gmake" or "make"
+					local make
+					if vim.uv.os_uname().sysname == "FreeBSD" then
+						if vim.fn.executable("gmake") ~= 1 then
+							error("GNU Make (gmake) is required to build telescope-fzf-native on FreeBSD. Run the dotfiles installer or install the gmake package.")
+						end
+						make = "gmake"
+					else
+						make = vim.fn.executable("gmake") == 1 and "gmake" or "make"
+					end
 					local output = vim.fn.system({ make, "-C", plugin.dir })
 					if vim.v.shell_error ~= 0 then
 						error("telescope-fzf-native build failed:\n" .. output)
