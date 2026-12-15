@@ -226,6 +226,14 @@ grep -Fxq 'nvim-termux|--headless +Lazy! sync +qa' "$NVIM_TEST_LOG" || {
 	echo "FAIL Termux Neovim profile was not selected explicitly" >&2
 	exit 1
 }
+grep -Fq 'default|--headless +lua local ok, err = pcall' "$NVIM_TEST_LOG" || {
+	echo "FAIL desktop Neovim native Telescope extension was not verified" >&2
+	exit 1
+}
+grep -Fq "nvim-termux|--headless +lua assert(require('telescope')" "$NVIM_TEST_LOG" || {
+	echo "FAIL Termux Neovim Telescope startup was not verified" >&2
+	exit 1
+}
 PATH="$ORIGINAL_PATH"
 export PATH
 rm -rf -- "$NVIM_TEST_ROOT"
