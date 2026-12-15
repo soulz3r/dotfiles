@@ -84,6 +84,9 @@ print_final_report() {
 	printf '\nResults\n'
 	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
 		printf '  Packages          %s installed, %s already present\n' "$package_new" "${INSTALL_PACKAGE_ALREADY:-0}"
+	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == link || "$INSTALL_COMMAND" == repair ]] && ((!INSTALL_DRY_RUN)); then
+		printf '  Configurations    %s linked, %s already linked, %s preserved\\n' "${INSTALL_LINKED_COUNT:-0}" "${INSTALL_ALREADY_LINKED_COUNT:-0}" "${INSTALL_LINK_SKIPPED_COUNT:-0}"
+	fi
 	fi
 	printf '  %s %s stage(s) completed\n' "$UI_GLYPH_DONE" "${#INSTALL_COMPLETED[@]}"
 	printf '  %s %s stage(s) failed\n' "$UI_GLYPH_FAILED" "${#INSTALL_FAILED[@]}"
