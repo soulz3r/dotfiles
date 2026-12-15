@@ -354,6 +354,12 @@ if 'vim.fn.system({ make, "-C", plugin.dir })' not in telescope:
     raise SystemExit("Telescope FZF native must build from its plugin directory")
 if "ensure_freebsd_gmake" not in read("utils/installs"):
     raise SystemExit("FreeBSD installer must install GNU Make before Neovim plugin synchronization")
+if "alsa-plugins" not in read("utils/packages"):
+    raise SystemExit("FreeBSD package manifest must include CLIAMP OSS ALSA output support")
+cliamp_installer = read("utils/installs")
+for required in ('local version="v2.2.0"', "//go:build freebsd", "go build -trimpath", "for dependency in alsa-lib alsa-plugins flac libogg libvorbis mpg123"):
+    if required not in cliamp_installer:
+        raise SystemExit(f"FreeBSD CLIAMP builder is missing: {required}")
 if 'pcall(telescope.load_extension, "fzf")' not in telescope:
     raise SystemExit("Missing Telescope FZF native must not abort Neovim startup")
 if '"nvim-telescope/telescope-fzf-native.nvim"' in extras:
