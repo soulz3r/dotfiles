@@ -128,6 +128,22 @@ printf "result=%s\\n" "$UI_MENU_RESULT"
 compositor=run_pty(b"7\n1\n","result=compositor-i3",command=compositor_script)
 print("PASS Advanced compositor selection")
 
+substeps_script = r'''
+source "$ROOT/utils/ui"
+ui_init
+ui_begin termux
+INSTALL_COMMAND=full
+INSTALL_PROFILE=terminal
+ui_step "Official repositories"
+ui_substep "AUR" running
+ui_substep "Managed tools" already
+'''
+substeps=run_pty(b"","Official repositories",command=substeps_script)
+assert "→ Official repositories" in substeps
+assert "→ AUR" in substeps
+assert "✓ Managed tools already installed" in substeps
+print("PASS concise interactive substep status")
+
 escaped=run_pty(b"6\n\x1b\nq\n","What do you want to do?")
 assert "Advanced" in escaped
 print("PASS Escape back-navigation")
