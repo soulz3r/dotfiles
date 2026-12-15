@@ -106,6 +106,22 @@ parse_installer_args() {
 	else
 		[[ -n "$INSTALL_COMMAND" ]] || INSTALL_COMMAND=full
 	fi
+	local optional_action
+	local -a selected_optional=()
+	if [[ "$INSTALL_COMMAND" == --* ]]; then selected_optional=("$INSTALL_COMMAND"); else selected_optional=("${INSTALL_OPTIONAL[@]}"); fi
+	for optional_action in "${selected_optional[@]}"; do
+		case "$optional_action:$PLATFORM" in
+			--deja:*) ;;
+			--cliamp:arch|--cliamp:freebsd) ;;
+			--fonts:arch|--fonts:freebsd) ;;
+			--yt-dlp:freebsd) ;;
+			--gpp0-wakeup:arch) ;;
+			--cliamp:*|--fonts:*|--yt-dlp:*|--gpp0-wakeup:*)
+				ui_error "$optional_action is not supported on $PLATFORM"
+				return 2
+				;;
+		esac
+	done
 	if [[ "$INSTALL_PROFILE" == desktop && "$PLATFORM" == freebsd && "$INSTALL_COMPOSITOR" != i3 ]]; then ui_error "FreeBSD desktop support uses i3; --compositor hyprland is not supported"; return 2; fi
 	if ((INSTALL_FORCE && INSTALL_ASK)); then ui_error "--force and --ask cannot be used together"; return 2; fi
 	if ((INSTALL_YES && INSTALL_ASK)); then ui_error "--yes and --ask cannot be used together"; return 2; fi
