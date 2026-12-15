@@ -28,6 +28,8 @@ run_stage() {
 		"$@" >"$UI_LOG_FILE" 2>&1 &
 		local stage_pid=$! last_activity=""
 		while jobs -pr | grep -qx "$stage_pid"; do
+			# Authentication owns the terminal while a password prompt is active.
+			if [[ -n "$UI_PAUSE_FILE" && -e "$UI_PAUSE_FILE" ]]; then sleep 0.10; continue; fi
 			local current_activity=""
 			current_activity="$(tail -n 1 "$UI_LOG_FILE" 2>/dev/null || true)"
 			if [[ -n "$current_activity" && "$current_activity" != "$last_activity" ]]; then
