@@ -18,7 +18,7 @@
         "hideCursor": true,
         "brightColor": false,
         "key": {
-            "width": 8,
+            "width": 10,
             "type": "string"
         },
         "size": {
@@ -34,12 +34,11 @@
     },
     "modules": [
         {
-            "type": "title",
-            "color": {
-                "user": "#D7E9C3",
-                "at": "#E58D91",
-                "host": "#B8E49B"
-            }
+            "type": "command",
+            "key": " ",
+            "text": "printf '%s@%s' \"${USER:-$(id -un)}\" \"$(hostname)\"",
+            "format": "{}",
+            "outputColor": "#D7E9C3"
         },
         {
             "type": "separator",
@@ -50,10 +49,22 @@
             "type": "os",
             "key": "OS"
         },
-        "kernel",
-        "uptime",
-        "shell",
-        "terminal",
+        {
+            "type": "kernel",
+            "key": "Kernel"
+        },
+        {
+            "type": "uptime",
+            "key": "Uptime"
+        },
+        {
+            "type": "shell",
+            "key": "Shell"
+        },
+        {
+            "type": "terminal",
+            "key": "Terminal"
+        },
         {
             "type": "cpu",
             "key": "CPU",
@@ -67,7 +78,7 @@
         },
         {
             "type": "command",
-            "key": "HOME",
+            "key": "Storage",
             "outputColor": "#C6CAD8",
             "text": "df -h \"$HOME\" | awk 'NR==2 {print $3 \" / \" $2 \" · \" $5}'",
             "format": "{}"
