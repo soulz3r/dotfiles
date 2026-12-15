@@ -146,10 +146,44 @@ PATH="$ORIGINAL_PATH"
 export PATH
 rm -rf -- "$DENO_TEST_ROOT"
 
+# Missing GNU Make must be installed before native Neovim plugins are synchronized.
+GMAKE_TEST_ROOT="$(mktemp -d)"
+GMAKE_BIN="$GMAKE_TEST_ROOT/bin"
+mkdir -p "$GMAKE_BIN"
+ORIGINAL_PATH="$PATH"
+PATH="$GMAKE_BIN"
+export PATH
+GMAKE_INSTALL_ARGS=""
+run_privileged() {
+	if [[ "$1" == "pkg" && "$2" == "install" ]]; then
+		GMAKE_INSTALL_ARGS="$*"
+		printf '#!/bin/sh\nexit 0\n' > "$GMAKE_BIN/gmake"
+		/bin/chmod 755 "$GMAKE_BIN/gmake"
+		return 0
+	fi
+	return 1
+}
+ensure_freebsd_gmake || {
+	echo "FAIL missing GNU Make should install gmake automatically" >&2
+	exit 1
+}
+[[ "$GMAKE_INSTALL_ARGS" == "pkg install -U -y gmake" ]] || {
+	echo "FAIL GNU Make install command was incorrect: $GMAKE_INSTALL_ARGS" >&2
+	exit 1
+}
+PATH="$ORIGINAL_PATH"
+export PATH
+rm -rf -- "$GMAKE_TEST_ROOT"
+
 # Neovim plugin synchronization must select the Termux profile explicitly,
 # rather than inheriting the interactive shell's environment by accident.
 NVIM_TEST_ROOT="$(mktemp -d)"
 export NVIM_TEST_LOG="$NVIM_TEST_ROOT/nvim.log"
+cat > "$NVIM_TEST_ROOT/gmake" <<'EOF'
+#!/bin/sh
+exit 0
+EOF
+/bin/chmod 755 "$NVIM_TEST_ROOT/gmake"
 cat > "$NVIM_TEST_ROOT/nvim" <<'EOF'
 #!/bin/sh
 printf '%s|%s\n' "${NVIM_APPNAME:-default}" "$*" >> "$NVIM_TEST_LOG"
@@ -210,6 +244,6 @@ link_git || {
 rm -rf -- "$GIT_TEST_ROOT"
 
 echo "PASS FreeBSD package discovery and dependency failure handling"
-echo "PASS FreeBSD pkgconf dependency installation"
+echo "PASS FreeBSD pkgconf dependency installation"\necho "PASS FreeBSD GNU Make dependency installation"
 echo "PASS FreeBSD Deno dependency installation"
 echo "PASS Git config coexistence and user-state preservation"
