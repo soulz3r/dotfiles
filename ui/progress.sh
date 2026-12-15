@@ -32,7 +32,7 @@ ui_stage_result() {
 	case "$state" in
 		done) ui_success "$name completed";;
 		failed) ui_error "$name failed";;
-		skipped) ui_warn "$name skipped";;
+		skipped) ui_add_event skip "$name skipped";;
 		running) ui_step "$name retrying";;
 	esac
 }
