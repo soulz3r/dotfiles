@@ -117,6 +117,36 @@ PATH="$ORIGINAL_PATH"
 export PATH
 rm -rf -- "$DENO_TEST_ROOT"
 
+# Neovim plugin synchronization must select the Termux profile explicitly,
+# rather than inheriting the interactive shell's environment by accident.
+NVIM_TEST_ROOT="$(mktemp -d)"
+export NVIM_TEST_LOG="$NVIM_TEST_ROOT/nvim.log"
+cat > "$NVIM_TEST_ROOT/nvim" <<'EOF'
+#!/bin/sh
+printf '%s|%s\n' "${NVIM_APPNAME:-default}" "$*" >> "$NVIM_TEST_LOG"
+EOF
+/bin/chmod 755 "$NVIM_TEST_ROOT/nvim"
+ORIGINAL_PATH="$PATH"
+PATH="$NVIM_TEST_ROOT:$PATH"
+export PATH
+for PLATFORM in freebsd arch termux; do
+	install_neovim_plugins || {
+		echo "FAIL Neovim plugin sync failed on $PLATFORM" >&2
+		exit 1
+	}
+done
+grep -Fxq 'default|--headless +Lazy! sync +qa' "$NVIM_TEST_LOG" || {
+	echo "FAIL desktop Neovim profile was not used for FreeBSD/Arch" >&2
+	exit 1
+}
+grep -Fxq 'nvim-termux|--headless +Lazy! sync +qa' "$NVIM_TEST_LOG" || {
+	echo "FAIL Termux Neovim profile was not selected explicitly" >&2
+	exit 1
+}
+PATH="$ORIGINAL_PATH"
+export PATH
+rm -rf -- "$NVIM_TEST_ROOT"
+
 # Preserve both Git global config locations when both already exist.
 GIT_TEST_ROOT="$(mktemp -d)"
 export HOME="$GIT_TEST_ROOT/home"
