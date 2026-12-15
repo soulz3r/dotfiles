@@ -523,7 +523,7 @@ run_privileged() {
 	if [[ "$(id -u)" -eq 0 ]]; then
 		if "$@"; then status=0; else status=$?; fi
 	elif command -v sudo >/dev/null 2>&1; then
-		# sudo askpass uses the installer's masked password field.
+		# Prefer sudo so interactive installs can use the installer's masked askpass field.
 		if ((${UI_INTERACTIVE:-0})) && [[ -n "${SUDO_ASKPASS:-}" && -x "${SUDO_ASKPASS:-}" ]]; then
 			sudo -A "$@" && status=0 || status=$?
 		else
@@ -534,14 +534,14 @@ run_privileged() {
 			if ((${UI_INTERACTIVE:-0})); then printf '\033[?25l' >&"${UI_OUTPUT_FD:-1}"; fi
 		fi
 	elif command -v doas >/dev/null 2>&1; then
-		# doas has no askpass protocol, so preserve its native TTY prompt.
+		# Bootstrap sudo with doas only when sudo is not installed yet.
 		[[ -n "$pause_file" ]] && : >"$pause_file"
 		if ((${UI_INTERACTIVE:-0})); then printf '\033[?25h' >&"${UI_OUTPUT_FD:-1}"; fi
 		doas "$@" && status=0 || status=$?
 		[[ -n "$pause_file" ]] && rm -f -- "$pause_file"
 		if ((${UI_INTERACTIVE:-0})); then printf '\033[?25l' >&"${UI_OUTPUT_FD:-1}"; fi
 	else
-		ui_error "Root privileges required; install doas or sudo, or run as root"
+		ui_error "Root privileges required; install sudo (preferred) or doas, or run as root"
 		status=1
 	fi
 	return "$status"
