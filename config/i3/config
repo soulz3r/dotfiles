@@ -147,9 +147,10 @@ bindsym $mod+Print exec --no-startup-id flameshot full
 bindsym $mod+Shift+x exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/lock"'
 bindsym $mod+Shift+p exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/power-menu"'
 bindsym $mod+Shift+o exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/wallpaper" random'
-bindsym $mod+Shift+v exec --no-startup-id sh -c 'copyq toggle'
+bindsym $mod+Shift+v exec --no-startup-id sh -c 'command -v copyq >/dev/null 2>&1 && copyq toggle'
 bindsym $mod+F12 exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/compositor" toggle'
 bindsym $mod+Shift+F12 exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/compositor" set performance'
+bindsym $mod+Ctrl+F12 exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/compositor" set compat'
 bindsym $mod+Shift+c reload
 bindsym $mod+Ctrl+r restart
 bindsym $mod+Shift+e exec --no-startup-id i3-nagbar -t warning -m "Exit i3?" -B "Exit session" "i3-msg exit"

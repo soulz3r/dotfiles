@@ -51,6 +51,7 @@ desktop shell.
 | Print / Super + Print | Region / fullscreen screenshot |
 | Super + F12 | Toggle balanced/performance compositor |
 | Super + Shift + F12 | Performance compositor profile |
+| Super + Ctrl + F12 | XRender compatibility profile |
 | Super + Shift + C | Reload i3 configuration |
 | Super + Ctrl + R | Restart i3 |
 

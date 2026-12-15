@@ -56,7 +56,7 @@ FREEBSD_PACKAGES=(
 	git git-delta curl wget unzip zip jq less
 	bash fish zsh zsh-completions zsh-syntax-highlighting bash-completion zoxide starship shfmt go
 	vim kitty tmux xclip fastfetch fzf ripgrep fd bat yazi lazygit
-	i3 i3status i3lock xss-lock rofi dunst picom feh flameshot copyq xsettingsd playerctl polkit-gnome
+	i3 i3status i3lock xss-lock rofi dunst picom feh flameshot copyq xsettingsd playerctl polkit-gnome xrandr xdg-utils
 	chafa ImageMagick7 lsd btop neovim
 	llvm19 cmake gmake ninja pkgconf tree-sitter-cli
 	python3 node npm deno fontconfig
