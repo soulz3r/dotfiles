@@ -19,6 +19,7 @@ import fcntl
 import os
 import pty
 import select
+import signal
 import struct
 import subprocess
 import termios
@@ -175,8 +176,11 @@ def exercise_askpass():
     env.pop("NO_COLOR", None)
     command = (
         'source "$1/utils/ui"; ui_init; '
+        'before="$(stty -g </dev/tty)"; '
         'password="$("$SUDO_ASKPASS" "Administrator password")"; '
-        'printf "CAPTURED:%s\\n" "$password"; ui_shutdown'
+        'after="$(stty -g </dev/tty)"; '
+        '[[ "$before" == "$after" ]] || exit 8; '
+        'printf "STTY_RESTORED\\nCAPTURED:%s\\n" "$password"; ui_shutdown'
     )
     def attach_terminal():
         os.setsid()
@@ -239,8 +243,77 @@ def exercise_askpass():
         raise SystemExit("sudo askpass did not render its custom authentication prompt")
     if "*********" not in output or "CAPTURED:secret123" not in output:
         raise SystemExit("sudo askpass did not mask input and return the entered password")
+    if "STTY_RESTORED" not in output:
+        raise SystemExit("sudo askpass did not restore terminal input settings")
+
+
+def exercise_signal_cleanup():
+    master, slave = pty.openpty()
+    fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+    original = termios.tcgetattr(slave)
+    env = os.environ.copy()
+    env.update({"TERM": "xterm-256color", "COLUMNS": "80", "LINES": "24"})
+    env.pop("NO_COLOR", None)
+
+    def attach_terminal():
+        os.setsid()
+        fcntl.ioctl(0, termios.TIOCSCTTY, 0)
+
+    process = subprocess.Popen(
+        ["bash", "install"], cwd=root, stdin=slave, stdout=slave, stderr=slave,
+        env=env, preexec_fn=attach_terminal, close_fds=True,
+    )
+    chunks = []
+    try:
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            ready, _, _ = select.select([master], [], [], 0.1)
+            if ready:
+                try:
+                    part = os.read(master, 65536)
+                except OSError as exc:
+                    if exc.errno == errno.EIO:
+                        break
+                    raise
+                chunks.append(part)
+                if b"Enter to select" in b"".join(chunks):
+                    break
+        if b"Enter to select" not in b"".join(chunks):
+            raise SystemExit("installer did not reach the interactive menu for signal test")
+        process.send_signal(signal.SIGTERM)
+        try:
+            status = process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            raise SystemExit("installer did not exit after SIGTERM")
+        while True:
+            ready, _, _ = select.select([master], [], [], 0.05)
+            if not ready:
+                break
+            try:
+                part = os.read(master, 65536)
+            except OSError as exc:
+                if exc.errno == errno.EIO:
+                    break
+                raise
+            chunks.append(part)
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait()
+        os.close(master)
+        os.close(slave)
+
+    output = b"".join(chunks).decode("utf-8", errors="replace")
+    if status != 143:
+        raise SystemExit(f"installer SIGTERM exit status was {status}, expected 143")
+    if "\\x1b[?1049l" not in output or "\\x1b[?25h" not in output:
+        raise SystemExit("installer did not restore the alternate screen and cursor after SIGTERM")
+    if termios.tcgetattr(slave) != original:
+        raise SystemExit("installer did not restore terminal input settings after SIGTERM")
+
 
 exercise_askpass()
-print("PASS interactive TUI, alternate buffer, hidden cursor, masked sudo password field, and navigation")
+exercise_signal_cleanup()
+print("PASS installer UI, masked sudo prompt, stty restoration, signal cleanup, alternate buffer, and hidden cursor")
 PY
 
