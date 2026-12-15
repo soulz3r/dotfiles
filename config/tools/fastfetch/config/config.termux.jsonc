@@ -1,71 +1,76 @@
 {
-  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
-  "logo": {
-    "type": "file",
-    "source": "$XDG_CONFIG_HOME/fastfetch/logo.txt",
-    "position": "top",
-    "padding": {
-      "top": 1,
-      "bottom": 1
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "type": "file",
+        "source": "$XDG_CONFIG_HOME/fastfetch/logo.txt",
+        "position": "top",
+        "padding": {
+            "top": 1,
+            "bottom": 1
+        },
+        "color": {
+            "1": "#B8E49B"
+        }
     },
-    "color": {
-      "1": "#B8E49B"
-    }
-  },
-  "display": {
-    "separator": "  ",
-    "disableLinewrap": true,
-    "hideCursor": true,
-    "brightColor": false,
-    "key": {
-      "width": 8,
-      "type": "string"
+    "display": {
+        "separator": "  ",
+        "disableLinewrap": true,
+        "hideCursor": true,
+        "brightColor": false,
+        "key": {
+            "width": 8,
+            "type": "string"
+        },
+        "size": {
+            "ndigits": 1,
+            "maxPrefix": "GB"
+        },
+        "percent": {
+            "type": [
+                "num"
+            ],
+            "ndigits": 0
+        }
     },
-    "size": {
-      "ndigits": 1,
-      "maxPrefix": "GB"
-    },
-    "percent": {
-      "type": ["num"],
-      "ndigits": 0
-    }
-  },
-  "modules": [
-    {
-      "type": "title",
-      "color": {
-        "user": "#D7E9C3",
-        "at": "#E58D91",
-        "host": "#B8E49B"
-      }
-    },
-    {
-      "type": "separator",
-      "string": "─",
-      "times": 24
-    },
-    { "type": "os", "key": "OS" },
-    "kernel",
-    "uptime",
-    "shell",
-    "terminal",
-    {
-      "type": "cpu",
-      "key": "CPU",
-      "format": "{cores-logical} cores @ {freq-max}",
-      "temp": false
-    },
-    {
-      "type": "memory",
-      "key": "RAM",
-      "format": "{used} / {total} ({percentage})"
-    },
-    {
-      "type": "command",
-      "key": "HOME",
-      "outputColor": "#C6CAD8",
-      "text": "df -h \"$HOME\" | awk 'NR==2 {print $3 \" / \" $2 \" · \" $5}'",
-      "format": "{}"
-    }
-  ]
+    "modules": [
+        {
+            "type": "title",
+            "color": {
+                "user": "#D7E9C3",
+                "at": "#E58D91",
+                "host": "#B8E49B"
+            }
+        },
+        {
+            "type": "separator",
+            "string": "─",
+            "times": 24
+        },
+        {
+            "type": "os",
+            "key": "OS"
+        },
+        "kernel",
+        "uptime",
+        "shell",
+        "terminal",
+        {
+            "type": "cpu",
+            "key": "CPU",
+            "format": "{cores-logical} cores @ {freq-max}",
+            "temp": false
+        },
+        {
+            "type": "memory",
+            "key": "RAM",
+            "format": "{used} / {total} ({percentage})"
+        },
+        {
+            "type": "command",
+            "key": "HOME",
+            "outputColor": "#C6CAD8",
+            "text": "df -h \"$HOME\" | awk 'NR==2 {print $3 \" / \" $2 \" · \" $5}'",
+            "format": "{}"
+        }
+    ]
 }
