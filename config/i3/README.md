@@ -18,7 +18,7 @@ desktop shell.
 - CopyQ clipboard history, Flameshot screenshots, feh wallpaper restore/random.
 - Native audio volume keys: pactl on Linux and mixer(8) on FreeBSD.
 - xss-lock/i3lock idle locking, DPMS timeouts, and optional PolicyKit agent.
-- Display helper prefers 1366x768 at 75Hz when supported.
+- Display helper prefers the primary connected monitor's preferred mode; explicit mode/rate overrides are available through `MINMAX_DISPLAY_MODE` and `MINMAX_DISPLAY_RATE`.
 
 ## Keybindings
 
@@ -86,8 +86,7 @@ Place images in ~/Pictures/Wallpapers, then use Super + Shift + O or:
     ~/.config/i3/scripts/wallpaper random
     ~/.config/i3/scripts/wallpaper set /path/to/image.jpg
 
-The current image is saved under ~/.local/state/i3/wallpaper. No wallpaper is
-bundled, and the user's existing wallpaper is not removed.
+The current image is saved under `${XDG_STATE_HOME:-~/.local/state}/i3/wallpaper`. No wallpaper is bundled, and the user's existing wallpaper is not removed.
 
 ## Optional integrations
 

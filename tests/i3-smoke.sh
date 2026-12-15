@@ -123,4 +123,5 @@ XRANDR_LOG="$wallpaper_tmp/xrandr-override.log" MINMAX_DISPLAY_MODE=1920x1080 MI
     HOME="$wallpaper_tmp/home" PATH="$wallpaper_tmp/bin:$PATH" sh config/i3/scripts/display
 grep -Fq -- '--output DP-1 --mode 1920x1080 --rate 60' "$wallpaper_tmp/xrandr-override.log" || fail "display helper must honor supported explicit mode overrides"
 grep -Fq 'case "$config_home" in /*)' config/i3/scripts/session || fail "session must normalize relative XDG_CONFIG_HOME"
+grep -Fq 'case "$config_home" in /*)' config/i3/scripts/power-menu || fail "power menu must normalize relative XDG_CONFIG_HOME"
 pass "absolute XDG state and explicit display-mode overrides"
