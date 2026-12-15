@@ -47,6 +47,7 @@ parse_installer_args() {
 		[[ -n "$INSTALL_COMMAND" ]] || INSTALL_COMMAND=full
 	fi
 	if ((INSTALL_FORCE && INSTALL_ASK)); then ui_error "--force and --ask cannot be used together"; return 2; fi
+	if ((INSTALL_YES && INSTALL_ASK)); then ui_error "--yes and --ask cannot be used together"; return 2; fi
 	if ((INSTALL_VERBOSE && INSTALL_QUIET)); then ui_error "--verbose and --quiet cannot be used together"; return 2; fi
 	UI_YES="$INSTALL_YES" UI_VERBOSE="$INSTALL_VERBOSE" UI_QUIET="$INSTALL_QUIET"
 	UI_FORCE="$INSTALL_FORCE" UI_ASK="$INSTALL_ASK"
