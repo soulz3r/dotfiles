@@ -76,8 +76,12 @@ install_freebsd_packages || {
 	echo "FAIL valid FreeBSD package set was rejected" >&2
 	exit 1
 }
-[[ "$MOCK_INSTALL_ARGS" == "pkg install -U -y git kitty" ]] || {
-	echo "FAIL supported packages were not passed to pkg as a single batch: $MOCK_INSTALL_ARGS" >&2
+[[ "${MOCK_INSTALL_CALLS[0]:-}" == "pkg install -U -y git kitty" ]] || {
+	echo "FAIL supported packages were not passed to pkg as a single batch: ${MOCK_INSTALL_CALLS[0]:-<no install call>}" >&2
+	exit 1
+}
+[[ "${#MOCK_INSTALL_CALLS[@]}" -eq 1 ]] || {
+	printf 'FAIL expected one batch install and no retries, got %s call(s): %s\n' "${#MOCK_INSTALL_CALLS[@]}" "${MOCK_INSTALL_CALLS[*]}" >&2
 	exit 1
 }
 [[ "${MOCK_INSTALLED:-}" == "git kitty" ]] || {
