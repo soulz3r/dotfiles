@@ -59,6 +59,28 @@ grep -Fq 'Non-interactive mode requires --yes' "$tmp/no-yes.out"
 grep -Fq 'Plan' "$tmp/no-yes.out"
 echo "PASS noninteractive confirmation gate"
 
+yes_output="$(TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash -c '
+ROOT="$1"
+PROJECT_ROOT="$ROOT"
+source "$ROOT/utils/common"
+source "$ROOT/utils/ui"
+source "$ROOT/utils/packages"
+source "$ROOT/utils/installs"
+source "$ROOT/utils/symlinks"
+source "$ROOT/lib/installer/stages.sh"
+source "$ROOT/lib/installer/report.sh"
+source "$ROOT/lib/installer/diagnostics.sh"
+source "$ROOT/lib/installer/commands.sh"
+source "$ROOT/lib/installer/main.sh"
+package_installed_count() { printf 0; }
+termux_package_plan_counts() { printf "0 0 1"; }
+installer_run_selected() { printf "MOCK_CORE_EXECUTED\\n"; return 0; }
+installer_main full --yes
+' _ "$ROOT")"
+grep -Fq 'Plan' <<<"$yes_output"
+grep -Fq 'MOCK_CORE_EXECUTED' <<<"$yes_output"
+echo "PASS noninteractive --yes executes the shared core after printing its plan"
+
 TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash "$ROOT/install" full --dry-run >"$tmp/dry-run.out" 2>&1
 grep -Fq 'Dry run complete' "$tmp/dry-run.out"
 grep -Fq 'Full log:' "$tmp/dry-run.out"
@@ -156,6 +178,17 @@ def run_pty(keys, expected, env_extra=None, interrupt=False, columns=80, command
 menu=run_pty(b"q\n","What do you want to do?")
 assert "1  Full setup" in menu and "6  Advanced" in menu
 print("PASS numbered menu and quit")
+
+menu_script = r'''
+source "$ROOT/utils/ui"
+ui_init
+ui_begin termux
+ui_menu
+printf "RESULT=%s\\n" "$UI_MENU_RESULT"
+'''
+for key, result in [(b"1\\n","all"),(b"2\\n","packages"),(b"3\\n","link"),(b"4\\n","repair"),(b"5\\n","check")]:
+    run_pty(key, "RESULT=" + result, command=menu_script)
+print("PASS every top-level menu action maps to its CLI command")
 
 narrow=run_pty(b"q\n","What do you want to do?",columns=60)
 assert "1  Full setup" in narrow
