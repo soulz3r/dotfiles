@@ -6,6 +6,7 @@ ui_stage_plan() {
 }
 ui_stage() {
 	local index="$1" total="$2" label="$3" i state glyph
+	ui_transition RUNNING || return 1
 	UI_STAGE_TOTAL="$total"; UI_SECTION="$label"
 	while (("${#UI_STAGE_NAMES[@]}"<index)); do UI_STAGE_NAMES+=("Stage ${#UI_STAGE_NAMES[@]}"); UI_STAGE_STATES+=(pending); done
 	UI_STAGE_NAMES[index-1]="$label"; UI_STAGE_STATES[index-1]=running
