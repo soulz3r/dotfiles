@@ -19,7 +19,7 @@ parse_installer_args() {
 			-l|--link) INSTALL_COMMAND=link; INSTALL_COMMAND_SET=1;;
 			-r|--repair) INSTALL_COMMAND=repair; INSTALL_COMMAND_SET=1;;
 			-c|--check) INSTALL_COMMAND=status; INSTALL_COMMAND_SET=1;;
-			--deja|--cliamp|--fonts|--yt-dlp) INSTALL_OPTIONAL+=("$1");;
+			-d|--deja|--cliamp|--fonts|--yt-dlp|--gpp0-wakeup) INSTALL_OPTIONAL+=("$1");;
 			--dry-run) INSTALL_DRY_RUN=1;;
 			--yes|-y) INSTALL_YES=1;;
 			--verbose|-v) INSTALL_VERBOSE=1;;
@@ -46,6 +46,7 @@ parse_installer_args() {
 		[[ -n "$INSTALL_COMMAND" ]] || INSTALL_COMMAND=full
 	fi
 	if ((INSTALL_FORCE && INSTALL_ASK)); then ui_error "--force and --ask cannot be used together"; return 2; fi
+	if ((INSTALL_VERBOSE && INSTALL_QUIET)); then ui_error "--verbose and --quiet cannot be used together"; return 2; fi
 	UI_YES="$INSTALL_YES" UI_VERBOSE="$INSTALL_VERBOSE" UI_QUIET="$INSTALL_QUIET"
 	UI_FORCE="$INSTALL_FORCE" UI_ASK="$INSTALL_ASK"
 	export UI_YES UI_VERBOSE UI_QUIET UI_FORCE UI_ASK INSTALL_PROFILE
