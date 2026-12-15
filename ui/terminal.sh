@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 ui_init() {
 	UI_INTERACTIVE=0
-	[[ -t 0 && -t 1 && "${TERM:-dumb}" != dumb ]] && UI_INTERACTIVE=1
+	[[ -t 0 && -t 1 ]] && UI_INTERACTIVE=1
 	ui_refresh_size
 }
 ui_refresh_size() {
