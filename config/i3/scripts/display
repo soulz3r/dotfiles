@@ -20,8 +20,10 @@ output=$(printf '%s\n' "$outputs" | awk '
 [ -n "$output" ] || exit 0
 
 if printf '%s\n' "$outputs" | awk -v target="$output" '
-    $1 == target { in_output=1; next }
-    in_output && $1 ~ /^[^[:space:]]/ { in_output=0 }
+    $2 == "connected" || $2 == "disconnected" {
+        in_output = ($1 == target)
+        next
+    }
     in_output && $1 == "1366x768" {
         for (i=2; i<=NF; i++) if ($i ~ /^75(\.00)?[*+]*$/) found=1
     }

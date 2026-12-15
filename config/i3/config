@@ -46,6 +46,7 @@ exec --no-startup-id sh -c 'command -v dex >/dev/null 2>&1 && dex --autostart --
 exec --no-startup-id sh -c 'command -v xss-lock >/dev/null 2>&1 && command -v i3lock >/dev/null 2>&1 && xss-lock --transfer-sleep-lock -- i3lock --nofork'
 exec --no-startup-id sh -c 'command -v nm-applet >/dev/null 2>&1 && nm-applet'
 exec --no-startup-id sh -c 'command -v dunst >/dev/null 2>&1 && dunst'
+exec --no-startup-id sh -c 'command -v copyq >/dev/null 2>&1 && copyq'
 exec --no-startup-id sh -c 'command -v picom >/dev/null 2>&1 && picom --config "$HOME/.config/i3/picom.conf"'
 exec_always --no-startup-id "$HOME/.config/i3/scripts/display"
 
@@ -54,6 +55,7 @@ bindsym $mod+Return exec --no-startup-id $term
 bindsym $mod+d exec --no-startup-id $menu
 bindsym $mod+Shift+d exec --no-startup-id rofi -show run
 bindsym $mod+Shift+w exec --no-startup-id rofi -show window
+bindsym $mod+Shift+v exec --no-startup-id copyq toggle
 bindsym $mod+q kill
 
 # Focus and move between containers.
@@ -153,12 +155,12 @@ bindsym XF86AudioRaiseVolume exec --no-startup-id sh -c 'command -v pactl >/dev/
 bindsym XF86AudioLowerVolume exec --no-startup-id sh -c 'command -v pactl >/dev/null && pactl set-sink-volume @DEFAULT_SINK@ -5%; pkill -SIGUSR1 i3status 2>/dev/null || true'
 bindsym XF86AudioMute exec --no-startup-id sh -c 'command -v pactl >/dev/null && pactl set-sink-mute @DEFAULT_SINK@ toggle'
 bindsym XF86AudioMicMute exec --no-startup-id sh -c 'command -v pactl >/dev/null && pactl set-source-mute @DEFAULT_SOURCE@ toggle'
-bindsym XF86AudioPlay exec --no-startup-id playerctl play-pause
-bindsym XF86AudioPause exec --no-startup-id playerctl play-pause
-bindsym XF86AudioNext exec --no-startup-id playerctl next
-bindsym XF86AudioPrev exec --no-startup-id playerctl previous
-bindsym XF86MonBrightnessUp exec --no-startup-id brightnessctl set +5%
-bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set 5%-
+bindsym XF86AudioPlay exec --no-startup-id sh -c 'command -v playerctl >/dev/null && playerctl play-pause'
+bindsym XF86AudioPause exec --no-startup-id sh -c 'command -v playerctl >/dev/null && playerctl play-pause'
+bindsym XF86AudioNext exec --no-startup-id sh -c 'command -v playerctl >/dev/null && playerctl next'
+bindsym XF86AudioPrev exec --no-startup-id sh -c 'command -v playerctl >/dev/null && playerctl previous'
+bindsym XF86MonBrightnessUp exec --no-startup-id sh -c 'command -v brightnessctl >/dev/null && brightnessctl set +5%'
+bindsym XF86MonBrightnessDown exec --no-startup-id sh -c 'command -v brightnessctl >/dev/null && brightnessctl set 5%-'
 
 # Desktop utilities.
 bindsym Print exec --no-startup-id flameshot gui

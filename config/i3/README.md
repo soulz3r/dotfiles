@@ -25,6 +25,7 @@ MinMax Phosphor i3 configuration for Arch Linux and FreeBSD.
 | Super + F | Fullscreen |
 | Super + B / V | Horizontal / vertical split |
 | Super + S / W / E | Stacking / tabbed / split layout |
+| Super + Shift + V | Clipboard history (CopyQ) |
 | Print | Region screenshot |
 | Super + Print | Fullscreen screenshot |
 | Super + Shift + X | Lock screen |
@@ -41,5 +42,5 @@ only when the driver exposes the property.
 ## Dependencies
 
 Required for the core workflow: i3, i3status, Kitty, and Rofi.
-Recommended extras: i3lock, xss-lock, Picom, Dunst, Flameshot, dex,
+Recommended extras: i3lock, xss-lock, Picom, Dunst, Flameshot, CopyQ, dex,
 playerctl, brightnessctl, and feh.
