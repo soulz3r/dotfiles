@@ -63,6 +63,11 @@ installer_run_selected() {
 			INSTALL_STAGE_TOTAL=1; ui_stage_plan "Managed yt-dlp environment"
 			run_stage "Managed yt-dlp environment" install_yt_dlp_freebsd || status=$?
 			;;
+		--gpp0-wakeup)
+			[[ "$PLATFORM" == arch ]] || { ui_error "GPP0 wakeup workaround is supported only on Arch"; return 2; }
+			INSTALL_STAGE_TOTAL=1; ui_stage_plan "GPP0 wakeup workaround"
+			run_stage "GPP0 wakeup workaround" install_gpp0_wakeup_fix || status=$?
+			;;
 		--fonts)
 			if [[ "$PLATFORM" == freebsd ]]; then
 				INSTALL_STAGE_TOTAL=1; ui_stage_plan "Maple Mono font"
@@ -167,6 +172,7 @@ installer_main() {
 				--cliamp) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); if [[ "$PLATFORM" == freebsd ]]; then run_stage "Optional CLIAMP source build" install_cliamp_freebsd || run_status=$?; elif [[ "$PLATFORM" == arch ]]; then run_stage "Optional CLIAMP AUR install" install_arch_cliamp || run_status=$?; else ui_error "CLIAMP is not configured for $PLATFORM"; run_status=2; fi;;
 				--yt-dlp) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); run_stage "Optional managed yt-dlp environment" install_yt_dlp_freebsd || run_status=$?;;
 				--fonts) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); if [[ "$PLATFORM" == freebsd ]]; then run_stage "Optional Maple Mono font" install_maple_font_freebsd || run_status=$?; else run_stage "Optional font package" install_arch_fonts || run_status=$?; fi;;
+				--gpp0-wakeup) INSTALL_STAGE_TOTAL=$((INSTALL_STAGE_TOTAL+1)); run_stage "Optional GPP0 wakeup workaround" install_gpp0_wakeup_fix || run_status=$?;;
 			esac
 			((run_status==0)) || break
 		done
