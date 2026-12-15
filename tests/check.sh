@@ -221,6 +221,7 @@ done
 [[ ! -e config/bash/git ]] || fail "Git must not be stored under config/bash"
 [[ -f config/git/config ]] || fail "Canonical Git config must live in config/git/config"
 grep -Fq 'path = config.local' config/git/config || fail "Git must include the untracked machine-local config"
+! grep -Eq '^\[(user|credential)( |\])' config/git/config || fail "Personal identity and credential helpers must not be tracked in shared Git defaults"
 grep -Fq 'local source_dir="$CONFIG_DIR/git"' utils/symlinks || fail "Git config linker must use config/git"
 grep -Fq 'mv -- "$HOME/.gitconfig" "$dest_dir/config.local"' utils/symlinks || fail "Git linker must migrate the old home config safely"
 grep -Fq 'delta --version' utils/symlinks || fail "Git linker must validate the Delta executable before enabling it"
