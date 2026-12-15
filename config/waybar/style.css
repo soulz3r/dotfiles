@@ -140,13 +140,13 @@ tooltip label {
 }
 
 #window {
-	color: rgba(131, 217, 208, 0.62);
+	color: rgba(119, 125, 153, 0.72);
 	padding-left: 11px;
 	padding-right: 11px;
 }
 
 #mpris {
-	color: rgba(131, 217, 208, 0.62);
+	color: rgba(119, 125, 153, 0.72);
 }
 
 #tray {
@@ -160,7 +160,7 @@ tooltip label {
 
 #taskbar button,
 #workspaces button {
-	color: rgba(131, 217, 208, 0.62);
+	color: rgba(119, 125, 153, 0.72);
 	background-color: transparent;
 	padding: 1px 7px;
 	margin: 0 1px;
@@ -244,6 +244,6 @@ tooltip label {
 #backlight-slider highlight,
 #pulseaudio-slider highlight {
 	min-height: 4px;
-	background-color: #C6CAD8;
+	background-color: #91DF79;
 	border-radius: 0;
 }

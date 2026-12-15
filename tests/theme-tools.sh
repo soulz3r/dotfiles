@@ -63,6 +63,7 @@ for value in \
 done
 grep -Fq 'link_btop()' linkers/tools.sh || fail "btop linker is missing"
 grep -Fq 'link_btop || return 1' linkers/shells.sh || fail "btop linker is not used by platform installers"
+grep -Fq 'if [[ "$PLATFORM" != termux ]]; then link_btop || return 1; fi' linkers/shells.sh || fail "btop config must not be installed on Termux where btop is absent"
 
 # Hyprland and Waybar must use the same graphite/spectral palette as i3.
 grep -Fq 'rgba(B8E49Bff)' config/hypr/modules/appearance.lua ||
