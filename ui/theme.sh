@@ -15,3 +15,5 @@ case "$UI_LOCALE" in
 	*UTF-8*|*UTF8*|*utf8*) ;;
 	*) UI_GLYPH_DONE='+' UI_GLYPH_FAILED='x' UI_GLYPH_PENDING='-' UI_GLYPH_RUNNING='*' UI_GLYPH_STEP='>' UI_GLYPH_BULLET='*';;
 esac
+
+UI_ESCAPE="$(printf '\\033')"
