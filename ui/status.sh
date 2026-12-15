@@ -8,7 +8,7 @@ ui_note() { ((UI_QUIET)) || printf '  %s %s\n' "$UI_GLYPH_BULLET" "$*"; }
 ui_divider() { ((UI_QUIET)) || printf '\n'; }
 ui_add_event() {
 	local kind="$1"; shift; local message="$*" symbol
-	case "$kind" in done) symbol="$UI_GLYPH_DONE";; warn) symbol='!';; error) symbol="$UI_GLYPH_FAILED";; step|running) symbol="$UI_GLYPH_STEP";; skip|info|output) symbol="$UI_GLYPH_PENDING";; *) symbol="$UI_GLYPH_PENDING";; esac
+	case "$kind" in done) symbol="$UI_GLYPH_DONE";; warn) symbol='!';; error) symbol="$UI_GLYPH_FAILED";; step|running) symbol="$UI_GLYPH_STEP";; skip|output) symbol="$UI_GLYPH_PENDING";; info) case "$message" in *[Aa]lready*) symbol="$UI_GLYPH_DONE";; *) symbol="$UI_GLYPH_PENDING";; esac;; *) symbol="$UI_GLYPH_PENDING";; esac
 	message="${message//$'\n'/ }"
 	UI_EVENTS+=("$symbol $message")
 	case "$kind" in warn|error) UI_LOGS+=("$symbol $message");; esac
