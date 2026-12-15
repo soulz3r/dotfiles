@@ -4,12 +4,12 @@ show_help() {
 Usage: ./install [command] [options]
 Commands: full, packages, link, repair, status
 Options: --dry-run --yes --force --ask --verbose --quiet --profile NAME
-         --deja --cliamp --fonts --yt-dlp -h/--help
+         --deja --cliamp --fonts --yt-dlp --component NAME -h/--help
 EOF
 }
 parse_installer_args() {
 	INSTALL_COMMAND="" INSTALL_DRY_RUN=0 INSTALL_YES=0 INSTALL_VERBOSE=0 INSTALL_QUIET=0
-	INSTALL_FORCE=0 INSTALL_ASK=0 INSTALL_PROFILE="\${INSTALL_PROFILE:-desktop}" INSTALL_OPTIONAL=()
+	INSTALL_FORCE=0 INSTALL_ASK=0 INSTALL_COMPONENT="" INSTALL_PROFILE="\${INSTALL_PROFILE:-desktop}" INSTALL_OPTIONAL=()
 	while (($#)); do
 		case "$1" in
 			full|packages|link|repair|status)
@@ -30,6 +30,10 @@ parse_installer_args() {
 				(($#>=2)) || { ui_error "--profile requires a name"; return 2; }
 				INSTALL_PROFILE="$2"; shift
 				case "$INSTALL_PROFILE" in terminal|desktop|minimal) ;; *) ui_error "Unknown profile: $INSTALL_PROFILE"; return 2;; esac;;
+			--component)
+				(($#>=2)) || { ui_error "--component requires a name"; return 2; }
+				INSTALL_COMPONENT="$2"; shift
+				case "$INSTALL_COMPONENT" in shells|editors|desktop|tools) ;; *) ui_error "Unknown component: $INSTALL_COMPONENT"; return 2;; esac;;
 			-h|--help) show_help; INSTALL_COMMAND=help; return 0;;
 			*) ui_error "Unknown option: $1"; show_help >&2; return 2;;
 		esac
