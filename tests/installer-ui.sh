@@ -81,6 +81,26 @@ grep -Fq 'Plan' <<<"$yes_output"
 grep -Fq 'MOCK_CORE_EXECUTED' <<<"$yes_output"
 echo "PASS noninteractive --yes executes the shared core after printing its plan"
 
+status_output="$(TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash -c '
+ROOT="$1"
+PROJECT_ROOT="$ROOT"
+source "$ROOT/utils/common"
+source "$ROOT/utils/ui"
+source "$ROOT/utils/packages"
+source "$ROOT/utils/installs"
+source "$ROOT/utils/symlinks"
+source "$ROOT/lib/installer/stages.sh"
+source "$ROOT/lib/installer/report.sh"
+source "$ROOT/lib/installer/diagnostics.sh"
+source "$ROOT/lib/installer/commands.sh"
+source "$ROOT/lib/installer/main.sh"
+installer_run_selected() { printf "MOCK_STATUS_EXECUTED\\n"; return 0; }
+installer_main status
+' _ "$ROOT")"
+grep -Fq 'MOCK_STATUS_EXECUTED' <<<"$status_output"
+grep -Fq 'Status finished in' <<<"$status_output"
+echo "PASS noninteractive read-only status command"
+
 logs_before=0
 [[ -d "$state/dotfiles/logs" ]] && logs_before="$(find "$state/dotfiles/logs" -type f | wc -l | tr -d ' ')"
 TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash "$ROOT/install" full --dry-run >"$tmp/dry-run.out" 2>&1
