@@ -82,12 +82,12 @@ print_final_report() {
 	elif ((status==0)); then ui_header "Completed"
 	else ui_header "Failed"; fi
 	printf '\nResults\n'
-\tif [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
-\t\tprintf '  Packages          %s installed, %s already present\n' "$package_new" "${INSTALL_PACKAGE_ALREADY:-0}"
-\tfi
-\tif [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == link || "$INSTALL_COMMAND" == repair ]] && ((!INSTALL_DRY_RUN)); then
-\t\tprintf '  Configurations    %s linked, %s already linked, %s preserved\n' "${INSTALL_LINKED_COUNT:-0}" "${INSTALL_ALREADY_LINKED_COUNT:-0}" "${INSTALL_LINK_SKIPPED_COUNT:-0}"
-\tfi
+	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
+	\tprintf '  Packages          %s installed, %s already present\n' "$package_new" "${INSTALL_PACKAGE_ALREADY:-0}"
+	fi
+	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == link || "$INSTALL_COMMAND" == repair ]] && ((!INSTALL_DRY_RUN)); then
+	\tprintf '  Configurations    %s linked, %s already linked, %s preserved\n' "${INSTALL_LINKED_COUNT:-0}" "${INSTALL_ALREADY_LINKED_COUNT:-0}" "${INSTALL_LINK_SKIPPED_COUNT:-0}"
+	fi
 	printf '  %s %s stage(s) completed\n' "$UI_GLYPH_DONE" "${#INSTALL_COMPLETED[@]}"
 	printf '  %s %s stage(s) failed\n' "$UI_GLYPH_FAILED" "${#INSTALL_FAILED[@]}"
 	printf '  %s %s stage(s) skipped\n' "$UI_GLYPH_PENDING" "${#INSTALL_SKIPPED[@]}"
