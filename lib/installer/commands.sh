@@ -93,7 +93,8 @@ parse_installer_args() {
 	else
 		[[ -n "$INSTALL_COMMAND" ]] || INSTALL_COMMAND=full
 	fi
-	if [[ "$PLATFORM" == freebsd && "$INSTALL_COMPOSITOR" != i3 ]]; then ui_error "FreeBSD desktop support uses i3; --compositor hyprland is not supported"; return 2; fi\n\tif [[ "$PLATFORM" == termux && "$INSTALL_COMPOSITOR" != hyprland ]]; then ui_error "Termux has no desktop compositor profile"; return 2; fi\n\tif ((INSTALL_FORCE && INSTALL_ASK)); then ui_error "--force and --ask cannot be used together"; return 2; fi
+	if [[ "$INSTALL_PROFILE" == desktop && "$PLATFORM" == freebsd && "$INSTALL_COMPOSITOR" != i3 ]]; then ui_error "FreeBSD desktop support uses i3; --compositor hyprland is not supported"; return 2; fi
+	if ((INSTALL_FORCE && INSTALL_ASK)); then ui_error "--force and --ask cannot be used together"; return 2; fi
 	if ((INSTALL_YES && INSTALL_ASK)); then ui_error "--yes and --ask cannot be used together"; return 2; fi
 	if ((INSTALL_VERBOSE && INSTALL_QUIET)); then ui_error "--verbose and --quiet cannot be used together"; return 2; fi
 	UI_YES="$INSTALL_YES" UI_VERBOSE="$INSTALL_VERBOSE" UI_QUIET="$INSTALL_QUIET"
