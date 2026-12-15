@@ -35,6 +35,7 @@ ui_add_event() {
 			*) ((UI_QUIET)) || printf '  %s %s\n' "$symbol" "$message";;
 		esac
 	fi
+	return 0
 }
 ui_verbose() { ((UI_VERBOSE)); }
 ui_step() { ui_add_event step "$*"; }
