@@ -36,6 +36,10 @@ parse_installer_args() {
 		shift
 	done
 	[[ -n "$INSTALL_COMMAND" ]] || INSTALL_COMMAND=full
+	if (("${#INSTALL_OPTIONAL[@]}"==1)) && [[ "$INSTALL_COMMAND" == full ]]; then
+		INSTALL_COMMAND="${INSTALL_OPTIONAL[0]}"
+		INSTALL_OPTIONAL=()
+	fi
 	if ((INSTALL_FORCE && INSTALL_ASK)); then ui_error "--force and --ask cannot be used together"; return 2; fi
 	UI_YES="$INSTALL_YES" UI_VERBOSE="$INSTALL_VERBOSE" UI_QUIET="$INSTALL_QUIET"
 	UI_FORCE="$INSTALL_FORCE" UI_ASK="$INSTALL_ASK"
