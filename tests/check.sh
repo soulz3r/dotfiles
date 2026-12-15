@@ -386,9 +386,9 @@ if (root / "config/nvim/lua/ui/colors.lua").exists():
 
 common = read("utils/common")
 installer = read("install")
-if "MINMAX_BRIGHT" not in common or "ui_banner()" not in common:
+if "MINMAX_BRIGHT" not in common or "ui_banner()" not in common or "ui_stage()" not in common or "ui_kv()" not in common:
     raise SystemExit("Installer UI must use the MinMax palette and banner")
-if "Installation summary" not in installer or "--help" not in installer:
+if "Run summary" not in installer or "--help" not in installer:
     raise SystemExit("Installer must provide a summary and help")
 
 print("PASS current MinMax palette, Neovim platform configs, and installer UI")
