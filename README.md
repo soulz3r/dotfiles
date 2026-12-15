@@ -38,6 +38,16 @@ The numbered menu is optional. The command line is the primary interface. On Arc
 ./install full --compositor i3 --dry-run
 ```
 
+## Quick start by platform
+
+- **Arch Linux:** `./install full --yes` defaults to Hyprland. Use
+  `./install full --compositor i3 --yes` for the X11/i3 package and config set.
+- **FreeBSD 15.x:** `./install full --yes` uses the supported X11/i3 desktop.
+- **Termux:** `./install full --yes` selects the terminal profile automatically.
+
+See [PLATFORMS.md](PLATFORMS.md) for package-manager behavior, feature boundaries,
+and validation details.
+
 A non-interactive mutating run requires `--yes`. Every mutating command prints
 its plan first. Existing unmanaged files are preserved by default; use
 `--force` to replace with a backup or `--ask` to confirm each replacement.
