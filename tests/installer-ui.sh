@@ -248,7 +248,7 @@ def exercise_askpass():
         raise SystemExit("sudo askpass did not restore terminal input settings")
 
 
-def exercise_confirm():
+def exercise_confirm(input_key=b"y", expected="yes"):
     master, slave = pty.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
     env = os.environ.copy()
@@ -279,7 +279,7 @@ def exercise_confirm():
                     break
         if b"[Y] Yes" not in b"".join(chunks):
             raise SystemExit("y/n confirmation did not render its input control")
-        os.write(master, b"y")
+        os.write(master, input_key)
         deadline = time.monotonic() + 5
         while process.poll() is None and time.monotonic() < deadline:
             ready, _, _ = select.select([master], [], [], 0.1)
@@ -294,7 +294,7 @@ def exercise_confirm():
             process.wait()
         os.close(master)
     output = b"".join(chunks).decode("utf-8", errors="replace")
-    if status != 0 or "CONFIRM:yes" not in output:
+    if status != 0 or f"CONFIRM:{expected}" not in output:
         raise SystemExit("y/n confirmation did not return the selected answer")
     if "╭" not in output or "╰" not in output:
         raise SystemExit("y/n confirmation field is not visibly bordered")
