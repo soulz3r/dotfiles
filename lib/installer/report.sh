@@ -12,22 +12,41 @@ prepare_run_log() {
 	} >"$INSTALL_RUN_LOG" || { INSTALL_RUN_LOG=""; ui_warn "Could not write the installer log"; }
 }
 
+package_installed_count() {
+	local package count=0
+	case "$PLATFORM" in
+		freebsd) for package in "${FREEBSD_PACKAGES[@]}"; do pkg info -e "$package" >/dev/null 2>&1 && count=$((count+1)); done;;
+		arch) for package in "${ARCH_PACKAGES[@]}" "${AUR_PACKAGES[@]}"; do pacman -Q "$package" >/dev/null 2>&1 && count=$((count+1)); done;;
+		termux) for package in "${TERMUX_PACKAGES[@]}"; do dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q 'install ok installed' && count=$((count+1)); done;;
+	esac
+	printf '%s' "$count"
+}
+
 print_install_plan() {
+	local total=0 installed=0 targets=0
 	ui_heading "Plan"
 	ui_kv "Platform" "$PLATFORM"
 	ui_kv "Profile" "${INSTALL_PROFILE:-desktop}"
 	case "$PLATFORM" in
-		freebsd) ui_kv "Packages" "${#FREEBSD_PACKAGES[@]} requested";;
-		arch) ui_kv "Packages" "${#ARCH_PACKAGES[@]} official + ${#AUR_PACKAGES[@]} AUR";;
-		termux) ui_kv "Packages" "${#TERMUX_PACKAGES[@]} requested";;
+		freebsd) total="${#FREEBSD_PACKAGES[@]}";;
+		arch) total=$(("${#ARCH_PACKAGES[@]}"+"${#AUR_PACKAGES[@]}"));;
+		termux) total="${#TERMUX_PACKAGES[@]}";;
 		*) ui_error "Unsupported platform: $PLATFORM"; return 1;;
 	esac
-	ui_step "Packages and required platform tools"
-	ui_step "Managed configuration links"
-	ui_step "Neovim plugin synchronization and verification"
-	ui_info "Source builds are optional and are not included in the base setup."
-	ui_info "Administrator privileges may be required for package installation."
-	ui_info "No changes have been made."
+	installed="$(package_installed_count)"
+	case "$PLATFORM" in
+		freebsd) targets="${#FREEBSD_DOTS[@]}";;
+		arch) targets="${#ARCH_DOTS[@]}";;
+		termux) targets="${#TERMUX_DOTS[@]}";;
+	esac
+	ui_heading "Actions"
+	printf '  • Packages       %s requested  ·  %s already present  ·  %s to install\n' "$total" "$installed" "$((total-installed))"
+	printf '  • Configurations %s managed targets (safe linking)\n' "$targets"
+	printf '  • Neovim         Plugin sync + native extension verification\n'
+	printf '  • Optional       none (use --deja, --cliamp, --fonts, or --yt-dlp)\n'
+	ui_heading "Notes"
+	ui_info "Some package steps require administrator privileges."
+	ui_info "AUR builds and source compiles may take several minutes."
 }
 
 print_final_report() {
