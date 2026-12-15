@@ -79,6 +79,9 @@ installer_run_selected() {
 
 installer_main() {
 	detect_platform
+	if [[ -z "${INSTALL_PROFILE:-}" ]]; then
+		if [[ "$PLATFORM" == termux ]]; then INSTALL_PROFILE=terminal; else INSTALL_PROFILE=desktop; fi
+	fi
 	INSTALL_COMPLETED=() INSTALL_FAILED=() INSTALL_SKIPPED=() INSTALL_NEXT_STEPS=()
 	INSTALL_STARTED=$SECONDS INSTALL_STAGE_INDEX=0 INSTALL_STAGE_TOTAL=0
 	INSTALL_FAILURE_LOG="" INSTALL_RUN_LOG="" INSTALL_CANCELLED=0
