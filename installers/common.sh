@@ -195,12 +195,14 @@ install_tools() {
 			ui_error "pacman is unavailable; this does not look like a usable Arch installation"
 			return 1
 		}
-		ui_heading "Arch Linux packages"
-		ui_step "Installing official repository packages"
+		ui_step "Official repository packages"
 		run_privileged pacman -Syu --needed "${ARCH_PACKAGES[@]}" || return 1
+		ui_success "Official repository packages reconciled"
 		if (("${#AUR_PACKAGES[@]}">0)); then
 			install_paru || return 1
+			ui_step "AUR packages"
 			install_aur_packages || return 1
+			ui_success "AUR packages reconciled"
 		else
 			ui_info "No AUR packages are selected for the ${INSTALL_PROFILE:-desktop} profile"
 		fi
@@ -211,18 +213,21 @@ install_tools() {
 			ui_error "Termux pkg is unavailable; run the installer inside the Termux app"
 			return 1
 		}
-		ui_step 'Updating Termux package metadata'
+		ui_step "Refreshing Termux package metadata"
 		pkg update || return 1
+		ui_success "Termux package metadata refreshed"
 		local current=0 updates=0 missing=0
 		INSTALL_PACKAGE_UPDATES=0
 		if declare -F termux_package_plan_counts >/dev/null 2>&1; then
 			read -r current updates missing <<< "$(termux_package_plan_counts)"
 		fi
-		ui_step 'Upgrading installed Termux packages'
+		ui_step "Upgrading installed Termux packages"
 		pkg upgrade -y || return 1
+		ui_success "Installed Termux packages upgraded"
 		INSTALL_PACKAGE_UPDATES="$updates"
-		ui_step 'Installing Termux packages'
+		ui_step "Reconciling requested Termux packages"
 		pkg install -y "${TERMUX_PACKAGES[@]}" || return 1
+		ui_success "Requested Termux packages reconciled"
 		ui_success "Termux package installation complete"
 		;;
 	windows)
