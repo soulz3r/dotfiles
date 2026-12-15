@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 ui_confirm() {
 	local prompt="$1" default="${2:-yes}" answer
-	if ((UI_YES)); then UI_CONFIRM_RESULT=1; return 0; fi
+	if ((UI_YES)) && [[ "$default" == yes ]]; then UI_CONFIRM_RESULT=1; return 0; fi
 	if ((!UI_INTERACTIVE)); then UI_CONFIRM_RESULT=0; return 1; fi
 	if [[ "$default" == yes ]]; then
 		printf '%s [Y/n]: ' "$prompt" >/dev/tty
