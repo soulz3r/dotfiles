@@ -67,7 +67,28 @@ def exercise_menu(no_color, input_bytes=b'q', expected_text=None):
 
         if process.poll() is None:
             os.write(master, input_bytes)
-        status = process.wait(timeout=5)
+
+        # Keep draining the PTY while the menu redraws after each key. Waiting
+        # before reading can fill the PTY output buffer and deadlock navigation.
+        deadline = time.monotonic() + 5
+        while process.poll() is None and time.monotonic() < deadline:
+            ready, _, _ = select.select([master], [], [], 0.1)
+            if not ready:
+                continue
+            try:
+                part = os.read(master, 65536)
+            except OSError as exc:
+                if exc.errno == errno.EIO:
+                    break
+                raise
+            if not part:
+                break
+            chunks.append(part)
+
+        if process.poll() is None:
+            raise SystemExit("interactive menu did not exit after the supplied keys")
+        status = process.wait(timeout=1)
+
         while True:
             ready, _, _ = select.select([master], [], [], 0.1)
             if not ready:
