@@ -111,6 +111,12 @@ for required in bash fish starship less termux-api fastfetch fzf chafa imagemagi
 done
 grep -Fq 'PLATFORM="freebsd"' utils/common || fail "FreeBSD platform detection is missing"
 grep -Fq 'install_freebsd_packages' utils/installs || fail "FreeBSD package installer is missing"
+grep -Fq 'ensure_freebsd_deno' utils/installs || fail "FreeBSD yt-dlp setup must install Deno when missing"
+grep -Fq 'pkg install -U -y deno' utils/installs || fail "FreeBSD installer must install Deno before checking its executable"
+grep -Fq 'minmax-phosphor-launcher.properties' utils/symlinks || fail "Termux must link the MinMax Launcher palette"
+grep -Fq 'launcher-theme.properties' utils/symlinks || fail "Termux Launcher palette destination is missing"
+grep -Fq 'vim.cmd("filetype on")' config/nvim/tests/run.lua || fail "PC Neovim tests must enable filetype detection with -u NONE"
+grep -Fq 'vim.cmd("filetype on")' config/nvim-termux/tests/run.lua || fail "Termux Neovim tests must enable filetype detection with -u NONE"
 grep -Fq 'pkg search -U -S name -e "$package"' utils/installs || fail "FreeBSD package detection must match package names without version suffixes"
 grep -Fq 'pkg install -U -n -y "$package"' utils/installs || fail "FreeBSD installer must preflight package dependencies without refreshing the catalogue repeatedly"
 grep -Fq 'linux_base-rl9' utils/installs || fail "FreeBSD installer must detect unsupported Linux compatibility dependencies"
