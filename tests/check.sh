@@ -137,7 +137,7 @@ grep -Fq 'pkg search -U -S name -e "$package"' installers/freebsd.sh || fail "Fr
 grep -Fq 'pkg install -U -y "${packages_to_check[@]}"' installers/freebsd.sh || fail "FreeBSD installer must install the complete missing package set in one pkg transaction"
 grep -Fq 'pkg info -e "$package"' installers/freebsd.sh || fail "FreeBSD installer must verify packages against the installed database"
 grep -Fq 'Retrying missing package:' installers/freebsd.sh || fail "FreeBSD installer must retry only packages still missing after the batch transaction"
-grep -Fq 'install_maple_font_freebsd || package_failures=1' installers/common.sh || fail "FreeBSD font setup must run independently of package installation failures"
+grep -Fq 'run_stage "Maple Mono font" install_maple_font_freebsd' lib/installer/main.sh || fail "FreeBSD font installation must remain an explicit optional stage"
 grep -Fq 'doas pkg "$@"' config/tools/packages/shared.sh || fail "FreeBSD package helpers must use doas when needed"
 grep -Fq 'set __pkg_command "doas pkg"' config/tools/packages/fish.fish || fail "FreeBSD Fish package abbreviations must use doas"
 grep -FRq 'link_zsh' linkers || fail "Cross-platform Zsh linking is missing"
