@@ -108,7 +108,7 @@ print_install_plan() {
 		case "$PLATFORM" in
 			arch) ui_info "Arch runs pacman -Syu; installed system packages may be upgraded along with the selected packages.";;
 			freebsd) ui_info "FreeBSD checks for updates to requested installed packages, then installs any missing packages.";;
-			termux) ui_info "Termux runs pkg upgrade -y before installing missing packages from the selected profile.";;
+			termux) ui_info "Termux runs pkg upgrade -y before installing missing packages. Update counts use local apt metadata until pkg update refreshes it.";;
 		esac
 	fi
 	case "$INSTALL_COMMAND" in --deja|--cliamp|--fonts|--yt-dlp|--gpp0-wakeup) ui_info "This optional stage may download or compile additional software.";; esac
