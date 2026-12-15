@@ -473,6 +473,5 @@ install_freebsd_packages() {
 		return 1
 	fi
 
-	ui_success "FreeBSD package set reconciled"
 	return 0
 }
