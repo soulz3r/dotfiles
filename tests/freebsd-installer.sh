@@ -210,5 +210,6 @@ link_git || {
 rm -rf -- "$GIT_TEST_ROOT"
 
 echo "PASS FreeBSD package discovery and dependency failure handling"
-echo "PASS FreeBSD pkgconf dependency installation"\necho "PASS FreeBSD Deno dependency installation"
+echo "PASS FreeBSD pkgconf dependency installation"
+echo "PASS FreeBSD Deno dependency installation"
 echo "PASS Git config coexistence and user-state preservation"
