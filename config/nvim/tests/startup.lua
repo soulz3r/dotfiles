@@ -4,6 +4,9 @@ vim.opt.rtp:prepend(root)
 local data = vim.fn.tempname()
 local lazy_dir = data .. "/lazy/lazy.nvim"
 vim.fn.mkdir(lazy_dir .. "/lua/lazy", "p")
+vim.fn.mkdir(data .. "/colors", "p")
+vim.fn.writefile({ "vim.g.colors_name = 'minmax-phosphor'" }, data .. "/colors/minmax-phosphor.lua")
+vim.opt.rtp:append(data)
 vim.fn.writefile({ "return {}" }, lazy_dir .. "/lua/lazy/init.lua")
 
 local original_stdpath = vim.fn.stdpath
