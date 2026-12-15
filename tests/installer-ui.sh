@@ -81,14 +81,15 @@ grep -Fq 'Plan' <<<"$yes_output"
 grep -Fq 'MOCK_CORE_EXECUTED' <<<"$yes_output"
 echo "PASS noninteractive --yes executes the shared core after printing its plan"
 
+logs_before=0
+[[ -d "$state/dotfiles/logs" ]] && logs_before="$(find "$state/dotfiles/logs" -type f | wc -l | tr -d ' ')"
 TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash "$ROOT/install" full --dry-run >"$tmp/dry-run.out" 2>&1
 grep -Fq 'Dry run complete' "$tmp/dry-run.out"
-grep -Fq 'Full log:' "$tmp/dry-run.out"
-log_path="$(sed -n 's/^Full log: //p' "$tmp/dry-run.out" | tail -n 1)"
-[[ -f "$log_path" && "$log_path" == "$state/"* ]]
-grep -Fq "dotfiles installer run" "$log_path"
-grep -Fq "Plan" "$log_path"
-echo "PASS dry-run and persistent XDG log"
+grep -Fq 'No log written (dry run).' "$tmp/dry-run.out"
+logs_after=0
+[[ -d "$state/dotfiles/logs" ]] && logs_after="$(find "$state/dotfiles/logs" -type f | wc -l | tr -d ' ')"
+[[ "$logs_after" == "$logs_before" ]] || { echo "FAIL dry-run created a persistent log"; exit 1; }
+echo "PASS dry-run is read-only and does not create a log"
 
 for command in packages link repair; do
 	TERM=dumb TERMUX_VERSION=ci PREFIX=/tmp XDG_STATE_HOME="$state" bash "$ROOT/install" "$command" --dry-run >"$tmp/$command.out" 2>&1
