@@ -8,7 +8,7 @@ set $elevated #2A2F44
 set $overlay #30384F
 set $selection #3A4057
 set $border #414458
-set $muted #62677F
+set $comment #62677F
 set $disabled #777D99
 set $foreground #C6CAD8
 set $bright #D7E9C3
@@ -51,7 +51,7 @@ smart_gaps on
 # Focus uses MinMax's signature phosphor; inactive windows use graphite borders.
 client.focused          $signature  $background $bright      $cyan      $signature
 client.focused_inactive $border     $background $foreground  $border    $border
-client.unfocused        $border     $background $muted       $border    $border
+client.unfocused        $border     $background $comment       $border    $border
 client.urgent           $red        $background $bright      $red       $red
 client.placeholder      $border     $background $disabled    $border    $border
 client.background       $background
@@ -182,7 +182,7 @@ bar {
         separator $border
         focused_workspace  $background  $signature  $bright
         active_workspace   $selection   $border     $foreground
-        inactive_workspace $background $background  $muted
+        inactive_workspace $background $background  $comment
         urgent_workspace   $background  $red        $bright
         binding_mode       $background  $amber      $background
     }
