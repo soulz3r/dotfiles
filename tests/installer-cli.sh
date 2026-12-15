@@ -18,7 +18,8 @@ source "$ROOT/utils/packages"
 [[ " ${ARCH_PACKAGES[*]} " == *" i3-wm "* && " ${ARCH_PACKAGES[*]} " != *" hyprland "* ]]
 source "$ROOT/lib/installer/main.sh"
 ui_stage_plan() { TEST_STAGE_NAMES=("$@"); }
-PLATFORM=arch INSTALL_OPTIONAL=(--deja --fonts)
+PLATFORM=arch
+INSTALL_OPTIONAL=(--deja --fonts)
 installer_ui_stage_plan Packages Configurations Neovim
 [[ "$INSTALL_STAGE_TOTAL" == 5 && "${TEST_STAGE_NAMES[3]}" == "Optional Deja source build" && "${TEST_STAGE_NAMES[4]}" == "Optional font package" ]]
 help_output="$(show_help)"
