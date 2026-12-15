@@ -50,7 +50,7 @@ and validation details.
 
 A non-interactive mutating run requires `--yes`. Every mutating command prints
 its plan first. Existing unmanaged files are preserved by default; use
-`--force` to replace with a backup or `--ask` for one confirmation covering all unmanaged destinations encountered during linking.
+`--force` to replace with a backup or `--ask` for one interactive confirmation covering all unmanaged destinations encountered during linking.
 
 Options include `--profile minimal|terminal|desktop`, `--compositor i3|hyprland` (Arch desktop only), `--verbose`,
 `--quiet`, `--force`, `--ask`, and `--dry-run`. Arch desktop defaults to Hyprland; choose `--compositor i3` to install and link only the i3 desktop set. Optional integrations are
