@@ -30,7 +30,6 @@ run_stage() {
 		if ((status==0)); then
 			INSTALL_COMPLETED+=("$name")
 			ui_stage_result "$INSTALL_STAGE_INDEX" done
-			ui_success "$name completed"
 			rm -f -- "$stage_log"
 			return 0
 		fi
