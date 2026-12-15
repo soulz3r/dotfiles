@@ -5,7 +5,7 @@ ui_menu() {
 	ui_transition MENU || return 1
 	while :; do
 		ui_header "dotfiles" >/dev/tty
-		printf '\nWhat do you want to do?\n' >/dev/tty
+		printf '\nWhat do you want to do?\nEnter selects Full setup.\n' >/dev/tty
 		printf '  1  Full setup                 Packages + configs + Neovim\n  2  Packages only              Install / update packages and tools\n  3  Link configurations        Symlink managed configs\n  4  Repair                     Re-link + re-sync plugins\n  5  Status                     Read-only diagnosis\n  6  Advanced                   Optional source builds and settings\n  q  Quit\n\n  > ' >/dev/tty
 		IFS= read -r choice </dev/tty || return 1
 		case "$choice" in
