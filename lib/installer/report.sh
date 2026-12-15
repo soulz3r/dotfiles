@@ -37,7 +37,7 @@ termux_package_plan_counts() {
 		policy="$(apt-cache policy "$package" 2>/dev/null || true)"
 		installed="$(awk '/^[[:space:]]*Installed:/ {print $2; exit}' <<< "$policy")"
 		candidate="$(awk '/^[[:space:]]*Candidate:/ {print $2; exit}' <<< "$policy")"
-		if [[ -n "$candidate" && "$candidate" != "(none)" && -n "$installed" && "$installed" != "$candidate" ]]; then
+		if [[ -n "$candidate" && "$candidate" != "(none)" && -n "$installed" ]] && dpkg --compare-versions "$candidate" gt "$installed"; then
 			updates=$((updates+1))
 		else
 			current=$((current+1))
