@@ -2,6 +2,7 @@
 ui_menu() {
 	local choice
 	((UI_INTERACTIVE)) || return 1
+	ui_transition MENU || return 1
 	while :; do
 		ui_header "dotfiles" >/dev/tty
 		printf '\nWhat do you want to do?\n' >/dev/tty
@@ -13,7 +14,9 @@ ui_menu() {
 			3) UI_MENU_RESULT=link; return 0;;
 			4) UI_MENU_RESULT=repair; return 0;;
 			5) UI_MENU_RESULT=check; return 0;;
-			6) ui_advanced_menu && return 0;;
+			6)
+				if ui_advanced_menu; then return 0; else ui_transition MENU || return 1; fi
+				;;
 			q|quit) UI_MENU_RESULT=exit; return 0;;
 			
 			*) printf 'Choose 1-6 or q.\n' >/dev/tty;;
@@ -22,6 +25,7 @@ ui_menu() {
 }
 ui_advanced_menu() {
 	local choice
+	ui_transition ADVANCED || return 1
 	while :; do
 		ui_header "Advanced" >/dev/tty
 		printf '\n  1  Dry-run / show plan only\n  2  Choose profile (terminal / desktop / minimal)\n  3  Optional source builds (Deja, CLIAMP, fonts, yt-dlp)\n  4  Force overwrite mode\n  5  Verbose logging\n  6  Target specific components\n  b  Back\n\n  > ' >/dev/tty
