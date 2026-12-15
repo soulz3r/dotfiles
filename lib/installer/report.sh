@@ -94,6 +94,7 @@ print_install_plan() {
 		case "$INSTALL_COMMAND" in full|packages|link|repair) ((UI_QUIET)) || printf '  %s Optional       none\n' "$UI_GLYPH_BULLET";; esac
 	fi
 	ui_heading "Notes"
+	case "$INSTALL_COMMAND" in full|link|repair) ui_info "Unmanaged files are preserved by default; use --force for backed-up replacement or --ask for per-file confirmation.";; esac
 	case "$INSTALL_COMMAND" in full|packages) ui_info "Package installation may require administrator privileges.";; esac
 	case "$INSTALL_COMMAND" in --deja|--cliamp|--fonts|--yt-dlp|--gpp0-wakeup) ui_info "This optional stage may download or compile additional software.";; esac
 	if (("${#INSTALL_OPTIONAL[@]}">0)); then ui_info "Optional stages selected: ${INSTALL_OPTIONAL[*]}."; fi
