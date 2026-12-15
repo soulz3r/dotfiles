@@ -64,6 +64,18 @@ done
 grep -Fq 'link_btop()' linkers/tools.sh || fail "btop linker is missing"
 grep -Fq 'link_btop || return 1' linkers/shells.sh || fail "btop linker is not used by platform installers"
 
+# Hyprland and Waybar must use the same graphite/spectral palette as i3.
+grep -Fq 'rgba(B8E49Bff)' config/hypr/modules/appearance.lua ||
+    fail "Hyprland active border must use MinMax signature phosphor"
+grep -Fq 'rgba(41445899)' config/hypr/modules/appearance.lua ||
+    fail "Hyprland inactive border must use the MinMax graphite border"
+for value in '#151822' '#C6CAD8' '#B8E49B' '#D7E9C3' '#91DF79' '#E58D91' '#F2AD72'; do
+    grep -Fq "$value" config/waybar/style.css ||
+        fail "Waybar MinMax palette value missing: $value"
+done
+! grep -Eiq '#(202a21|9acb78|c4e6a0|79a85b|d97968|efc477|ef9888)' config/waybar/style.css ||
+    fail "Waybar still contains retired palette colors"
+
 # All launcher surfaces must use the current palette, not the retired green theme.
 ! grep -Eiq '#(202a21|344b32|9acb78|d6a45d|58734a|79a85b|d97968|b6bd78|c4e6a0|efc477)' \
     config/launcher/yazi/theme.toml || fail "Launcher Yazi still contains retired theme colors"
