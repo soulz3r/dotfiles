@@ -108,10 +108,6 @@ installer_main() {
 	[[ "$INSTALL_COMMAND" == help ]] && return 0
 	# Re-read declarative manifests after CLI profile selection.
 	source "$PROJECT_ROOT/utils/packages"
-	if (("${#INSTALL_OPTIONAL[@]}"==1)) && [[ "$INSTALL_COMMAND" == full ]]; then
-		INSTALL_COMMAND="${INSTALL_OPTIONAL[0]}"
-		INSTALL_OPTIONAL=()
-	fi
 	[[ "$INSTALL_COMMAND" == status ]] && UI_VERBOSE=1
 	prepare_run_log
 	ui_heading "$INSTALL_COMMAND"
