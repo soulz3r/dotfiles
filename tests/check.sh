@@ -281,7 +281,7 @@ def read(path):
     if path == "utils/packages":
         manifests = "\\n".join(p.read_text() for p in sorted((root / "packages").rglob("*.txt")))
         return manifests + "\\n" + (root / path).read_text()
-    if path == "linkers":
+    if path == "utils/symlinks":
         return "\\n".join(p.read_text() for p in sorted((root / "linkers").glob("*.sh")))
     return (root / path).read_text()
 
