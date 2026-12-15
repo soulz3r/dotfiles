@@ -188,7 +188,7 @@ do_stuff() {
 		case "$1" in
 			--dry-run) INSTALL_STAGE_TOTAL=1; run_stage "Preview installation" print_install_plan; return $? ;;
 			--check | -c) INSTALL_STAGE_TOTAL=1; run_stage "Installation diagnostics" check_installation; return $? ;;
-			--repair | -r) INSTALL_STAGE_TOTAL=2; local status=0; run_stage "Configuration repair" link || status=1; run_stage "Neovim plugin synchronization" install_neovim_plugins || status=1; return "$status" ;;
+			--repair | -r) INSTALL_STAGE_TOTAL=3; local status=0; run_stage "Package and tool repair" install_tools || status=1; run_stage "Configuration repair" link || status=1; run_stage "Neovim plugin synchronization" install_neovim_plugins || status=1; return "$status" ;;
 		esac
 	fi
 
