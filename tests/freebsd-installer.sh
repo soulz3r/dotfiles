@@ -175,6 +175,26 @@ PATH="$ORIGINAL_PATH"
 export PATH
 rm -rf -- "$GMAKE_TEST_ROOT"
 
+# FreeBSD CLIAMP patches must keep upstream fallback implementations out
+# of the FreeBSD build, otherwise Go reports duplicate declarations.
+CLIAMP_TEST_ROOT="$(mktemp -d)"
+mkdir -p "$CLIAMP_TEST_ROOT/mediactl" "$CLIAMP_TEST_ROOT/cmd"
+printf '%s\\n' '//go:build !linux && !windows && (!darwin || !cgo)' 'package mediactl' > "$CLIAMP_TEST_ROOT/mediactl/service_stub.go"
+printf '%s\\n' '//go:build !linux' 'package cmd' > "$CLIAMP_TEST_ROOT/cmd/protocol_other.go"
+patch_freebsd_go_fallback_tags "$CLIAMP_TEST_ROOT" || {
+	echo "FAIL CLIAMP fallback build constraints were not patched" >&2
+	exit 1
+}
+grep -Fxq '//go:build !linux && !windows && !freebsd && (!darwin || !cgo)' "$CLIAMP_TEST_ROOT/mediactl/service_stub.go" || {
+	echo "FAIL mediactl stub still matches FreeBSD" >&2
+	exit 1
+}
+grep -Fxq '//go:build !linux && !freebsd' "$CLIAMP_TEST_ROOT/cmd/protocol_other.go" || {
+	echo "FAIL protocol fallback still matches FreeBSD" >&2
+	exit 1
+}
+rm -rf -- "$CLIAMP_TEST_ROOT"
+
 # Neovim plugin synchronization must select the Termux profile explicitly,
 # rather than inheriting the interactive shell's environment by accident.
 NVIM_TEST_ROOT="$(mktemp -d)"
