@@ -76,7 +76,7 @@ install_freebsd_packages || {
 	echo "FAIL valid FreeBSD package set was rejected" >&2
 	exit 1
 }
-[[ "$MOCK_INSTALL_ARGS" == "install -U -y git kitty" ]] || {
+[[ "$MOCK_INSTALL_ARGS" == "pkg install -U -y git kitty" ]] || {
 	echo "FAIL supported packages were not passed to pkg as a single batch: $MOCK_INSTALL_ARGS" >&2
 	exit 1
 }
