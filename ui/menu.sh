@@ -28,7 +28,9 @@ ui_advanced_menu() {
 	ui_transition ADVANCED || return 1
 	while :; do
 		ui_header "Advanced" >/dev/tty
-		printf '\n  1  Dry-run / show plan only\n  2  Choose profile (terminal / desktop / minimal)\n  3  Optional source builds (Deja, CLIAMP, fonts, yt-dlp)\n  4  Force overwrite mode\n  5  Verbose logging\n  6  Target specific components\n  7  Choose Arch compositor (i3 / Hyprland)\n  b  Back\n\n  > ' >/dev/tty
+		printf '\n  1  Dry-run / show plan only\n  2  Choose profile (terminal / desktop / minimal)\n  3  Optional source builds (Deja, CLIAMP, fonts, yt-dlp)\n  4  Force overwrite mode\n  5  Verbose logging\n  6  Target specific components\n' >/dev/tty
+		if [[ "$UI_PLATFORM" == arch ]]; then printf '  7  Choose compositor (i3 / Hyprland)\n' >/dev/tty; fi
+		printf '  b  Back\n\n  > ' >/dev/tty
 		IFS= read -r choice </dev/tty || return 1
 		case "$choice" in
 			1) UI_MENU_RESULT=preview; return 0;;
