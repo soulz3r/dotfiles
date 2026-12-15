@@ -137,6 +137,7 @@ print_final_report() {
 	else
 		printf '\n%s finished in %ds\n' "$report_title" "$elapsed_seconds"
 	fi
+	if ((INSTALL_DRY_RUN)); then printf '\nDry run complete. No changes were made.\n'; fi
 	printf '\nResults\n'
 	if [[ "$INSTALL_COMMAND" == full || "$INSTALL_COMMAND" == packages ]]; then
 		if [[ "$PLATFORM" == termux ]]; then
