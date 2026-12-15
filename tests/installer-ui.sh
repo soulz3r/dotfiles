@@ -179,7 +179,7 @@ menu=run_pty(b"q\n","What do you want to do?")
 assert "1  Full setup" in menu and "6  Advanced" in menu
 print("PASS numbered menu and quit")
 
-dumb_menu=run_pty(b"q\\n","What do you want to do?", {"TERM":"dumb"})
+dumb_menu=run_pty(b"q\n","What do you want to do?", {"TERM":"dumb"})
 assert "1  Full setup" in dumb_menu
 print("PASS TERM=dumb keeps the plain-text menu interactive")
 
