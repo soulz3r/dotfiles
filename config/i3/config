@@ -8,7 +8,7 @@ set $elevated #2A2F44
 set $overlay #30384F
 set $selection #3A4057
 set $border #414458
-set $muted #62677F
+set $muted #536B5B
 set $disabled #777D99
 set $foreground #C6CAD8
 set $bright #D7E9C3
