@@ -18,6 +18,11 @@ run_privileged() {
 		printf '%s\n' "$MOCK_PLAN"
 		return 0
 	fi
+	if [[ "$1" == "pkg" && "$2" == "install" ]]; then
+		MOCK_INSTALL_ARGS="${*:2}"
+		MOCK_INSTALLED="${FREEBSD_PACKAGES[*]}"
+		return 0
+	fi
 	"$@"
 }
 pkg() {
@@ -46,6 +51,7 @@ install_maple_font_freebsd() { return 0; }
 PLATFORM="freebsd"
 FREEBSD_PACKAGES=(git kitty)
 MOCK_INSTALL_ARGS=""
+unset MOCK_INSTALLED
 MOCK_PLAN=$'OK|git\nOK|kitty'
 unset MOCK_MISSING
 
