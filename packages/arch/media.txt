@@ -1,0 +1,8 @@
+# Media and supporting CLI applications
+ffmpeg
+yt-dlp
+mpv
+kdeconnect
+pass
+pavucontrol
+aria2
