@@ -172,7 +172,11 @@ run_privileged() {
 		ui_error "Administrator privileges are required. Install sudo or doas, or run this stage as root."
 		return 1
 	fi
-	ui_info "The next step requires administrator privileges. You may be prompted for your password."
+	if [[ -w /dev/tty ]]; then
+		printf 'The next step requires administrator privileges. You may be prompted for your password.\n' >/dev/tty
+	else
+		ui_info "The next step requires administrator privileges. You may be prompted for your password."
+	fi
 	"$privilege" "$@"
 }
 
