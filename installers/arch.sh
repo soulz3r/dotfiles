@@ -68,3 +68,16 @@ install_aur_packages() {
 	ui_step "Installing AUR packages"
 	paru -S --needed "${not_installed[@]}"
 }
+
+install_arch_fonts() {
+	if ! command -v paru >/dev/null 2>&1; then
+		ui_error "Paru is required to install the optional Maple Mono font"
+		return 1
+	fi
+	if pacman -Q maplemono-nf >/dev/null 2>&1; then
+		ui_info "Maple Mono NF is already installed"
+		return 0
+	fi
+	ui_step "Installing optional Maple Mono NF font"
+	paru -S --needed maplemono-nf
+}
