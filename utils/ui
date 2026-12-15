@@ -278,12 +278,12 @@ ui_menu() {
 	stty -echo -icanon min 1 time 0 </dev/tty 2>/dev/null || { exec 4<&-; return 1; }
 	while :; do
 		ui_refresh_size; ui_render_menu "$selected"
-		key=""; read -r -s -n 1 -u 4 key || key="q"
+		key=""; read -r -s -N 1 -u 4 key || key="q"
 		case "$key" in
 			$'\x1b')
 				next_key=""; escape_code=""
-				if read -r -s -n 1 -t 0.08 -u 4 next_key && [[ "$next_key" == "[" ]]; then
-					read -r -s -n 1 -t 0.08 -u 4 escape_code || true
+				if read -r -s -N 1 -t 0.08 -u 4 next_key && [[ "$next_key" == "[" ]]; then
+					read -r -s -N 1 -t 0.08 -u 4 escape_code || true
 					case "$escape_code" in A) selected=$(((selected + count - 1) % count)) ;; B) selected=$(((selected + 1) % count)) ;; esac
 				else UI_MENU_RESULT="exit"; break; fi
 				;;
