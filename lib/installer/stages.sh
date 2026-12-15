@@ -45,6 +45,7 @@ run_stage() {
 			return "$status"
 		fi
 		choice="$UI_FAILURE_CHOICE"
+		while :; do
 			case "$choice" in
 				1)
 					attempt=$((attempt+1))
