@@ -84,7 +84,15 @@ check_installation() {
 				fi
 			done
 			if command -v paru >/dev/null 2>&1; then ui_success "AUR helper available"; else ui_error "Missing executable: paru"; failures=$((failures + 1)); fi
-			for command_name in zsh fish zoxide starship rg fd bat fastfetch fzf yazi lazygit nvim tmux kitty i3 i3status rofi dunst picom feh xclip Xorg startx xset xrandr playerctl flameshot copyq xsettingsd nm-applet dex Hyprland waybar clang clangd lldb cmake ninja node npm python go ffmpeg mpv yt-dlp cliamp; do
+			local -a required_commands=(zsh fish zoxide starship rg fd bat fastfetch fzf yazi lazygit nvim tmux kitty clang clangd lldb cmake ninja node npm python go ffmpeg mpv yt-dlp cliamp)
+			if [[ "${INSTALL_PROFILE:-desktop}" == desktop ]]; then
+				if [[ "${INSTALL_COMPOSITOR:-hyprland}" == i3 ]]; then
+					required_commands+=(i3 i3status rofi dunst picom feh xclip Xorg startx xset xrandr playerctl flameshot copyq xsettingsd nm-applet dex)
+				else
+					required_commands+=(Hyprland waybar hyprlock hypridle hyprlauncher)
+				fi
+			fi
+			for command_name in "${required_commands[@]}"; do
 				if command -v "$command_name" >/dev/null 2>&1; then
 					ui_success "Executable available: $command_name"
 				else
