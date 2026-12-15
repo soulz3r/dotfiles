@@ -16,20 +16,20 @@ ui_add_event() {
 	fi
 	if ((UI_INTERACTIVE)) && [[ -w /dev/tty ]]; then
 		case "$kind" in
-			error|warn|done) printf '  %s %s\\n' "$symbol" "$message" >/dev/tty;;
+			error|warn|done) printf '  %s %s\n' "$symbol" "$message" >/dev/tty;;
 			info)
 				case "$message" in
-					*[Aa]lready*|*[Ss]kipped*|*[Ss]kipping*) printf '  %s %s\\n' "$symbol" "$message" >/dev/tty;;
+					*[Aa]lready*|*[Ss]kipped*|*[Ss]kipping*) printf '  %s %s\n' "$symbol" "$message" >/dev/tty;;
 				esac
 				;;
-			step|running) ((UI_VERBOSE)) && printf '  %s %s\\n' "$symbol" "$message" >/dev/tty;;
+			step|running) ((UI_VERBOSE)) && printf '  %s %s\n' "$symbol" "$message" >/dev/tty;;
 		esac
 	else
 		case "$kind" in
-			error) printf '  %s %s\\n' "$symbol" "$message" >&2;;
-			warn) ((UI_QUIET)) || printf '  %s %s\\n' "$symbol" "$message" >&2;;
-			step|running) ((UI_QUIET || !UI_VERBOSE)) || printf '  %s %s\\n' "$symbol" "$message";;
-			*) ((UI_QUIET)) || printf '  %s %s\\n' "$symbol" "$message";;
+			error) printf '  %s %s\n' "$symbol" "$message" >&2;;
+			warn) ((UI_QUIET)) || printf '  %s %s\n' "$symbol" "$message" >&2;;
+			step|running) ((UI_QUIET || !UI_VERBOSE)) || printf '  %s %s\n' "$symbol" "$message";;
+			*) ((UI_QUIET)) || printf '  %s %s\n' "$symbol" "$message";;
 		esac
 	fi
 }
