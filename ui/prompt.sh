@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 ui_confirm() {
 	local prompt="$1" default="${2:-yes}" answer
+	ui_transition CONFIRM || return 1
 	if ((UI_YES)); then UI_CONFIRM_RESULT=1; return 0; fi
 	if ((!UI_INTERACTIVE)); then UI_CONFIRM_RESULT=0; return 1; fi
 	while :; do
