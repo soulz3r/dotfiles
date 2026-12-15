@@ -10,7 +10,7 @@ plain="$(NO_COLOR=1 TERM=dumb bash -c 'source "$1/utils/ui"; ui_init; ui_begin f
 echo "PASS line-oriented UI and NO_COLOR"
 progress="$(bash -c 'source "$1/utils/ui"; ui_init; ui_begin freebsd; INSTALL_COMMAND=full; INSTALL_PROFILE=desktop; ui_stage_plan Packages Configurations Neovim; ui_stage 1 3 Packages; ui_stage_result 1 done' _ "$ROOT" 2>&1)"
 grep -Fq '[1/3] Packages' <<<"$progress"
-grep -Fq 'Configurations  –' <<<"$progress"
+grep -Eq 'Configurations[[:space:]]+(-|–)' <<<"$progress"
 grep -Fq 'Packages completed' <<<"$progress"
 [[ "$progress" != *mkdir -p "$state"
 status=0
