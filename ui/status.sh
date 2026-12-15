@@ -4,6 +4,7 @@ ui_banner() { :; }
 ui_heading() { UI_SECTION="$*"; ((UI_QUIET)) || printf '\n%s\n' "$*"; }
 ui_rule() { ((UI_QUIET)) || printf '%s\n' '------------------------------------------------------------'; }
 ui_kv() { local key="$1"; shift; ((UI_QUIET)) || printf '  %-16s %s\n' "$key" "$*"; }
+ui_note() { ((UI_QUIET)) || printf '  %s %s\n' "$UI_GLYPH_BULLET" "$*"; }
 ui_divider() { ((UI_QUIET)) || printf '\n'; }
 ui_add_event() {
 	local kind="$1"; shift; local message="$*" symbol
