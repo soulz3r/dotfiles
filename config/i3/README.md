@@ -91,7 +91,7 @@ Place images in ~/Pictures/Wallpapers, then use Super + Shift + O or:
     ~/.config/i3/scripts/wallpaper random
     ~/.config/i3/scripts/wallpaper set /path/to/image.jpg
 
-The current image is saved under `${XDG_STATE_HOME:-~/.local/state}/i3/wallpaper`. No wallpaper is bundled, and the user's existing wallpaper is not removed.
+The bundled `assets/soulz3r-wallpaper.png` is applied with feh whenever the i3 session starts. The selected image is saved under `${XDG_STATE_HOME:-~/.local/state}/i3/wallpaper`; the random wallpaper command can still replace it for the current session.
 
 ## Optional integrations
 
