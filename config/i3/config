@@ -23,17 +23,11 @@ set $amber #F2AD72
 set $yellow #E8D58E
 set $red #E58D91
 
-# Workspace variables precede all bindings and assignments.
-set $ws1 "1"
-set $ws2 "2"
-set $ws3 "3"
-set $ws4 "4"
-set $ws5 "5"
-set $ws6 "6"
-set $ws7 "7"
-set $ws8 "8"
-set $ws9 "9"
-set $ws10 "10"
+# Four named workspaces; variables precede bindings and assignments.
+set $ws1 "1: MAIN"
+set $ws2 "2: WEB"
+set $ws3 "3: MUSIC"
+set $ws4 "4: SOCIAL"
 
 font pango:Maple Mono NF 9
 default_border pixel 1
@@ -109,29 +103,22 @@ mode "resize" {
 }
 bindsym $mod+r mode "resize"
 
-bindsym $mod+1 workspace $ws1
-bindsym $mod+2 workspace $ws2
-bindsym $mod+3 workspace $ws3
-bindsym $mod+4 workspace $ws4
-bindsym $mod+5 workspace $ws5
-bindsym $mod+6 workspace $ws6
-bindsym $mod+7 workspace $ws7
-bindsym $mod+8 workspace $ws8
-bindsym $mod+9 workspace $ws9
-bindsym $mod+0 workspace $ws10
-bindsym $mod+Shift+1 move container to workspace $ws1
-bindsym $mod+Shift+2 move container to workspace $ws2
-bindsym $mod+Shift+3 move container to workspace $ws3
-bindsym $mod+Shift+4 move container to workspace $ws4
-bindsym $mod+Shift+5 move container to workspace $ws5
-bindsym $mod+Shift+6 move container to workspace $ws6
-bindsym $mod+Shift+7 move container to workspace $ws7
-bindsym $mod+Shift+8 move container to workspace $ws8
-bindsym $mod+Shift+9 move container to workspace $ws9
-bindsym $mod+Shift+0 move container to workspace $ws10
+bindsym $mod+1 workspace number $ws1
+bindsym $mod+2 workspace number $ws2
+bindsym $mod+3 workspace number $ws3
+bindsym $mod+4 workspace number $ws4
+bindsym $mod+Shift+1 move container to workspace number $ws1
+bindsym $mod+Shift+2 move container to workspace number $ws2
+bindsym $mod+Shift+3 move container to workspace number $ws3
+bindsym $mod+Shift+4 move container to workspace number $ws4
 bindsym $mod+Ctrl+Right workspace next
 bindsym $mod+Ctrl+Left workspace prev
 bindsym $mod+Ctrl+Tab workspace back_and_forth
+
+# Keep common desktop applications on their dedicated workspaces.
+assign [class="(?i)firefox|librewolf|chromium|google-chrome|brave-browser|microsoft-edge"] $ws2
+assign [class="(?i)spotify|strawberry|tauon|audacious|rhythmbox|lollypop|clementine|deadbeef|quodlibet|vlc"] $ws3
+assign [class="(?i)discord|vesktop|telegramdesktop|signal|element|slack|teams|whatsapp"] $ws4
 
 for_window [class="Pavucontrol|pavucontrol"] floating enable
 for_window [class="Nm-connection-editor"] floating enable
