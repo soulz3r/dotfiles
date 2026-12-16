@@ -91,7 +91,7 @@ printf 'PASS i3 workspace ordering and helper references\n'
 rofi_theme="config/i3/rofi/minmax-phosphor.rasi"
 rofi_config="config/i3/rofi/config.rasi"
 [[ -f "$rofi_theme" && -f "$rofi_config" ]] || {
-    printf 'FAIL Rofi theme or configuration is missing\\n' >&2
+    printf 'FAIL Rofi theme or configuration is missing\n' >&2
     exit 1
 }
 for value in 'width: 460px' 'lines: 6' 'children: [ inputbar, message, listview, mode-switcher ]' \
@@ -99,28 +99,28 @@ for value in 'width: 460px' 'lines: 6' 'children: [ inputbar, message, listview,
     'foreground: #C6CAD8' 'bright: #D7E9C3' 'green: #B8E49B' \
     'cyan: #83D9D0' 'violet: #BDA7F2' 'amber: #F2AD72'; do
     grep -Fq "$value" "$rofi_theme" || {
-        printf 'FAIL Rofi MinMax style is missing: %s\\n' "$value" >&2
+        printf 'FAIL Rofi MinMax style is missing: %s\n' "$value" >&2
         exit 1
     }
 done
 grep -Fq 'modi: "drun,run,window"' "$rofi_config" || {
-    printf 'FAIL Rofi must expose drun, run, and window modes\\n' >&2
+    printf 'FAIL Rofi must expose drun, run, and window modes\n' >&2
     exit 1
 }
 grep -Fq 'show-icons: false' "$rofi_config" || {
-    printf 'FAIL Rofi style-3 compact text layout changed\\n' >&2
+    printf 'FAIL Rofi style-3 compact text layout changed\n' >&2
     exit 1
 }
 if command -v rofi >/dev/null 2>&1; then
     rofi -no-config -rasi-validate "$rofi_theme" || {
-        printf 'FAIL Rofi rejected the MinMax theme\\n' >&2
+        printf 'FAIL Rofi rejected the MinMax theme\n' >&2
         exit 1
     }
     rofi -no-config -rasi-validate "$rofi_config" || {
-        printf 'FAIL Rofi rejected its base configuration\\n' >&2
+        printf 'FAIL Rofi rejected its base configuration\n' >&2
         exit 1
     }
-    printf 'PASS Rofi theme parser validation\\n'
+    printf 'PASS Rofi theme parser validation\n'
 else
-    printf 'SKIP Rofi parser validation (rofi is not installed)\\n'
+    printf 'SKIP Rofi parser validation (rofi is not installed)\n'
 fi
