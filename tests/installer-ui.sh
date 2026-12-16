@@ -135,7 +135,6 @@ INSTALL_RUN_LOG="$2/install.log" INSTALL_NEXT_STEPS=()
 HOME="$2/home" PATH=/usr/bin
 ui_summary 0
 ' _ "$ROOT" "$tmp" | sed "s|$tmp/install.log|<LOG>|")"
-expected_summary="$(printf '\nCompleted\n  Platform  Termux    Profile  terminal\n------------------------------------------------------------\n\nConfigurations finished in 0s\n\nResults\n  Configurations    2 linked, 1 already linked, 0 preserved\n  + 1 stage(s) completed\n  x 0 stage(s) failed\n  - 0 stage(s) skipped\n  + Configurations\nCompleted successfully.\n\nLog saved to: <LOG>')"
 for expected in \
 	"Completed" \
 	"Platform  Termux" \
