@@ -298,16 +298,6 @@
     //   "type": "swap",
     //   "key": "Swap",
     // },
-    {
-      "type": "disk",
-      "key": "{#90}{$1}│ {#91}Disk        {#90}│",
-      "format": "{$2}{$3}{size-used} / {size-used} ({size-percentage}{$2})",
-      // fastfetch -h disk-format
-      // {1}: Size used - size-used
-      // {2}: Size total - size-total
-      // {3}: Size percentage num - size-percentage
-      // The default is something similar to "{1} / {2} ({3}) - {9}".
-    },
     // {
     //   "type": "battery",
     //   "key": "Battery",
@@ -382,15 +372,6 @@
     //   "type": "dns",
     //   "key": "DNS",
     // },
-    {
-      "type": "publicip",
-      "key": "{#90}{$1}│ {#94}Public IPv4 {#90}│",
-      "format": "{$2}{$3}{ip}  {#2}[{location}]",
-      // fastfetch -h publicip-format
-      // {1}: Public IP address - ip
-      // {2}: Location - location
-      // The default is something similar to "{1} ({2})".
-    },
     // {
     //   "type": "colors",
     //   "symbol": "background",
