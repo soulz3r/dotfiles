@@ -4,29 +4,31 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
+fail() { printf 'FAIL %s\n' "$*" >&2; exit 1; }
+
 config="config/i3/config"
 
 grep -Fq 'exec_always --no-startup-id xset r rate 200 75' "$config" || {
-    printf 'FAIL i3 keyboard repeat rate startup command is missing\\n' >&2
+    printf 'FAIL i3 keyboard repeat rate startup command is missing\n' >&2
     exit 1
 }
 
 # Keep i3's native numeric workspace labels and the intentionally default i3bar.
 for number in {1..10}; do
-    grep -Fq "set \\$ws$number \"$number\"" "$config" || {
-        printf 'FAIL workspace $number must use its native numeric label\\n' >&2
+    grep -Fq "set \$ws$number \"$number\"" "$config" || {
+        printf 'FAIL workspace $number must use its native numeric label\n' >&2
         exit 1
     }
 done
 grep -Fq 'font pango:Maple Mono NF 9' "$config" || {
-    printf 'FAIL i3bar must retain the Maple Mono font\\n' >&2
+    printf 'FAIL i3bar must retain the Maple Mono font\n' >&2
     exit 1
 }
 ! grep -Eq 'status_command|position top|height [0-9]|workspace_buttons|tray_output|focused_workspace' "$config" || {
-    printf 'FAIL i3bar must retain default settings except for its font\\n' >&2
+    printf 'FAIL i3bar must retain default settings except for its font\n' >&2
     exit 1
 }
-sh -n config/i3/xinitrc || fail "Xinit startup script syntax"
+sh -n config/i3/xinitrc || { printf 'FAIL Xinit startup script syntax\n' >&2; exit 1; }
 [[ -f "$config" ]] || { printf 'FAIL missing i3 config\n' >&2; exit 1; }
 
 # Every workspace variable must be defined before the first binding/assignment
@@ -101,16 +103,16 @@ for binding in \
     'bindsym $mod+Tab exec --no-startup-id sh -c '\''pkill -x rofi || rofi -show window' \
     'bindsym $mod+Shift+m exec --no-startup-id sh -c '\''pkill -x rofi ||'; do
     grep -Fq "$binding" "$config" || {
-        printf 'FAIL Rofi launcher shortcut must toggle the running process: %s\\n' "$binding" >&2
+        printf 'FAIL Rofi launcher shortcut must toggle the running process: %s\n' "$binding" >&2
         exit 1
     }
 done
 grep -Fq 'scripts/volume-menu' "$config" || {
-    printf 'FAIL Rofi volume menu binding is missing\\n' >&2
+    printf 'FAIL Rofi volume menu binding is missing\n' >&2
     exit 1
 }
 grep -Fq 'bindsym $mod+Ctrl+Tab workspace back_and_forth' "$config" || {
-    printf 'FAIL previous-workspace shortcut must not collide with the window switcher\\n' >&2
+    printf 'FAIL previous-workspace shortcut must not collide with the window switcher\n' >&2
     exit 1
 }
 grep -Fq 'modi: "drun,run,window"' "$rofi_config" || {
