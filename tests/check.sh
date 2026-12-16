@@ -45,6 +45,7 @@ bash tests/xdg-paths.sh || fail "XDG path normalization tests"
 bash tests/i3-linking.sh || fail "i3 configuration linking"
 bash tests/i3-config.sh || fail "i3 configuration validation"
 bash tests/link-safety.sh || fail "safe configuration replacement and backups"
+bash tests/codex-linking.sh || fail "Codex configuration linking and workspace permissions"
 pass "FreeBSD and Termux installer smoke tests"
 
 if command -v zsh >/dev/null 2>&1; then
