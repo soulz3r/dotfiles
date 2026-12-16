@@ -169,7 +169,7 @@ bindsym $mod+Shift+e exec --no-startup-id i3-nagbar -t warning -m "Exit i3?" -B 
 
 bar {
     font pango:Maple Mono NF 9
-    status_command exec \"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/bar-status\"
+    status_command exec sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/bar-status"
     colors {
         background $background
         statusline $foreground
