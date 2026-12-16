@@ -212,7 +212,7 @@ menu=run_pty(b"q\n","What do you want to do?")
 assert "1  Full setup" in menu and "6  Advanced" in menu
 print("PASS numbered menu and quit")
 
-blank_menu=run_pty(b"\\nq\\n","Choose a numbered action")
+blank_menu=run_pty(b"\nq\n","Choose a numbered action")
 assert "1  Full setup" in blank_menu
 print("PASS Enter does not silently select Full setup")
 
