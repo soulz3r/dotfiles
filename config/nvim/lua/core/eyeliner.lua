@@ -91,14 +91,15 @@ local function motion_mapping(motion)
 		local char = vim.fn.getcharstr()
 
 		if char == "" or char == "\\27" or vim.fn.strchars(char) ~= 1 then
-			return ""
+			return
 		end
 
 		highlight_targets(motion, char)
 
 		local count = vim.v.count
 		local prefix = count > 0 and tostring(count) or ""
-		return prefix .. motion .. char
+		local keys = vim.api.nvim_replace_termcodes(prefix .. motion .. char, true, false, true)
+		vim.api.nvim_feedkeys(keys, "n", false)
 	end
 end
 
@@ -120,10 +121,8 @@ function M.setup()
 
 	for _, motion in ipairs({ "f", "F", "t", "T" }) do
 		vim.keymap.set("n", motion, motion_mapping(motion), {
-			expr = true,
 			noremap = true,
 			silent = true,
-			replace_keycodes = false,
 			desc = "Highlight character targets and move",
 		})
 	end
