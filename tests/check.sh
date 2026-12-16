@@ -7,7 +7,7 @@ cd "$ROOT"
 pass() { printf 'PASS %s\n' "$*"; }
 fail() { printf 'FAIL %s\n' "$*" >&2; exit 1; }
 
-for script in install debug utils/ui ui/app.sh ui/header.sh ui/theme.sh ui/terminal.sh ui/status.sh ui/progress.sh ui/prompt.sh ui/menu.sh ui/plan.sh ui/failure.sh ui/summary.sh lib/installer/commands.sh lib/installer/main.sh lib/installer/stages.sh lib/installer/report.sh lib/installer/diagnostics.sh tests/installer-stage.sh tests/installer-cli.sh tests/package-manifests.sh installers/common.sh installers/arch.sh installers/freebsd.sh tests/installer-ui.sh tests/freebsd-installer.sh tests/freebsd-package-catalogue.sh tests/termux-smoke.sh tests/xdg-paths.sh tests/i3-linking.sh tests/i3-config.sh tests/freebsd-cliamp-build.sh tests/neovim-plugin-smoke.sh tests/link-safety.sh tests/theme-tools.sh tests/git-config.sh; do
+for script in install debug utils/ui ui/app.sh ui/header.sh ui/theme.sh ui/terminal.sh ui/status.sh ui/progress.sh ui/prompt.sh ui/menu.sh ui/plan.sh ui/failure.sh ui/summary.sh lib/installer/commands.sh lib/installer/main.sh lib/installer/stages.sh lib/installer/report.sh lib/installer/diagnostics.sh tests/installer-stage.sh tests/fastfetch-layout.sh tests/installer-cli.sh tests/package-manifests.sh installers/common.sh installers/arch.sh installers/freebsd.sh tests/installer-ui.sh tests/freebsd-installer.sh tests/freebsd-package-catalogue.sh tests/termux-smoke.sh tests/xdg-paths.sh tests/i3-linking.sh tests/i3-config.sh tests/freebsd-cliamp-build.sh tests/neovim-plugin-smoke.sh tests/link-safety.sh tests/theme-tools.sh tests/git-config.sh; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
@@ -29,6 +29,7 @@ done < <(find config/tools -type f -name '*.sh' -print0)
 pass "Bash syntax"
 
 bash tests/i3-smoke.sh || fail "i3 desktop regression tests"
+bash tests/fastfetch-layout.sh || fail "Fastfetch centered layout regression tests"
 bash tests/theme-tools.sh || fail "MinMax CLI tool theme regression tests"
 bash tests/git-config.sh || fail "Git identity and authentication isolation"
 bash tests/package-manifests.sh || fail "package manifest validation"
@@ -176,7 +177,7 @@ grep -Fq '$XDG_CONFIG_HOME/fastfetch/logo.txt' config/tools/fastfetch/config/con
 grep -Fq '"type": "os"' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch native OS module is missing"
 grep -Fq '"keys": "#B8E49B"' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch keys must use Minmax Phosphor"
 ! grep -Eq '"(magenta|blue)"' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch must not use the old blue/magenta palette"
-grep -Fq '"type": "file-raw"' config/tools/fastfetch/config/config.termux.jsonc || fail "Termux Fastfetch must use the raw-text logo backend"
+grep -Fq '"type": "file"' config/tools/fastfetch/config/config.termux.jsonc || fail "Termux Fastfetch must use the shared color-aware logo backend"
 grep -Fq 'config/tools/cargo/shared.sh' config/tools/README.md || grep -Fq 'Cargo' config/tools/README.md || fail "Cargo adapter documentation is missing"
 grep -Fq 'config/tools/neovim/shared.sh' config/tools/README.md || grep -Fq 'Neovim' config/tools/README.md || fail "Neovim adapter documentation is missing"
 grep -Fq 'set-option -g status on' config/tmux/tmux.conf || fail "tmux status bar must be enabled"
@@ -382,13 +383,15 @@ logo_text = read("config/tools/fastfetch/config/logo.txt")
 if not logo_text.startswith("$1") or "\x1b" in logo_text:
     raise SystemExit("Fastfetch logo.txt must use portable Fastfetch color placeholders")
 centerer = read("config/tools/fastfetch/shared.sh")
-for required in ('--logo-type file', '--logo-position top', '--pipe false'):
+for required in ('--pipe true --logo none --key-width 0', 'render.awk', '[ ! -t 1 ]'):
     if required not in centerer:
-        raise SystemExit(f"Fastfetch native terminal layout is missing: {required}")
-if "stty" in centerer or "left_padding" in centerer:
-    raise SystemExit("Fastfetch wrapper must not interfere with terminal cursor handling")
-if "awk" in centerer:
-    raise SystemExit("Fastfetch output must not be piped through a layout-breaking text filter")
+        raise SystemExit(f"Fastfetch centered renderer is missing: {required}")
+if "stty" in centerer or "--pipe false" in centerer:
+    raise SystemExit("Fastfetch wrapper must not use cursor-sensitive terminal rendering")
+renderer = read("config/tools/fastfetch/render.awk")
+for required in ("38;2;184;228;155", "38;2;198;202;216", "logo_width", "info_width"):
+    if required not in renderer:
+        raise SystemExit(f"Fastfetch MinMax renderer is missing: {required}")
 
 pc_lock = json.loads(read("config/nvim/lazy-lock.json"))
 termux_lock = json.loads(read("config/nvim-termux/lazy-lock.json"))
