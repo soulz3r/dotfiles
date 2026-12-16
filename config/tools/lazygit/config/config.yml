@@ -28,5 +28,5 @@ gui:
       - "#F2AD72"
     defaultFgColor:
       - "#C6CAD8"
-  authorColors:
-    "*": "#83D9D0"
+    authorColors:
+      "*": "#83D9D0"

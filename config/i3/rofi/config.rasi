@@ -12,5 +12,5 @@ configuration {
     disable-history: false;
     kb-mode-next: "Control+Tab,Shift+Right";
     kb-mode-previous: "Control+Shift+Tab,Shift+Left";
-    kb-cancel: "Escape,F13";
+    kb-cancel: "Escape,Super_L";
 }
