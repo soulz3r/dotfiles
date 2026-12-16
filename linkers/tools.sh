@@ -307,6 +307,10 @@ link_git() {
 	fi
 
 	# The included local file is intentionally untracked and machine-specific.
+	if [[ ! -e "$dest_dir/config.local" && ! -L "$dest_dir/config.local" ]]; then
+		: > "$dest_dir/config.local" || return 1
+	fi
+
 	# Git resolves relative includes against the real path of the linked
 	# config file. Keep an ignored companion symlink beside the source config
 	# so the portable "config.local" include reaches the user's XDG file.
