@@ -20,7 +20,7 @@ case "${1:-drun}" in
         }
         exec rofi -show "${1:-drun}" \
             -config "$config_dir/rofi/config.rasi" \
-            -theme "$config_dir/rofi/minmax-phosphor.rasi" \
+            -theme "$config_dir/rofi/minmax-phosphor.rasi"
         ;;
     power)
         exec "$script_dir/power-menu"
