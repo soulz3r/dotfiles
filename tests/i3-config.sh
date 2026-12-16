@@ -103,6 +103,15 @@ for value in 'width: 460px' 'lines: 6' 'children: [ inputbar, message, listview,
         exit 1
     }
 done
+for binding in \
+    'bindsym $mod+d exec --no-startup-id sh -c '\''pkill -x rofi || rofi -show drun' \
+    'bindsym $mod+Shift+d exec --no-startup-id sh -c '\''pkill -x rofi || rofi -show run' \
+    'bindsym $mod+Shift+w exec --no-startup-id sh -c '\''pkill -x rofi || rofi -show window'; do
+    grep -Fq "$binding" "$config" || {
+        printf 'FAIL Rofi launcher shortcut must toggle the running process: %s\\n' "$binding" >&2
+        exit 1
+    }
+done
 grep -Fq 'modi: "drun,run,window"' "$rofi_config" || {
     printf 'FAIL Rofi must expose drun, run, and window modes\n' >&2
     exit 1
