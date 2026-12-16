@@ -13,7 +13,7 @@ desktop shell.
 - Upstream Picom open/close/show/hide animations. Geometry animations are
   intentionally disabled because upstream documents them as experimental.
 - Selective launcher blur, rounded corners, soft shadows, and VSync.
-- Rofi application, command, and window launchers using an adapted adi1090x type-1/style-3 layout, recolored with the canonical MinMax Phosphor palette.
+- Rofi application, command, and window launchers using an adapted adi1090x type-1/style-3 layout, recolored with the canonical MinMax Phosphor palette; dedicated volume and session menus.
 - Dunst notification styling and xsettingsd GTK/font/cursor settings.
 - CopyQ clipboard history, Flameshot screenshots, feh wallpaper restore/random.
 - Native audio volume keys: pactl on Linux and mixer(8) on FreeBSD.
@@ -29,7 +29,7 @@ On Xorg-only installations, run `startx` from a local console; the managed `~/.x
 | Super + Enter | Kitty |
 | Super + D | Application launcher |
 | Super + Shift + D | Command launcher |
-| Super + Shift + W | Window switcher |
+| Super + Tab | Window switcher |
 | Super + H/J/K/L | Focus |
 | Super + Shift + H/J/K/L | Move window |
 | Super + R | Resize mode |
@@ -38,7 +38,7 @@ On Xorg-only installations, run `startx` from a local console; the managed `~/.x
 | Super + 1..0 | Switch workspace 1..10 |
 | Super + Shift + 1..0 | Move window to workspace |
 | Super + Ctrl + Left/Right | Previous/next workspace |
-| Super + Tab | Previous workspace |
+| Super + Ctrl + Tab | Previous workspace |
 | Super + Space | Toggle focus between tiling/floating |
 | Super + Shift + Space | Toggle floating |
 | Super + Minus | Show scratchpad |
@@ -46,7 +46,8 @@ On Xorg-only installations, run `startx` from a local console; the managed `~/.x
 | Super + F | Fullscreen |
 | Super + B / V | Horizontal / vertical split |
 | Super + S / W / E | Stacking / tabbed / split layout |
-| Super + Shift + P | Power menu |
+| Super + Shift + P | Session menu (lock, suspend, logout, reboot, power off) |
+| Super + Shift + M | Volume menu (volume, output mute, microphone mute, graphical mixer) |
 | Super + Shift + X | Lock screen |
 | Super + Shift + O | Random wallpaper |
 | Super + Shift + V | CopyQ clipboard history |
