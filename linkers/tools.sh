@@ -149,13 +149,6 @@ link_fastfetch() {
 		((status == 2)) || return 1
 	fi
 
-	if check_existing "$source_dir/quote.jsonc" "$dest_dir/quote.jsonc"; then
-		:
-	else
-		status=$?
-		((status == 2)) || return 1
-	fi
-
 	if check_existing "$source_dir/logo-ez.gif" "$dest_dir/logo-ez.gif"; then
 		:
 	else
