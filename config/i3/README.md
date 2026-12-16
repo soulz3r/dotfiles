@@ -13,7 +13,7 @@ desktop shell.
 - Upstream Picom open/close/show/hide animations. Geometry animations are
   intentionally disabled because upstream documents them as experimental.
 - Selective launcher blur, rounded corners, soft shadows, and VSync.
-- Rofi application, command, window, and power menus.
+- Rofi application, command, and window launchers using an adapted adi1090x type-1/style-3 layout, recolored with the canonical MinMax Phosphor palette.
 - Dunst notification styling and xsettingsd GTK/font/cursor settings.
 - CopyQ clipboard history, Flameshot screenshots, feh wallpaper restore/random.
 - Native audio volume keys: pactl on Linux and mixer(8) on FreeBSD.
