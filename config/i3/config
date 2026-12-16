@@ -183,7 +183,7 @@ bar {
         statusline $foreground
         separator $border
         focused_workspace  $background  $background  $bright
-    active_workspace    $background $background $foreground
+        active_workspace   $background  $background $foreground
         inactive_workspace $background $background  $comment
         urgent_workspace   $background  $red        $bright
         binding_mode       $background  $amber      $background
