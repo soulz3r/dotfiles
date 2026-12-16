@@ -54,6 +54,7 @@ fastfetch() {
 
         if [ "$result" -eq 0 ]; then
             cat "$rendered_file"
+            result=$?
         else
             command fastfetch
             result=$?
