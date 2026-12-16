@@ -9,13 +9,10 @@ function paint(color, value) {
     return "\033[" color "m" value "\033[0m"
 }
 
-# In the C locale, AWK counts UTF-8 bytes. Remove continuation bytes to count
-# code points; hexadecimal escapes avoid octal-range parsing issues in Termux AWK.
+# AWK's multibyte-aware length() counts UTF-8 characters in the active locale.
 # The logo and Fastfetch fields used here are single-cell glyphs.
-function char_width(value, copy, continuation_bytes) {
-    copy = value
-    continuation_bytes = gsub(/[\x80-\xBF]/, "", copy)
-    return length(value) - continuation_bytes
+function char_width(value) {
+    return length(value)
 }
 
 BEGIN {
