@@ -14,7 +14,7 @@ desktop shell.
 - Upstream Picom open/close/show/hide animations. Geometry animations are
   intentionally disabled because upstream documents them as experimental.
 - Selective launcher blur, rounded corners, soft shadows, and VSync.
-- Rofi application, command, and window launchers using an adapted adi1090x type-1/style-3 layout, recolored with the canonical MinMax Phosphor palette; dedicated volume and session menus.
+- Rofi application, command, and window launchers using an adapted adi1090x type-1/style-3 layout, recolored with the canonical MinMax Phosphor palette; dedicated volume and session menus; a standalone Super tap opens the app launcher and closes any Rofi menu.
 - Dunst notification styling and xsettingsd GTK/font/cursor settings.
 - CopyQ clipboard history, Flameshot screenshots, feh wallpaper restore/random.
 - Native audio volume keys: pactl on Linux and mixer(8) on FreeBSD.
@@ -28,9 +28,9 @@ On Xorg-only installations, run `startx` from a local console; the managed `~/.x
 | Keys | Action |
 | --- | --- |
 | Super + Enter | Kitty |
-| Super + D | Application launcher |
-| Super + Shift + D | Command launcher |
-| Super + Tab | Window switcher |
+| Tap Super by itself | Application launcher; tap again to close any Rofi menu |
+| Super + Shift + D | Command launcher (tap Super to close) |
+| Super + Tab | Window switcher (tap Super to close) |
 | Super + H/J/K/L | Focus |
 | Super + Shift + H/J/K/L | Move window |
 | Super + R | Resize mode |
@@ -47,8 +47,8 @@ On Xorg-only installations, run `startx` from a local console; the managed `~/.x
 | Super + F | Fullscreen |
 | Super + B / V | Horizontal / vertical split |
 | Super + S / W / E | Stacking / tabbed / split layout |
-| Super + Shift + P | Session menu (lock, suspend, logout, reboot, power off) |
-| Super + Shift + M | Volume menu (volume, output mute, microphone mute, graphical mixer) |
+| Super + Shift + P | Session menu (lock, suspend, logout, reboot, power off; tap Super to close) |
+| Super + Shift + M | Volume menu (volume, output mute, microphone mute, graphical mixer; tap Super to close) |
 | Super + Shift + X | Lock screen |
 | Super + Shift + O | Random wallpaper |
 | Super + Shift + V | CopyQ clipboard history |
