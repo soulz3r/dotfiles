@@ -6,10 +6,10 @@ desktop shell.
 
 ## Features
 
-- MinMax Phosphor window colors with graphite surfaces, subdued #30384F borders, #2A2F44 inactive borders, muted #536B5B focused borders, and readable #C6CAD8 foregrounds; native numeric workspaces; a native i3bar statusline with MinMax workspace states, graphite surfaces, and Maple Mono NF typography; 8px inner gaps and 3px outer gaps.
+- MinMax Phosphor window colors with graphite surfaces, subdued #30384F borders, #2A2F44 inactive borders, muted #536B5B focused borders, and readable #C6CAD8 foregrounds; four named workspaces (MAIN, WEB, MUSIC, SOCIAL); a native i3bar statusline with MinMax workspace states, graphite surfaces, and Maple Mono NF typography; 8px inner gaps and 3px outer gaps.
 - A native i3bar status generator with compact clock/date blocks, using only POSIX shell and standard date/sleep utilities.
-- Numeric workspaces, Vim-style navigation, resize mode, scratchpad, floating
-  windows, application placement, and dialog rules.
+- Four named workspaces, Vim-style navigation, resize mode, scratchpad, floating
+  windows, automatic browser/music/social application placement, and dialog rules.
 - Picom balanced, performance, and XRender compatibility profiles.
 - Upstream Picom open/close/show/hide animations. Geometry animations are
   intentionally disabled because upstream documents them as experimental.
@@ -36,8 +36,8 @@ On Xorg-only installations, run `startx` from a local console; the managed `~/.x
 | Super + R | Resize mode |
 | H/J/K/L or arrows | Resize in resize mode |
 | Escape / Enter | Leave resize mode |
-| Super + 1..0 | Switch workspace 1..10 |
-| Super + Shift + 1..0 | Move window to workspace |
+| Super + 1..4 | Switch MAIN / WEB / MUSIC / SOCIAL |
+| Super + Shift + 1..4 | Move window to MAIN / WEB / MUSIC / SOCIAL |
 | Super + Ctrl + Left/Right | Previous/next workspace |
 | Super + Ctrl + Tab | Previous workspace |
 | Super + Space | Toggle focus between tiling/floating |
