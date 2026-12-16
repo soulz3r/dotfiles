@@ -5,6 +5,11 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 config="config/i3/config"
+
+grep -Fq 'exec_always --no-startup-id xset r rate 200 75' "$config" || {
+    printf 'FAIL i3 keyboard repeat rate startup command is missing\\n' >&2
+    exit 1
+}
 sh -n config/i3/xinitrc || fail "Xinit startup script syntax"
 [[ -f "$config" ]] || { printf 'FAIL missing i3 config\n' >&2; exit 1; }
 
