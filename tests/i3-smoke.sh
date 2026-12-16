@@ -20,6 +20,8 @@ grep -Fq 'assign [class="(?i)firefox"] $ws2' config/i3/config || fail "Firefox W
 ! grep -Fq '󰃭' config/i3/scripts/bar-status || fail "date icon must not appear in i3bar"
 ! grep -Fq '%a %d %b' config/i3/scripts/bar-status || fail "date must not appear in i3bar"
 grep -Fq '%I:%M %p' config/i3/scripts/bar-status || fail "time-only i3bar clock is missing"
+grep -Fq 'vm.stats.vm.v_page_count' config/i3/scripts/bar-status || fail "FreeBSD RAM usage source is missing"
+grep -Fq 'RAM %s' config/i3/scripts/bar-status || fail "RAM percentage block is missing"
 grep -Fq 'set $background #151822' config/i3/config || fail "i3 background must use MinMax graphite"
 grep -Fq 'set $border #30384F' config/i3/config || fail "i3 borders must use the subdued MinMax border"
 grep -Fq 'set $comment #62677F' config/i3/config || fail "i3 secondary text must use the updated neutral"
