@@ -245,6 +245,24 @@ printf "result=%s\\n" "$UI_MENU_RESULT"
 compositor=run_pty(b"7\n1\n","result=compositor-i3",command=compositor_script)
 print("PASS Advanced compositor selection")
 
+verbose_menu_script = r'''
+source "$ROOT/utils/ui"
+ui_init
+ui_begin termux
+ui_menu
+printf "RESULT=%s VERBOSE=%s\\n" "$UI_MENU_RESULT" "$UI_MENU_VERBOSE"
+'''
+verbose_menu=run_pty(b"6\n5\nb\n1\n","RESULT=all VERBOSE=1",command=verbose_menu_script)
+assert "Verbose logging [off]" in verbose_menu
+assert "Verbose logging [on]" in verbose_menu
+print("PASS Advanced verbose logging toggles without starting installation")
+
+verbose_declined=run_pty(b"6\n5\nb\n1\nn\n","Proceed with full", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
+assert "Output       Verbose" in verbose_declined
+assert "Cancelled" in verbose_declined
+assert "MOCK_CORE_EXECUTED" not in verbose_declined
+print("PASS selected verbose setting reaches the plan and still requires confirmation")
+
 substeps_script = r'''
 source "$ROOT/utils/ui"
 ui_init

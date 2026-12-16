@@ -139,7 +139,6 @@ installer_main() {
 				profile-desktop) INSTALL_PROFILE=desktop; set -- full --profile desktop;;
 				profile-minimal) INSTALL_PROFILE=minimal; set -- full --profile minimal;;
 				force) set -- full --force;;
-				verbose) set -- full --verbose;;
 				component-shells) set -- link --component shells;;
 				component-editors) set -- link --component editors;;
 				component-desktop) set -- link --component desktop;;
@@ -148,6 +147,7 @@ installer_main() {
 				compositor-hyprland) INSTALL_COMPOSITOR=hyprland; set -- full --compositor hyprland;;
 				*) INSTALL_CANCELLED=1; installer_print_report 0; return 0;;
 			esac
+			if ((UI_MENU_VERBOSE)); then set -- "$@" --verbose; fi
 		else INSTALL_CANCELLED=1; installer_print_report 0; return 0; fi
 	fi
 	parse_installer_args "$@" || return $?

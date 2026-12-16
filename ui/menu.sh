@@ -2,6 +2,7 @@
 ui_menu() {
 	local choice
 	((UI_INTERACTIVE)) || return 1
+	UI_MENU_VERBOSE=0
 	ui_transition MENU || return 1
 	while :; do
 		ui_header "dotfiles" >/dev/tty
@@ -24,11 +25,12 @@ ui_menu() {
 	done
 }
 ui_advanced_menu() {
-	local choice
+	local choice verbose_label
 	ui_transition ADVANCED || return 1
 	while :; do
 		ui_header "Advanced" >/dev/tty
-		printf '\n  1  Dry-run / show plan only\n  2  Choose profile (terminal / desktop / minimal)\n  3  Optional source builds (Deja, CLIAMP, fonts, yt-dlp)\n  4  Force overwrite mode\n  5  Verbose logging\n  6  Target specific components\n' >/dev/tty
+		if ((UI_MENU_VERBOSE)); then verbose_label=on; else verbose_label=off; fi
+		printf '\n  1  Dry-run / show plan only\n  2  Choose profile (terminal / desktop / minimal)\n  3  Optional source builds (Deja, CLIAMP, fonts, yt-dlp)\n  4  Force overwrite mode\n  5  Verbose logging [%s]\n  6  Target specific components\n' "$verbose_label" >/dev/tty
 		if [[ "$UI_PLATFORM" == arch ]]; then printf '  7  Choose compositor (i3 / Hyprland)\n' >/dev/tty; fi
 		printf '  b  Back\n\n  > ' >/dev/tty
 		IFS= read -r choice </dev/tty || return 1
@@ -56,7 +58,9 @@ ui_advanced_menu() {
 				esac
 				;;
 			4) UI_MENU_RESULT=force; return 0;;
-			5) UI_MENU_RESULT=verbose; return 0;;
+			5)
+				if ((UI_MENU_VERBOSE)); then UI_MENU_VERBOSE=0; else UI_MENU_VERBOSE=1; fi
+				;;
 			6)
 				printf 'Component: 1 shells  2 editors  3 desktop  4 tools  b back\n  > ' >/dev/tty
 				IFS= read -r choice </dev/tty || return 1
