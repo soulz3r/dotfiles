@@ -7,9 +7,9 @@ desktop shell.
 ## Features
 
 - MinMax Phosphor window colors with graphite surfaces, subdued #30384F borders, #2A2F44 inactive borders, muted #536B5B focused borders, and readable #C6CAD8 foregrounds; four named workspaces (MAIN, WEB, MUSIC, SOCIAL); a native i3bar statusline with MinMax workspace states, graphite surfaces, and Maple Mono NF typography; 8px inner gaps and 3px outer gaps.
-- A native i3bar status generator with compact clock/date blocks, using only POSIX shell and standard date/sleep utilities.
+- A native i3bar status generator with a compact time-only clock, using only POSIX shell and standard date/sleep utilities.
 - Four named workspaces, Vim-style navigation, resize mode, scratchpad, floating
-  windows, automatic browser/music/social application placement, and dialog rules.
+  windows, automatic Firefox placement on WEB, manual MUSIC and SOCIAL workspaces, and dialog rules.
 - Picom balanced, performance, and XRender compatibility profiles.
 - Upstream Picom open/close/show/hide animations. Geometry animations are
   intentionally disabled because upstream documents them as experimental.
