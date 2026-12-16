@@ -2,7 +2,6 @@ local M = {}
 
 local namespace = vim.api.nvim_create_namespace("CVIMEyeliner")
 local highlight_group = vim.api.nvim_create_augroup("CVIMEyeliner", { clear = true })
-local generation = 0
 
 local function set_highlights()
 	vim.api.nvim_set_hl(0, "EyelinerPrimary", {
@@ -33,74 +32,67 @@ local function find_targets(buf, motion)
 	local targets = {}
 	local seen = {}
 	local char_count = vim.fn.strchars(line)
+	local cursor_index = vim.fn.charidx(line, cursor_col)
 	local forward = motion == "f" or motion == "t"
 
-	-- Visit characters in motion order and keep the nearest occurrence
-	-- of each distinct character as a possible target.
-	local first_index = forward and 0 or char_count - 1
+	-- Start next to the cursor and walk in the same direction as the motion.
+	-- Keeping the first occurrence of each character prevents duplicate targets.
+	local first_index = forward and cursor_index + 1 or cursor_index - 1
 	local last_index = forward and char_count - 1 or 0
 	local step = forward and 1 or -1
 
 	for index = first_index, last_index, step do
 		local char = vim.fn.strcharpart(line, index, 1)
-		local col = vim.fn.byteidx(line, index)
 
 		if char ~= "" and not seen[char] then
-			local is_target = (forward and col > cursor_col) or (not forward and col < cursor_col)
+			seen[char] = true
 
-			if is_target then
-				seen[char] = true
-				targets[#targets + 1] = {
-					first = col,
-					last = col + #char,
-				}
-			end
+			local col = vim.fn.byteidx(line, index)
+			targets[#targets + 1] = {
+				first = col,
+				last = col + #char,
+			}
 		end
 	end
 
 	return row, targets
 end
 
-local function highlight_targets(motion)
-	local buf = vim.api.nvim_get_current_buf()
+local function highlight_targets(buf, motion)
 	local row, targets = find_targets(buf, motion)
 
-	generation = generation + 1
-	local current_generation = generation
 	clear(buf)
 
-	if targets then
-		for index, target in ipairs(targets) do
-			vim.api.nvim_buf_set_extmark(buf, namespace, row, target.first, {
-				end_row = row,
-				end_col = target.last,
-				hl_group = index == 1 and "EyelinerPrimary" or "EyelinerSecondary",
-				priority = 150,
-			})
-		end
+	if not row or not targets then
+		return
 	end
 
-	-- getcharstr() waits for the next key, so force the candidates onto
-	-- the screen before entering that wait.
-	vim.cmd("redraw")
+	for index, target in ipairs(targets) do
+		vim.api.nvim_buf_set_extmark(buf, namespace, row, target.first, {
+			end_row = row,
+			end_col = target.last,
+			hl_group = index == 1 and "EyelinerPrimary" or "EyelinerSecondary",
+			priority = 150,
+		})
+	end
 
-	vim.defer_fn(function()
-		if generation == current_generation then
-			clear(buf)
-		end
-	end, 1200)
+	-- getcharstr() waits for the next key. Force the preview to render first.
+	vim.cmd("redraw!")
 end
 
 local function motion_mapping(motion)
 	return function()
+		local buf = vim.api.nvim_get_current_buf()
 		local count = vim.v.count
-		highlight_targets(motion)
+
+		highlight_targets(buf, motion)
 
 		local char = vim.fn.getcharstr()
 
+		-- Remove the preview as soon as the target key is received.
+		clear(buf)
+
 		if char == "" or char:byte() == 27 or vim.fn.strchars(char) ~= 1 then
-			generation = generation + 1
-			clear(vim.api.nvim_get_current_buf())
 			return
 		end
 
@@ -121,7 +113,6 @@ function M.setup()
 	vim.api.nvim_create_autocmd({ "BufLeave", "InsertEnter", "CursorMoved" }, {
 		group = highlight_group,
 		callback = function(args)
-			generation = generation + 1
 			clear(args.buf)
 		end,
 	})
