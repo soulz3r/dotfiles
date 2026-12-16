@@ -244,16 +244,16 @@ INSTALL_COMPOSITOR=hyprland
 ui_menu
 printf "RESULT=%s COMPOSITOR=%s\\n" "$UI_MENU_RESULT" "$UI_MENU_COMPOSITOR"
 '''
-compositor=run_pty(b"6\\n7\\n1\\nc\\n","RESULT=advanced-run COMPOSITOR=i3",command=compositor_script)
+compositor=run_pty(b"6\n7\n1\nc\n","RESULT=advanced-run COMPOSITOR=i3",command=compositor_script)
 print("PASS Arch compositor is configurable and waits for Continue")
 
-termux_options=run_pty(b"6\\nq\\n","Advanced settings")
+termux_options=run_pty(b"6\nq\n","Advanced settings")
 assert "CLIAMP" not in termux_options and "yt-dlp" not in termux_options
 assert "Choose compositor" not in termux_options
 assert "3 desktop" not in termux_options
 print("PASS Advanced choices are filtered for Termux")
 
-invalid_advanced=run_pty(b"6\\nx\\nb\\nq\\n","Invalid")
+invalid_advanced=run_pty(b"6\nx\nb\nq\n","Invalid")
 print("PASS invalid Advanced choices are explained")
 
 verbose_menu_script = r'''
@@ -264,12 +264,12 @@ INSTALL_PROFILE=terminal
 ui_menu
 printf "RESULT=%s VERBOSE=%s\\n" "$UI_MENU_RESULT" "$UI_MENU_VERBOSE"
 '''
-verbose_menu=run_pty(b"6\\n3\\nc\\n","RESULT=advanced-run VERBOSE=1",command=verbose_menu_script)
+verbose_menu=run_pty(b"6\n3\nc\n","RESULT=advanced-run VERBOSE=1",command=verbose_menu_script)
 assert "Verbose logging  off" in verbose_menu
 assert "Verbose logging  on" in verbose_menu
 print("PASS Advanced verbose setting is retained until Continue")
 
-combined=run_pty(b"6\\n3\\n4\\n5\\n1\\nb\\n6\\n2\\nc\\n","Dry run complete", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
+combined=run_pty(b"6\n3\n4\n5\n1\nb\n6\n2\nc\n","Dry run complete", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
 assert "Output" in combined and "Verbose" in combined
 assert "Dry run" in combined
 assert "editors component only" in combined
@@ -277,12 +277,12 @@ assert "--deja" in combined
 assert "Cancelled" not in combined
 print("PASS multiple Advanced settings combine and dry-run without executing installation")
 
-blank_confirmation=run_pty(b"1\\n\\n","Cancelled", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
+blank_confirmation=run_pty(b"1\n\n","Cancelled", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
 assert "[y/N]" in blank_confirmation
 assert "MOCK_CORE_EXECUTED" not in blank_confirmation
 print("PASS empty confirmation safely defaults to No")
 
-verbose_declined=run_pty(b"6\\n3\\nc\\nn\\n","Proceed with full", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
+verbose_declined=run_pty(b"6\n3\nc\nn\n","Proceed with full", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
 assert any(line.strip().startswith("Output") and "Verbose" in line for line in verbose_declined.splitlines())
 assert "Cancelled" in verbose_declined
 assert "MOCK_CORE_EXECUTED" not in verbose_declined
@@ -312,7 +312,7 @@ print("PASS Escape back-navigation")
 quit_advanced=run_pty(b"6\nq\n","Cancelled")
 print("PASS q quits from Advanced")
 
-dry=run_pty(b"6\n1\n","Dry run complete", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
+dry=run_pty(b"6\n4\nc\n","Dry run complete", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
 assert "No log written (dry run)." in dry
 print("PASS menu dry-run path")
 
