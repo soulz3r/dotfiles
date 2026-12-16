@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 ui_confirm() {
-	local prompt="$1" default="${2:-yes}" answer previous_mode="$UI_MODE"
+	local prompt="$1" default="${2:-no}" answer previous_mode="$UI_MODE"
 	ui_transition CONFIRM || return 1
 	if ((UI_YES)); then
 		if [[ "$default" == yes ]]; then UI_CONFIRM_RESULT=1; else UI_CONFIRM_RESULT=0; fi
