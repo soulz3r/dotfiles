@@ -53,12 +53,11 @@ client.placeholder      $border     $background $disabled    $border    $border
 client.background       $background
 
 exec_always --no-startup-id xset r rate 200 75
-# sxhkd detects a standalone Super tap; i3 keeps all Super key chords.
-exec_always --no-startup-id sh -c 'config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}; pkill -x xcape 2>/dev/null || :; pkill -x sxhkd 2>/dev/null || :; exec sxhkd -c "$config_home/i3/sxhkdrc"'
 
 exec_always --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/session"'
 
 bindsym $mod+Return exec --no-startup-id $term
+bindsym $mod+d exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" drun
 bindsym $mod+Shift+d exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" run
 bindsym $mod+Tab exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" window
 bindsym $mod+q kill
