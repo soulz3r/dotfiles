@@ -15,6 +15,7 @@ desktop shell.
   intentionally disabled because upstream documents them as experimental.
 - Selective launcher blur, rounded corners, soft shadows, and VSync.
 - Rofi application, command, and window launchers using an adapted adi1090x type-1/style-3 layout, recolored with the canonical MinMax Phosphor palette; dedicated volume and session menus; a standalone Super tap opens the app launcher and closes any Rofi menu.
+- A persistent Xmodmap entry reserves keycode 248 for F13; the i3 session loads it before starting xcape, allowing a lone Super tap to trigger the launcher without interfering with Super key combinations.
 - Dunst notification styling and xsettingsd GTK/font/cursor settings.
 - CopyQ clipboard history, Flameshot screenshots, feh wallpaper restore/random.
 - Native audio volume keys: pactl on Linux and mixer(8) on FreeBSD.
