@@ -57,7 +57,7 @@ grep -Fq 'secondary: #62677F;' config/i3/rofi/minmax-phosphor.rasi || fail "Rofi
 grep -Fq 'group: 12' config/tools/lsd/config/colors.yaml || fail "lsd group labels must use readable spectral blue"
 grep -Fq 'older: 7' config/tools/lsd/config/colors.yaml || fail "lsd old-date text must remain readable"
 grep -Fq '#62677F' config/tools/bat/config/themes/Minmax-Phosphor.tmTheme || fail "bat invisibles must use the updated neutral"
-! grep -Eq '^set \\$ws(5|6|7|8|9|10) ' config/i3/config || fail "unexpected extra workspace definition"
+! grep -Eq '^set \$ws(5|6|7|8|9|10) ' config/i3/config || fail "unexpected extra workspace definition"
 grep -Fq 'format = " 󰥔 %I:%M %p "' config/i3/i3status.conf || fail "i3 clock must use 12-hour AM/PM time"
 grep -Fq 'min_width = 12' config/i3/i3status.conf || fail "i3 clock must have a compact centered block width"
 grep -Fq 'locale = "C"' config/i3/i3status.conf || fail "i3 clock must use stable AM/PM locale formatting"
