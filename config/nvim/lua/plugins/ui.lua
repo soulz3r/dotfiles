@@ -7,7 +7,6 @@ return {
 			local lualine = require("lualine")
 			local lazy_status = require("lazy.status")
 
-
 			lualine.setup({
 				options = {
 					theme = "auto",
@@ -43,18 +42,6 @@ return {
 		end,
 	},
 	{
-		"akinsho/bufferline.nvim",
-		version = "*",
-		dependencies = { "nvim-tree/nvim-web-devicons" },
-		event = "VeryLazy",
-		opts = {
-			options = {
-				diagnostics = "nvim_lsp",
-				always_show_bufferline = false,
-			},
-		},
-	},
-	{
 		"folke/trouble.nvim",
 		cmd = "Trouble",
 		dependencies = { "nvim-tree/nvim-web-devicons" },
@@ -66,4 +53,3 @@ return {
 	-- 	opts = {},
 	-- },
 }
-
