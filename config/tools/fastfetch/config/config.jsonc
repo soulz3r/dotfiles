@@ -352,12 +352,32 @@
     {
       "type": "custom",
       "key": "{#90}{$1}│ {#92}Quote       {#90}│",
-      "format": "{$2}{$3}“Be yourself; everyone else is already taken.”",
+      "format": "{$2}{$3}╭──────────────────────────────────────────────────────────╮",
     },
     {
       "type": "custom",
-      "key": "{#90}{$1}│ {#92}            {#90}│",
-      "format": "{$2}{$3}— Oscar Wilde",
+      "key": "{#90}{$1}│             {#90}│",
+      "format": "{$2}{$3}│                                                          │",
+    },
+    {
+      "type": "custom",
+      "key": "{#90}{$1}│             {#90}│",
+      "format": "{$2}{$3}│       “Be yourself; everyone else is already taken.”      │",
+    },
+    {
+      "type": "custom",
+      "key": "{#90}{$1}│             {#90}│",
+      "format": "{$2}{$3}│                                                          │",
+    },
+    {
+      "type": "custom",
+      "key": "{#90}{$1}│             {#90}│",
+      "format": "{$2}{$3}│                       — Oscar Wilde                     │",
+    },
+    {
+      "type": "custom",
+      "key": "{#90}{$1}│             {#90}│",
+      "format": "{$2}{$3}╰──────────────────────────────────────────────────────────╯",
     },
     // CUSTOM - Button UI bar
     {
