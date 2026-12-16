@@ -58,6 +58,8 @@ client.urgent           $red        $background $bright      $red       $red
 client.placeholder      $border     $background $disabled    $border    $border
 client.background       $background
 
+exec_always --no-startup-id xset r rate 200 75
+
 exec_always --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/session"'
 
 bindsym $mod+Return exec --no-startup-id $term
