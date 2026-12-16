@@ -255,7 +255,7 @@ done
 # or top-level compatibility symlinks.
 [[ ! -e config/bash/git ]] || fail "Git must not be stored under config/bash"
 [[ -f config/git/config ]] || fail "Canonical Git config must live in config/git/config"
-grep -Fq 'path = config.local' config/git/config || fail "Git must include the untracked machine-local config"
+grep -Fq 'ln -s -- "$dest_dir/config.local" "$HOME/.gitconfig"' linkers/tools.sh || fail "Git linker must expose the untracked machine-local config to Git global commands"
 ! grep -Eq '^\[(user|credential)( |\])' config/git/config || fail "Personal identity and credential helpers must not be tracked in shared Git defaults"
 grep -FRq 'local source_dir="$CONFIG_DIR/git"' linkers || fail "Git config linker must use config/git"
 grep -FRq 'mv -- "$HOME/.gitconfig" "$dest_dir/config.local"' linkers || fail "Git linker must migrate the old home config safely"

@@ -4,17 +4,7 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 TEST_ROOT="$(mktemp -d)"
-include_source="$ROOT/config/git/config.local"
-saved_include="$TEST_ROOT/original-config.local"
-if [[ -e "$include_source" || -L "$include_source" ]]; then
-    mv -- "$include_source" "$saved_include"
-fi
-cleanup_git_config_test() {
-    rm -f -- "$include_source"
-    if [[ -e "$saved_include" || -L "$saved_include" ]]; then mv -- "$saved_include" "$include_source"; fi
-    rm -rf -- "$TEST_ROOT"
-}
-trap cleanup_git_config_test EXIT
+trap 'rm -rf -- "$TEST_ROOT"' EXIT
 
 export HOME="$TEST_ROOT/home"
 export XDG_CONFIG_HOME="$TEST_ROOT/config"
@@ -88,10 +78,9 @@ local_config="$XDG_CONFIG_HOME/git/config.local"
 [[ "$(git config --file "$local_config" --get credential.helper)" == "store" ]]
 [[ "$(git config --file "$local_config" --get core.sshCommand)" == "ssh -i /machine/private/key" ]]
 
-# Git resolves relative includes against the linked config source path.
-# The ignored companion symlink bridges that path to the XDG-local file.
-[[ -L "$ROOT/config/git/config.local" ]]
-[[ "$(readlink -- "$ROOT/config/git/config.local")" == "$local_config" ]]
+# Git reads ~/.gitconfig directly, so --global --get sees private identity.
+[[ -L "$HOME/.gitconfig" ]]
+[[ "$(readlink -- "$HOME/.gitconfig")" == "$local_config" ]]
 [[ "$(git config --global --get user.name)" == "Local Test User" ]]
 [[ "$(git config --global --get user.email)" == "local@example.invalid" ]]
 [[ "$(git config --global --get color.branch.current)" == "bold #D7E9C3" ]]
