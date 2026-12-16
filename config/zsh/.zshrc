@@ -81,6 +81,11 @@ for highlighter in \
     fi
 done
 
+# Load history search after syntax highlighting, as its upstream recommends.
+if [[ -r "$ZPLUGINDIR/zsh-history-substring-search/zsh-history-substring-search.zsh" ]]; then
+    source "$ZPLUGINDIR/zsh-history-substring-search/zsh-history-substring-search.zsh"
+fi
+
 # Automatic tmux for VTE terminals. Avoid nested and SSH sessions.
 if [[ -o interactive && -n ${VTE_VERSION:-} && -z ${TMUX:-} && -z ${SSH_TTY:-} && -t 0 && -t 1 ]] &&
     command -v tmux >/dev/null 2>&1; then
