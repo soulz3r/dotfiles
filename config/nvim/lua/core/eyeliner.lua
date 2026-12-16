@@ -37,7 +37,11 @@ local function find_targets(buf, motion)
 
 	-- Visit characters in motion order and keep the nearest occurrence
 	-- of each distinct character as a possible target.
-	for index = 0, char_count - 1 do
+	local first_index = forward and 0 or char_count - 1
+	local last_index = forward and char_count - 1 or 0
+	local step = forward and 1 or -1
+
+	for index = first_index, last_index, step do
 		local char = vim.fn.strcharpart(line, index, 1)
 		local col = vim.fn.byteidx(line, index)
 
@@ -52,12 +56,6 @@ local function find_targets(buf, motion)
 				}
 			end
 		end
-	end
-
-	if not forward then
-		table.sort(targets, function(a, b)
-			return a.first > b.first
-		end)
 	end
 
 	return row, targets
