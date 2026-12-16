@@ -11,27 +11,19 @@ grep -Fq 'exec_always --no-startup-id xset r rate 200 75' "$config" || {
     exit 1
 }
 
-# Keep i3's native numeric workspace labels while retaining the MinMax colors.
+# Keep i3's native numeric workspace labels and the intentionally default i3bar.
 for number in {1..10}; do
-    grep -Fq "set \$ws$number \"$number\"" "$config" || {
+    grep -Fq "set \\$ws$number \"$number\"" "$config" || {
         printf 'FAIL workspace $number must use its native numeric label\\n' >&2
         exit 1
     }
 done
-grep -Fq 'strip_workspace_numbers no' "$config" || {
-    printf 'FAIL i3bar must not strip native workspace numbers\\n' >&2
+grep -Fq 'font pango:Maple Mono NF 9' "$config" || {
+    printf 'FAIL i3bar must retain the Maple Mono font\\n' >&2
     exit 1
 }
-grep -Fq 'focused_workspace  $background  $background  $bright' "$config" || {
-    printf 'FAIL MinMax focused workspace colors changed\\n' >&2
-    exit 1
-}
-grep -Fq 'workspace_buttons yes' "$config" || {
-    printf 'FAIL native i3 workspace buttons are disabled\\n' >&2
-    exit 1
-}
-grep -Fq 'order += "tztime local"' config/i3/i3status.conf || {
-    printf 'FAIL clock must remain the rightmost status item\\n' >&2
+! grep -Eq 'status_command|position top|height [0-9]|workspace_buttons|tray_output|focused_workspace' "$config" || {
+    printf 'FAIL i3bar must retain default settings except for its font\\n' >&2
     exit 1
 }
 sh -n config/i3/xinitrc || fail "Xinit startup script syntax"
@@ -106,12 +98,21 @@ done
 for binding in \
     'bindsym $mod+d exec --no-startup-id sh -c '\''pkill -x rofi || rofi -show drun' \
     'bindsym $mod+Shift+d exec --no-startup-id sh -c '\''pkill -x rofi || rofi -show run' \
-    'bindsym $mod+Shift+w exec --no-startup-id sh -c '\''pkill -x rofi || rofi -show window'; do
+    'bindsym $mod+Tab exec --no-startup-id sh -c '\''pkill -x rofi || rofi -show window' \
+    'bindsym $mod+Shift+m exec --no-startup-id sh -c '\''pkill -x rofi ||'; do
     grep -Fq "$binding" "$config" || {
         printf 'FAIL Rofi launcher shortcut must toggle the running process: %s\\n' "$binding" >&2
         exit 1
     }
 done
+grep -Fq 'scripts/volume-menu' "$config" || {
+    printf 'FAIL Rofi volume menu binding is missing\\n' >&2
+    exit 1
+}
+grep -Fq 'bindsym $mod+Ctrl+Tab workspace back_and_forth' "$config" || {
+    printf 'FAIL previous-workspace shortcut must not collide with the window switcher\\n' >&2
+    exit 1
+}
 grep -Fq 'modi: "drun,run,window"' "$rofi_config" || {
     printf 'FAIL Rofi must expose drun, run, and window modes\n' >&2
     exit 1
