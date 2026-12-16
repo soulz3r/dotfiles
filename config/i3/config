@@ -7,7 +7,9 @@ set $surface #22283A
 set $elevated #2A2F44
 set $overlay #30384F
 set $selection #3A4057
-set $border #414458
+set $border #30384F
+set $border_muted #2A2F44
+set $border_focus #536B5B
 set $comment #62677F
 set $disabled #777D99
 set $foreground #C6CAD8
@@ -49,8 +51,8 @@ smart_gaps on
 
 # i3 client color order: border, background, text, indicator, child_border.
 # Focus uses MinMax's signature phosphor; inactive windows use graphite borders.
-client.focused          $signature  $background $bright      $cyan      $signature
-client.focused_inactive $border     $background $foreground  $border    $border
+client.focused          $border_focus $background $bright      $cyan      $border_focus
+client.focused_inactive $border_muted $background $foreground  $border_muted $border_muted
 client.unfocused        $border     $background $comment       $border    $border
 client.urgent           $red        $background $bright      $red       $red
 client.placeholder      $border     $background $disabled    $border    $border
