@@ -65,7 +65,7 @@ exec_always --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts
 bindsym $mod+Return exec --no-startup-id $term
 bindsym $mod+d exec --no-startup-id sh -c 'pkill -x rofi || rofi -show drun -config "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/config.rasi" -theme "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/minmax-phosphor.rasi"'
 bindsym $mod+Shift+d exec --no-startup-id sh -c 'pkill -x rofi || rofi -show run -config "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/config.rasi" -theme "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/minmax-phosphor.rasi"'
-bindsym $mod+Shift+w exec --no-startup-id sh -c 'pkill -x rofi || rofi -show window -config "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/config.rasi" -theme "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/minmax-phosphor.rasi"'
+bindsym $mod+Tab exec --no-startup-id sh -c 'pkill -x rofi || rofi -show window -config "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/config.rasi" -theme "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/minmax-phosphor.rasi"'
 bindsym $mod+q kill
 
 bindsym $mod+h focus left
@@ -131,7 +131,7 @@ bindsym $mod+Shift+9 move container to workspace $ws9
 bindsym $mod+Shift+0 move container to workspace $ws10
 bindsym $mod+Ctrl+Right workspace next
 bindsym $mod+Ctrl+Left workspace prev
-bindsym $mod+Tab workspace back_and_forth
+bindsym $mod+Ctrl+Tab workspace back_and_forth
 
 for_window [class="Pavucontrol|pavucontrol"] floating enable
 for_window [class="Nm-connection-editor"] floating enable
@@ -156,6 +156,7 @@ bindsym Print exec --no-startup-id flameshot gui
 bindsym $mod+Print exec --no-startup-id flameshot full
 bindsym $mod+Shift+x exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/lock"'
 bindsym $mod+Shift+p exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/power-menu"'
+bindsym $mod+Shift+m exec --no-startup-id sh -c 'pkill -x rofi || "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/volume-menu"'
 bindsym $mod+Shift+o exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/wallpaper" random'
 bindsym $mod+Shift+v exec --no-startup-id sh -c 'command -v copyq >/dev/null 2>&1 && copyq toggle'
 bindsym $mod+Shift+n exec --no-startup-id sh -c 'command -v dunstctl >/dev/null 2>&1 && dunstctl history-pop'
