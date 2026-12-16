@@ -13,7 +13,7 @@ grep -Fq 'exec_always --no-startup-id xset r rate 200 75' "$config" || {
 
 # Keep i3's native numeric workspace labels while retaining the MinMax colors.
 for number in {1..10}; do
-    grep -Fq "set \\$ws$number \"$number\"" "$config" || {
+    grep -Fq "set \$ws$number \"$number\"" "$config" || {
         printf 'FAIL workspace $number must use its native numeric label\\n' >&2
         exit 1
     }
