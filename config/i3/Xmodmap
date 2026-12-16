@@ -1,0 +1,3 @@
+# Reserve the currently unused X11 keycode 248 for F13.
+# xcape uses this keysym when Super is tapped without another key.
+keycode 248 = F13
