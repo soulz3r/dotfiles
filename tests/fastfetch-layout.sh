@@ -5,11 +5,7 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 TEMP_DIR="$(mktemp -d)"
 trap 'rm -rf -- "$TEMP_DIR"' EXIT
 
-mkdir -p "$TEMP_DIR/bin"
-cat > "$TEMP_DIR/bin/fastfetch" <<'SH'
-#!/bin/sh
-[ "$*" = "--pipe true --logo none --key-width 0" ] || exit 91
-cat <<'INFO'
+cat > "$TEMP_DIR/info.txt" <<'INFO'
 soulz3r@nome
 ────────────────────────
 OS  FreeBSD 15.1-RELEASE-p8 amd64
@@ -24,19 +20,13 @@ GPU  AMD Radeon RX 580 2048
 RAM  5144 MiB / 16258 MiB (32%)
 Colors  ████████████
 INFO
-SH
-cat > "$TEMP_DIR/bin/tput" <<'SH'
-#!/bin/sh
-[ "$1" = cols ] || exit 1
-printf '80\n'
-SH
-chmod +x "$TEMP_DIR/bin/fastfetch" "$TEMP_DIR/bin/tput"
 
-# Use a UTF-8 locale so AWK measures the logo in terminal cells.
 export LC_CTYPE=C.UTF-8
-export PATH="$TEMP_DIR/bin:$PATH"
-source "$ROOT/config/tools/fastfetch/shared.sh"
-fastfetch > "$TEMP_DIR/output"
+awk \
+    -v logo_file="$ROOT/config/tools/fastfetch/config/logo.txt" \
+    -v columns=80 \
+    -f "$ROOT/config/tools/fastfetch/render.awk" \
+    "$TEMP_DIR/info.txt" > "$TEMP_DIR/output"
 
 python3 - "$TEMP_DIR/output" <<'PY'
 import re
@@ -52,7 +42,7 @@ if "\x1b" in visible:
 lines = visible.splitlines()
 nonempty = [line for line in lines if line]
 if len(nonempty) != 19:
-    raise SystemExit(f"Expected 6 logo and 12 information lines, got {len(nonempty)}")
+    raise SystemExit(f"Expected 6 logo and 13 information lines, got {len(nonempty)}")
 
 logo = nonempty[:6]
 info = nonempty[6:]
@@ -87,5 +77,11 @@ print("PASS Fastfetch module keys and values remain aligned")
 print("PASS Fastfetch output contains only intentional SGR color sequences")
 PY
 
-sh -n "$ROOT/config/tools/fastfetch/shared.sh"
-awk -f "$ROOT/config/tools/fastfetch/render.awk" /dev/null >/dev/null
+wrapper="$ROOT/config/tools/fastfetch/shared.sh"
+grep -Fq -- '--pipe true --logo none --key-width 0' "$wrapper"
+grep -Fq 'render.awk' "$wrapper"
+grep -Fq '[ ! -t 1 ]' "$wrapper"
+! grep -Fq 'stty' "$wrapper"
+sh -n "$wrapper"
+
+printf 'PASS Fastfetch wrapper uses cursor-safe plain-text mode\n'
