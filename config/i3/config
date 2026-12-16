@@ -53,6 +53,8 @@ client.placeholder      $border     $background $disabled    $border    $border
 client.background       $background
 
 exec_always --no-startup-id xset r rate 200 75
+# Keep the HDMI display at its supported 1366x768 75Hz mode.
+exec_always --no-startup-id xrandr --output HDMI-A-0 --mode 1366x768 --rate 75
 
 exec_always --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/session"'
 
