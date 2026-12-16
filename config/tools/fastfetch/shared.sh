@@ -17,7 +17,7 @@ fastfetch() {
     (
         config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch"
         logo_source="$config_dir/logo.txt"
-        renderer="$config_dir/render.awk"
+        renderer="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/tools/fastfetch/render.awk"
 
         if [ ! -r "$logo_source" ] || [ ! -r "$renderer" ]; then
             command fastfetch
