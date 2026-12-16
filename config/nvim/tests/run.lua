@@ -150,19 +150,13 @@ test("statusline hides for readonly and MiniFiles floating windows", function()
 	vim.o.laststatus = original_laststatus
 end)
 
-test("MinMax owns the Neovim color system", function()
-	local theme = require("core.theme")
+test("MinMax is the sole Neovim colorscheme", function()
+	assert(package.searchpath("core.theme", package.path) == nil,
+		"unused theme manager must not be loaded")
+	assert(package.searchpath("plugins.themes", package.path) == nil,
+		"unused theme registry must not be loaded")
 	assert(package.searchpath("ui.colors", package.path) == nil,
 		"dotfiles must not ship a duplicate colorscheme override module")
-
-	local has_minmax = false
-	for _, entry in ipairs(theme.registry) do
-		if entry.name == "minmax-phosphor" and entry.repo == "soulz3r/minmax.nvim" then
-			has_minmax = true
-			break
-		end
-	end
-	assert(has_minmax, "MinMax Phosphor must remain the default theme provider")
 end)
 
 test("keymaps are registered and grouped", function()
@@ -215,19 +209,14 @@ test("plugin specifications keep editing behavior native", function()
 	local mini = require("plugins.mini")
 	local tiny_cmdline = require("plugins.tiny_cmdline")
 	local toggleterm = require("plugins.toggleterm")
-	local theme_specs = require("core.theme").plugins()
-	local minmax_spec
-	for _, spec in ipairs(theme_specs) do
-		if spec[1] == "soulz3r/minmax.nvim" then
-			minmax_spec = spec
-			break
-		end
-	end
+	local minmax = require("plugins.minmax")
+	local minmax_spec = minmax[1]
 
-	assert(minmax_spec, "Minmax Phosphor plugin must be registered")
-	assert(minmax_spec.lazy == false, "default Minmax theme must load before startup theme selection")
-	assert(minmax_spec.priority == 1000, "default Minmax theme must have colorscheme priority")
-	assert(#mini >= 7)
+	assert(minmax_spec and minmax_spec[1] == "soulz3r/minmax.nvim",
+		"MinMax Phosphor plugin must be registered")
+	assert(minmax_spec.lazy == false, "MinMax must load during startup")
+	assert(minmax_spec.priority == 1000, "MinMax must have colorscheme priority")
+	assert(#mini == 6, "only the six configured Mini modules should be installed")
 	assert(mini[1][1] == "nvim-mini/mini.files")
 	assert(mini[2][1] == "nvim-mini/mini.icons")
 	assert(#toggleterm == 1)
