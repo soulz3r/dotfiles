@@ -13,13 +13,17 @@ grep -Fq 'exec_always --no-startup-id xset r rate 200 75' "$config" || {
     exit 1
 }
 
-# Keep i3's native numeric workspace labels and the themed native i3bar.
-for number in {1..10}; do
-    grep -Fq "set \$ws$number \"$number\"" "$config" || {
-        printf 'FAIL workspace $number must use its native numeric label\n' >&2
-        exit 1
-    }
+# Keep the four named workspaces and the themed native i3bar.
+for workspace in 'set $ws1 "1: MAIN"' 'set $ws2 "2: WEB"' \
+    'set $ws3 "3: MUSIC"' 'set $ws4 "4: SOCIAL"'; do
+    grep -Fq "$workspace" "$config" || fail "missing named workspace: $workspace"
 done
+for number in {5..10}; do
+    ! grep -Fq "set \$ws$number " "$config" || fail "unexpected extra workspace $number"
+done
+grep -Fq 'assign [class="(?i)firefox|librewolf|chromium|google-chrome|brave-browser|microsoft-edge"] $ws2' "$config" || fail 'browser workspace assignment is missing'
+grep -Fq 'assign [class="(?i)spotify|strawberry|tauon|audacious|rhythmbox|lollypop|clementine|deadbeef|quodlibet|vlc"] $ws3' "$config" || fail 'music workspace assignment is missing'
+grep -Fq 'assign [class="(?i)discord|vesktop|telegramdesktop|signal|element|slack|teams|whatsapp"] $ws4' "$config" || fail 'social workspace assignment is missing'
 grep -Fq 'font pango:Maple Mono NF 9' "$config" || {
     printf 'FAIL i3bar must retain the Maple Mono font\n' >&2
     exit 1
