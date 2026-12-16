@@ -4,8 +4,7 @@ i3status
 i3lock
 xss-lock
 rofi
-xcape
-xmodmap
+sxhkd
 dunst
 picom
 feh
