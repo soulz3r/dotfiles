@@ -200,7 +200,7 @@
       "type": "title",
       "key": "{#90}{$1}│ {#93}Host:       {#90}│",
       //"fqdn": false,
-      "format": "{$2}{$3}{#1}{#36}{host-name}",
+      "format": "{$2}{$3}<$_3>",
       //fastfetch -h title-format
       // {2}: Host name - host-name
       // The default is something similar to "{6}{7}{8}".
