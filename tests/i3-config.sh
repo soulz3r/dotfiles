@@ -116,9 +116,16 @@ for binding in \
     grep -Fq "$binding" "$config" || fail "Rofi shortcut must use the shared toggle controller: $binding"
 done
 grep -Fq 'kb-cancel: "Escape,F13";' "$rofi_config" || fail 'Rofi must close on a standalone Super tap'
+grep -Fq 'keycode 248 = F13' config/i3/Xmodmap || fail 'reserved F13 keycode mapping is missing'
+grep -Fq 'xmodmap "$config_dir/Xmodmap"' config/i3/scripts/session || fail 'session must load the persistent Xmodmap file'
+map_line=$(grep -nF 'xmodmap "$config_dir/Xmodmap"' config/i3/scripts/session | cut -d: -f1)
+xcape_line=$(grep -nF 'start_once xcape xcape -e "Super_L=F13;Super_R=F13"' config/i3/scripts/session | cut -d: -f1)
+[[ "$map_line" -lt "$xcape_line" ]] || fail 'Xmodmap must load before xcape starts'
 grep -Fq 'start_once xcape xcape -e "Super_L=F13;Super_R=F13"' config/i3/scripts/session || fail 'standalone Super key handler is missing'
 grep -Fq 'xcape' packages/freebsd/desktop-i3.txt || fail 'FreeBSD i3 profile must install xcape'
+grep -Fxq 'xmodmap' packages/freebsd/desktop-i3.txt || fail 'FreeBSD i3 profile must install xmodmap'
 grep -Fq 'xcape' packages/arch/desktop-i3.txt || fail 'Arch i3 profile must install xcape'
+grep -Fxq 'xorg-xmodmap' packages/arch/desktop-i3.txt || fail 'Arch i3 profile must install xorg-xmodmap'
 ! grep -Fq 'bindsym $mod+d ' "$config" || fail 'application launcher must use a standalone Super tap, not Super+D'
 grep -Fq 'pgrep -x rofi' config/i3/scripts/rofi-toggle || fail 'shared Rofi controller must detect an open menu'
 grep -Fq 'pkill -x rofi' config/i3/scripts/rofi-toggle || fail 'shared Rofi controller must close an open menu'
