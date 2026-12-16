@@ -82,6 +82,7 @@ print("PASS Fastfetch output contains only intentional SGR color sequences")
 PY
 
 wrapper="$ROOT/config/tools/fastfetch/shared.sh"
+grep -Fq 'if \[ -n "${TERMUX_VERSION:-}" \]; then' "$wrapper"
 grep -Fq -- '--pipe true --logo none --key-width 0' "$wrapper"
 grep -Fq 'dotfiles/tools/fastfetch/render.awk' "$wrapper"
 grep -Fq '[ ! -t 1 ]' "$wrapper"
