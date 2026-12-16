@@ -13,7 +13,7 @@ grep -Fq 'exec_always --no-startup-id xset r rate 200 75' "$config" || {
     exit 1
 }
 
-# Keep i3's native numeric workspace labels and the intentionally default i3bar.
+# Keep i3's native numeric workspace labels and the themed native i3bar.
 for number in {1..10}; do
     grep -Fq "set \$ws$number \"$number\"" "$config" || {
         printf 'FAIL workspace $number must use its native numeric label\n' >&2
