@@ -5,7 +5,7 @@
         "source": "$XDG_CONFIG_HOME/fastfetch/logo.txt",
         "position": "left",
         "padding": {
-            "top": 1,
+            "top": 2,
             "bottom": 1
         },
         "color": {
@@ -13,9 +13,11 @@
         }
     },
     "display": {
-        "separator": "  ",
+        "separator": "",
         "color": {
-            "keys": "#B8E49B"
+            "keys": "#B8E49B",
+            "output": "#D7E9C3",
+            "title": "#D7E9C3"
         },
         "size": {
             "ndigits": 1,
@@ -24,80 +26,100 @@
         },
         "key": {
             "type": "string",
-            "width": 8
-        }
+            "width": 15
+        },
+        "constants": [
+            "\u001b[48;2;39;53;45m",
+            "\u001b[48;2;48;64;54m",
+            "\u001b[38;2;120;150;107m│                                                            │\u001b[60D\u001b[39m"
+        ]
     },
     "modules": [
         {
-            "type": "title",
-            "color": {
-                "user": "#D7E9C3",
-                "at": "#E58D91",
-                "host": "#B8E49B"
-            }
+            "type": "custom",
+            "key": "{$1}╭─────────────╮",
+            "format": "{$2}╭────────────────────────────────────────────────────────────╮"
         },
         {
-            "type": "separator",
-            "string": "─",
-            "times": 24
+            "type": "title",
+            "key": "{#90}{$1}│ {#92}User        {#90}│",
+            "format": "{$2}{$3}{user-name} {#2}[{home-dir}]"
+        },
+        {
+            "type": "title",
+            "key": "{#90}{$1}│ {#92}Host        {#90}│",
+            "format": "{$2}{$3}{host-name}"
         },
         {
             "type": "os",
-            "key": "OS"
+            "key": "{#90}{$1}│ {#93}OS          {#90}│",
+            "format": "{$2}{$3}{pretty-name}"
         },
         {
             "type": "kernel",
-            "key": "Kernel"
+            "key": "{#90}{$1}│ {#93}Kernel      {#90}│",
+            "format": "{$2}{$3}{sysname} {#2}[{release}]"
         },
         {
             "type": "uptime",
-            "key": "Uptime"
+            "key": "{#90}{$1}│ {#93}Uptime      {#90}│",
+            "format": "{$2}{$3}{days}d {hours}h {minutes}m"
         },
         {
             "type": "packages",
-            "key": "Packages"
+            "key": "{#90}{$1}│ {#93}Packages    {#90}│",
+            "format": "{$2}{$3}{all}"
         },
         {
             "type": "shell",
-            "key": "Shell"
+            "key": "{#90}{$1}│ {#95}Shell       {#90}│",
+            "format": "{$2}{$3}{pretty-name} {#2}[{version}]"
         },
         {
             "type": "de",
-            "key": "DE"
+            "key": "{#90}{$1}│ {#95}Desktop     {#90}│",
+            "format": "{$2}{$3}{pretty-name}"
         },
         {
             "type": "terminal",
-            "key": "Terminal"
+            "key": "{#90}{$1}│ {#95}Terminal    {#90}│",
+            "format": "{$2}{$3}{pretty-name}"
         },
         {
             "type": "display",
-            "key": "Display",
-            "format": "{width}x{height} @ {refresh-rate}Hz"
+            "key": "{#90}{$1}│ {#95}Display     {#90}│",
+            "format": "{$2}{$3}{width}x{height} @ {refresh-rate}Hz"
         },
         {
             "type": "cpu",
-            "key": "CPU",
-            "format": "{name:22}"
+            "key": "{#90}{$1}│ {#91}CPU         {#90}│",
+            "format": "{$2}{$3}{name:22}"
         },
         {
             "type": "gpu",
-            "key": "GPU",
-            "format": "{name:22}"
+            "key": "{#90}{$1}│ {#91}GPU         {#90}│",
+            "format": "{$2}{$3}{name:22}"
         },
         {
             "type": "memory",
-            "key": "RAM",
-            "format": "{used} / {total} · {percentage}"
+            "key": "{#90}{$1}│ {#91}RAM         {#90}│",
+            "format": "{$2}{$3}{used} / {total} · {percentage}"
         },
         {
             "type": "colors",
-            "key": "Colors",
+            "key": "{#90}{$1}│ {#92}Colors      {#90}│",
+            "symbol": "background",
             "block": {
                 "range": [
                     1,
                     6
                 ]
             }
+        },
+        {
+            "type": "custom",
+            "key": "{$1}╰─────────────╯",
+            "format": "{$2}╰────────────────────────────────────────────────────────────╯"
         }
     ]
 }
