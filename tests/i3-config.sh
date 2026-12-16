@@ -21,9 +21,11 @@ done
 for number in {5..10}; do
     ! grep -Fq "set \$ws$number " "$config" || fail "unexpected extra workspace $number"
 done
-grep -Fq 'assign [class="(?i)firefox|librewolf|chromium|google-chrome|brave-browser|microsoft-edge"] $ws2' "$config" || fail 'browser workspace assignment is missing'
-grep -Fq 'assign [class="(?i)spotify|strawberry|tauon|audacious|rhythmbox|lollypop|clementine|deadbeef|quodlibet|vlc"] $ws3' "$config" || fail 'music workspace assignment is missing'
-grep -Fq 'assign [class="(?i)discord|vesktop|telegramdesktop|signal|element|slack|teams|whatsapp"] $ws4' "$config" || fail 'social workspace assignment is missing'
+grep -Fq 'assign [class="(?i)firefox"] $ws2' "$config" || fail 'Firefox WEB assignment is missing'
+! grep -Eiq 'spotify|discord|vesktop' "$config" || fail 'unconfirmed app assignments must not be present'
+! grep -Fq '󰃭' config/i3/scripts/bar-status || fail 'date icon must not appear in the bar'
+! grep -Fq '%a %d %b' config/i3/scripts/bar-status || fail 'date must not appear in the bar'
+grep -Fq '%I:%M %p' config/i3/scripts/bar-status || fail 'time-only bar clock is missing'
 grep -Fq 'font pango:Maple Mono NF 9' "$config" || {
     printf 'FAIL i3bar must retain the Maple Mono font\n' >&2
     exit 1
