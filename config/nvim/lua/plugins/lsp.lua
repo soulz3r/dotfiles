@@ -12,7 +12,7 @@ return {
 
 			local on_attach = function(_, bufnr)
 				local map = function(lhs, rhs, desc)
-					vim.keymap.set("n", lhs, rhs, { buf bufnr, desc = desc, silent = true })
+					vim.keymap.set("n", lhs, rhs, { buf = bufnr, desc = desc, silent = true })
 				end
 
 				map("gd", vim.lsp.buf.definition, "Go to definition")
