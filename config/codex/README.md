@@ -29,7 +29,13 @@ Run the normal configuration linker:
 ./install link
 ```
 
-Or link the tools component, which includes Codex and the other shared CLI tool configurations:
+For a focused Codex-only setup, use its dedicated component:
+
+```sh
+./install link --component codex
+```
+
+The tools component also includes Codex alongside the other shared CLI tool configurations:
 
 ```sh
 ./install link --component tools
