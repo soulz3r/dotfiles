@@ -3,6 +3,7 @@
 # Fastfetch's interactive renderer owns terminal cursor positioning. Use its
 # plain-text pipe mode for module data, then center the complete composition
 # with render.awk. This keeps layout independent of Fastfetch's cursor logic.
+if [ -n "${TERMUX_VERSION:-}" ]; then
 fastfetch() {
     if [ "$#" -gt 0 ]; then
         command fastfetch "$@"
@@ -64,3 +65,4 @@ fastfetch() {
         exit "$result"
     )
 }
+fi
