@@ -11,37 +11,37 @@
     {
       "type": "custom",
       "key": " ",
-      "format": "╭────────────────────────────────────────────────────────────────────────╮",
+      "format": "╭───────────────────────────────────────────────────────────────────────────╮",
       "outputColor": "#6F778D"
     },
     {
       "type": "custom",
       "key": " ",
-      "format": "│                                                                        │",
+      "format": "│                                                                           │",
       "outputColor": "#6F778D"
     },
     {
       "type": "custom",
       "key": " ",
-      "format": "│             “Be yourself; everyone else is already taken.”             │",
+      "format": "│              “Be yourself; everyone else is already taken.”               │",
       "outputColor": "#C6CAD8"
     },
     {
       "type": "custom",
       "key": " ",
-      "format": "│                                                                        │",
+      "format": "│                                                                           │",
       "outputColor": "#6F778D"
     },
     {
       "type": "custom",
       "key": " ",
-      "format": "│                             — Oscar Wilde                              │",
+      "format": "│                               — Oscar Wilde                               │",
       "outputColor": "#91DF79"
     },
     {
       "type": "custom",
       "key": " ",
-      "format": "╰────────────────────────────────────────────────────────────────────────╯",
+      "format": "╰───────────────────────────────────────────────────────────────────────────╯",
       "outputColor": "#6F778D"
     }
   ]
