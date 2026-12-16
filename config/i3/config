@@ -133,9 +133,6 @@ bindsym $mod+Ctrl+Right workspace next
 bindsym $mod+Ctrl+Left workspace prev
 bindsym $mod+Tab workspace back_and_forth
 
-assign [class="Firefox|firefox"] $ws2
-assign [class="Code|code-oss"] $ws3
-assign [class="Thunar|thunar|Pcmanfm|pcmanfm"] $ws4
 for_window [class="Pavucontrol|pavucontrol"] floating enable
 for_window [class="Nm-connection-editor"] floating enable
 for_window [window_role="pop-up"] floating enable
@@ -170,24 +167,8 @@ bindsym $mod+Ctrl+r restart
 bindsym $mod+Shift+e exec --no-startup-id i3-nagbar -t warning -m "Exit i3?" -B "Exit session" "i3-msg exit"
 
 bar {
-    id minmax
-    mode dock
     position top
     font pango:Maple Mono NF 9
     height 18
     status_command sh -c 'exec i3status -c "${XDG_CONFIG_HOME:-$HOME/.config}/i3/i3status.conf"'
-    tray_output primary
-    workspace_buttons yes
-    strip_workspace_numbers no
-    binding_mode_indicator yes
-    colors {
-        background $background
-        statusline $foreground
-        separator $border
-        focused_workspace  $background  $background  $bright
-        active_workspace   $background  $background $foreground
-        inactive_workspace $background $background  $comment
-        urgent_workspace   $background  $red        $bright
-        binding_mode       $background  $amber      $background
-    }
 }
