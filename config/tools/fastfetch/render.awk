@@ -13,7 +13,7 @@ function paint(color, value) {
 # code points; the logo and Fastfetch fields used here are single-cell glyphs.
 function char_width(value, copy, continuation_bytes) {
     copy = value
-    continuation_bytes = gsub(/[\\200-\\277]/, "", copy)
+    continuation_bytes = gsub(/[\200-\277]/, "", copy)
     return length(value) - continuation_bytes
 }
 
