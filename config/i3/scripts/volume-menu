@@ -7,11 +7,11 @@ config_dir="$config_home/i3"
 script_dir="$config_dir/scripts"
 
 command -v rofi >/dev/null 2>&1 || {
-    printf 'Rofi is not installed.\\n' >&2
+    printf 'Rofi is not installed.\n' >&2
     exit 1
 }
 
-choice=$(printf '%s\\n' \
+choice=$(printf '%s\n' \
     'Volume up (+5%)' \
     'Volume down (-5%)' \
     'Toggle output mute' \
@@ -32,7 +32,7 @@ case "$choice" in
         elif command -v notify-send >/dev/null 2>&1; then
             notify-send 'MinMax Phosphor' 'No graphical mixer is installed. Volume keys and this menu still work.'
         else
-            printf 'No graphical mixer is installed.\\n' >&2
+            printf 'No graphical mixer is installed.\n' >&2
         fi
         ;;
     *) exit 0 ;;
