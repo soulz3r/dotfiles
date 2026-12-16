@@ -1,13 +1,13 @@
 configuration {
     modi: "drun,run,window";
-    show-icons: true;
+    show-icons: false;
     matching: "fuzzy";
     sort: true;
     sorting-method: "fzf";
     hover-select: false;
     drun-display-format: "{name}";
-    display-drun: "Applications";
-    display-run: "Commands";
+    display-drun: "Apps";
+    display-run: "Run";
     display-window: "Windows";
     disable-history: false;
 }
