@@ -7,7 +7,7 @@ Termux uses the separate profile in `config/nvim-termux`.
 - Native LSP APIs (vim.lsp.config / vim.lsp.enable). No Mason.
 - C/C++ and project workflows are provided by `soulz3r/yap.nvim`, including C23 scaffolding, include formatting, clangd, LLDB/CodeLLDB, CMake and CTest.
 - Telescope, Blink.cmp, friendly-snippets, Treesitter, DAP, Gitsigns, Diffview, Trouble, Lualine, Bufferline and Markdown rendering.
-- Theme registry with persistent selection and cycling: :Theme, :ThemeNext, :ThemePrev.
+- MinMax Phosphor is the sole colorscheme and loads directly at startup.
 - Colorizer previews hexadecimal and CSS color values; nvim-ufo provides LSP/indent folding.
 - Editing defaults follow SalarAlo: 8-column hard tabs, relative numbers, cursorline, marker folds, and no wrapping.
 - Telescope uses the native FZF sorter, smart paths, ignored build/vendor folders, and quickfix/Trouble mappings.
@@ -22,13 +22,12 @@ Neovim enables `bashls`, `lua_ls`, and `clangd` through its native LSP API. Comp
 
 For Markdown preview, install Node.js/npm. lazy.nvim bootstraps itself and installs plugin specs on first launch. Treesitter installs parsers through its plugin. External tools remain system-managed; Mason is intentionally not used.
 
-
 ## Configuration layout
 
 ```text
 init.lua
 lua/
-├── core/       # Options, keymaps, autocmds, startup, lifecycle, themes
+├── core/       # Options, keymaps, autocmds, startup, lifecycle
 ├── helpers/    # Shared icons and Mini.files configuration
 ├── plugins/    # lazy.nvim plugin specifications
 └── ui/         # Floats, diagnostics, messages, and UI settings
