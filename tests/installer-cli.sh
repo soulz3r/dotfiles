@@ -15,6 +15,8 @@ if ui_confirm "default no" no; then
 	exit 1
 fi
 [[ "$INSTALL_PROFILE" == terminal ]]
+parse_installer_args link --component codex
+[[ "$INSTALL_COMMAND" == link && "$INSTALL_COMPONENT" == codex ]]
 parse_installer_args full --profile desktop --compositor i3
 [[ "$INSTALL_COMPOSITOR" == i3 && "$INSTALL_PROFILE" == desktop ]]
 PLATFORM=termux
