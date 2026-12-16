@@ -35,9 +35,9 @@
     // constants
     "constants": [
       // CONSTANT {$1} - COLOR BACKGROUND FOR KEY
-      "\u001b[48;2;43;43;69m",
+      "\u001b[48;2;21;24;34m",
       // CONSTANT {$2} - COLOR BACKGROUND FOR OUTPUT
-      "\u001b[48;2;56;59;78m",
+      "\u001b[48;2;21;24;34m",
       // CONSTANT {$3} - VERTICAL BARS AT START AND 75th CHARACTERS FORWARD AND BACKWARD
       "\u001b[90m│                                                            │\u001b[60D\u001b[39m",
     ],
