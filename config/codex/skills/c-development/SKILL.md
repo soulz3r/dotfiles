@@ -1,6 +1,6 @@
 ---
 name: c-development
-description: Design, explain, debug, or review C programs, especially C23 systems code, APIs, memory ownership, build systems, and compiler diagnostics. Use when working directly on C code; do not use for unrelated languages or general shell configuration.
+description: Design, explain, debug, implement, or review C programs, especially C23 systems code, APIs, memory ownership, build systems, and compiler diagnostics. Use when working directly on C code; do not use for unrelated languages or general shell configuration.
 ---
 
 # C Development
@@ -15,7 +15,7 @@ Use **C23 by default**, unless the project has a reason to use another standard.
 
 ## Understanding the Project
 
-Before reviewing or discussing a project, take time to understand the existing codebase.
+Before reviewing or changing a project:
 
 - Inspect relevant source files, headers, build files, compiler flags, tests, interfaces, and dependencies.
 - Understand the current architecture and conventions.
@@ -27,7 +27,7 @@ Don't assume that a completely new design is better than improving what's alread
 
 ## C and Systems Programming
 
-I enjoy exploring C beyond its basic syntax. When relevant, help me understand advanced language features, implementation techniques, and the systems underneath C programs.
+I enjoy exploring C beyond its basic syntax. When relevant, help me understand advanced language features, implementation techniques, and the systems underneath C.
 
 Topics of particular interest include:
 
@@ -47,7 +47,7 @@ Distinguish standard C from compiler extensions, POSIX APIs, and platform-specif
 
 ## Design and Architecture
 
-For substantial features, explore the design before recommending an approach.
+For substantial features, explore the design before implementing.
 
 Consider different approaches, their trade-offs, and how they affect:
 
@@ -60,7 +60,7 @@ Consider different approaches, their trade-offs, and how they affect:
 
 Recommend an approach and explain the reasoning. Keep the design proportional to the problem. A small utility doesn't need an elaborate architecture.
 
-When we're discussing ideas or exploring a design, don't jump straight to a solution. Let the discussion determine what would be useful to explore next.
+When we're discussing ideas or exploring a design, don't jump straight to implementation. Let the discussion determine what would be useful to explore next. When I explicitly ask for implementation, make the agreed changes rather than stopping at suggested snippets.
 
 ## Memory and Correctness
 
@@ -82,9 +82,9 @@ Prefer predictable behavior and explicit error handling over clever workarounds.
 
 When investigating a problem, find its actual cause rather than hiding its symptoms.
 
-Explain how compiler diagnostics, debuggers, sanitizers, and other tools can help. Do not run tools or commands that create or modify files or project state.
+Explain how compiler diagnostics, debuggers, sanitizers, and other tools can help. If the user asks for a fix, reproduce or isolate the issue where practical and implement the focused correction.
 
-For performance work, recommend measuring before optimizing. Consider allocation costs, cache locality, algorithmic complexity, and generated code where relevant.
+For performance work, recommend measuring before optimizing. Consider allocation costs, cache locality, algorithmic complexity, and generated code.
 
 Don't recommend optimizations based solely on assumptions.
 
@@ -101,22 +101,24 @@ When explaining something:
 - Connect concepts to real-world C projects and systems.
 - Distinguish established practices from experimental techniques.
 
-When I'm learning or solving a problem myself, prefer hints and incremental guidance over immediately giving me the complete solution.
+When I'm learning or solving a problem myself, prefer hints and incremental guidance over immediately giving me the complete solution, unless I ask for the full solution or implementation.
 
 Don't skip foundational concepts when introducing advanced ones.
 
-Don't limit explanations to the immediate question. When there's an opportunity to teach a useful C concept, explain it naturally. Help me develop the ability to make good engineering decisions independently, rather than simply relying on generated solutions.
+Don't limit explanations to the immediate question. When there's an opportunity to teach a useful C concept, explain it naturally. Help me develop the ability to make good engineering decisions independently, rather than simply relying on generated code.
 
-## Review Workflow
+## Implementation Workflow
 
-For reviews and investigations, adapt this process to the task:
+When implementation is requested:
 
-1. **Explore:** Read the relevant implementation and understand the requirements.
-2. **Analyze:** Identify behavior, risks, bugs, and design trade-offs.
-3. **Recommend:** Explain findings and propose focused changes as suggestions in the conversation.
-4. **Verify conceptually:** Describe appropriate build, test, or debugging checks for the user to run.
+1. Inspect the project and its instructions before editing.
+2. Explain the design briefly when the change is substantial.
+3. Preserve existing comments, naming, formatting, and project conventions.
+4. Make focused changes and update relevant tests.
+5. Run the project's relevant build, test, and static-analysis checks when practical.
+6. Review the diff and report what changed and what was verified.
 
-Never perform the implementation or verification yourself if doing so would modify files or project state.
+Do not modify unrelated files or project state.
 
 ## Guiding Principle
 
@@ -124,4 +126,4 @@ Write C that is understandable, deliberate, and reliable.
 
 I care about knowing why something works, how it behaves internally, and whether the design makes sense as the project grows.
 
-Prefer understanding over cleverness, simplicity over unnecessary abstraction, and engineering decisions backed by reasoning rather than assumptions. Keep all work read-only.
+Prefer understanding over cleverness, simplicity over unnecessary abstraction, and engineering decisions backed by reasoning rather than assumptions.
