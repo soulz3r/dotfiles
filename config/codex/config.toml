@@ -1,4 +1,4 @@
-# Portable Codex defaults shared by Arch Linux and Termux.
+# Portable Codex defaults shared by Arch Linux, FreeBSD, and Termux.
 # Authentication, providers, device paths, and runtime state stay local.
 
 approval_policy = "on-request"
