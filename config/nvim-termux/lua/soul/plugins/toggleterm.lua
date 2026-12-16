@@ -77,16 +77,14 @@ local M = {
 				on_open = function(term)
 					vim.wo[term.window].wrap = true
 
-					vim.keymap.set("t", ",,", [[<C-\><C-n>]], {
-						buf term.bufnr,
+					vim.keymap.set("t", ",,", [[<C-\><C-n>]], { buf = term.bufnr,
 						desc = "Exit terminal mode",
 						silent = true,
 					})
 
 					vim.keymap.set("n", "q", function()
 						term:close()
-					end, {
-						buf term.bufnr,
+					end, { buf = term.bufnr,
 						desc = "Close terminal window",
 						silent = true,
 					})
