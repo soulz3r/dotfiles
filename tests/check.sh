@@ -384,7 +384,7 @@ if not logo_text.startswith("$1") or "\x1b" in logo_text:
 centerer = read("config/tools/fastfetch/shared.sh")
 for required in ('--logo-type file', '--logo-position top', '--pipe false',
                  'stty -onlcr', 'left_padding', 'logo_padding',
-                 '\\033[%sG', "printf '\\\\r'"):
+                 '\\033[%sG', "printf '\\r'"):
     if required not in centerer:
         raise SystemExit(f"Fastfetch centered terminal layout is missing: {required}")
 if "awk" in centerer:
