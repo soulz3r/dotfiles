@@ -161,7 +161,7 @@ ui_advanced_menu() {
 			b|B|"$UI_ESCAPE") return 1;;
 			q|Q) UI_MENU_RESULT=exit; return 0;;
 			'') printf 'Choose a setting, c to continue, b to go back, or q to quit.\n' >/dev/tty;;
-			*) printf 'Choose a listed option, c, b, or q.\n' >/dev/tty;;
+			*) printf 'Invalid choice. Choose a listed option, c, b, or q.\n' >/dev/tty;;
 		esac
 	done
 }

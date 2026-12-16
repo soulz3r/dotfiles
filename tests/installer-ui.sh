@@ -257,7 +257,7 @@ assert "Choose compositor" not in termux_options
 assert "3 desktop" not in termux_options
 print("PASS Advanced choices are filtered for Termux")
 
-invalid_advanced=run_pty(b"6\nx\nb\nq\n","Invalid")
+invalid_advanced=run_pty(b"6\nx\nb\nq\n","Invalid choice")
 print("PASS invalid Advanced choices are explained")
 
 verbose_menu_script = r'''
