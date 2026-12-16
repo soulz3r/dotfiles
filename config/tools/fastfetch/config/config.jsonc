@@ -3,7 +3,7 @@
     "logo": {
         "type": "file",
         "source": "$XDG_CONFIG_HOME/fastfetch/logo.txt",
-        "position": "top",
+        "position": "left",
         "padding": {
             "top": 1,
             "bottom": 1
