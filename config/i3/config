@@ -167,8 +167,5 @@ bindsym $mod+Ctrl+r restart
 bindsym $mod+Shift+e exec --no-startup-id i3-nagbar -t warning -m "Exit i3?" -B "Exit session" "i3-msg exit"
 
 bar {
-    position top
     font pango:Maple Mono NF 9
-    height 18
-    status_command sh -c 'exec i3status -c "${XDG_CONFIG_HOME:-$HOME/.config}/i3/i3status.conf"'
 }
