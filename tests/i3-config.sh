@@ -27,7 +27,9 @@ grep -Fq 'assign [class="(?i)firefox"] $ws2' "$config" || fail 'Firefox WEB assi
 ! grep -Fq '%a %d %b' config/i3/scripts/bar-status || fail 'date must not appear in the bar'
 grep -Fq '%I:%M %p' config/i3/scripts/bar-status || fail 'time-only bar clock is missing'
 grep -Fq 'vm.stats.vm.v_page_count' config/i3/scripts/bar-status || fail 'FreeBSD RAM usage source is missing'
-grep -Fq 'RAM %s' config/i3/scripts/bar-status || fail 'RAM percentage block is missing'
+grep -Fq 'RAM %s' config/i3/scripts/bar-status || fail 'RAM usage block is missing'
+grep -Fq 'hw.pagesize' config/i3/scripts/bar-status || fail 'RAM total must use the system page size'
+grep -Fq '%.1f/%.1fG %d%%' config/i3/scripts/bar-status || fail 'RAM used/total GiB and percentage format is missing'
 grep -Fq 'font pango:Maple Mono NF 9' "$config" || {
     printf 'FAIL i3bar must retain the Maple Mono font\n' >&2
     exit 1
