@@ -132,10 +132,8 @@ grep -Fxq 'xorg-xmodmap' packages/arch/desktop-i3.txt || fail 'Arch i3 profile m
 grep -Fq 'pgrep -x rofi' config/i3/scripts/rofi-toggle || fail 'shared Rofi controller must detect an open menu'
 grep -Fq 'pkill -x rofi' config/i3/scripts/rofi-toggle || fail 'shared Rofi controller must close an open menu'
 sh -n config/i3/scripts/rofi-toggle || fail 'shared Rofi controller shell syntax'
-grep -Fq 'scripts/volume-menu' "$config" || {
-    printf 'FAIL Rofi volume menu binding is missing\n' >&2
-    exit 1
-}
+grep -Fq 'bindsym $mod+Shift+m exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" volume' "$config" || fail 'Rofi volume shortcut must use the shared toggle controller'
+grep -Fq 'exec "$script_dir/volume-menu"' config/i3/scripts/rofi-toggle || fail 'shared Rofi controller must dispatch to the volume menu'
 grep -Fq 'bindsym $mod+Ctrl+Tab workspace back_and_forth' "$config" || {
     printf 'FAIL previous-workspace shortcut must not collide with the window switcher\n' >&2
     exit 1

@@ -306,7 +306,7 @@ link_git() {
 		fi
 	fi
 
-	# The included local file is intentionally untracked and machine-specific.
+	# The private local file is intentionally untracked and machine-specific.
 	if [[ ! -e "$dest_dir/config.local" && ! -L "$dest_dir/config.local" ]]; then
 		: > "$dest_dir/config.local" || return 1
 	fi

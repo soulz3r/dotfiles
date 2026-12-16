@@ -72,7 +72,7 @@ grep -Fq 'align = "right"' config/i3/i3status.conf || fail "i3 clock must remain
 [[ $(grep -n 'set \$ws1 ' config/i3/config | cut -d: -f1) -lt $(grep -n 'bindsym \$mod+1 workspace' config/i3/config | cut -d: -f1) ]] || fail "workspace variables must precede bindings"
 grep -Fq 'scripts/session' config/i3/config || fail "session startup is missing"
 grep -Fq 'scripts/audio' config/i3/config || fail "cross-platform audio helper is missing"
-grep -Fq 'scripts/power-menu' config/i3/config || fail "session menu is missing"
+grep -Fq 'bindsym $mod+Shift+p exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" power' config/i3/config || fail "session menu must use the shared Rofi toggle controller"\ngrep -Fq 'exec "$script_dir/power-menu"' config/i3/scripts/rofi-toggle || fail "shared Rofi controller must dispatch to the power menu"
 grep -Fq 'bindsym $mod+Shift+m exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" volume' config/i3/config || fail "volume shortcut must dispatch through the shared Rofi toggle controller"
 grep -Fq 'volume)' config/i3/scripts/rofi-toggle || fail "shared Rofi controller must expose volume dispatch"
 grep -Fq 'exec "$script_dir/volume-menu"' config/i3/scripts/rofi-toggle || fail "shared Rofi controller must launch the volume menu script"
