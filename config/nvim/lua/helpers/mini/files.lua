@@ -57,12 +57,12 @@ function M.setup()
 		callback = function(args)
 			local buf = args.data.buf_id
 			vim.keymap.set("n", "g~", set_cwd, { buf = buf, desc = "Set working directory" })
-			vim.keymap.set("n", "g.", toggle_hidden, { buffer = buf, desc = "Toggle hidden files" })
-			vim.keymap.set("n", "gx", open_entry, { buffer = buf, desc = "Open with system application" })
-			vim.keymap.set("n", "<leader>w", MiniFiles.synchronize, { buffer = buf, desc = "Synchronize changes" })
+			vim.keymap.set("n", "g.", toggle_hidden, { buf = buf, desc = "Toggle hidden files" })
+			vim.keymap.set("n", "gx", open_entry, { buf = buf, desc = "Open with system application" })
+			vim.keymap.set("n", "<leader>w", MiniFiles.synchronize, { buf = buf, desc = "Synchronize changes" })
 			vim.keymap.set("n", "<CR>", function()
 				MiniFiles.go_in({ close_on_file = true })
-			end, { buffer = buf, desc = "Enter directory or open file and close explorer" })
+			end, { buf = buf, desc = "Enter directory or open file and close explorer" })
 		end,
 	})
 	configured = true
