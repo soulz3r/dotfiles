@@ -4,7 +4,17 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 TEST_ROOT="$(mktemp -d)"
-trap 'rm -f -- "$ROOT/config/git/config.local"; rm -rf -- "$TEST_ROOT"' EXIT
+include_source="$ROOT/config/git/config.local"
+saved_include="$TEST_ROOT/original-config.local"
+if [[ -e "$include_source" || -L "$include_source" ]]; then
+    mv -- "$include_source" "$saved_include"
+fi
+cleanup_git_config_test() {
+    rm -f -- "$include_source"
+    if [[ -e "$saved_include" || -L "$saved_include" ]]; then mv -- "$saved_include" "$include_source"; fi
+    rm -rf -- "$TEST_ROOT"
+}
+trap cleanup_git_config_test EXIT
 
 export HOME="$TEST_ROOT/home"
 export XDG_CONFIG_HOME="$TEST_ROOT/config"

@@ -179,7 +179,7 @@ def run_pty(keys, expected, env_extra=None, interrupt=False, columns=80, command
             os.kill(p.pid, signal.SIGINT)
         else:
             os.write(master, keys)
-        deadline=time.monotonic()+5
+        deadline=time.monotonic()+4
         while time.monotonic()<deadline and p.poll() is None:
             ready,_,_=select.select([master],[],[],.1)
             if ready:
@@ -188,8 +188,11 @@ def run_pty(keys, expected, env_extra=None, interrupt=False, columns=80, command
                     if e.errno==errno.EIO: break
                     raise
         if p.poll() is None:
-            p.kill()
-            raise AssertionError("installer did not exit")
+            try: os.killpg(p.pid, signal.SIGKILL)
+            except ProcessLookupError: pass
+            p.wait()
+            tail=data.decode(errors="replace")[-1200:]
+            raise AssertionError(f"PTY child timed out waiting for {expected!r}; output tail:\\n{tail}")
         status=p.wait()
         while True:
             ready,_,_=select.select([master],[],[],.05)
