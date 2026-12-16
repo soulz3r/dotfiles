@@ -35,7 +35,7 @@ grep -Fq 'client.focused          $border_focus $background $bright' config/i3/c
 grep -Fq 'client.focused_inactive $border_muted $background $foreground' config/i3/config || fail "inactive focused window must use MinMax border and foreground"
 grep -Fq 'client.urgent           $red        $background $bright' config/i3/config || fail "urgent window must use MinMax error colors"
 grep -Fq 'font pango:Maple Mono NF 9' config/i3/config || fail "i3bar must retain the Maple Mono font"
-grep -Fq 'status_command exec sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/bar-status"' config/i3/config || fail "native i3bar status generator is missing"
+grep -Fq 'status_command sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/bar-status"' config/i3/config || fail "native i3bar status generator is missing"
 grep -Fq 'focused_workspace $background $signature $background' config/i3/config || fail "focused workspace must use MinMax signature green"
 grep -Fq 'inactive_workspace $background $comment $background' config/i3/config || fail "inactive workspace must use muted MinMax text"
 sh -n config/i3/scripts/bar-status || fail "i3bar status generator shell syntax"
