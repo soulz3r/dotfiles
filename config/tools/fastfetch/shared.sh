@@ -45,9 +45,8 @@ fastfetch() {
             ''|*[!0-9]*|0) columns=80 ;;
         esac
 
-        # The renderer counts UTF-8 continuation bytes explicitly, so its
-        # layout does not depend on the host's locale or AWK's multibyte mode.
-        LC_ALL=C awk \
+        # Keep the UTF-8 locale so AWK length() counts characters, not bytes.
+        awk \
             -v logo_file="$logo_source" \
             -v columns="$columns" \
             -f "$renderer" "$info_file" > "$rendered_file"
