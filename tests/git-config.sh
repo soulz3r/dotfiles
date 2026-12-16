@@ -69,8 +69,8 @@ local_config="$XDG_CONFIG_HOME/git/config.local"
     printf 'FAIL personal Git config was not migrated\n' >&2
     exit 1
 }
-[[ ! -e "$HOME/.gitconfig" ]] || {
-    printf 'FAIL legacy global Git config was not migrated\n' >&2
+[[ -L "$HOME/.gitconfig" ]] || {
+    printf 'FAIL migrated Git config was not exposed through ~/.gitconfig\n' >&2
     exit 1
 }
 [[ "$(git config --file "$local_config" --get user.name)" == "Local Test User" ]]
@@ -94,7 +94,8 @@ after="$(cksum "$local_config" | awk '{print $1}')"
     exit 1
 }
 
-# A pre-existing local file and legacy ~/.gitconfig must both survive.
+# A pre-existing local file and independent legacy ~/.gitconfig must both survive.
+rm -f "$HOME/.gitconfig"
 rm -rf "$XDG_CONFIG_HOME/git"
 mkdir -p "$XDG_CONFIG_HOME/git"
 cat > "$XDG_CONFIG_HOME/git/config.local" <<'EOF'
@@ -108,5 +109,6 @@ EOF
 link_git
 [[ "$(git config --file "$XDG_CONFIG_HOME/git/config.local" --get user.name)" == "Existing XDG User" ]]
 [[ "$(git config --file "$HOME/.gitconfig" --get user.email)" == "existing-home@example.invalid" ]]
+[[ "$(git config --global --get user.email)" == "existing-home@example.invalid" ]]
 
 printf 'PASS portable Git config, private identity migration, and GitHub CLI state exclusions\n'
