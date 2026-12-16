@@ -7,7 +7,7 @@ desktop shell.
 ## Features
 
 - MinMax Phosphor window colors with graphite surfaces, subdued #30384F borders, #2A2F44 inactive borders, muted #536B5B focused borders, and readable #C6CAD8 foregrounds; four named workspaces (MAIN, WEB, MUSIC, SOCIAL); a native i3bar statusline with MinMax workspace states, graphite surfaces, and Maple Mono NF typography; 8px inner gaps and 3px outer gaps.
-- A native i3bar status generator with live RAM usage percentage and a compact clock; memory usage is read from FreeBSD VM page counters without extra monitoring daemons.
+- A native i3bar status generator showing RAM used/total in GiB plus its percentage and a compact clock; memory usage is read from FreeBSD VM page counters without extra monitoring daemons.
 - Four named workspaces, Vim-style navigation, resize mode, scratchpad, floating
   windows, automatic Firefox placement on WEB, manual MUSIC and SOCIAL workspaces, and dialog rules.
 - Picom balanced, performance, and XRender compatibility profiles.
