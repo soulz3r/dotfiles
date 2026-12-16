@@ -73,7 +73,7 @@
         {
             "type": "shell",
             "key": "{#90}{$1}│ {#95}Shell       {#90}│",
-            "format": "{$2}{$3}{pretty-name} {#2}[{version}]"
+            "format": "{$2}{$3}{exe-name} {#2}[v{version}]"
         },
         {
             "type": "de",
