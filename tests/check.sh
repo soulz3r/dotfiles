@@ -176,7 +176,7 @@ grep -Fq '$XDG_CONFIG_HOME/fastfetch/logo.txt' config/tools/fastfetch/config/con
 grep -Fq '"type": "os"' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch native OS module is missing"
 grep -Fq '"keys": "#B8E49B"' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch keys must use Minmax Phosphor"
 ! grep -Eq '"(magenta|blue)"' config/tools/fastfetch/config/config.jsonc || fail "Fastfetch must not use the old blue/magenta palette"
-grep -Fq '"type": "file-raw"' config/tools/fastfetch/config/config.termux.jsonc || fail "Termux Fastfetch must use the raw-text logo backend"
+grep -Fq '"type": "file"' config/tools/fastfetch/config/config.termux.jsonc || fail "Termux Fastfetch must use the shared color-aware logo backend"
 grep -Fq 'config/tools/cargo/shared.sh' config/tools/README.md || grep -Fq 'Cargo' config/tools/README.md || fail "Cargo adapter documentation is missing"
 grep -Fq 'config/tools/neovim/shared.sh' config/tools/README.md || grep -Fq 'Neovim' config/tools/README.md || fail "Neovim adapter documentation is missing"
 grep -Fq 'set-option -g status on' config/tmux/tmux.conf || fail "tmux status bar must be enabled"
