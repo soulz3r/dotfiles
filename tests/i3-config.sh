@@ -24,10 +24,10 @@ grep -Fq 'font pango:Maple Mono NF 9' "$config" || {
     printf 'FAIL i3bar must retain the Maple Mono font\n' >&2
     exit 1
 }
-! grep -Eq 'status_command|position top|height [0-9]|workspace_buttons|tray_output|focused_workspace' "$config" || {
-    printf 'FAIL i3bar must retain default settings except for its font\n' >&2
-    exit 1
-}
+grep -Fq 'status_command exec sh "\${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/bar-status"' "$config" || fail 'i3bar status generator is missing'
+grep -Fq 'focused_workspace $background $signature $background' "$config" || fail 'i3bar focused workspace must use MinMax signature green'
+grep -Fq 'inactive_workspace $background $comment $background' "$config" || fail 'i3bar inactive workspace must use muted MinMax text'
+sh -n config/i3/scripts/bar-status || fail 'i3bar status generator shell syntax'
 sh -n config/i3/xinitrc || { printf 'FAIL Xinit startup script syntax\n' >&2; exit 1; }
 [[ -f "$config" ]] || { printf 'FAIL missing i3 config\n' >&2; exit 1; }
 
