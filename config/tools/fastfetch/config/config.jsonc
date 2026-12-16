@@ -341,20 +341,6 @@
       // {6}: MTU size in bytes - mtu
       // The default is something similar to "{1}".
     },
-    {
-      // localip IPv6
-      "type": "localip",
-      "key": "{#90}{$1}│ {#94}Local IPv6  {#90}│",
-      "showPrefixLen": true,
-      "showIpv4": false,
-      "showIpv6": true,
-      "format": "{$2}{$3}{ifname}: {ipv6}  {#2}[MTU:{mtu}]",
-      // fastfetch -h localip-format
-      // {2}: Local IPv6 address - ipv6
-      // {4}: Interface name - ifname
-      // {6}: MTU size in bytes - mtu
-      // The default is something similar to "{1}".
-    },
     // {
     //   "type": "dns",
     //   "key": "DNS",
