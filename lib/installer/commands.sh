@@ -27,7 +27,7 @@ Options:
   --ask                      Confirm once (interactive only) before replacing unmanaged destinations.
   --verbose                  Stream stage output as it runs.
   --quiet                    Suppress routine progress.
-  --component NAME           Link only shells, editors, desktop, or tools.
+  --component NAME           Link only shells, editors, desktop, tools, or codex.
   Optional stages:
   --deja                     Build Deja from source.
   --cliamp                   Install CLIAMP (FreeBSD build / Arch AUR).
@@ -94,7 +94,7 @@ parse_installer_args() {
 			--component)
 				(($#>=2)) || { ui_error "--component requires a name"; return 2; }
 				INSTALL_COMPONENT="$2"; shift
-				case "$INSTALL_COMPONENT" in shells|editors|desktop|tools) ;; *) ui_error "Unknown component: $INSTALL_COMPONENT"; return 2;; esac;;
+				case "$INSTALL_COMPONENT" in shells|editors|desktop|tools|codex) ;; *) ui_error "Unknown component: $INSTALL_COMPONENT"; return 2;; esac;;
 			-h|--help) show_help; INSTALL_COMMAND=help; return 0;;
 			*) ui_error "Unknown option: $1"; show_help >&2; return 2;;
 		esac
