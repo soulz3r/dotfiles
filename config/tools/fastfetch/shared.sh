@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 
 # Let Fastfetch render directly to the terminal. Its top-logo layout uses
-# cursor positioning; piping that output through awk corrupts the layout.
+# cursor positioning; piping that output through a text filter corrupts the layout.
 fastfetch() {
     if [ "$#" -gt 0 ]; then
         command fastfetch "$@"
