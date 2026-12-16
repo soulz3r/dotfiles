@@ -5,6 +5,7 @@ i3lock
 xss-lock
 rofi
 xcape
+xorg-xmodmap
 dunst
 picom
 feh
