@@ -16,6 +16,37 @@ grep -Fq 'set $background #151822' config/i3/config || fail "i3 background must 
 grep -Fq 'set $border #414458' config/i3/config || fail "i3 borders must use the subdued MinMax border"
 grep -Fq 'set $comment #62677F' config/i3/config || fail "i3 secondary text must use the updated neutral"
 grep -Fq 'client.unfocused        $border     $background $comment' config/i3/config || fail "inactive window text must remain readable"
+# Window borders, title text, i3bar surfaces, and status text must all use
+# the semantic MinMax Phosphor roles from minmax.nvim.
+for role in \
+    'set $background #151822' \
+    'set $surface #22283A' \
+    'set $border #414458' \
+    'set $comment #62677F' \
+    'set $disabled #777D99' \
+    'set $foreground #C6CAD8' \
+    'set $bright #D7E9C3' \
+    'set $signature #B8E49B' \
+    'set $cyan #83D9D0' \
+    'set $amber #F2AD72' \
+    'set $red #E58D91'; do
+    grep -Fq "$role" config/i3/config || fail "i3 is missing MinMax palette role: $role"
+done
+grep -Fq 'client.focused          $signature  $background $bright' config/i3/config || fail "focused window border and text must use MinMax signature/bright roles"
+grep -Fq 'client.focused_inactive $border     $background $foreground' config/i3/config || fail "inactive focused window must use MinMax border and foreground"
+grep -Fq 'client.urgent           $red        $background $bright' config/i3/config || fail "urgent window must use MinMax error colors"
+grep -Fq 'position top' config/i3/config || fail "i3bar must remain at the top"
+grep -Fq 'background $background' config/i3/config || fail "i3bar background must use MinMax background"
+grep -Fq 'statusline $foreground' config/i3/config || fail "i3bar text must use MinMax foreground"
+grep -Fq 'separator $border' config/i3/config || fail "i3bar separators must use MinMax border"
+grep -Fq 'focused_workspace  $background  $signature  $bright' config/i3/config || fail "focused workspace must use MinMax focused colors"
+grep -Fq 'active_workspace   $selection   $border     $foreground' config/i3/config || fail "active workspace must use MinMax selection colors"
+grep -Fq 'inactive_workspace $background $background  $comment' config/i3/config || fail "inactive workspace must use MinMax secondary text"
+grep -Fq 'color_good = "#B8E49B"' config/i3/i3status.conf || fail "i3status good state must use MinMax signature green"
+grep -Fq 'color_degraded = "#F2AD72"' config/i3/i3status.conf || fail "i3status warning state must use MinMax amber"
+grep -Fq 'color_bad = "#E58D91"' config/i3/i3status.conf || fail "i3status error state must use MinMax red"
+grep -Fq 'background-color: #151822' config/waybar/style.css || fail "Waybar background must match i3bar background"
+grep -Fq 'color: #C6CAD8' config/waybar/style.css || fail "Waybar foreground must match i3bar foreground"
 grep -Fq 'comment: #62677F;' config/i3/rofi/minmax-phosphor.rasi || fail "Rofi secondary text must use the updated neutral"
 grep -Fq 'group: 12' config/tools/lsd/config/colors.yaml || fail "lsd group labels must use readable spectral blue"
 grep -Fq 'older: 7' config/tools/lsd/config/colors.yaml || fail "lsd old-date text must remain readable"
