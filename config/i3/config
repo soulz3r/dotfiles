@@ -63,9 +63,9 @@ exec_always --no-startup-id xset r rate 200 75
 exec_always --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/session"'
 
 bindsym $mod+Return exec --no-startup-id $term
-bindsym $mod+d exec --no-startup-id sh -c 'rofi -show drun -config "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/config.rasi" -theme "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/minmax-phosphor.rasi"'
-bindsym $mod+Shift+d exec --no-startup-id sh -c 'rofi -show run -config "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/config.rasi" -theme "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/minmax-phosphor.rasi"'
-bindsym $mod+Shift+w exec --no-startup-id sh -c 'rofi -show window -config "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/config.rasi" -theme "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/minmax-phosphor.rasi"'
+bindsym $mod+d exec --no-startup-id sh -c 'pkill -x rofi || rofi -show drun -config "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/config.rasi" -theme "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/minmax-phosphor.rasi"'
+bindsym $mod+Shift+d exec --no-startup-id sh -c 'pkill -x rofi || rofi -show run -config "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/config.rasi" -theme "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/minmax-phosphor.rasi"'
+bindsym $mod+Shift+w exec --no-startup-id sh -c 'pkill -x rofi || rofi -show window -config "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/config.rasi" -theme "${XDG_CONFIG_HOME:-$HOME/.config}/i3/rofi/minmax-phosphor.rasi"'
 bindsym $mod+q kill
 
 bindsym $mod+h focus left
