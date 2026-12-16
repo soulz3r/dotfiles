@@ -10,6 +10,30 @@ grep -Fq 'exec_always --no-startup-id xset r rate 200 75' "$config" || {
     printf 'FAIL i3 keyboard repeat rate startup command is missing\\n' >&2
     exit 1
 }
+
+# Keep i3's native numeric workspace labels while retaining the MinMax colors.
+for number in {1..10}; do
+    grep -Fq "set \\$ws$number \"$number\"" "$config" || {
+        printf 'FAIL workspace $number must use its native numeric label\\n' >&2
+        exit 1
+    }
+done
+grep -Fq 'strip_workspace_numbers no' "$config" || {
+    printf 'FAIL i3bar must not strip native workspace numbers\\n' >&2
+    exit 1
+}
+grep -Fq 'focused_workspace  $background  $background  $bright' "$config" || {
+    printf 'FAIL MinMax focused workspace colors changed\\n' >&2
+    exit 1
+}
+grep -Fq 'workspace_buttons yes' "$config" || {
+    printf 'FAIL native i3 workspace buttons are disabled\\n' >&2
+    exit 1
+}
+grep -Fq 'order += "tztime local"' config/i3/i3status.conf || {
+    printf 'FAIL clock must remain the rightmost status item\\n' >&2
+    exit 1
+}
 sh -n config/i3/xinitrc || fail "Xinit startup script syntax"
 [[ -f "$config" ]] || { printf 'FAIL missing i3 config\n' >&2; exit 1; }
 
