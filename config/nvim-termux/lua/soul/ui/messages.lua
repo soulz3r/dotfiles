@@ -64,8 +64,8 @@ function M.open_output(title, output, filetype)
 		end
 		float.close(win)
 	end
-	vim.keymap.set("n", "q", close_output, { buffer = buf, silent = true, desc = "Close output window" })
-	vim.keymap.set("n", "<Esc>", close_output, { buffer = buf, silent = true, desc = "Close output window" })
+	vim.keymap.set("n", "q", close_output, { buf buf, silent = true, desc = "Close output window" })
+	vim.keymap.set("n", "<Esc>", close_output, { buf buf, silent = true, desc = "Close output window" })
 	return win
 end
 
