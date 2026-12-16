@@ -5,9 +5,25 @@
 printf '{"version":1,"click_events":false}\n[\n[]\n'
 
 while :; do
+    # FreeBSD reports physical page counts through the VM statistics sysctls.
+    ram_text=$(sysctl -n vm.stats.vm.v_page_count vm.stats.vm.v_free_count vm.stats.vm.v_cache_count 2>/dev/null |
+        awk '
+            NR == 1 { total = $1 }
+            NR == 2 { free_pages = $1 }
+            NR == 3 { cache_pages = $1 }
+            END {
+                if (total > 0) {
+                    used = total - free_pages - cache_pages
+                    if (used < 0) used = 0
+                    printf "%d%%", (used * 100 / total) + 0.5
+                }
+            }
+        ')
+
+    [ -n "$ram_text" ] || ram_text="--%"
     time_text=$(LC_TIME=C date '+%I:%M %p')
 
-    printf ',[{"full_text":" %s ","color":"#D7E9C3","background":"#22283A","border":"#30384F","border_top":3,"border_bottom":3,"border_left":8,"border_right":8,"separator":false}]\n' "$time_text"
+    printf ',[{"full_text":" RAM %s ","color":"#83D9D0","background":"#22283A","border":"#30384F","border_top":3,"border_bottom":3,"border_left":8,"border_right":8,"separator":false},{"full_text":" %s ","color":"#D7E9C3","background":"#22283A","border":"#30384F","border_top":3,"border_bottom":3,"border_left":8,"border_right":8,"separator":false}]\n' "$ram_text" "$time_text"
 
     sleep 1
 done
