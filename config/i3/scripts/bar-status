@@ -6,10 +6,8 @@ printf '{"version":1,"click_events":false}\n[\n[]\n'
 
 while :; do
     time_text=$(LC_TIME=C date '+%I:%M %p')
-    date_text=$(date '+%a %d %b')
 
-    printf ',[{"full_text":" 󰥔 %s ","color":"#D7E9C3","background":"#22283A","border":"#30384F","border_top":3,"border_bottom":3,"border_left":8,"border_right":8,"separator":false},' "$time_text"
-    printf '{"full_text":" 󰃭 %s ","color":"#C6CAD8","background":"#22283A","border":"#30384F","border_top":3,"border_bottom":3,"border_left":0,"border_right":8,"separator":false}]\n' "$date_text"
+    printf ',[{"full_text":" %s ","color":"#D7E9C3","background":"#22283A","border":"#30384F","border_top":3,"border_bottom":3,"border_left":8,"border_right":8,"separator":false}]\n' "$time_text"
 
     sleep 1
 done
