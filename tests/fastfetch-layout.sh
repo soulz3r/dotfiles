@@ -21,14 +21,14 @@ RAM  5144 MiB / 16258 MiB (32%)
 Colors  ████████████
 INFO
 
-export LC_CTYPE=C.UTF-8
+export LC_ALL=C
 awk \
     -v logo_file="$ROOT/config/tools/fastfetch/config/logo.txt" \
     -v columns=80 \
     -f "$ROOT/config/tools/fastfetch/render.awk" \
     "$TEMP_DIR/info.txt" > "$TEMP_DIR/output"
 
-python3 - "$TEMP_DIR/output" <<'PY'
+python3 - "$TEMP_DIR/output" "$ROOT/config/tools/fastfetch/config/logo.txt" <<'PY'
 import re
 import sys
 from pathlib import Path
@@ -46,24 +46,29 @@ if len(nonempty) != 19:
 
 logo = nonempty[:6]
 info = nonempty[6:]
-logo_indents = {len(line) - len(line.lstrip(" ")) for line in logo}
+source_logo = [
+    re.sub(r"\\$[1-9]", "", line)
+    for line in Path(sys.argv[2]).read_text().splitlines()
+]
 info_indents = {len(line) - len(line.lstrip(" ")) for line in info}
-if len(logo_indents) != 1:
-    raise SystemExit(f"Logo lines do not share one left edge: {sorted(logo_indents)}")
 if len(info_indents) != 1:
     raise SystemExit(f"Information lines do not share one left edge: {sorted(info_indents)}")
 
-logo_left = next(iter(logo_indents))
 info_left = next(iter(info_indents))
-logo_width = max(len(line) - logo_left for line in logo)
+logo_width = max(map(len, source_logo))
 info_width = max(len(line) - info_left for line in info)
 block_width = max(logo_width, info_width)
 expected_left = (80 - block_width) // 2
 if info_left != expected_left:
     raise SystemExit(f"Information block is not centered: expected {expected_left}, got {info_left}")
-if logo_left != info_left + (block_width - logo_width) // 2:
-    raise SystemExit("Logo is not centered over the information block")
 
+logo_padding = {
+    len(rendered) - len(rendered.lstrip(" ")) -
+    (len(source) - len(source.lstrip(" ")))
+    for rendered, source in zip(logo, source_logo)
+}
+if logo_padding != {info_left + (block_width - logo_width) // 2}:
+    raise SystemExit(f"Logo is not centered over the information block: {sorted(logo_padding)}")
 module_lines = [line[info_left:] for line in info if re.match(r"^\S+ +", line)]
 value_columns = set()
 for line in module_lines:
