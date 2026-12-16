@@ -18,12 +18,13 @@
             "keys": "#B8E49B"
         },
         "size": {
-            "ndigits": 0,
-            "maxPrefix": "MB"
+            "ndigits": 1,
+            "maxPrefix": "GB",
+            "binaryPrefix": "iec"
         },
         "key": {
             "type": "string",
-            "width": 10
+            "width": 8
         }
     },
     "modules": [
@@ -86,7 +87,7 @@
         {
             "type": "memory",
             "key": "RAM",
-            "format": "{used} / {total} ({percentage})"
+            "format": "{used} / {total} · {percentage}"
         },
         {
             "type": "colors",
