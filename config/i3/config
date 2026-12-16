@@ -36,8 +36,8 @@ set $ws9 "9"
 set $ws10 "10"
 
 font pango:Maple Mono NF 9
-default_border pixel 2
-default_floating_border pixel 2
+default_border pixel 1
+default_floating_border pixel 1
 hide_edge_borders smart
 focus_follows_mouse no
 mouse_warping none
@@ -172,7 +172,7 @@ bar {
     mode dock
     position top
     font pango:Maple Mono NF 9
-    height 28
+    height 18
     status_command sh -c 'exec i3status -c "${XDG_CONFIG_HOME:-$HOME/.config}/i3/i3status.conf"'
     tray_output primary
     workspace_buttons yes
@@ -182,7 +182,7 @@ bar {
         background $background
         statusline $foreground
         separator $border
-        focused_workspace  $background  $signature  $bright
+        focused_workspace  $background  $background  $bright
         active_workspace   $background  $border     $foreground
         inactive_workspace $background $background  $comment
         urgent_workspace   $background  $red        $bright
