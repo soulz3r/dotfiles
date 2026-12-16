@@ -213,15 +213,15 @@ def run_pty(keys, expected, env_extra=None, interrupt=False, columns=80, command
 
 menu=run_pty(b"q\n","What do you want to do?")
 assert "1  Full setup" in menu and "6  Advanced" in menu
-print("PASS numbered menu and quit")
+$, flush=True)
 
 blank_menu=run_pty(b"\nq\n","Choose a numbered action")
 assert "1  Full setup" in blank_menu
-print("PASS Enter does not silently select Full setup")
+$, flush=True)
 
 dumb_menu=run_pty(b"q\n","What do you want to do?", {"TERM":"dumb"})
 assert "1  Full setup" in dumb_menu
-print("PASS TERM=dumb keeps the plain-text menu interactive")
+$, flush=True)
 
 menu_script = r'''
 source "$ROOT/utils/ui"
@@ -232,15 +232,15 @@ printf "RESULT=%s\\n" "$UI_MENU_RESULT"
 '''
 for key, result in [(b"1\n","all"),(b"2\n","packages"),(b"3\n","link"),(b"4\n","repair"),(b"5\n","check")]:
     run_pty(key, "RESULT=" + result, command=menu_script)
-print("PASS every top-level menu action maps to its CLI command")
+$, flush=True)
 
 narrow=run_pty(b"q\n","What do you want to do?",columns=60)
 assert "1  Full setup" in narrow
-print("PASS narrow terminal menu")
+$, flush=True)
 
 advanced=run_pty(b"6\nb\nq\n","Advanced settings")
 assert "Dry run" in advanced and "c  Continue" in advanced
-print("PASS Advanced menu back-navigation")
+$, flush=True)
 
 compositor_script = r'''
 source "$ROOT/utils/ui"
@@ -252,16 +252,16 @@ ui_menu
 printf "RESULT=%s COMPOSITOR=%s\\n" "$UI_MENU_RESULT" "$UI_MENU_COMPOSITOR"
 '''
 compositor=run_pty(b"6\n7\n1\nc\n","RESULT=advanced-run COMPOSITOR=i3",command=compositor_script)
-print("PASS Arch compositor is configurable and waits for Continue")
+$, flush=True)
 
 termux_options=run_pty(b"6\nq\n","Advanced settings")
 assert "CLIAMP" not in termux_options and "yt-dlp" not in termux_options
 assert "Choose compositor" not in termux_options
 assert "3 desktop" not in termux_options
-print("PASS Advanced choices are filtered for Termux")
+$, flush=True)
 
 invalid_advanced=run_pty(b"6\nx\nb\nq\n","Invalid choice")
-print("PASS invalid Advanced choices are explained")
+$, flush=True)
 
 verbose_menu_script = r'''
 source "$ROOT/utils/ui"
@@ -274,7 +274,7 @@ printf "RESULT=%s VERBOSE=%s\\n" "$UI_MENU_RESULT" "$UI_MENU_VERBOSE"
 verbose_menu=run_pty(b"6\n3\nc\n","RESULT=advanced-run VERBOSE=1",command=verbose_menu_script)
 assert "Verbose logging  off" in verbose_menu
 assert "Verbose logging  on" in verbose_menu
-print("PASS Advanced verbose setting is retained until Continue")
+$, flush=True)
 
 combined=run_pty(b"6\n3\n4\n5\n1\nb\n6\n2\nc\n","Dry run complete", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
 assert "Output" in combined and "Verbose" in combined
@@ -282,18 +282,18 @@ assert "Dry run" in combined
 assert "editors component only" in combined
 assert "--deja" in combined
 assert "Cancelled" not in combined
-print("PASS multiple Advanced settings combine and dry-run without executing installation")
+$, flush=True)
 
 blank_confirmation=run_pty(b"1\n\n","Cancelled", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
 assert "[y/N]" in blank_confirmation
 assert "MOCK_CORE_EXECUTED" not in blank_confirmation
-print("PASS empty confirmation safely defaults to No")
+$, flush=True)
 
 verbose_declined=run_pty(b"6\n3\nc\nn\n","Proceed with full", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
 assert any(line.strip().startswith("Output") and "Verbose" in line for line in verbose_declined.splitlines())
 assert "Cancelled" in verbose_declined
 assert "MOCK_CORE_EXECUTED" not in verbose_declined
-print("PASS Advanced settings still require explicit confirmation")
+$, flush=True)
 
 substeps_script = r'''
 source "$ROOT/utils/ui"
@@ -310,23 +310,23 @@ assert "Official repositories" in substeps
 assert "AUR" in substeps
 assert "Managed tools already installed" in substeps
 assert "→" not in substeps, "running substeps must use the specified status glyphs only"
-print("PASS concise interactive substep status")
+$, flush=True)
 
 escaped=run_pty(b"6\n\x1b\nq\n","What do you want to do?")
 assert "Advanced" in escaped
-print("PASS Escape back-navigation")
+$, flush=True)
 
 quit_advanced=run_pty(b"6\nq\n","Cancelled")
-print("PASS q quits from Advanced")
+$, flush=True)
 
 dry=run_pty(b"6\n4\nc\n","Dry run complete", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
 assert "No log written (dry run)." in dry
-print("PASS menu dry-run path")
+$, flush=True)
 
 declined=run_pty(b"1\nn\n","Proceed with full", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
 assert "Cancelled" in declined
 assert "Invalid installer UI transition" not in declined
-print("PASS plan-to-confirm transition and safe cancellation")
+$, flush=True)
 
 recovery_script = r'''
 source "$ROOT/utils/ui"
@@ -359,16 +359,16 @@ assert "The following item failed:" in retried
 assert "Injected stage (exit status 1)" in retried
 assert "Retry failed steps" in retried
 assert "Full log" in retried
-print("PASS failure recovery retry")
+$, flush=True)
 skipped=run_pty(b"2\n","Injected stage skipped",command=recovery_script)
-print("PASS failure recovery skip")
+$, flush=True)
 shown=run_pty(b"3\n5\n","injected failure",{"LESS":"-F -X"},command=recovery_script,expected_status=1)
 assert "attempts=1" in shown
-print("PASS failure recovery show-log and abort")
+$, flush=True)
 paged=run_pty(b"4\n5\n","injected failure",{"PAGER":"cat"},command=recovery_script,expected_status=1)
 assert "attempts=1" in paged
-print("PASS failure recovery pager and abort")
+$, flush=True)
 run_pty(b"","Interrupted by INT",interrupt=True)
-print("PASS Ctrl-C without terminal mode changes")
+$, flush=True)
 PY
 echo "PASS installer interface regression tests"

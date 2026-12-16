@@ -131,6 +131,14 @@ installer_main() {
 				link) set -- link;;
 				repair) set -- repair;;
 				check) set -- status;;
+				advanced-run)
+					set -- full --profile "$UI_MENU_PROFILE"
+					if [[ "$PLATFORM" == arch ]]; then set -- "$@" --compositor "$UI_MENU_COMPOSITOR"; fi
+					case "$UI_MENU_OVERWRITE" in ask) set -- "$@" --ask;; force) set -- "$@" --force;; esac
+					((UI_MENU_DRY_RUN)) && set -- "$@" --dry-run
+					[[ -z "$UI_MENU_COMPONENT" ]] || set -- "$@" --component "$UI_MENU_COMPONENT"
+					for optional_action in "${UI_MENU_OPTIONAL[@]}"; do set -- "$@" "$optional_action"; done
+					;;
 				preview) set -- full --dry-run;;
 				deja) set -- --deja;;
 				cliamp) set -- --cliamp;;
@@ -183,7 +191,7 @@ installer_main() {
 			installer_print_report 2
 			return 2
 		fi
-		ui_confirm "Proceed with $INSTALL_COMMAND for $PLATFORM ($INSTALL_PROFILE)?" yes || {
+		ui_confirm "Proceed with $INSTALL_COMMAND for $PLATFORM ($INSTALL_PROFILE)?" no || {
 			INSTALL_CANCELLED=1
 			installer_print_report 0
 			return 0
