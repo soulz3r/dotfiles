@@ -363,6 +363,16 @@
     //   "type": "colors",
     //   "symbol": "background",
     // },
+    {
+      "type": "custom",
+      "key": "{#90}{$1}│ {#92}Quote       {#90}│",
+      "format": "{$2}{$3}“Be yourself; everyone else is already taken.”",
+    },
+    {
+      "type": "custom",
+      "key": "{#90}{$1}│ {#92}            {#90}│",
+      "format": "{$2}{$3}— Oscar Wilde",
+    },
     // CUSTOM - Button UI bar
     {
       "type": "custom",
