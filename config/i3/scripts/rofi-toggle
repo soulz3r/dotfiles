@@ -1,0 +1,35 @@
+#!/bin/sh
+# Shared Rofi controller for i3. Repeating any menu shortcut closes Rofi.
+set -u
+
+config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
+case "$config_home" in /*) ;; *) config_home="$HOME/.config" ;; esac
+config_dir="$config_home/i3"
+script_dir="$config_dir/scripts"
+
+if pgrep -x rofi >/dev/null 2>&1; then
+    pkill -x rofi
+    exit 0
+fi
+
+case "${1:-drun}" in
+    drun|run|window)
+        command -v rofi >/dev/null 2>&1 || {
+            printf 'Rofi is not installed.\\n' >&2
+            exit 1
+        }
+        exec rofi -show "$1" \
+            -config "$config_dir/rofi/config.rasi" \
+            -theme "$config_dir/rofi/minmax-phosphor.rasi"
+        ;;
+    power)
+        exec "$script_dir/power-menu"
+        ;;
+    volume)
+        exec "$script_dir/volume-menu"
+        ;;
+    *)
+        printf 'Usage: %s {drun|run|window|power|volume}\\n' "$0" >&2
+        exit 2
+        ;;
+esac
