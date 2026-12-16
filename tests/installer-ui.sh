@@ -258,7 +258,7 @@ assert "Verbose logging [on]" in verbose_menu
 print("PASS Advanced verbose logging toggles without starting installation")
 
 verbose_declined=run_pty(b"6\n5\nb\n1\nn\n","Proceed with full", {"TERMUX_VERSION":"ci","PREFIX":"/tmp"})
-assert "Output       Verbose" in verbose_declined
+assert any(line.strip().startswith("Output") and "Verbose" in line for line in verbose_declined.splitlines())
 assert "Cancelled" in verbose_declined
 assert "MOCK_CORE_EXECUTED" not in verbose_declined
 print("PASS selected verbose setting reaches the plan and still requires confirmation")
