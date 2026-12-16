@@ -23,6 +23,11 @@ link_codex() {
 		return 1
 	}
 
+	[[ "$codex_home" == /* ]] || {
+		ui_error "CODEX_HOME must be an absolute path: $codex_home"
+		return 1
+	}
+
 	# CODEX_HOME contains private runtime state. Link only managed config files.
 	mkdir -p -- "$codex_home" "$codex_home/rules" "$skills_home" || return 1
 
