@@ -108,13 +108,18 @@ for value in 'width: 460px' 'lines: 6' 'children: [ inputbar, message, listview,
     }
 done
 for binding in \
-    'bindsym $mod+d exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" drun' \
+    'bindsym F13 exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" drun' \
     'bindsym $mod+Shift+d exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" run' \
     'bindsym $mod+Tab exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" window' \
     'bindsym $mod+Shift+p exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" power' \
     'bindsym $mod+Shift+m exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" volume'; do
     grep -Fq "$binding" "$config" || fail "Rofi shortcut must use the shared toggle controller: $binding"
 done
+grep -Fq 'kb-cancel: "Escape,F13";' "$rofi_config" || fail 'Rofi must close on a standalone Super tap'
+grep -Fq 'start_once xcape xcape -e "Super_L=F13;Super_R=F13"' config/i3/scripts/session || fail 'standalone Super key handler is missing'
+grep -Fq 'xcape' packages/freebsd/desktop-i3.txt || fail 'FreeBSD i3 profile must install xcape'
+grep -Fq 'xcape' packages/arch/desktop-i3.txt || fail 'Arch i3 profile must install xcape'
+! grep -Fq 'bindsym $mod+d ' "$config" || fail 'application launcher must use a standalone Super tap, not Super+D'
 grep -Fq 'pgrep -x rofi' config/i3/scripts/rofi-toggle || fail 'shared Rofi controller must detect an open menu'
 grep -Fq 'pkill -x rofi' config/i3/scripts/rofi-toggle || fail 'shared Rofi controller must close an open menu'
 sh -n config/i3/scripts/rofi-toggle || fail 'shared Rofi controller shell syntax'
