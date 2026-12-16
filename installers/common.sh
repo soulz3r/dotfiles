@@ -149,7 +149,7 @@ install_neovim_plugins() {
 			"+lua assert(require('telescope'), 'Telescope failed to load')" +qa || verify_status=$?
 	else
 		nvim --headless \
-			"+lua local ok, err = pcall(function() require('telescope').load_extension('fzf') end); if not ok then vim.api.nvim_err_writeln('Telescope FZF native verification failed: ' .. tostring(err)); vim.cmd('cquit 1') end" \
+			"+lua local ok, err = pcall(function() require('telescope').load_extension('fzf') end); if not ok then io.stderr:write('Telescope FZF native verification failed: ' .. tostring(err) .. '\\n'); vim.cmd('cquit 1') end" \
 			+qa || verify_status=$?
 	fi
 	if ((verify_status != 0)); then
