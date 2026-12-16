@@ -11,6 +11,8 @@ start_once() {
     nohup "$@" >/dev/null 2>&1 </dev/null &
 }
 "$script_dir/display" >/dev/null 2>&1 || :
+# A lone Super tap emits F13; Super used with another key remains a modifier.
+start_once xcape xcape -e "Super_L=F13;Super_R=F13"
 "$script_dir/compositor" start
 start_once dunst dunst --config "$config_dir/dunstrc"
 start_once xsettingsd xsettingsd --config="$config_dir/xsettingsd.conf"
