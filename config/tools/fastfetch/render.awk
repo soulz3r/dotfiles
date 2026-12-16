@@ -10,10 +10,11 @@ function paint(color, value) {
 }
 
 # In the C locale, AWK counts UTF-8 bytes. Remove continuation bytes to count
-# code points; the logo and Fastfetch fields used here are single-cell glyphs.
+# code points; hexadecimal escapes avoid octal-range parsing issues in Termux AWK.
+# The logo and Fastfetch fields used here are single-cell glyphs.
 function char_width(value, copy, continuation_bytes) {
     copy = value
-    continuation_bytes = gsub(/[\200-\277]/, "", copy)
+    continuation_bytes = gsub(/[\x80-\xBF]/, "", copy)
     return length(value) - continuation_bytes
 }
 
