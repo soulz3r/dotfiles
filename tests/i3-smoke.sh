@@ -16,8 +16,8 @@ grep -Fq 'set $background #151822' config/i3/config || fail "i3 background must 
 grep -Fq 'set $border #30384F' config/i3/config || fail "i3 borders must use the subdued MinMax border"
 grep -Fq 'set $comment #62677F' config/i3/config || fail "i3 secondary text must use the updated neutral"
 grep -Fq 'client.unfocused        $border     $background $comment' config/i3/config || fail "inactive window text must remain readable"
-# Window borders, title text, i3bar surfaces, and status text must all use
-# the semantic MinMax Phosphor roles from minmax.nvim.
+# Window borders and title text use the semantic MinMax Phosphor roles
+# from minmax.nvim; native i3bar keeps its own default colors.
 for role in \
     'set $background #151822' \
     'set $surface #22283A' \
@@ -45,7 +45,7 @@ grep -Fq 'min_width = 12' config/i3/i3status.conf || fail "i3status clock width 
 ! grep -Fq 'min_width = 132' config/i3/i3status.conf || fail "i3status clock width must not reserve 132 characters"
 grep -Fq 'background-color: #151822' config/waybar/style.css || fail "Waybar background must match i3bar background"
 grep -Fq 'color: #C6CAD8' config/waybar/style.css || fail "Waybar foreground must match i3bar foreground"
-grep -Fq 'comment: #62677F;' config/i3/rofi/minmax-phosphor.rasi || fail "Rofi secondary text must use the updated neutral"
+grep -Fq 'secondary: #62677F;' config/i3/rofi/minmax-phosphor.rasi || fail "Rofi secondary text must use the updated neutral"
 grep -Fq 'group: 12' config/tools/lsd/config/colors.yaml || fail "lsd group labels must use readable spectral blue"
 grep -Fq 'older: 7' config/tools/lsd/config/colors.yaml || fail "lsd old-date text must remain readable"
 grep -Fq '#62677F' config/tools/bat/config/themes/Minmax-Phosphor.tmTheme || fail "bat invisibles must use the updated neutral"
