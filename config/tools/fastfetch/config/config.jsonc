@@ -171,7 +171,7 @@
       "type": "users",
       "key": "{#90}{$1}│ {#92}Users       {#90}│",
       "myselfOnly": false,
-      "format": "{$2}{$3}{1}@{host-name}  {#2}[IP:{client-ip}]  {#2}[Login time: {login-time}]",
+      "format": "{$2}{$3}{name}@{host-name}  {#2}[IP:{client-ip}]",
       // fastfetch -h users-format
       // {1}: User name - user-name
       // {2}: Host name - host-name
@@ -183,7 +183,7 @@
     {
       "type": "datetime",
       "key": "{#90}{$1}│ {#92}Datetime    {#90}│",
-      "format": "{$2}{$3}{year}-{month-pretty}-{day-in-month}  {hour-pretty}:{minute-pretty}:{second-pretty}  {#2}{weekday}  {#2}[W{week}] {#2}[UTC{offset-from-utc}]",
+      "format": "{$2}{$3}{weekday}, {month-name} {day-pretty}, {year}  {hour-12-pretty}:{minute-pretty}:{second-pretty} {am-pm}  {#2}[W{week}] {#2}[UTC{offset-from-utc}]",
       //fastfetch -h datetime-format
       // {1}: year - year
       // {4}: month with leading zero - month-pretty
@@ -238,7 +238,7 @@
       "type": "uptime",
       "key": "{#90}{$1}│ {#93}Uptime      {#90}│",
       //"format": "{$2}{$3}{days} Days {hours} Hours {minutes} Mins {seconds} Secs",
-      "format": "{$2}{$3}{days} Days + {hours}:{minutes}:{seconds}",
+      "format": "{$2}{$3}{days}d {hours}h {minutes}m {seconds}s",
       // fastfetch -h uptime-format
       // {1}: Days - days
       // {2}: Hours - hours
