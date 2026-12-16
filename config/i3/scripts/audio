@@ -1,21 +1,44 @@
 #!/bin/sh
 set -u
 action=${1:-}
+
 if command -v pactl >/dev/null 2>&1; then
     case "$action" in
         up) pactl set-sink-volume @DEFAULT_SINK@ +5% ;;
         down) pactl set-sink-volume @DEFAULT_SINK@ -5% ;;
+        set)
+            level=${2:-}
+            case "$level" in
+                ''|*[!0-9]*) printf 'Usage: %s set {0..100}\n' "$0" >&2; exit 2 ;;
+            esac
+            [ "$level" -le 100 ] || {
+                printf 'Volume must be between 0 and 100.\n' >&2
+                exit 2
+            }
+            pactl set-sink-volume @DEFAULT_SINK@ "${level}%"
+            ;;
         mute) pactl set-sink-mute @DEFAULT_SINK@ toggle ;;
         mic) pactl set-source-mute @DEFAULT_SOURCE@ toggle ;;
-        *) printf 'Usage: %s {up|down|mute|mic}\n' "$0" >&2; exit 2 ;;
+        *) printf 'Usage: %s {up|down|set {0..100}|mute|mic}\n' "$0" >&2; exit 2 ;;
     esac
 elif command -v mixer >/dev/null 2>&1; then
     case "$action" in
         up) mixer vol=+5% ;;
         down) mixer vol=-5% ;;
+        set)
+            level=${2:-}
+            case "$level" in
+                ''|*[!0-9]*) printf 'Usage: %s set {0..100}\n' "$0" >&2; exit 2 ;;
+            esac
+            [ "$level" -le 100 ] || {
+                printf 'Volume must be between 0 and 100.\n' >&2
+                exit 2
+            }
+            mixer "vol=${level}%"
+            ;;
         mute) mixer vol.mute=toggle ;;
         mic) mixer mic.mute=toggle ;;
-        *) printf 'Usage: %s {up|down|mute|mic}\n' "$0" >&2; exit 2 ;;
+        *) printf 'Usage: %s {up|down|set {0..100}|mute|mic}\n' "$0" >&2; exit 2 ;;
     esac
 else
     printf 'No supported volume controller found (pactl or mixer).\n' >&2
