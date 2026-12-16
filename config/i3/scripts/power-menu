@@ -1,25 +1,90 @@
 #!/bin/sh
 set -u
+
 config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
 case "$config_home" in /*) ;; *) config_home="$HOME/.config" ;; esac
 config_dir="$config_home/i3"
 script_dir="$config_dir/scripts"
-command -v rofi >/dev/null 2>&1 || { printf 'Rofi is not installed.\n' >&2; exit 1; }
-choice=$(printf '%s\n' 'Lock' 'Suspend' 'Logout' 'Reboot' 'Power off' | rofi -dmenu -i -p 'Session' -config "$config_dir/rofi/config.rasi" -theme "$config_dir/rofi/minmax-phosphor.rasi") || exit 0
-run_privileged() {
-    if [ "$(id -u)" -eq 0 ]; then "$@"
-    elif command -v doas >/dev/null 2>&1; then doas "$@"
-    elif command -v sudo >/dev/null 2>&1; then sudo "$@"
-    else printf 'doas or sudo is required for this power action.\n' >&2; return 1
+
+command -v rofi >/dev/null 2>&1 || {
+    printf 'Rofi is not installed.\n' >&2
+    exit 1
+}
+
+show_error() {
+    message=$1
+    if command -v rofi >/dev/null 2>&1; then
+        rofi -e "$message" \
+            -config "$config_dir/rofi/config.rasi" \
+            -theme "$config_dir/rofi/minmax-phosphor.rasi" >/dev/null 2>&1 || :
+    else
+        printf '%s\n' "$message" >&2
     fi
 }
+
+choice=$(printf '%s\n' 'Lock' 'Suspend' 'Logout' 'Reboot' 'Power off' |
+    rofi -dmenu -i -p 'Session' \
+        -config "$config_dir/rofi/config.rasi" \
+        -theme "$config_dir/rofi/minmax-phosphor.rasi") || exit 0
+
+# Rofi is not attached to a terminal, so doas/sudo must not try to prompt there.
+# Prefer pkexec: the session's polkit agent can display a graphical auth prompt.
+run_privileged() {
+    if [ "$(id -u)" -eq 0 ]; then
+        "$@"
+    elif command -v pkexec >/dev/null 2>&1; then
+        pkexec "$@"
+    elif command -v doas >/dev/null 2>&1; then
+        doas -n "$@"
+    elif command -v sudo >/dev/null 2>&1; then
+        sudo -n "$@"
+    else
+        printf 'No graphical privilege helper is available. Install polkit-gnome or configure passwordless doas.\n' >&2
+        return 1
+    fi
+}
+
+run_action() {
+    output=$("$@" 2>&1)
+    status=$?
+    if [ "$status" -ne 0 ]; then
+        if [ -n "$output" ]; then
+            show_error "$output"
+        else
+            show_error "Session action failed (exit $status): $*"
+        fi
+        return "$status"
+    fi
+}
+
 case "$choice" in
-    Lock) "$script_dir/lock" ;;
+    Lock)
+        run_action "$script_dir/lock"
+        ;;
     Suspend)
-        "$script_dir/lock"; sleep 1
-        case "$(uname -s)" in FreeBSD) run_privileged acpiconf -s 3 ;; *) systemctl suspend ;; esac ;;
-    Logout) i3-msg exit ;;
-    Reboot) case "$(uname -s)" in FreeBSD) run_privileged shutdown -r now ;; *) systemctl reboot ;; esac ;;
-    "Power off") case "$(uname -s)" in FreeBSD) run_privileged shutdown -p now ;; *) systemctl poweroff ;; esac ;;
-    *) exit 0 ;;
+        "$script_dir/lock" || exit $?
+        sleep 1
+        case "$(uname -s)" in
+            FreeBSD) run_action run_privileged /usr/sbin/acpiconf -s 3 ;;
+            *) run_action systemctl suspend ;;
+        esac
+        ;;
+    Logout)
+        run_action i3-msg exit
+        ;;
+    Reboot)
+        case "$(uname -s)" in
+            FreeBSD) run_action run_privileged /sbin/shutdown -r now ;;
+            *) run_action systemctl reboot ;;
+        esac
+        ;;
+    "Power off")
+        case "$(uname -s)" in
+            FreeBSD) run_action run_privileged /sbin/shutdown -p now ;;
+            *) run_action systemctl poweroff ;;
+        esac
+        ;;
+    *)
+        exit 0
+        ;;
 esac
