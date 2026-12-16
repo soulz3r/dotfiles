@@ -168,19 +168,6 @@
       // The default is something similar to "{6}{7}{8}".
     },
     {
-      "type": "users",
-      "key": "{#90}{$1}│ {#92}Users       {#90}│",
-      "myselfOnly": false,
-      "format": "{$2}{$3}{name}@{host-name}  {#2}[IP:{client-ip}]",
-      // fastfetch -h users-format
-      // {1}: User name - user-name
-      // {2}: Host name - host-name
-      // {3}: Session name - session
-      // {4}: Client IP - client-ip
-      // {5}: Login Time in local timezone - login-time
-      // The default is something similar to "{1}@{2} - login time {5}".
-    },
-    {
       "type": "datetime",
       "key": "{#90}{$1}│ {#92}Datetime    {#90}│",
       "format": "{$2}{$3}{weekday}, {month-name} {day-pretty}, {year}  {hour-12-pretty}:{minute-pretty}:{second-pretty} {am-pm}  {#2}[W{week}] {#2}[UTC{offset-from-utc}]",
