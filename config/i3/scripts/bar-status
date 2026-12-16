@@ -1,0 +1,21 @@
+#!/bin/sh
+# MinMax Phosphor status line for native i3bar.
+# Keep this script POSIX-sh compatible for FreeBSD and Linux.
+
+printf '{"version":1,"click_events":false}\n[\n'
+first=1
+
+while :; do
+    time_text=$(date '+%H:%M')
+    date_text=$(date '+%a %d %b')
+
+    if [ "$first" -eq 0 ]; then
+        printf ',\n'
+    fi
+
+    printf '[{"full_text":" 󰥔 %s ","color":"#D7E9C3","background":"#22283A","border":"#30384F","border_top":3,"border_bottom":3,"border_left":8,"border_right":8,"separator":false},' "$time_text"
+    printf '{"full_text":" 󰃭 %s ","color":"#C6CAD8","background":"#22283A","border":"#30384F","border_top":3,"border_bottom":3,"border_left":0,"border_right":8,"separator":false}]' "$date_text"
+
+    first=0
+    sleep 1
+done
