@@ -45,4 +45,16 @@ link_codex
 [[ ! -L "$CODEX_HOME/config.toml" ]]
 [[ "$(cat "$CODEX_HOME/config.toml")" == "private local config" ]]
 
-printf 'PASS Codex linking, idempotency, and user-state preservation\n'
+if CODEX_HOME="relative-codex-home" link_codex; then
+	printf 'FAIL relative CODEX_HOME was accepted\n' >&2
+	exit 1
+fi
+[[ ! -e "$ROOT/relative-codex-home" ]]
+
+grep -Fq 'approval_policy = "on-request"' "$ROOT/config/codex/config.toml"
+grep -Fq 'sandbox_mode = "workspace-write"' "$ROOT/config/codex/config.toml"
+grep -Fq 'A clear user request to implement' "$ROOT/config/codex/AGENTS.md"
+! grep -Fq 'All work is read-only' "$ROOT/config/codex/AGENTS.md"
+grep -Fq 'When I explicitly ask for implementation' "$ROOT/config/codex/skills/c-development/SKILL.md"
+
+printf 'PASS Codex linking, workspace permissions, idempotency, and user-state preservation\n'
