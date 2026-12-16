@@ -69,7 +69,7 @@ logo_padding = {
 }
 if logo_padding != {info_left + (block_width - logo_width) // 2}:
     raise SystemExit(f"Logo is not centered over the information block: {sorted(logo_padding)}")
-module_lines = [line[info_left:] for line in info if re.match(r"^\S+ +", line)]
+module_lines = [line[info_left:] for line in info if re.match(r"^\S+ +", line[info_left:]) ]
 value_columns = set()
 for line in module_lines:
     match = re.match(r"^(\S+)( +)", line)
