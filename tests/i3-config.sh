@@ -111,6 +111,14 @@ grep -Fq 'show-icons: false' "$rofi_config" || {
     printf 'FAIL Rofi style-3 compact text layout changed\n' >&2
     exit 1
 }
+grep -Fq 'kb-mode-next: "Control+Tab,Shift+Right"' "$rofi_config" || {
+    printf 'FAIL Rofi next-mode toggle is missing\n' >&2
+    exit 1
+}
+grep -Fq 'kb-mode-previous: "Control+Shift+Tab,Shift+Left"' "$rofi_config" || {
+    printf 'FAIL Rofi previous-mode toggle is missing\n' >&2
+    exit 1
+}
 if command -v rofi >/dev/null 2>&1; then
     rofi -no-config -rasi-validate "$rofi_theme" || {
         printf 'FAIL Rofi rejected the MinMax theme\n' >&2
