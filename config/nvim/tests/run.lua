@@ -53,7 +53,7 @@ test("core and UI setup", function()
 	vim.g.maplocalleader = " "
 
 	require("core.options").setup()
-	assert(vim.o.clipboard == "unnamedplus")
+	assert(vim.o.clipboard == "", "PC should keep native Neovim registers; system clipboard is explicit")
 	assert(vim.o.undofile)
 	assert(vim.o.foldmethod == "manual", "nvim-ufo requires manual folding")
 	assert(vim.o.undodir == vim.fn.stdpath("state") .. "/undo")
