@@ -91,6 +91,11 @@ git config --file ~/.config/git/config.local user.email "you@example.com"
 Credential helpers, signing keys, SSH paths, and other host-specific Git
 settings belong in that same local file, not in the repository.
 
+Zsh plugin repositories are kept under `$XDG_DATA_HOME/zsh/plugins`. Shell
+startup only loads plugins already installed there. Run `zplugin-install`
+inside Zsh to install missing fallback plugins, and `zplugin-update` when you
+want to update those checkouts explicitly.
+
 GitHub CLI authentication is independent of Git configuration. Authenticate
 each machine with `gh auth login`; keep its authentication state in the
 GitHub CLI's user configuration and never copy it into this repository.

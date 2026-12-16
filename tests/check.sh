@@ -7,7 +7,7 @@ cd "$ROOT"
 pass() { printf 'PASS %s\n' "$*"; }
 fail() { printf 'FAIL %s\n' "$*" >&2; exit 1; }
 
-for script in install debug utils/ui ui/app.sh ui/header.sh ui/theme.sh ui/terminal.sh ui/status.sh ui/progress.sh ui/prompt.sh ui/menu.sh ui/plan.sh ui/failure.sh ui/summary.sh lib/installer/commands.sh lib/installer/main.sh lib/installer/stages.sh lib/installer/report.sh lib/installer/diagnostics.sh tests/installer-stage.sh tests/fastfetch-layout.sh tests/installer-cli.sh tests/package-manifests.sh installers/common.sh installers/arch.sh installers/freebsd.sh tests/installer-ui.sh tests/freebsd-installer.sh tests/freebsd-package-catalogue.sh tests/termux-smoke.sh tests/xdg-paths.sh tests/i3-linking.sh tests/i3-config.sh tests/freebsd-cliamp-build.sh tests/neovim-plugin-smoke.sh tests/link-safety.sh tests/theme-tools.sh tests/git-config.sh; do
+for script in install debug utils/ui ui/app.sh ui/header.sh ui/theme.sh ui/terminal.sh ui/status.sh ui/progress.sh ui/prompt.sh ui/menu.sh ui/plan.sh ui/failure.sh ui/summary.sh lib/installer/commands.sh lib/installer/main.sh lib/installer/stages.sh lib/installer/report.sh lib/installer/diagnostics.sh tests/installer-stage.sh tests/fastfetch-layout.sh tests/installer-cli.sh tests/package-manifests.sh installers/common.sh installers/arch.sh installers/freebsd.sh tests/installer-ui.sh tests/freebsd-installer.sh tests/freebsd-package-catalogue.sh tests/termux-smoke.sh tests/xdg-paths.sh tests/i3-linking.sh tests/i3-config.sh tests/freebsd-cliamp-build.sh tests/neovim-plugin-smoke.sh tests/link-safety.sh tests/theme-tools.sh tests/git-config.sh tests/zsh-plugin-startup.sh; do
 	bash -n "$script" || fail "Bash syntax: $script"
 done
 
@@ -32,6 +32,7 @@ bash tests/i3-smoke.sh || fail "i3 desktop regression tests"
 bash tests/fastfetch-layout.sh || fail "Fastfetch centered layout regression tests"
 bash tests/theme-tools.sh || fail "MinMax CLI tool theme regression tests"
 bash tests/git-config.sh || fail "Git identity and authentication isolation"
+bash tests/zsh-plugin-startup.sh || fail "Zsh plugin startup must not access the network"
 bash tests/package-manifests.sh || fail "package manifest validation"
 bash tests/installer-cli.sh || fail "installer CLI and profile tests"
 bash tests/installer-stage.sh || fail "installer stage logging and failure tests"
