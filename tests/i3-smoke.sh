@@ -13,7 +13,7 @@ pass "i3 helper shell syntax"
 
 grep -Fq 'set $ws1 "1:term"' config/i3/config || fail "workspace 1 is missing"
 grep -Fq 'set $background #151822' config/i3/config || fail "i3 background must use MinMax graphite"
-grep -Fq 'set $border #414458' config/i3/config || fail "i3 borders must use the subdued MinMax border"
+grep -Fq 'set $border #30384F' config/i3/config || fail "i3 borders must use the subdued MinMax border"
 grep -Fq 'set $comment #62677F' config/i3/config || fail "i3 secondary text must use the updated neutral"
 grep -Fq 'client.unfocused        $border     $background $comment' config/i3/config || fail "inactive window text must remain readable"
 # Window borders, title text, i3bar surfaces, and status text must all use
@@ -21,7 +21,7 @@ grep -Fq 'client.unfocused        $border     $background $comment' config/i3/co
 for role in \
     'set $background #151822' \
     'set $surface #22283A' \
-    'set $border #414458' \
+    'set $border #30384F' \
     'set $comment #62677F' \
     'set $disabled #777D99' \
     'set $foreground #C6CAD8' \
@@ -32,8 +32,8 @@ for role in \
     'set $red #E58D91'; do
     grep -Fq "$role" config/i3/config || fail "i3 is missing MinMax palette role: $role"
 done
-grep -Fq 'client.focused          $signature  $background $bright' config/i3/config || fail "focused window border and text must use MinMax signature/bright roles"
-grep -Fq 'client.focused_inactive $border     $background $foreground' config/i3/config || fail "inactive focused window must use MinMax border and foreground"
+grep -Fq 'client.focused          $border_focus $background $bright' config/i3/config || fail "focused window border and text must use MinMax signature/bright roles"
+grep -Fq 'client.focused_inactive $border_muted $background $foreground' config/i3/config || fail "inactive focused window must use MinMax border and foreground"
 grep -Fq 'client.urgent           $red        $background $bright' config/i3/config || fail "urgent window must use MinMax error colors"
 grep -Fq 'position top' config/i3/config || fail "i3bar must remain at the top"
 grep -Fq 'background $background' config/i3/config || fail "i3bar background must use MinMax background"
