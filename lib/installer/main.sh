@@ -102,6 +102,7 @@ installer_run_selected() {
 }
 
 installer_main() {
+	local optional_action
 	detect_platform
 	if [[ -z "${INSTALL_COMPOSITOR:-}" ]]; then
 		if [[ "$PLATFORM" == freebsd ]]; then INSTALL_COMPOSITOR=i3; else INSTALL_COMPOSITOR=hyprland; fi
@@ -130,14 +131,21 @@ installer_main() {
 				link) set -- link;;
 				repair) set -- repair;;
 				check) set -- status;;
-				advanced-run)
-					set -- full --profile "$UI_MENU_PROFILE"
-					if [[ "$UI_PLATFORM" == arch ]]; then set -- "$@" --compositor "$UI_MENU_COMPOSITOR"; fi
-					case "$UI_MENU_OVERWRITE" in ask) set -- "$@" --ask;; force) set -- "$@" --force;; esac
-					((UI_MENU_DRY_RUN)) && set -- "$@" --dry-run
-					[[ -z "$UI_MENU_COMPONENT" ]] || set -- "$@" --component "$UI_MENU_COMPONENT"
-					for optional_action in "${UI_MENU_OPTIONAL[@]}"; do set -- "$@" "$optional_action"; done
-					;;
+				preview) set -- full --dry-run;;
+				deja) set -- --deja;;
+				cliamp) set -- --cliamp;;
+				fonts) set -- --fonts;;
+				ytdlp) set -- --yt-dlp;;
+				profile-terminal) INSTALL_PROFILE=terminal; set -- full --profile terminal;;
+				profile-desktop) INSTALL_PROFILE=desktop; set -- full --profile desktop;;
+				profile-minimal) INSTALL_PROFILE=minimal; set -- full --profile minimal;;
+				force) set -- full --force;;
+				component-shells) set -- link --component shells;;
+				component-editors) set -- link --component editors;;
+				component-desktop) set -- link --component desktop;;
+				component-tools) set -- link --component tools;;
+				compositor-i3) INSTALL_COMPOSITOR=i3; set -- full --compositor i3;;
+				compositor-hyprland) INSTALL_COMPOSITOR=hyprland; set -- full --compositor hyprland;;
 				*) INSTALL_CANCELLED=1; installer_print_report 0; return 0;;
 			esac
 			if ((UI_MENU_VERBOSE)); then set -- "$@" --verbose; fi
@@ -175,7 +183,7 @@ installer_main() {
 			installer_print_report 2
 			return 2
 		fi
-		ui_confirm "Proceed with $INSTALL_COMMAND for $PLATFORM ($INSTALL_PROFILE)?" no || {
+		ui_confirm "Proceed with $INSTALL_COMMAND for $PLATFORM ($INSTALL_PROFILE)?" yes || {
 			INSTALL_CANCELLED=1
 			installer_print_report 0
 			return 0
