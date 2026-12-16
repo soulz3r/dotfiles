@@ -15,9 +15,9 @@ fastfetch() {
         ''|*[!0-9]*|0) columns=80 ;;
     esac
 
-    # The desktop profile's widest fixed module is 34 cells. Termux's
+    # The desktop profile's widest current module is about 42 cells. Termux's
     # memory/storage values need a little more room.
-    info_width=34
+    info_width=42
     [ -n "${PREFIX:-}" ] && info_width=40
 
     logo_width=0
