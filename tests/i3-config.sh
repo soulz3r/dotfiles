@@ -108,19 +108,16 @@ for value in 'width: 460px' 'lines: 6' 'children: [ inputbar, message, listview,
     }
 done
 for binding in \
-    'bindsym $mod+d exec --no-startup-id sh -c '\''pkill -x rofi || rofi -show drun' \
-    'bindsym $mod+Shift+d exec --no-startup-id sh -c '\''pkill -x rofi || rofi -show run' \
-    'bindsym $mod+Tab exec --no-startup-id sh -c '\''pkill -x rofi || rofi -show window' \
-    'bindsym $mod+Shift+m exec --no-startup-id sh -c '\''pkill -x rofi ||'; do
-    grep -Fq "$binding" "$config" || {
-        printf 'FAIL Rofi launcher shortcut must toggle the running process: %s\n' "$binding" >&2
-        exit 1
-    }
+    'bindsym $mod+d exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" drun' \
+    'bindsym $mod+Shift+d exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" run' \
+    'bindsym $mod+Tab exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" window' \
+    'bindsym $mod+Shift+p exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" power' \
+    'bindsym $mod+Shift+m exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" volume'; do
+    grep -Fq "$binding" "$config" || fail "Rofi shortcut must use the shared toggle controller: $binding"
 done
-grep -Fq 'bindsym $mod+Shift+p exec --no-startup-id sh -c '\''pkill -x rofi ||' "$config" || {
-    printf 'FAIL session menu shortcut must toggle Rofi\\n' >&2
-    exit 1
-}
+grep -Fq 'pgrep -x rofi' config/i3/scripts/rofi-toggle || fail 'shared Rofi controller must detect an open menu'
+grep -Fq 'pkill -x rofi' config/i3/scripts/rofi-toggle || fail 'shared Rofi controller must close an open menu'
+sh -n config/i3/scripts/rofi-toggle || fail 'shared Rofi controller shell syntax'
 grep -Fq 'scripts/volume-menu' "$config" || {
     printf 'FAIL Rofi volume menu binding is missing\n' >&2
     exit 1
