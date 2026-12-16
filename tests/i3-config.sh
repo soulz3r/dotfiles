@@ -107,6 +107,10 @@ for binding in \
         exit 1
     }
 done
+grep -Fq 'bindsym $mod+Shift+p exec --no-startup-id sh -c '\''pkill -x rofi ||' "$config" || {
+    printf 'FAIL session menu shortcut must toggle Rofi\\n' >&2
+    exit 1
+}
 grep -Fq 'scripts/volume-menu' "$config" || {
     printf 'FAIL Rofi volume menu binding is missing\n' >&2
     exit 1
