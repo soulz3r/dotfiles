@@ -56,7 +56,7 @@ function M.setup()
 		pattern = "MiniFilesBufferCreate",
 		callback = function(args)
 			local buf = args.data.buf_id
-			vim.keymap.set("n", "g~", set_cwd, { buffer = buf, desc = "Set working directory" })
+			vim.keymap.set("n", "g~", set_cwd, { buf = buf, desc = "Set working directory" })
 			vim.keymap.set("n", "g.", toggle_hidden, { buffer = buf, desc = "Toggle hidden files" })
 			vim.keymap.set("n", "gx", open_entry, { buffer = buf, desc = "Open with system application" })
 			vim.keymap.set("n", "<leader>w", MiniFiles.synchronize, { buffer = buf, desc = "Synchronize changes" })
