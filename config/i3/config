@@ -54,7 +54,7 @@ client.background       $background
 
 exec_always --no-startup-id xset r rate 200 75
 # Keep xcape attached to i3's launched process instead of backgrounding a shell job.
-exec_always --no-startup-id  xcape -e 'Super_L=F13'
+exec_always --no-startup-id sh -c 'config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}; pkill -x xcape 2>/dev/null || :; xmodmap "$config_home/i3/Xmodmap" && exec xcape -e "Super_L=F13;Super_R=F13"'
 
 exec_always --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/session"'
 
