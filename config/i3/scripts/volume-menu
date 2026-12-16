@@ -1,0 +1,39 @@
+#!/bin/sh
+set -u
+
+config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
+case "$config_home" in /*) ;; *) config_home="$HOME/.config" ;; esac
+config_dir="$config_home/i3"
+script_dir="$config_dir/scripts"
+
+command -v rofi >/dev/null 2>&1 || {
+    printf 'Rofi is not installed.\\n' >&2
+    exit 1
+}
+
+choice=$(printf '%s\\n' \
+    'Volume up (+5%)' \
+    'Volume down (-5%)' \
+    'Toggle output mute' \
+    'Toggle microphone mute' \
+    'Open graphical mixer' |
+    rofi -dmenu -i -p 'Volume' \
+        -config "$config_dir/rofi/config.rasi" \
+        -theme "$config_dir/rofi/minmax-phosphor.rasi") || exit 0
+
+case "$choice" in
+    'Volume up (+5%)') "$script_dir/audio" up ;;
+    'Volume down (-5%)') "$script_dir/audio" down ;;
+    'Toggle output mute') "$script_dir/audio" mute ;;
+    'Toggle microphone mute') "$script_dir/audio" mic ;;
+    'Open graphical mixer')
+        if command -v pavucontrol >/dev/null 2>&1; then
+            pavucontrol
+        elif command -v notify-send >/dev/null 2>&1; then
+            notify-send 'MinMax Phosphor' 'No graphical mixer is installed. Volume keys and this menu still work.'
+        else
+            printf 'No graphical mixer is installed.\\n' >&2
+        fi
+        ;;
+    *) exit 0 ;;
+esac
