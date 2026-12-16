@@ -34,7 +34,9 @@ return {
 					vim.lsp.buf.format({ async = true })
 				end, "Format buffer")
 				map("<leader>lw", vim.lsp.buf.workspace_symbol, "Workspace symbols")
-				map("<leader>lS", vim.lsp.buf.document_symbol, "Document symbols")
+				map("<leader>lS", function()
+					require("telescope.builtin").lsp_document_symbols()
+				end, "Document symbols")
 				map("<leader>lo", vim.diagnostic.open_float, "Show diagnostics")
 			end
 
