@@ -29,10 +29,11 @@ fastfetch() {
             exit $?
         }
         info_file="$temp_dir/info.txt"
+        rendered_file="$temp_dir/rendered.txt"
 
         command fastfetch --pipe true --logo none --key-width 0 > "$info_file"
         result=$?
-        if [ "$result" -ne 0 ]; then
+        if [ "$result" -ne 0 ] || [ ! -s "$info_file" ]; then
             rm -rf "$temp_dir"
             command fastfetch
             exit $?
@@ -43,34 +44,18 @@ fastfetch() {
             ''|*[!0-9]*|0) columns=80 ;;
         esac
 
-        # AWK must count UTF-8 glyphs as terminal cells, not as encoded bytes.
-        render_locale=
-        charmap=$(locale charmap 2>/dev/null)
-        case "$charmap" in
-            UTF-8|UTF8)
-                render_locale=current
-                ;;
-            *)
-                render_locale=$(locale -a 2>/dev/null |
-                    awk 'tolower($0) ~ /utf-?8/ { print; exit }')
-                ;;
-        esac
+        # The renderer counts UTF-8 continuation bytes explicitly, so its
+        # layout does not depend on the host's locale or AWK's multibyte mode.
+        LC_ALL=C awk \
+            -v logo_file="$logo_source" \
+            -v columns="$columns" \
+            -f "$renderer" "$info_file" > "$rendered_file"
+        result=$?
 
-        if [ -z "$render_locale" ]; then
-            rm -rf "$temp_dir"
-            command fastfetch
-            exit $?
-        fi
-
-        if [ "$render_locale" = current ]; then
-            awk -v logo_file="$logo_source" -v columns="$columns" \
-                -f "$renderer" "$info_file"
-            result=$?
+        if [ "$result" -eq 0 ]; then
+            cat "$rendered_file"
         else
-            LC_CTYPE="$render_locale" awk \
-                -v logo_file="$logo_source" \
-                -v columns="$columns" \
-                -f "$renderer" "$info_file"
+            command fastfetch
             result=$?
         fi
 
