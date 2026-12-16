@@ -21,14 +21,6 @@ ui_menu_toggle_optional() {
 	fi
 }
 
-ui_menu_back_or_quit() {
-	case "$1" in
-		b|B|"$UI_ESCAPE") return 1;;
-		q|Q) UI_MENU_RESULT=exit; return 0;;
-		*) return 2;;
-	esac
-}
-
 ui_menu() {
 	local choice
 	((UI_INTERACTIVE)) || return 1
