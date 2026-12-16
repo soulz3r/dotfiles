@@ -13,6 +13,5 @@ require("core.autocmds").setup()
 require("ui").setup()
 require("core.keymaps").setup()
 require("core.lazy").setup()
-require("core.theme").setup()
 
 vim.g.cvim_config_loaded = true
