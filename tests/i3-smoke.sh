@@ -44,7 +44,7 @@ grep -Fq 'background $background' config/i3/config || fail "i3bar background mus
 grep -Fq 'statusline $foreground' config/i3/config || fail "i3bar text must use MinMax foreground"
 grep -Fq 'separator $border' config/i3/config || fail "i3bar separators must use MinMax border"
 grep -Fq 'focused_workspace  $background  $signature  $bright' config/i3/config || fail "focused workspace must use MinMax focused colors"
-grep -Fq 'active_workspace   $background  $border     $foreground' config/i3/config || fail "active workspace must use the flat MinMax background"
+grep -Fq 'active_workspace    $background $background $foreground' config/i3/config || fail "active workspace must use the flat MinMax background"
 grep -Fq 'inactive_workspace $background $background  $comment' config/i3/config || fail "inactive workspace must use MinMax secondary text"
 grep -Fq 'color_good = "#B8E49B"' config/i3/i3status.conf || fail "i3status good state must use MinMax signature green"
 grep -Fq 'color_degraded = "#F2AD72"' config/i3/i3status.conf || fail "i3status warning state must use MinMax amber"
