@@ -115,10 +115,8 @@ bindsym $mod+Ctrl+Right workspace next
 bindsym $mod+Ctrl+Left workspace prev
 bindsym $mod+Ctrl+Tab workspace back_and_forth
 
-# Keep common desktop applications on their dedicated workspaces.
-assign [class="(?i)firefox|librewolf|chromium|google-chrome|brave-browser|microsoft-edge"] $ws2
-assign [class="(?i)spotify|strawberry|tauon|audacious|rhythmbox|lollypop|clementine|deadbeef|quodlibet|vlc"] $ws3
-assign [class="(?i)discord|vesktop|telegramdesktop|signal|element|slack|teams|whatsapp"] $ws4
+# Firefox opens on WEB. Set MUSIC after confirming CLIAMP's X11 WM_CLASS.
+assign [class="(?i)firefox"] $ws2
 
 for_window [class="Pavucontrol|pavucontrol"] floating enable
 for_window [class="Nm-connection-editor"] floating enable
