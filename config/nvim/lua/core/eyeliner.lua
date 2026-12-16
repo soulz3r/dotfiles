@@ -90,7 +90,7 @@ local function motion_mapping(motion)
 	return function()
 		local char = vim.fn.getcharstr()
 
-		if char == "" or char == "\\27" or vim.fn.strchars(char) ~= 1 then
+		if char == "" or char:byte() == 27 or vim.fn.strchars(char) ~= 1 then
 			return
 		end
 
