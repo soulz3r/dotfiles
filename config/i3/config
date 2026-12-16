@@ -155,7 +155,7 @@ bindsym XF86MonBrightnessDown exec --no-startup-id sh -c 'command -v brightnessc
 bindsym Print exec --no-startup-id flameshot gui
 bindsym $mod+Print exec --no-startup-id flameshot full
 bindsym $mod+Shift+x exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/lock"'
-bindsym $mod+Shift+p exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/power-menu"'
+bindsym $mod+Shift+p exec --no-startup-id sh -c 'pkill -x rofi || "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/power-menu"'
 bindsym $mod+Shift+m exec --no-startup-id sh -c 'pkill -x rofi || "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/volume-menu"'
 bindsym $mod+Shift+o exec --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/wallpaper" random'
 bindsym $mod+Shift+v exec --no-startup-id sh -c 'command -v copyq >/dev/null 2>&1 && copyq toggle'
