@@ -9,12 +9,20 @@ function paint(color, value) {
     return "\033[" color "m" value "\033[0m"
 }
 
+# In the C locale, AWK counts UTF-8 bytes. Remove continuation bytes to count
+# code points; the logo and Fastfetch fields used here are single-cell glyphs.
+function char_width(value, copy, continuation_bytes) {
+    copy = value
+    continuation_bytes = gsub(/[\\200-\\277]/, "", copy)
+    return length(value) - continuation_bytes
+}
+
 BEGIN {
     while ((getline line < logo_file) > 0) {
         sub(/\$[1-9]/, "", line)
         logo[++logo_count] = line
-        if (length(line) > logo_width) {
-            logo_width = length(line)
+        if (char_width(line) > logo_width) {
+            logo_width = char_width(line)
         }
     }
     close(logo_file)
@@ -28,14 +36,14 @@ BEGIN {
         key = substr($0, 1, split_at - 1)
         value = substr($0, split_at + 2)
 
-        if (length(key) > key_width) {
-            key_width = length(key)
+        if (char_width(key) > key_width) {
+            key_width = char_width(key)
         }
-        if (length(value) > value_width) {
-            value_width = length(value)
+        if (char_width(value) > value_width) {
+            value_width = char_width(value)
         }
-    } else if (length($0) > plain_width) {
-        plain_width = length($0)
+    } else if (char_width($0) > plain_width) {
+        plain_width = char_width($0)
     }
 }
 
@@ -55,7 +63,7 @@ END {
 
     print ""
     for (i = 1; i <= logo_count; ++i) {
-        printf "%s%s%s\n", spaces(logo_padding), paint("38;2;184;228;155", logo[i]), ""
+        printf "%s%s\n", spaces(logo_padding), paint("38;2;184;228;155", logo[i])
     }
 
     if (logo_count > 0 && info_count > 0) {
@@ -75,20 +83,10 @@ END {
         if (split_at > 0) {
             key = substr(line, 1, split_at - 1)
             value = substr(line, split_at + 2)
-            printf "%s%s%s", paint("38;2;184;228;155", key), spaces(key_width - length(key) + 2), ""
+            printf "%s%s", paint("38;2;184;228;155", key), spaces(key_width - char_width(key) + 2)
 
             if (key == "Colors") {
-                palette[1] = "38;2;184;228;155"
-                palette[2] = "38;2;145;223;121"
-                palette[3] = "38;2;131;217;208"
-                palette[4] = "38;2;141;188;240"
-                palette[5] = "38;2;189;167;242"
-                palette[6] = "38;2;242;173;114"
-                for (j = 1; j <= length(value); ++j) {
-                    color = palette[((j - 1) % 6) + 1]
-                    printf "\033[%sm%s", color, substr(value, j, 1)
-                }
-                print "\033[0m"
+                print paint("38;2;131;217;208", value)
             } else {
                 print paint("38;2;198;202;216", value)
             }
