@@ -64,10 +64,10 @@ if info_left != expected_left:
 if logo_left != info_left + (block_width - logo_width) // 2:
     raise SystemExit("Logo is not centered over the information block")
 
-module_lines = [line[info_left:] for line in info if re.match(r"^\\S+ +", line)]
+module_lines = [line[info_left:] for line in info if re.match(r"^\S+ +", line)]
 value_columns = set()
 for line in module_lines:
-    match = re.match(r"^(\\S+)( +)", line)
+    match = re.match(r"^(\S+)( +)", line)
     value_columns.add(len(match.group(1)) + len(match.group(2)))
 if len(value_columns) != 1:
     raise SystemExit(f"Module values are not aligned: {sorted(value_columns)}")
