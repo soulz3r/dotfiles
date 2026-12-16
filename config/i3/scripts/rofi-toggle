@@ -15,10 +15,10 @@ fi
 case "${1:-drun}" in
     drun|run|window)
         command -v rofi >/dev/null 2>&1 || {
-            printf 'Rofi is not installed.\\n' >&2
+            printf 'Rofi is not installed.\n' >&2
             exit 1
         }
-        exec rofi -show "$1" \
+        exec rofi -show "${1:-drun}" \
             -config "$config_dir/rofi/config.rasi" \
             -theme "$config_dir/rofi/minmax-phosphor.rasi"
         ;;
@@ -29,7 +29,7 @@ case "${1:-drun}" in
         exec "$script_dir/volume-menu"
         ;;
     *)
-        printf 'Usage: %s {drun|run|window|power|volume}\\n' "$0" >&2
+        printf 'Usage: %s {drun|run|window|power|volume}\n' "$0" >&2
         exit 2
         ;;
 esac
