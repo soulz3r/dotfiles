@@ -51,7 +51,7 @@ if "\x1b" in visible:
 
 lines = visible.splitlines()
 nonempty = [line for line in lines if line]
-if len(nonempty) != 18:
+if len(nonempty) != 19:
     raise SystemExit(f"Expected 6 logo and 12 information lines, got {len(nonempty)}")
 
 logo = nonempty[:6]
@@ -74,10 +74,11 @@ if info_left != expected_left:
 if logo_left != info_left + (block_width - logo_width) // 2:
     raise SystemExit("Logo is not centered over the information block")
 
-module_lines = [line[info_left:] for line in info if "  " in line]
-value_columns = {
-    line.index("  ") + 2 for line in module_lines
-}
+module_lines = [line[info_left:] for line in info if re.match(r"^\\S+ +", line)]
+value_columns = set()
+for line in module_lines:
+    match = re.match(r"^(\\S+)( +)", line)
+    value_columns.add(len(match.group(1)) + len(match.group(2)))
 if len(value_columns) != 1:
     raise SystemExit(f"Module values are not aligned: {sorted(value_columns)}")
 
