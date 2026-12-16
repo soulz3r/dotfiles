@@ -14,7 +14,7 @@ interactive workflows in interactive sessions.
 Examples:
 - `bat/config/themes` is linked to `~/.config/bat`; its theme, man pager,
   and `cat` wrapper are wired into the shells.
-- `fastfetch/config` is selected per platform and linked to `~/.config/fastfetch`.
+- `fastfetch/config` is selected per platform and linked to `~/.config/fastfetch`. Its shared shell adapter asks Fastfetch for plain module data, then `fastfetch/render.awk` centers the logo and information as one column without touching Fastfetch's terminal cursor output.
 - `git/config` is linked to `~/.config/git`; its tracked config owns Git's MinMax Phosphor colors, while identity and credentials stay in the untracked `config.local`.
 - `starship/starship.toml` is linked to `~/.config/starship.toml`; Bash, Zsh, and Fish load their native Starship adapters.
 - `fzf/defaults` is the canonical palette; Bash, Zsh, Fish, the Hyprland
