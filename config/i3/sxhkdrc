@@ -1,4 +1,0 @@
-# Launch the app menu only when Left Super is tapped on its own.
-# The press/release chain does not fire for Super used with another key.
-Super_L; @Super_L
-    sh "$XDG_CONFIG_HOME/i3/scripts/rofi-toggle" drun
