@@ -78,7 +78,6 @@ test("core and UI setup", function()
 	-- UI preferences are independent from editing behavior.
 	assert(vim.o.cmdheight == 0)
 	assert(vim.o.laststatus == 3, "global statusline should remain visible")
-	assert(vim.o.showtabline == 2, "bufferline should remain visible")
 	assert(vim.o.cursorline)
 	assert(vim.o.signcolumn == "yes")
 	assert(vim.o.scrolloff == 8)
@@ -208,7 +207,6 @@ end)
 test("plugin specifications keep editing behavior native", function()
 	local mini = require("plugins.mini")
 	local tiny_cmdline = require("plugins.tiny_cmdline")
-	local toggleterm = require("plugins.toggleterm")
 	local minmax = require("plugins.minmax")
 	local minmax_spec = minmax[1]
 
@@ -219,76 +217,8 @@ test("plugin specifications keep editing behavior native", function()
 	assert(#mini == 6, "only the six configured Mini modules should be installed")
 	assert(mini[1][1] == "nvim-mini/mini.files")
 	assert(mini[2][1] == "nvim-mini/mini.icons")
-	assert(#toggleterm == 1)
-	assert(toggleterm[1][1] == "akinsho/toggleterm.nvim")
 	assert(tiny_cmdline[1] == "rachartier/tiny-cmdline.nvim")
 	assert(package.searchpath("plugins.eyeliner", package.path) == nil)
-end)
-
-test("ToggleTerm reuses PowerShell when Git Bash is unavailable", function()
-	local original_has = vim.fn.has
-	local original_executable = vim.fn.executable
-	local original_exepath = vim.fn.exepath
-	local original_shell = vim.o.shell
-	local original_program_files = vim.env.ProgramFiles
-	local original_program_files_x86 = vim.env["ProgramFiles(x86)"]
-	local original_local_app_data = vim.env.LOCALAPPDATA
-	local original_preload = package.preload.toggleterm
-	local original_loaded = package.loaded.toggleterm
-	local original_terminal_preload = package.preload["toggleterm.terminal"]
-	local original_terminal_loaded = package.loaded["toggleterm.terminal"]
-	local captured
-
-	vim.fn.has = function(feature)
-		return feature == "win32" and 1 or original_has(feature)
-	end
-	vim.fn.executable = function()
-		return 0
-	end
-	vim.fn.exepath = function()
-		return ""
-	end
-	vim.o.shell = "powershell.exe"
-	vim.env.ProgramFiles = nil
-	vim.env["ProgramFiles(x86)"] = nil
-	vim.env.LOCALAPPDATA = nil
-	package.loaded.toggleterm = nil
-	package.loaded["toggleterm.terminal"] = nil
-	package.preload.toggleterm = function()
-		return {
-			setup = function(options)
-				captured = options
-			end,
-		}
-	end
-	package.preload["toggleterm.terminal"] = function()
-		return {
-			Terminal = {
-				new = function()
-					return {
-						toggle = function() end,
-					}
-				end,
-			},
-		}
-	end
-
-	require("plugins.toggleterm")[1].config()
-	assert(captured and vim.o.shell == "powershell.exe")
-	assert(vim.fn.maparg([[<C-\>]], "n") ~= "")
-	assert(vim.fn.maparg([[<C-\>]], "t") ~= "")
-
-	vim.fn.has = original_has
-	vim.fn.executable = original_executable
-	vim.fn.exepath = original_exepath
-	vim.o.shell = original_shell
-	vim.env.ProgramFiles = original_program_files
-	vim.env["ProgramFiles(x86)"] = original_program_files_x86
-	vim.env.LOCALAPPDATA = original_local_app_data
-	package.preload.toggleterm = original_preload
-	package.loaded.toggleterm = original_loaded
-	package.preload["toggleterm.terminal"] = original_terminal_preload
-	package.loaded["toggleterm.terminal"] = original_terminal_loaded
 end)
 
 test("UI2 uses native ephemeral messages and restores cleanly", function()

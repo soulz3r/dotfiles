@@ -9,7 +9,7 @@ function M.setup()
 
 	-- Keep the statusline and bufferline available outside the dashboard.
 	vim.opt.showmode = false
-	vim.opt.showtabline = 2
+	vim.opt.showtabline = 0
 	vim.opt.laststatus = 3
 	vim.opt.showcmd = false
 	vim.opt.ruler = false
