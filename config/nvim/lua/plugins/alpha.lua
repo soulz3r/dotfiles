@@ -15,8 +15,13 @@ return {
 			local icons = require("helpers.icons")
 			local ui = icons.ui
 
-			-- Keep the dashboard static and lightweight.
-			dashboard.section.header.val = {
+			-- Use the shared Fastfetch logo, with a fallback if it is unavailable.
+			local config_home = vim.env.XDG_CONFIG_HOME
+			if not config_home or config_home == "" then
+				config_home = vim.fn.expand("~/.config")
+			end
+
+			local header = {
 				"  ███╗   ██╗███████╗ ██████╗ ██╗   ██╗██╗███╗   ███╗",
 				"  ████╗  ██║██╔════╝██╔═══██╗██║   ██║██║████╗ ████║",
 				"  ██╔██╗ ██║█████╗  ██║   ██║██║   ██║██║██╔████╔██║",
@@ -24,6 +29,19 @@ return {
 				"  ██║ ╚████║███████╗╚██████╔╝ ╚████╔╝ ██║██║ ╚═╝ ██║",
 				"  ╚═╝  ╚═══╝╚══════╝ ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝",
 			}
+
+			local logo_path = config_home .. "/fastfetch/logo.txt"
+			if vim.fn.filereadable(logo_path) == 1 then
+				local logo = vim.fn.readfile(logo_path)
+				if #logo > 0 then
+					for index, line in ipairs(logo) do
+						logo[index] = line:gsub("^%$1", "")
+					end
+					header = logo
+				end
+			end
+
+			dashboard.section.header.val = header
 			dashboard.section.header.opts.hl = "AlphaHeader"
 			dashboard.section.buttons.val = {
 				dashboard.button("f", ui.FindFile .. "  Find file", "<cmd>Telescope find_files<CR>"),
