@@ -21,8 +21,7 @@ RAM  5144 MiB / 16258 MiB (32%)
 Colors  ████████████
 INFO
 
-export LC_ALL=C
-awk \
+LC_ALL=C awk \
     -v logo_file="$ROOT/config/tools/fastfetch/config/logo.txt" \
     -v columns=80 \
     -f "$ROOT/config/tools/fastfetch/render.awk" \
@@ -34,7 +33,7 @@ import sys
 from pathlib import Path
 
 ansi = re.compile(r"\x1b\[[0-9;]*m")
-raw = Path(sys.argv[1]).read_text()
+raw = Path(sys.argv[1]).read_text(encoding="utf-8")
 visible = ansi.sub("", raw)
 if "\x1b" in visible:
     raise SystemExit("Fastfetch renderer emitted a terminal control sequence other than color")
@@ -48,7 +47,7 @@ logo = nonempty[:6]
 info = nonempty[6:]
 source_logo = [
     re.sub(r"\$[1-9]", "", line)
-    for line in Path(sys.argv[2]).read_text().splitlines()
+    for line in Path(sys.argv[2]).read_text(encoding="utf-8").splitlines()
 ]
 info_indents = {len(line) - len(line.lstrip(" ")) for line in info}
 if len(info_indents) != 1:
@@ -84,7 +83,7 @@ PY
 
 wrapper="$ROOT/config/tools/fastfetch/shared.sh"
 grep -Fq -- '--pipe true --logo none --key-width 0' "$wrapper"
-grep -Fq 'render.awk' "$wrapper"
+grep -Fq 'dotfiles/tools/fastfetch/render.awk' "$wrapper"
 grep -Fq '[ ! -t 1 ]' "$wrapper"
 ! grep -Fq 'stty' "$wrapper"
 sh -n "$wrapper"
