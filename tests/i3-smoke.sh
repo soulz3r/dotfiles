@@ -11,7 +11,13 @@ for script in config/i3/scripts/*; do
 done
 pass "i3 helper shell syntax"
 
-grep -Fq 'set $ws1 "1"' config/i3/config || fail "workspace 1 must retain its native numeric label"
+grep -Fq 'set $ws1 "1: MAIN"' config/i3/config || fail "MAIN workspace label is missing"
+grep -Fq 'set $ws2 "2: WEB"' config/i3/config || fail "WEB workspace label is missing"
+grep -Fq 'set $ws3 "3: MUSIC"' config/i3/config || fail "MUSIC workspace label is missing"
+grep -Fq 'set $ws4 "4: SOCIAL"' config/i3/config || fail "SOCIAL workspace label is missing"
+grep -Fq 'assign [class="(?i)firefox|librewolf|chromium|google-chrome|brave-browser|microsoft-edge"] $ws2' config/i3/config || fail "browser assignment is missing"
+grep -Fq 'assign [class="(?i)spotify|strawberry|tauon|audacious|rhythmbox|lollypop|clementine|deadbeef|quodlibet|vlc"] $ws3' config/i3/config || fail "music assignment is missing"
+grep -Fq 'assign [class="(?i)discord|vesktop|telegramdesktop|signal|element|slack|teams|whatsapp"] $ws4' config/i3/config || fail "social assignment is missing"
 grep -Fq 'set $background #151822' config/i3/config || fail "i3 background must use MinMax graphite"
 grep -Fq 'set $border #30384F' config/i3/config || fail "i3 borders must use the subdued MinMax border"
 grep -Fq 'set $comment #62677F' config/i3/config || fail "i3 secondary text must use the updated neutral"
@@ -51,7 +57,7 @@ grep -Fq 'secondary: #62677F;' config/i3/rofi/minmax-phosphor.rasi || fail "Rofi
 grep -Fq 'group: 12' config/tools/lsd/config/colors.yaml || fail "lsd group labels must use readable spectral blue"
 grep -Fq 'older: 7' config/tools/lsd/config/colors.yaml || fail "lsd old-date text must remain readable"
 grep -Fq '#62677F' config/tools/bat/config/themes/Minmax-Phosphor.tmTheme || fail "bat invisibles must use the updated neutral"
-grep -Fq 'set $ws10 "10"' config/i3/config || fail "workspace 10 is missing"
+! grep -Eq '^set \\$ws(5|6|7|8|9|10) ' config/i3/config || fail "unexpected extra workspace definition"
 grep -Fq 'format = " 󰥔 %I:%M %p "' config/i3/i3status.conf || fail "i3 clock must use 12-hour AM/PM time"
 grep -Fq 'min_width = 12' config/i3/i3status.conf || fail "i3 clock must have a compact centered block width"
 grep -Fq 'locale = "C"' config/i3/i3status.conf || fail "i3 clock must use stable AM/PM locale formatting"
