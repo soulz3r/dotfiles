@@ -12,8 +12,19 @@ command -v rofi >/dev/null 2>&1 || {
 }
 
 choice=$(printf '%s\n' \
-    'Volume up (+5%)' \
-    'Volume down (-5%)' \
+    'Volume 0%' \
+    'Volume 5%' \
+    'Volume 10%' \
+    'Volume 15%' \
+    'Volume 20%' \
+    'Volume 30%' \
+    'Volume 40%' \
+    'Volume 50%' \
+    'Volume 60%' \
+    'Volume 70%' \
+    'Volume 80%' \
+    'Volume 90%' \
+    'Volume 100%' \
     'Toggle output mute' \
     'Toggle microphone mute' \
     'Open graphical mixer' |
@@ -22,8 +33,19 @@ choice=$(printf '%s\n' \
         -theme "$config_dir/rofi/minmax-phosphor.rasi") || exit 0
 
 case "$choice" in
-    'Volume up (+5%)') "$script_dir/audio" up ;;
-    'Volume down (-5%)') "$script_dir/audio" down ;;
+    'Volume 0%') "$script_dir/audio" set 0 ;;
+    'Volume 5%') "$script_dir/audio" set 5 ;;
+    'Volume 10%') "$script_dir/audio" set 10 ;;
+    'Volume 15%') "$script_dir/audio" set 15 ;;
+    'Volume 20%') "$script_dir/audio" set 20 ;;
+    'Volume 30%') "$script_dir/audio" set 30 ;;
+    'Volume 40%') "$script_dir/audio" set 40 ;;
+    'Volume 50%') "$script_dir/audio" set 50 ;;
+    'Volume 60%') "$script_dir/audio" set 60 ;;
+    'Volume 70%') "$script_dir/audio" set 70 ;;
+    'Volume 80%') "$script_dir/audio" set 80 ;;
+    'Volume 90%') "$script_dir/audio" set 90 ;;
+    'Volume 100%') "$script_dir/audio" set 100 ;;
     'Toggle output mute') "$script_dir/audio" mute ;;
     'Toggle microphone mute') "$script_dir/audio" mic ;;
     'Open graphical mixer')
