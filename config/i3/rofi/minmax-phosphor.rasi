@@ -1,57 +1,83 @@
-/* MinMax Phosphor · Rofi
- * Palette roles mirror soulz3r/minmax.nvim.
+/* MinMax Phosphor adaptation of adi1090x Rofi type-1 / style-3.
+ * Keeps the compact centered launcher and mode switcher while using the
+ * repository's canonical MinMax palette.
  */
-* {
-    font: "Maple Mono NF 10";
+configuration {
+    modi: "drun,run,window";
+    show-icons: false;
+    drun-display-format: "{name}";
+    window-format: "{w} · {c} · {t}";
+    display-drun: "Apps";
+    display-run: "Run";
+    display-window: "Windows";
+    matching: "fuzzy";
+    sort: true;
+    sorting-method: "fzf";
+    hover-select: false;
+    disable-history: false;
+}
 
+* {
     background: #151822F2;
     surface: #22283A;
     elevated: #2A2F44;
     overlay: #30384F;
     selection: #3A4057;
-    border: #414458;
+    border-muted: #2A2F44;
+    border-focus: #536B5B;
 
     foreground: #C6CAD8;
     bright: #D7E9C3;
-    comment: #62677F;
+    secondary: #62677F;
     disabled: #777D99;
 
     green: #B8E49B;
     green-mid: #91DF79;
-    amber: #F2AD72;
-    red: #E58D91;
+    cyan: #83D9D0;
     blue: #8DBCF0;
     violet: #BDA7F2;
-    cyan: #83D9D0;
+    amber: #F2AD72;
+    yellow: #E8D58E;
+    red: #E58D91;
 
     background-color: @background;
     text-color: @foreground;
+    border-color: @border-muted;
 }
 
 window {
+    transparency: "real";
     location: center;
     anchor: center;
-    width: 38%;
+    fullscreen: false;
+    width: 460px;
+    margin: 0px;
+    padding: 0px;
     border: 1px;
     border-radius: 12px;
-    border-color: @border;
+    border-color: @border-muted;
     background-color: @background;
-    padding: 16px;
+    cursor: "default";
 }
 
 mainbox {
+    spacing: 14px;
+    margin: 0px;
+    padding: 26px;
+    border: 0px;
     background-color: transparent;
-    spacing: 12px;
-    children: [ inputbar, message, listview ];
+    children: [ inputbar, message, listview, mode-switcher ];
 }
 
 inputbar {
-    background-color: @surface;
-    border: 1px;
-    border-color: @border;
-    border-radius: 8px;
-    padding: 10px 12px;
     spacing: 10px;
+    margin: 0px;
+    padding: 10px 12px;
+    border: 1px;
+    border-radius: 8px;
+    border-color: @border-muted;
+    background-color: @surface;
+    text-color: @foreground;
     children: [ prompt, entry, case-indicator ];
 }
 
@@ -60,45 +86,76 @@ prompt {
     text-color: @green;
 }
 
+textbox-prompt-colon {
+    enabled: false;
+}
+
 entry {
     background-color: transparent;
     text-color: @foreground;
-    placeholder: "Search";
+    cursor: text;
+    placeholder: "Search applications…";
     placeholder-color: @disabled;
 }
 
 case-indicator {
     background-color: transparent;
-    text-color: @comment;
+    text-color: @secondary;
+}
+
+num-filtered-rows,
+textbox-num-sep,
+num-rows {
+    expand: false;
+    background-color: transparent;
+    text-color: @secondary;
 }
 
 message {
+    margin: 0px;
+    padding: 0px;
+    border: 0px;
     background-color: transparent;
-    text-color: @comment;
-    padding: 0 4px;
+    text-color: @secondary;
 }
 
 textbox {
-    background-color: transparent;
-    text-color: inherit;
+    padding: 7px 9px;
+    border: 0px;
+    border-radius: 6px;
+    background-color: @elevated;
+    text-color: @foreground;
+    vertical-align: 0.5;
+    highlight: @cyan;
 }
 
 listview {
     columns: 1;
-    lines: 8;
-    fixed-height: true;
+    lines: 6;
     cycle: true;
+    dynamic: true;
     scrollbar: false;
-    spacing: 4px;
+    layout: vertical;
+    reverse: false;
+    fixed-height: true;
+    fixed-columns: true;
+    spacing: 5px;
+    margin: 0px;
+    padding: 0px;
+    border: 0px;
     background-color: transparent;
+    text-color: @foreground;
 }
 
 element {
+    spacing: 10px;
+    margin: 0px;
+    padding: 9px 10px;
+    border: 0px;
+    border-radius: 7px;
     background-color: transparent;
     text-color: @foreground;
-    border-radius: 7px;
-    padding: 8px 10px;
-    spacing: 10px;
+    cursor: pointer;
 }
 
 element normal.normal {
@@ -106,9 +163,31 @@ element normal.normal {
     text-color: @foreground;
 }
 
+element normal.urgent,
+element urgent.normal {
+    background-color: transparent;
+    text-color: @red;
+}
+
+element normal.active,
+element active.normal {
+    background-color: transparent;
+    text-color: @cyan;
+}
+
 element selected.normal {
     background-color: @selection;
     text-color: @bright;
+}
+
+element selected.urgent {
+    background-color: @red;
+    text-color: @background;
+}
+
+element selected.active {
+    background-color: @cyan;
+    text-color: @background;
 }
 
 element alternate.normal {
@@ -116,26 +195,42 @@ element alternate.normal {
     text-color: @foreground;
 }
 
-element urgent.normal {
-    background-color: transparent;
-    text-color: @red;
-}
-
-element active.normal {
-    background-color: transparent;
-    text-color: @cyan;
-}
-
 element-icon {
     size: 22px;
     background-color: transparent;
-    margin: 0 2px 0 0;
+    text-color: inherit;
 }
 
 element-text {
     background-color: transparent;
     text-color: inherit;
+    highlight: @green;
     vertical-align: 0.5;
+}
+
+mode-switcher {
+    spacing: 8px;
+    margin: 2px 0px 0px;
+    padding: 0px;
+    border: 0px;
+    background-color: transparent;
+    text-color: @secondary;
+}
+
+button {
+    padding: 8px 10px;
+    border: 1px;
+    border-radius: 7px;
+    border-color: @border-muted;
+    background-color: @surface;
+    text-color: @secondary;
+    cursor: pointer;
+}
+
+button selected {
+    border-color: @border-focus;
+    background-color: @overlay;
+    text-color: @bright;
 }
 
 scrollbar {
