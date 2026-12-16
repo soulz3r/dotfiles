@@ -12,6 +12,3 @@ ignore_default_excludes = false
 
 [tui]
 screen_reader_detection_done = true
-
-[projects."/home/soulz3r/Projects/dotfiles"]
-trust_level = "trusted"

@@ -65,7 +65,7 @@ grep -Fq 'older: 7' config/tools/lsd/config/colors.yaml || fail "lsd old-date te
 grep -Fq '#62677F' config/tools/bat/config/themes/Minmax-Phosphor.tmTheme || fail "bat invisibles must use the updated neutral"
 ! grep -Eq '^set \$ws(5|6|7|8|9|10) ' config/i3/config || fail "unexpected extra workspace definition"
 grep -Fq 'format = "  %I:%M %p "' config/i3/i3status.conf || fail "i3status must show time only, without a date or icon"
-! grep -Eq '%a|%d|%b|󰥔' config/i3/i3status.conf || fail "i3status must not display a date or clock icon"
+! grep -Eq '%([adb])([^[:alpha:]]|$)|󰥔' config/i3/i3status.conf || fail "i3status must not display a date or clock icon"
 grep -Fq 'min_width = 12' config/i3/i3status.conf || fail "i3status clock must have a compact width"
 grep -Fq 'locale = "C"' config/i3/i3status.conf || fail "i3 clock must use stable AM/PM locale formatting"
 grep -Fq 'align = "center"' config/i3/i3status.conf || fail "i3 clock text must be centered within its block"

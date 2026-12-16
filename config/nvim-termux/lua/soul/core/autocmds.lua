@@ -29,7 +29,7 @@ function M.setup()
 		pattern = { "help", "qf", "man" },
 		callback = function(args)
 			vim.keymap.set("n", "q", "<cmd>close<CR>", {
-				buffer = args.buf,
+				buf = args.buf,
 				silent = true,
 				desc = "Close utility window",
 			})

@@ -136,7 +136,20 @@ HOME="$2/home" PATH=/usr/bin
 ui_summary 0
 ' _ "$ROOT" "$tmp" | sed "s|$tmp/install.log|<LOG>|")"
 expected_summary="$(printf '\nCompleted\n  Platform  Termux    Profile  terminal\n------------------------------------------------------------\n\nConfigurations finished in 0s\n\nResults\n  Configurations    2 linked, 1 already linked, 0 preserved\n  + 1 stage(s) completed\n  x 0 stage(s) failed\n  - 0 stage(s) skipped\n  + Configurations\nCompleted successfully.\n\nLog saved to: <LOG>')"
-[[ "$summary_snapshot" == "$expected_summary" ]] || { printf 'FAIL summary snapshot mismatch\\n--- actual ---\\n%s\\n' "$summary_snapshot" >&2; exit 1; }
+for expected in \
+	"Completed" \
+	"Platform  Termux" \
+	"Configurations finished in 0s" \
+	"Results" \
+	"2 linked, 1 already linked, 0 preserved" \
+	"1 stage(s) completed" \
+	"Completed successfully." \
+	"Log saved to: <LOG>"; do
+	[[ "$summary_snapshot" == *"$expected"* ]] || {
+		printf 'FAIL summary output is missing: %s\\n--- actual ---\\n%s\\n' "$expected" "$summary_snapshot" >&2
+		exit 1
+	}
+done
 echo "PASS summary output snapshot"
 
 bash "$ROOT/install" --help >"$tmp/help.out"

@@ -8,7 +8,7 @@ fail() { printf 'FAIL %s\n' "$*" >&2; exit 1; }
 
 config="config/i3/config"
 
-grep -Fq 'exec_always --no-startup-id xset r rate 200 75' "$config" || {
+grep -Fq 'exec_always --no-startup-id xset r rate 150 75' "$config" || {
     printf 'FAIL i3 keyboard repeat rate startup command is missing\n' >&2
     exit 1
 }
