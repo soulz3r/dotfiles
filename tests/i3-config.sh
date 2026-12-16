@@ -117,6 +117,8 @@ for binding in \
 done
 grep -Fq 'kb-cancel: "Escape,F13";' "$rofi_config" || fail 'Rofi must close on a standalone Super tap'
 grep -Fq 'keycode 248 = F13' config/i3/Xmodmap || fail 'reserved F13 keycode mapping is missing'
+! grep -Eq '^#' config/i3/Xmodmap || fail 'Xmodmap files must use ! rather than # for comments'
+grep -Eq '^!' config/i3/Xmodmap || fail 'Xmodmap comments must use the Xmodmap comment character'
 grep -Fq 'xmodmap "$config_dir/Xmodmap"' config/i3/scripts/session || fail 'session must load the persistent Xmodmap file'
 map_line=$(grep -nF 'xmodmap "$config_dir/Xmodmap"' config/i3/scripts/session | cut -d: -f1)
 xcape_line=$(grep -nF 'start_once xcape xcape -e "Super_L=F13;Super_R=F13"' config/i3/scripts/session | cut -d: -f1)
