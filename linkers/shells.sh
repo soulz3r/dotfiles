@@ -264,6 +264,10 @@ link() {
 					link_array component_dots || return 1
 				fi
 				;;
+			codex)
+				ui_step "Codex"
+				link_codex || return 1
+				;;
 			tools)
 				ui_step "Tools"
 				link_tools || return 1
