@@ -16,8 +16,7 @@ grep -Fq 'set $background #151822' config/i3/config || fail "i3 background must 
 grep -Fq 'set $border #30384F' config/i3/config || fail "i3 borders must use the subdued MinMax border"
 grep -Fq 'set $comment #62677F' config/i3/config || fail "i3 secondary text must use the updated neutral"
 grep -Fq 'client.unfocused        $border     $background $comment' config/i3/config || fail "inactive window text must remain readable"
-# Window borders and title text use the semantic MinMax Phosphor roles
-# from minmax.nvim; native i3bar keeps its own default colors.
+# Window borders and native i3bar use semantic MinMax Phosphor roles.
 for role in \
     'set $background #151822' \
     'set $surface #22283A' \
@@ -36,7 +35,10 @@ grep -Fq 'client.focused          $border_focus $background $bright' config/i3/c
 grep -Fq 'client.focused_inactive $border_muted $background $foreground' config/i3/config || fail "inactive focused window must use MinMax border and foreground"
 grep -Fq 'client.urgent           $red        $background $bright' config/i3/config || fail "urgent window must use MinMax error colors"
 grep -Fq 'font pango:Maple Mono NF 9' config/i3/config || fail "i3bar must retain the Maple Mono font"
-! grep -Eq 'status_command|position top|height [0-9]|workspace_buttons|tray_output|focused_workspace' config/i3/config || fail "i3bar must use defaults except for its font"
+grep -Fq 'status_command exec "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/bar-status"' config/i3/config || fail "native i3bar status generator is missing"
+grep -Fq 'focused_workspace $background $signature $background' config/i3/config || fail "focused workspace must use MinMax signature green"
+grep -Fq 'inactive_workspace $background $comment $background' config/i3/config || fail "inactive workspace must use muted MinMax text"
+sh -n config/i3/scripts/bar-status || fail "i3bar status generator shell syntax"
 grep -Fq 'color_good = "#B8E49B"' config/i3/i3status.conf || fail "i3status good state must use MinMax signature green"
 grep -Fq 'color_degraded = "#F2AD72"' config/i3/i3status.conf || fail "i3status warning state must use MinMax amber"
 grep -Fq 'color_bad = "#E58D91"' config/i3/i3status.conf || fail "i3status error state must use MinMax red"
