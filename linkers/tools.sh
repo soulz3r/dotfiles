@@ -307,8 +307,19 @@ link_git() {
 	fi
 
 	# The included local file is intentionally untracked and machine-specific.
-	if [[ ! -e "$dest_dir/config.local" && ! -L "$dest_dir/config.local" ]]; then
-		: > "$dest_dir/config.local" || return 1
+	# Git resolves relative includes against the real path of the linked
+	# config file. Keep an ignored companion symlink beside the source config
+	# so the portable "config.local" include reaches the user's XDG file.
+	local include_source="$source_dir/config.local"
+	if [[ -L "$include_source" ]]; then
+		if [[ "$(readlink -- "$include_source")" != "$dest_dir/config.local" ]]; then
+			ui_error "Refusing to replace an unmanaged Git local-config symlink: $include_source"
+			return 1
+		fi
+	elif [[ -e "$include_source" ]]; then
+		ui_info "Using existing repository-local Git settings: $include_source"
+	else
+		ln -s -- "$dest_dir/config.local" "$include_source" || return 1
 	fi
 
 	for name in config ignore; do

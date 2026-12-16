@@ -235,8 +235,8 @@ narrow=run_pty(b"q\n","What do you want to do?",columns=60)
 assert "1  Full setup" in narrow
 print("PASS narrow terminal menu")
 
-advanced=run_pty(b"6\nb\nq\n","Advanced")
-assert "Dry-run / show plan only" in advanced
+advanced=run_pty(b"6\nb\nq\n","Advanced settings")
+assert "Dry run" in advanced and "c  Continue" in advanced
 print("PASS Advanced menu back-navigation")
 
 compositor_script = r'''
