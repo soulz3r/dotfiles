@@ -355,5 +355,42 @@
       "key": "{#90}{$1}╰─────────────╯",
       "format": "{#90}{$2}╰────────────────────────────────────────────────────────────╯",
     },
+    // Standalone-looking quote panel, rendered as part of this same Fastfetch run.
+    {
+      "type": "custom",
+      "key": " ",
+      "format": "╭───────────────────────────────────────────────────────────────────────────╮",
+      "outputColor": "#6F778D"
+    },
+    {
+      "type": "custom",
+      "key": " ",
+      "format": "│                                                                           │",
+      "outputColor": "#6F778D"
+    },
+    {
+      "type": "custom",
+      "key": " ",
+      "format": "│              “Be yourself; everyone else is already taken.”               │",
+      "outputColor": "#C6CAD8"
+    },
+    {
+      "type": "custom",
+      "key": " ",
+      "format": "│                                                                           │",
+      "outputColor": "#6F778D"
+    },
+    {
+      "type": "custom",
+      "key": " ",
+      "format": "│                               — Oscar Wilde                               │",
+      "outputColor": "#91DF79"
+    },
+    {
+      "type": "custom",
+      "key": " ",
+      "format": "╰───────────────────────────────────────────────────────────────────────────╯",
+      "outputColor": "#6F778D"
+    }
   ],
 }
