@@ -52,10 +52,11 @@ client.urgent           $red        $background $bright      $red       $red
 client.placeholder      $border     $background $disabled    $border    $border
 client.background       $background
 
-exec_always --no-startup-id xset r rate 150 75
+exec_always --no-startup-id xset r rate 200 75
+# Keep xcape attached to i3's launched process instead of backgrounding a shell job.
+exec_always --no-startup-id  xcape -e 'Super_L=F13'
 
 exec_always --no-startup-id sh -c '"${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/session"'
-exec_always --no-startup-id sh -c 'config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}; pkill -x xcape 2>/dev/null || :; xmodmap "$config_home/i3/Xmodmap" && (nohup xcape -e "Super_L=F13;Super_R=F13" >/dev/null 2>&1 </dev/null &)'
 
 bindsym $mod+Return exec --no-startup-id $term
 bindsym F13 exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" drun
