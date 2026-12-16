@@ -40,6 +40,8 @@ function M.setup()
         vim.opt.splitbelow = true
         vim.opt.splitright = true
         vim.opt.mouse = "a"
+        -- Desktop yanks and puts use the system clipboard by default.
+        vim.opt.clipboard = "unnamedplus"
         vim.opt.confirm = true
         vim.opt.updatetime = 250
         vim.opt.timeoutlen = 500
