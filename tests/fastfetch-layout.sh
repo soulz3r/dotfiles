@@ -47,7 +47,7 @@ if len(nonempty) != 19:
 logo = nonempty[:6]
 info = nonempty[6:]
 source_logo = [
-    re.sub(r"\\$[1-9]", "", line)
+    re.sub(r"\$[1-9]", "", line)
     for line in Path(sys.argv[2]).read_text().splitlines()
 ]
 info_indents = {len(line) - len(line.lstrip(" ")) for line in info}
