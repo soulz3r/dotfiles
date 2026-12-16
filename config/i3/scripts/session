@@ -26,4 +26,13 @@ if command -v xset >/dev/null 2>&1; then
     xset +dpms >/dev/null 2>&1 || :
     xset dpms 600 900 1200 >/dev/null 2>&1 || :
 fi
-"$script_dir/wallpaper" restore >/dev/null 2>&1 || :
+# Resolve the repository from this linked script so the bundled wallpaper
+# works regardless of the directory from which the i3 session was started.
+script_path=$(realpath "$0" 2>/dev/null || printf '%s' "$0")
+repo_root=$(dirname "$(dirname "$(dirname "$(dirname "$script_path")")")")
+bundled_wallpaper="$repo_root/assets/soulz3r-wallpaper.png"
+if [ -r "$bundled_wallpaper" ]; then
+    "$script_dir/wallpaper" set "$bundled_wallpaper" >/dev/null 2>&1 || "$script_dir/wallpaper" restore >/dev/null 2>&1 || :
+else
+    "$script_dir/wallpaper" restore >/dev/null 2>&1 || :
+fi
