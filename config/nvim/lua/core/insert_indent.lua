@@ -1,5 +1,11 @@
 local M = {}
 
+-- Temporary background flash on auto-inserted indent in Insert mode.
+-- Only pure-whitespace lines (the real auto-indent case after <CR>/o/O).
+-- Disappears the moment real text appears, the cursor leaves the line,
+-- or Insert mode ends. Works together with listchars lead="." (the dots
+-- stay; this only adds a short-lived background behind them).
+
 local namespace = vim.api.nvim_create_namespace("MinMaxInsertIndent")
 local state = nil
 
@@ -13,17 +19,18 @@ local function current_row()
 	return vim.api.nvim_win_get_cursor(0)[1] - 1
 end
 
---- Only flash when the entire line is pure whitespace (auto-indent).
---- Never highlight lines that already contain real text.
+--- True only when the whole line is whitespace (auto-indent, nothing typed).
+local function is_pure_indent(line)
+	return line ~= "" and line:match("^%s+$") ~= nil
+end
+
 local function highlight_indent(buf, row)
 	if not vim.api.nvim_buf_is_valid(buf) then
 		return false
 	end
 
 	local line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1] or ""
-
-	-- Strict: whole line must be whitespace.
-	if line == "" or not line:match("^%s+$") then
+	if not is_pure_indent(line) then
 		clear(buf)
 		return false
 	end
@@ -54,8 +61,7 @@ function M.setup()
 		end,
 	})
 
-	-- Row change in Insert mode = new line was created (Enter / o / O).
-	-- Activate the flash only if that line is pure whitespace.
+	-- New line born in Insert mode (Enter / o / O).
 	vim.api.nvim_create_autocmd("TextChangedI", {
 		group = group,
 		callback = function(args)
@@ -71,7 +77,7 @@ function M.setup()
 		end,
 	})
 
-	-- Keep the flash only while the cursor stays on the pure-indent line.
+	-- Stay on the pure-indent line or die.
 	vim.api.nvim_create_autocmd("CursorMovedI", {
 		group = group,
 		callback = function(args)
@@ -87,14 +93,12 @@ function M.setup()
 				return
 			end
 
-			-- Re-validate in case content changed without a row change.
 			state.active = highlight_indent(args.buf, row)
 		end,
 	})
 
-	-- Kill the flash as soon as a real character is typed.
-	-- Do NOT clear for Enter itself (\r / \n); TextChangedI will re-apply
-	-- the highlight on the newly created pure-whitespace line.
+	-- Real character typed → end the flash.
+	-- Enter itself (\r / \n) is ignored so consecutive newlines still flash.
 	vim.api.nvim_create_autocmd("InsertCharPre", {
 		group = group,
 		callback = function(args)

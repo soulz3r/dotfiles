@@ -1,6 +1,7 @@
 config/fish/fish_variables
 config/vim/undo/*
 config/vim/.netrwhist
+config/nvim/lazy-lock.json
 
 
 config/zsh/histfile
