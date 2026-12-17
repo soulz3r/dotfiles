@@ -84,7 +84,12 @@ local_config="$XDG_CONFIG_HOME/git/config.local"
 [[ "$(readlink -- "$HOME/.gitconfig")" == "$local_config" ]]
 [[ "$(git config --global --get user.name)" == "Local Test User" ]]
 [[ "$(git config --global --get user.email)" == "local@example.invalid" ]]
-[[ "$(git config --global --get color.branch.current)" == "bold #D7E9C3" ]]
+color_branch="$(git config --global --get color.branch.current 2>/dev/null || true)"
+if [[ "$color_branch" != "bold #D7E9C3" ]]; then
+	printf 'FAIL expected global color.branch.current, got: %s\n' "${color_branch:-<unset>}" >&2
+	git config --global --list --show-origin >&2 || true
+	exit 1
+fi
 
 # Re-running the linker must preserve the user's local file byte-for-byte.
 before="$(cksum "$local_config" | awk '{print $1}')"
