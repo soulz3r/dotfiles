@@ -20,7 +20,7 @@ function M.setup()
         vim.opt.list = true
         vim.opt.listchars = {
                 tab = "→ ",
-                lead = ".",
+                -- lead = ".",
                 trail = "·",
                 nbsp = "␣",
         }
