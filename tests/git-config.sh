@@ -81,7 +81,7 @@ local_config="$XDG_CONFIG_HOME/git/config.local"
 
 # Git reads ~/.gitconfig directly, so --global --get sees private identity.
 [[ -L "$HOME/.gitconfig" ]]
-[[ "$(readlink -- "$HOME/.gitconfig")" == "$local_config" ]]
+[[ "$(readlink -- "$HOME/.gitconfig")" == "$XDG_CONFIG_HOME/git/config" ]]
 [[ "$(git config --global --get user.name)" == "Local Test User" ]]
 [[ "$(git config --global --get user.email)" == "local@example.invalid" ]]
 color_branch="$(git config --global --get color.branch.current 2>/dev/null || true)"
@@ -115,6 +115,6 @@ EOF
 link_git
 [[ "$(git config --file "$XDG_CONFIG_HOME/git/config.local" --get user.name)" == "Existing XDG User" ]]
 [[ "$(git config --file "$HOME/.gitconfig" --get user.email)" == "existing-home@example.invalid" ]]
-[[ "$(git config --global --get user.email)" == "existing-home@example.invalid" ]]
+[[ "$(git config --global --get user.name)" == "Existing XDG User" ]]
 
 printf 'PASS portable Git config, private identity migration, and GitHub CLI state exclusions\n'

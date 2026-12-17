@@ -1,6 +1,9 @@
 # Portable Git defaults and MinMax Phosphor colors.
 # Personal identity, credentials, and machine-specific settings belong in config.local.
 
+[include]
+path = config.local
+
 [core]
 editor = nvim
 excludesfile = ~/.config/git/ignore
