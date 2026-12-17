@@ -50,15 +50,9 @@ jobs:
       - name: Exercise Termux installer with a mocked pkg command
         run: bash tests/termux-smoke.sh
 
-      - name: Test PC Neovim 0.13 configuration
+      - name: Test shared Neovim 0.13 configuration
         run: |
           cd config/nvim
-          nvim --headless -u NONE -l tests/run.lua
-          nvim --headless -u NONE -l tests/startup.lua
-
-      - name: Test Termux Neovim 0.13 configuration
-        run: |
-          cd config/nvim-termux
           nvim --headless -u NONE -l tests/run.lua
           nvim --headless -u NONE -l tests/startup.lua
 
@@ -70,7 +64,6 @@ jobs:
           NVIM_012="$HOME/.local/neovim-0.12/bin/nvim"
           "$NVIM_012" --version | head -n 1
           (cd config/nvim && "$NVIM_012" --headless -u NONE -l tests/run.lua && "$NVIM_012" --headless -u NONE -l tests/startup.lua)
-          (cd config/nvim-termux && "$NVIM_012" --headless -u NONE -l tests/run.lua && "$NVIM_012" --headless -u NONE -l tests/startup.lua)
 
       - name: Smoke-test tmux configuration
         run: |

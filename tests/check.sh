@@ -86,7 +86,7 @@ for dot in "${ARCH_DOTS[@]}" "${TERMUX_DOTS[@]}"; do
 	[[ -d "$dot" ]] || fail "Missing dotfile source: $dot"
 done
 
-for required in fish nvim-termux; do
+for required in fish nvim; do
 	found=0
 	for dot in "${TERMUX_DOTS[@]}"; do
 		[[ "$dot" == "$CONFIG_DIR/$required" ]] && found=1
@@ -130,14 +130,13 @@ grep -Fq 'install_freebsd_packages' installers/freebsd.sh || fail "FreeBSD packa
 grep -Fq 'source_dir="$build_dir/source"' installers/freebsd.sh || fail "CLIAMP source checkout must not collide with its binary output path"
 grep -Fq 'ensure_freebsd_deno' installers/freebsd.sh || fail "FreeBSD yt-dlp setup must install Deno when missing"
 grep -Fq 'pkg install -U -y deno' installers/freebsd.sh || fail "FreeBSD installer must install Deno before checking its executable"
-grep -Fq 'NVIM_APPNAME=nvim-termux nvim --headless' installers/common.sh || fail "Termux plugin sync must select its dedicated Neovim profile"
+! grep -Fq 'NVIM_APPNAME=nvim-termux nvim --headless' installers/common.sh || fail "Neovim plugin sync must use the shared profile"
 grep -Fq 'run_stage "Neovim plugin sync and verification" install_neovim_plugins' lib/installer/main.sh || fail "Default installation must synchronize Neovim plugins on every supported platform"
 ! grep -Fq 'Skipping Neovim plugin synchronization outside Arch' lib/installer/main.sh || fail "Neovim plugin synchronization must not be restricted to Arch"
-grep -Fq 'export NVIM_APPNAME=nvim-termux' config/tools/termux/shared.sh || fail "Termux shells must select the dedicated Neovim profile"
+! grep -Fq 'export NVIM_APPNAME=nvim-termux' config/tools/termux/shared.sh || fail "Termux shells must use the shared Neovim profile"
 grep -FRq 'minmax-phosphor-launcher.properties' linkers || fail "Termux must link the MinMax Launcher palette"
 grep -FRq 'launcher-theme.properties' linkers || fail "Termux Launcher palette destination is missing"
-grep -Fq 'vim.cmd("filetype on")' config/nvim/tests/run.lua || fail "PC Neovim tests must enable filetype detection with -u NONE"
-grep -Fq 'vim.cmd("filetype on")' config/nvim-termux/tests/run.lua || fail "Termux Neovim tests must enable filetype detection with -u NONE"
+grep -Fq 'vim.cmd("filetype on")' config/nvim/tests/run.lua || fail "Shared Neovim tests must enable filetype detection with -u NONE"
 grep -Fq 'pkg search -U -S name -e "$package"' installers/freebsd.sh || fail "FreeBSD package detection must match package names without version suffixes"
 grep -Fq 'pkg install -U -y "${packages_to_check[@]}"' installers/freebsd.sh || fail "FreeBSD installer must install the complete missing package set in one pkg transaction"
 grep -Fq 'pkg info -e "$package"' installers/freebsd.sh || fail "FreeBSD installer must verify packages against the installed database"
@@ -396,16 +395,14 @@ for required in ("38;2;184;228;155", "38;2;198;202;216", "logo_width", "info_wid
         raise SystemExit(f"Fastfetch MinMax renderer is missing: {required}")
 
 pc_lock = json.loads(read("config/nvim/lazy-lock.json"))
-termux_lock = json.loads(read("config/nvim-termux/lazy-lock.json"))
 pc_minmax = pc_lock.get("minmax.nvim", {}).get("commit")
-termux_minmax = termux_lock.get("minmax.nvim", {}).get("commit")
-if not pc_minmax or pc_minmax != termux_minmax:
-    raise SystemExit("PC and Termux must pin the same MinMax.nvim revision")
+if not pc_minmax:
+    raise SystemExit("The shared Neovim config must pin MinMax.nvim")
+if (root / "config/nvim-termux").exists():
+    raise SystemExit("The retired duplicate Termux Neovim configuration must not remain")
 
 if "nvim-0.12" not in read("config/nvim/init.lua"):
     raise SystemExit("PC Neovim must enforce the supported API baseline")
-if "nvim-0.12" not in read("config/nvim-termux/lua/soul/init.lua"):
-    raise SystemExit("Termux Neovim must enforce the supported API baseline")
 telescope = read("config/nvim/lua/plugins/telescope.lua")
 extras = read("config/nvim/lua/plugins/extras.lua")
 if telescope.count('"nvim-telescope/telescope-fzf-native.nvim"') != 1:
@@ -431,12 +428,6 @@ if "saghen/blink.cmp" not in read("config/nvim/lua/plugins/completion.lua"):
     raise SystemExit("PC Neovim must use Blink.cmp")
 if "nvim-cmp" in read("config/nvim/lua/plugins/completion.lua"):
     raise SystemExit("PC Neovim must not retain nvim-cmp")
-if "soulz3r/minmax.nvim" not in read("config/nvim-termux/lua/soul/plugins/minmax.lua"):
-    raise SystemExit("Termux Neovim must load MinMax.nvim")
-if 'tab = "→ "' not in read("config/nvim-termux/lua/soul/core/options.lua"):
-    raise SystemExit("Termux Neovim must visibly render tab characters")
-if "messagesopt" not in read("config/nvim-termux/lua/soul/ui/ui2.lua"):
-    raise SystemExit("Termux UI2 must use the Neovim 0.13 messagesopt timeout")
 if "messagesopt" not in read("config/nvim/lua/ui/ui2.lua"):
     raise SystemExit("PC UI2 must use the Neovim 0.13 messagesopt timeout")
 if (root / "config/nvim/lua/ui/colors.lua").exists():
@@ -455,7 +446,7 @@ if "UI_INTERACTIVE" not in ui or "stty size" not in ui or "ui_transition()" not 
     raise SystemExit("Installer UI must support terminal detection and explicit state transitions")
 if chr(27) in ui:
     raise SystemExit("Installer UI core must not emit terminal escape sequences")
-print("PASS current MinMax palette, Neovim platform configs, and installer UI")
+print("PASS current MinMax palette, shared Neovim config, and installer UI")
 PY
 
 # Exercise the user-facing installer preview with a supported mocked profile.

@@ -14,14 +14,9 @@ mkdir -p "$HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME"
 
 command -v nvim >/dev/null 2>&1 || { printf 'SKIP Neovim plugin smoke test: nvim is unavailable\n'; exit 0; }
 
-printf '== Desktop Neovim profile ==\n'
+printf '== Shared Neovim configuration ==\n'
 nvim --headless "+Lazy! sync" +qa
 nvim --headless \
-    "+lua local telescope = require('telescope'); telescope.load_extension('fzf'); assert(telescope.extensions.fzf, 'native FZF extension did not load')" \
+    "+lua local telescope = require('telescope'); local path = vim.fn.stdpath('data') .. '/lazy/telescope-fzf-native.nvim'; if vim.fn.isdirectory(path) == 1 then local ok, err = pcall(telescope.load_extension, 'fzf'); assert(ok, err) end" \
     +qa
-printf 'PASS desktop Telescope FZF native extension\n'
-
-printf '== Termux Neovim profile ==\n'
-NVIM_APPNAME=nvim-termux nvim --headless "+Lazy! sync" +qa
-NVIM_APPNAME=nvim-termux nvim --headless "+lua assert(require('telescope'), 'Telescope failed to load')" +qa
-printf 'PASS Termux Telescope startup\n'
+printf 'PASS shared Neovim configuration and available Telescope FZF extension\n'

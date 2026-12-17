@@ -57,12 +57,12 @@ load_package_manifests FREEBSD_AMD_PACKAGES "$PACKAGE_MANIFEST_DIR/freebsd/amd.t
 case "${INSTALL_PROFILE:-desktop}" in
 	minimal)
 		ARCH_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim")
-		TERMUX_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim-termux")
+		TERMUX_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim")
 		FREEBSD_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim")
 		;;
 	terminal)
 		ARCH_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux")
-		TERMUX_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim-termux" "$CONFIG_DIR/yazi")
+		TERMUX_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/yazi")
 		FREEBSD_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux")
 		;;
 	desktop|*)
@@ -71,7 +71,7 @@ case "${INSTALL_PROFILE:-desktop}" in
 		else
 			ARCH_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux" "$CONFIG_DIR/waybar")
 		fi
-		TERMUX_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim-termux" "$CONFIG_DIR/yazi")
+		TERMUX_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/yazi")
 		FREEBSD_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux")
 		;;
 esac

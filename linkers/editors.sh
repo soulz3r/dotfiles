@@ -2,6 +2,8 @@
 
 link_nvim() {
 	local source_dir="$CONFIG_DIR/nvim"
+	local legacy_dir="$CONFIG_HOME/nvim-termux"
+	local legacy_target
 	local status
 
 	if ! command -v nvim >/dev/null 2>&1; then
@@ -13,6 +15,16 @@ link_nvim() {
 		ui_error "Neovim config not found: $source_dir/init.lua"
 		return 1
 	}
+
+	# Remove only the exact legacy Termux profile symlink created by dotfiles.
+	# Real user directories are preserved.
+	if [[ -L "$legacy_dir" ]]; then
+		legacy_target="$(readlink -- "$legacy_dir")"
+		if [[ "$legacy_target" == "$CONFIG_DIR/nvim-termux" ]]; then
+			rm -- "$legacy_dir" || return 1
+			ui_info "Removed legacy Neovim profile link: $legacy_dir"
+		fi
+	fi
 
 	if check_existing "$source_dir" "$CONFIG_HOME/nvim"; then
 		return 0

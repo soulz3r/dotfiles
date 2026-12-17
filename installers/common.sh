@@ -128,30 +128,26 @@ install_neovim_plugins() {
 		return 1
 	fi
 
+	# Older Termux shells may still export the retired separate profile name.
+	# The shared configuration always uses Neovim's standard XDG config path.
+	if [[ "$PLATFORM" == "termux" && "${NVIM_APPNAME:-}" == "nvim-termux" ]]; then
+		unset NVIM_APPNAME
+	fi
+
 	ui_step "Bootstrapping lazy.nvim and synchronizing Neovim plugins"
 	local sync_status=0
-	if [[ "$PLATFORM" == "termux" ]]; then
-		NVIM_APPNAME=nvim-termux nvim --headless "+Lazy! sync" +qa || sync_status=$?
-	else
-		nvim --headless "+Lazy! sync" +qa || sync_status=$?
-	fi
+	nvim --headless "+Lazy! sync" +qa || sync_status=$?
 	if ((sync_status != 0)); then
 		ui_error "Neovim plugin synchronization failed"
 		return 1
 	fi
 
-	# A successful Lazy sync does not prove that native extensions compiled.
-	# Explicitly load Telescope's FZF extension on desktop profiles so a
-	# missing libfzf artifact becomes an installer failure, not a startup warning.
+	# Verify Telescope itself on every platform. The native FZF sorter is
+	# optional when a minimal installation has no compiler and Make.
 	local verify_status=0
-	if [[ "$PLATFORM" == "termux" ]]; then
-		NVIM_APPNAME=nvim-termux nvim --headless \
-			"+lua assert(require('telescope'), 'Telescope failed to load')" +qa || verify_status=$?
-	else
-		nvim --headless \
-			"+lua local ok, err = pcall(function() require('telescope').load_extension('fzf') end); if not ok then io.stderr:write('Telescope FZF native verification failed: ' .. tostring(err) .. '\n'); vim.cmd('cquit 1') end" \
-			+qa || verify_status=$?
-	fi
+	nvim --headless \
+		"+lua local telescope = require('telescope'); local path = vim.fn.stdpath('data') .. '/lazy/telescope-fzf-native.nvim'; if vim.fn.isdirectory(path) == 1 then local ok, err = pcall(telescope.load_extension, 'fzf'); if not ok then io.stderr:write('Telescope FZF native verification failed: ' .. tostring(err) .. '\\n'); vim.cmd('cquit 1') end end" \
+		+qa || verify_status=$?
 	if ((verify_status != 0)); then
 		ui_error "Neovim plugins synchronized, but required plugin verification failed"
 		return 1

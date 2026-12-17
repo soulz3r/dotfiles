@@ -1,7 +1,7 @@
 # CVIM
 
-PC Neovim configuration for Arch Linux and FreeBSD, targeting Neovim 0.12+.
-Termux uses the separate profile in `config/nvim-termux`.
+Shared Neovim configuration for Arch Linux, FreeBSD, and Termux, targeting Neovim 0.12+.
+All three platforms use the same files, keymaps, plugins, and native LSP setup. Termux-specific behavior is limited to available system tools and clipboard integration.
 
 - Mini.files is the file explorer. No NvimTree.
 - Native LSP APIs (vim.lsp.config / vim.lsp.enable). No Mason.
@@ -35,3 +35,16 @@ tests/          # Startup and regression checks
 ```
 
 The entrypoint loads these modules directly. There is no additional configuration namespace or startup wrapper.
+
+## Termux dependencies
+
+The repository's Termux terminal profile installs Neovim, Git, Clang, LLDB,
+Make, CMake, Node.js, and Python. Clang provides `clangd`, so the shared native
+LSP configuration enables C and C++ support there as it does on desktop systems.
+The native Telescope FZF sorter is included when both a Make implementation
+and a C compiler are available. Minimal Termux installations without that
+toolchain use Telescope's built-in Lua sorter instead.
+
+Termux clipboard access uses the explicit `+` register mappings. Install the
+Termux:API companion Android app and grant its permissions for system clipboard
+integration.

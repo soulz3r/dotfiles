@@ -13,7 +13,7 @@ it does not mean every application is available on every operating system.
 | Shared CLI tool adapters | Yes | Yes | Yes |
 | Git, fzf, ripgrep, fd, bat, lsd | Yes | Yes, subject to repository package availability | Yes, subject to the active Termux repository |
 | tmux | Yes | Yes | Yes |
-| Neovim | Yes, with Lazy.nvim sync | Yes | Yes, Termux profile |
+| Neovim | Yes, shared config + Lazy.nvim | Yes, shared config | Yes, same shared config |
 | Standalone Vim config | Yes | Yes | Skipped when Vim is absent |
 | Clang/LLVM toolchain | Arch packages | LLVM 19 package | Termux packages |
 | i3 desktop profile | Selectable | Yes (default) | No |
@@ -84,8 +84,8 @@ A text console has no system clipboard provider by default.
 
 GitHub Actions runs the repository's shell/configuration tests on Ubuntu and
 runs the same checks inside a FreeBSD 15.x virtual machine. The workflow also
-builds CLIAMP from its pinned upstream source on FreeBSD and synchronizes both
-Neovim profiles, including loading the desktop Telescope native extension.
+builds CLIAMP from its pinned upstream source on FreeBSD and validates the
+single shared Neovim configuration on Linux and FreeBSD.
 Termux-specific platform detection, package command selection, manifests, and configuration
 assumptions are covered by tests on the Linux runner, but those tests are not a
 substitute for running the installer on a physical Android device inside

@@ -1,28 +1,40 @@
+local dependencies = {
+	"nvim-lua/plenary.nvim",
+	"nvim-tree/nvim-web-devicons",
+}
+
+local has_make = vim.fn.executable("make") == 1 or vim.fn.executable("gmake") == 1
+local has_compiler = vim.fn.executable("cc") == 1
+	or vim.fn.executable("clang") == 1
+	or vim.fn.executable("gcc") == 1
+
+-- Keep the native sorter on systems with a build toolchain. Minimal Termux
+-- profiles can still use Telescope's Lua sorter without compiling a plugin.
+if has_make and has_compiler then
+	table.insert(dependencies, {
+		"nvim-telescope/telescope-fzf-native.nvim",
+		build = function(plugin)
+			local make
+			if vim.uv.os_uname().sysname == "FreeBSD" then
+				if vim.fn.executable("gmake") ~= 1 then
+					error("GNU Make (gmake) is required to build telescope-fzf-native on FreeBSD. Run the dotfiles installer or install the gmake package.")
+				end
+				make = "gmake"
+			else
+				make = vim.fn.executable("gmake") == 1 and "gmake" or "make"
+			end
+			local output = vim.fn.system({ make, "-C", plugin.dir })
+			if vim.v.shell_error ~= 0 then
+				error("telescope-fzf-native build failed:\n" .. output)
+			end
+		end,
+	})
+end
+
 return {
 	{
 		"nvim-telescope/telescope.nvim",
-		dependencies = {
-			"nvim-lua/plenary.nvim",
-			{
-				"nvim-telescope/telescope-fzf-native.nvim",
-				build = function(plugin)
-					local make
-					if vim.uv.os_uname().sysname == "FreeBSD" then
-						if vim.fn.executable("gmake") ~= 1 then
-							error("GNU Make (gmake) is required to build telescope-fzf-native on FreeBSD. Run the dotfiles installer or install the gmake package.")
-						end
-						make = "gmake"
-					else
-						make = vim.fn.executable("gmake") == 1 and "gmake" or "make"
-					end
-					local output = vim.fn.system({ make, "-C", plugin.dir })
-					if vim.v.shell_error ~= 0 then
-						error("telescope-fzf-native build failed:\n" .. output)
-					end
-				end,
-			},
-			"nvim-tree/nvim-web-devicons",
-		},
+		dependencies = dependencies,
 		cmd = "Telescope",
 		keys = {
 			{ "<leader>ff", "<cmd>Telescope find_files<CR>", desc = "Find files" },
@@ -82,13 +94,16 @@ return {
 				},
 			})
 
-			local loaded, err = pcall(telescope.load_extension, "fzf")
-			if not loaded then
-				vim.notify(
-					"Telescope FZF native extension is unavailable. Run :Lazy build telescope-fzf-native.nvim.\n" .. tostring(err),
-					vim.log.levels.WARN,
-					{ title = "MinMax Neovim" }
-				)
+			local fzf_path = vim.fn.stdpath("data") .. "/lazy/telescope-fzf-native.nvim"
+			if vim.fn.isdirectory(fzf_path) == 1 then
+				local loaded, err = pcall(telescope.load_extension, "fzf")
+				if not loaded then
+					vim.notify(
+						"Telescope FZF native extension is unavailable. Run :Lazy build telescope-fzf-native.nvim.\n" .. tostring(err),
+						vim.log.levels.WARN,
+						{ title = "MinMax Neovim" }
+					)
+				end
 			end
 		end,
 	},

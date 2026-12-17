@@ -14,6 +14,45 @@ function M.setup()
         map("n", "<C-l>", "<C-w>l", opts)
         map("n", "<M-Tab>", "<C-^>", opts)
 
+        -- Working directory: <leader>c...
+        local function current_file_dir()
+                local file = vim.api.nvim_buf_get_name(0)
+                if file == "" then
+                        vim.notify("Current buffer has no file", vim.log.levels.WARN)
+                        return nil
+                end
+
+                return vim.fn.fnamemodify(file, ":p:h")
+        end
+
+        map("n", "<leader>cd", function()
+                local dir = current_file_dir()
+                if dir then
+                        vim.cmd.cd(vim.fn.fnameescape(dir))
+                end
+        end, described("Change cwd to file directory"))
+
+        map("n", "<leader>cr", function()
+                local root = vim.fs.root(0, { ".git" })
+                if not root then
+                        vim.notify("No Git project root found", vim.log.levels.WARN)
+                        return
+                end
+
+                vim.cmd.cd(vim.fn.fnameescape(root))
+        end, described("Change cwd to Git root"))
+
+        map("n", "<leader>cf", function()
+                local path = vim.api.nvim_buf_get_name(0)
+                if path == "" then
+                        vim.notify("Current buffer has no file", vim.log.levels.WARN)
+                        return
+                end
+
+                vim.fn.setreg("+", path)
+                print(path)
+        end, described("Show and copy current file path"))
+
         -- Keep search results and half-page movements centered.
         map("n", "n", "nzzzv", described("Next search result"))
         map("n", "N", "Nzzzv", described("Previous search result"))
