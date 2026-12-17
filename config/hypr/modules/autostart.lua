@@ -13,6 +13,6 @@ hl.on("hyprland.start", function()
 			.. 'mpvpaper-rs -f -o="--loop --no-audio" ALL "'
 			.. wallpaper
 			.. '"; '
-			.. 'else printf "%s\\n" "Hyprland wallpaper: mpvpaper-rs or ~/.config/hypr/assets/gif not found" >&2; fi'
+			.. 'else printf "%s\\n" "Hyprland wallpaper: mpvpaper-rs or ~/.config/hypr/assets/gif.gif not found" >&2; fi'
 	)
 end)
