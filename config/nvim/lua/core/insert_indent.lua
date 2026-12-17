@@ -17,9 +17,18 @@ local function update(buf)
 	row = row - 1
 
 	local line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1] or ""
-	local end_col = math.min(col, #line)
 
 	clear(buf)
+
+	if #line == 0 then
+		vim.api.nvim_buf_set_extmark(buf, namespace, row, 0, {
+			line_hl_group = "MinMaxInsertIndent",
+			priority = 200,
+		})
+		return
+	end
+
+	local end_col = math.min(col < #line and col + 1 or col, #line)
 
 	if end_col > 0 then
 		vim.api.nvim_buf_set_extmark(buf, namespace, row, 0, {
@@ -45,7 +54,9 @@ function M.setup()
 		group = group,
 		callback = function(args)
 			state = { buf = args.buf, changed = false }
-			update(args.buf)
+			vim.schedule(function()
+				update(args.buf)
+			end)
 		end,
 	})
 
@@ -56,7 +67,8 @@ function M.setup()
 		end,
 	})
 
-	vim.api.nvim_create_autocmd({ "InsertCharPre", "TextChangedI" }, {
+	-- Stop only when the user types a character, not when o/O changes the buffer.
+	vim.api.nvim_create_autocmd("InsertCharPre", {
 		group = group,
 		callback = function(args)
 			stop(args.buf)
