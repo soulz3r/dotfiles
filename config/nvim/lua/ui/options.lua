@@ -20,7 +20,8 @@ function M.setup()
 	vim.opt.number = true
 	vim.opt.relativenumber = true
 	vim.opt.numberwidth = 2
-	vim.opt.signcolumn = "yes"
+	vim.opt.signcolumn = "no"
+	vim.opt.foldcolumn = "0"
 	vim.opt.scrolloff = 8
 	vim.opt.sidescrolloff = 8
 	vim.opt.wrap = false
