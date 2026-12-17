@@ -18,11 +18,49 @@ function M.setup()
         vim.opt.wrap = false
         vim.opt.cursorline = true
         vim.opt.list = true
+
+        -- All supported listchars are set explicitly.
+        -- Values that look like defaults are still written out for reference.
         vim.opt.listchars = {
+                eol = " ",
                 tab = "→ ",
+                space = " ",
+                multispace = " ",
+                lead = " ",
                 -- lead = ".",
+                leadmultispace = " ",
+                leadtab = "→ ",
                 trail = "·",
+                extends = ">",
+                precedes = "<",
+                conceal = " ",
                 nbsp = "␣",
+        }
+
+        -- All supported fillchars are set explicitly.
+        -- Blank values intentionally hide the corresponding decoration.
+        vim.opt.fillchars = {
+                stl = " ",
+                stlnc = " ",
+                wbr = " ",
+                horiz = "─",
+                horizup = "┴",
+                horizdown = "┬",
+                vert = "│",
+                vertleft = "┤",
+                vertright = "├",
+                verthoriz = "┼",
+                fold = " ",
+                foldopen = " ",
+                foldclose = " ",
+                foldsep = " ",
+                foldinner = " ",
+                diff = "-",
+                msgsep = " ",
+                eob = " ",
+                lastline = "@",
+                trunc = ">",
+                truncrl = "<",
         }
 
         vim.opt.background = "dark"
