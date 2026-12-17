@@ -10,7 +10,7 @@ local function configure()
 		update_in_insert = false,
 		severity_sort = true,
 		virtual_text = false,
-		signs = true,
+		signs = false,
 		float = {
 			border = "rounded",
 			source = "if_many",
