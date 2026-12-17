@@ -78,10 +78,11 @@ The tracked Git configuration contains portable defaults only. The installer
 keeps personal and machine-specific Git settings in
 `$XDG_CONFIG_HOME/git/config.local` (normally `~/.config/git/config.local`).
 An existing `~/.gitconfig` is migrated there when no local file already
-exists. The portable XDG config includes `config.local`, so private identity
-settings remain active when Git uses `XDG_CONFIG_HOME`. If an independent
-`~/.gitconfig` and `config.local` both exist, both are preserved without
-overwriting either.
+exists. The private `config.local` includes the portable XDG defaults, keeping
+personal identity and credentials separate from tracked settings. If an
+independent `~/.gitconfig` and `config.local` both exist, both are preserved
+without overwriting either; the existing home file remains Git's active global
+config until the user chooses to merge them.
 
 Set your identity locally after installation:
 

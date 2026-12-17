@@ -311,17 +311,22 @@ link_git() {
 		: > "$dest_dir/config.local" || return 1
 	fi
 
-	# Git uses the XDG config file when XDG_CONFIG_HOME is set. Link the
-	# legacy path to the portable config too, and include config.local from
-	# config/git/config so private identity settings are loaded in either case.
+	# Git reads ~/.gitconfig as its global file when it exists. Include the
+	# portable defaults from the private file so both remain available without
+	# copying personal identity or credentials into the tracked configuration.
+	local portable_config="$source_dir/config"
+	if ! command git config --file "$dest_dir/config.local" --get-all include.path 2>/dev/null | grep -Fqx "$portable_config"; then
+		command git config --file "$dest_dir/config.local" --add include.path "$portable_config" || return 1
+	fi
+
 	if [[ ! -e "$HOME/.gitconfig" && ! -L "$HOME/.gitconfig" ]]; then
-		ln -s -- "$dest_dir/config" "$HOME/.gitconfig" || return 1
+		ln -s -- "$dest_dir/config.local" "$HOME/.gitconfig" || return 1
 	elif [[ -L "$HOME/.gitconfig" ]]; then
 		local current_gitconfig
 		current_gitconfig="$(readlink -- "$HOME/.gitconfig")"
-		if [[ "$current_gitconfig" == "$dest_dir/config.local" ]]; then
-			ln -sfn -- "$dest_dir/config" "$HOME/.gitconfig" || return 1
-		elif [[ "$current_gitconfig" != "$dest_dir/config" ]]; then
+		if [[ "$current_gitconfig" == "$dest_dir/config" ]]; then
+			ln -sfn -- "$dest_dir/config.local" "$HOME/.gitconfig" || return 1
+		elif [[ "$current_gitconfig" != "$dest_dir/config.local" ]]; then
 			ui_info "Keeping existing Git global-config symlink: $HOME/.gitconfig"
 		fi
 	fi
