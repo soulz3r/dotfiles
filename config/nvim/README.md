@@ -20,7 +20,7 @@ All three platforms use the same files, keymaps, plugins, and native LSP setup. 
 Install system tools with pacman: `sudo pacman -S --needed neovim git ripgrep fd clang llvm lldb cmake ninja fmt make bash-language-server lua-language-server`.
 Neovim enables `bashls`, `lua_ls`, and `clangd` through its native LSP API. Completion is provided by Blink.cmp, with capabilities shared with the native LSP clients. The packages above provide all three executables (`bash-language-server`, `lua-language-server`, and `clangd`, supplied by the `clang` package). Install optional servers separately when needed, such as pyright, rust-analyzer, typescript-language-server, and tinymist. For Telescope FZF, install make and a C compiler. For Typst preview, install typst, tinymist, and websocat. Godot integration expects Godot to use the project-local `godothost` Neovim server.
 
-For Markdown preview, install Node.js/npm. lazy.nvim bootstraps itself and installs plugin specs on first launch. Treesitter installs parsers through its plugin. External tools remain system-managed; Mason is intentionally not used.
+For Markdown preview, install Node.js/npm. lazy.nvim bootstraps itself and installs plugin specs on first launch. The dotfiles installer installs the shared Tree-sitter parser set after Lazy finishes its `:TSUpdate` build, avoiding overlapping parser-install operations. External tools remain system-managed; Mason is intentionally not used.
 
 ## Configuration layout
 
