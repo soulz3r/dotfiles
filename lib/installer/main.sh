@@ -161,8 +161,8 @@ installer_main() {
 	fi
 	parse_installer_args "$@" || return $?
 	[[ "$INSTALL_COMMAND" == help ]] && return 0
-	# Re-read declarative manifests after CLI profile selection.
-	source "$PROJECT_ROOT/utils/packages"
+	# Load declarative manifests after CLI profile selection.
+	load_package_selection || return $?
 	[[ "$INSTALL_COMMAND" == status ]] && UI_VERBOSE=1
 	if ((INSTALL_DRY_RUN)); then INSTALL_RUN_LOG=""; else prepare_run_log || return 1; fi
 	if [[ "$INSTALL_COMMAND" == status ]]; then

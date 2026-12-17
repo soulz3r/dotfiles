@@ -27,8 +27,18 @@ detect_platform() {
 		PLATFORM="windows"
 	elif [[ "$(uname -s)" == "FreeBSD" ]]; then
 		PLATFORM="freebsd"
-	elif [[ -f /etc/arch-release ]]; then
-		PLATFORM="arch"
+	else
+		# Arch derivatives identify themselves through ID_LIKE in os-release.
+		# Do not depend on the Arch-only /etc/arch-release marker.
+		local ID="" ID_LIKE="" os_id os_like
+		if [[ -r /etc/os-release ]]; then
+			. /etc/os-release
+		fi
+		os_id="${ID,,}"
+		os_like="${ID_LIKE,,}"
+		if [[ "$os_id" == "arch" || " $os_like " == *" arch "* ]]; then
+			PLATFORM="arch"
+		fi
 	fi
 	export PLATFORM
 }

@@ -7,7 +7,7 @@ This repository is a portable dotfiles collection with a small, auditable instal
 - `install` is a thin bootstrap: it loads compatibility façades and delegates to the installer application.
 - `lib/installer/commands.sh` parses commands and flags. `main.sh` owns the session flow and stage order. `stages.sh` captures output, records outcomes, and provides failure recovery. `report.sh` renders plans and summaries. `diagnostics.sh` performs read-only checks.
 - `utils/common` contains platform detection and safe overwrite policy.
-- `utils/packages` reads plain-text package manifests and selects the terminal, desktop, or minimal profile.
+- `utils/packages` defines manifest-loading and profile-selection functions. Sourcing it has no package-selection side effects; the installer selects a profile after parsing CLI options.
 - `packages/<platform>/` stores package data. Package names are never evaluated as shell code.
 - `installers/common.sh`, `arch.sh`, and `freebsd.sh` own package and optional source-build operations.
 - `linkers/` contains focused shell, editor, desktop, and tool linking functions. `utils/installs` and `utils/symlinks` are compatibility loaders.

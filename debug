@@ -8,4 +8,4 @@ find . \
 	-path './config/kitty' \
 	\) -prune -o \
 	-type f ! -name '*.*' -print0 |
-	xargs -0 -r shfmt -w
+	xargs -0 -r shfmt -d

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+
 CONFIG_DIR="$PROJECT_ROOT/config"
 PACKAGE_MANIFEST_DIR="$PROJECT_ROOT/packages"
 
@@ -22,56 +23,60 @@ load_package_manifests() {
 	done
 }
 
-ARCH_PACKAGES=()
-AUR_PACKAGES=()
-FREEBSD_PACKAGES=()
-FREEBSD_AMD_PACKAGES=()
-TERMUX_PACKAGES=()
+# Select package manifests and link targets only after CLI options have been
+# parsed. Sourcing this module is intentionally side-effect free.
+load_package_selection() {
+	ARCH_PACKAGES=()
+	AUR_PACKAGES=()
+	FREEBSD_PACKAGES=()
+	FREEBSD_AMD_PACKAGES=()
+	TERMUX_PACKAGES=()
 
-case "${INSTALL_PROFILE:-desktop}" in
-	minimal)
-		load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/core.txt"
-		load_package_manifests FREEBSD_PACKAGES "$PACKAGE_MANIFEST_DIR/freebsd/core.txt"
-		load_package_manifests TERMUX_PACKAGES "$PACKAGE_MANIFEST_DIR/termux/core.txt"
-		;;
-	terminal)
-		load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/core.txt" "$PACKAGE_MANIFEST_DIR/arch/dev.txt"
-		load_package_manifests FREEBSD_PACKAGES "$PACKAGE_MANIFEST_DIR/freebsd/core.txt" "$PACKAGE_MANIFEST_DIR/freebsd/dev.txt"
-		load_package_manifests TERMUX_PACKAGES "$PACKAGE_MANIFEST_DIR/termux/core.txt" "$PACKAGE_MANIFEST_DIR/termux/dev.txt"
-		;;
-	desktop|*)
-		load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/core.txt"
-		case "${INSTALL_COMPOSITOR:-hyprland}" in
-			i3) load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/desktop-i3.txt";;
-			hyprland) load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/desktop-hypr.txt";;
-			*) printf 'Unsupported Arch desktop compositor: %s\n' "$INSTALL_COMPOSITOR" >&2; return 1;;
-		esac
-		load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/dev.txt" "$PACKAGE_MANIFEST_DIR/arch/media.txt"
-		load_package_manifests FREEBSD_PACKAGES "$PACKAGE_MANIFEST_DIR/freebsd/core.txt" "$PACKAGE_MANIFEST_DIR/freebsd/desktop-i3.txt" "$PACKAGE_MANIFEST_DIR/freebsd/dev.txt" "$PACKAGE_MANIFEST_DIR/freebsd/media.txt"
-		load_package_manifests TERMUX_PACKAGES "$PACKAGE_MANIFEST_DIR/termux/core.txt" "$PACKAGE_MANIFEST_DIR/termux/dev.txt" "$PACKAGE_MANIFEST_DIR/termux/media.txt"
-		load_package_manifests AUR_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/aur.txt"
-		;;
-esac
-load_package_manifests FREEBSD_AMD_PACKAGES "$PACKAGE_MANIFEST_DIR/freebsd/amd.txt"
+	case "${INSTALL_PROFILE:-desktop}" in
+		minimal)
+			load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/core.txt" || return
+			load_package_manifests FREEBSD_PACKAGES "$PACKAGE_MANIFEST_DIR/freebsd/core.txt" || return
+			load_package_manifests TERMUX_PACKAGES "$PACKAGE_MANIFEST_DIR/termux/core.txt" || return
+			;;
+		terminal)
+			load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/core.txt" "$PACKAGE_MANIFEST_DIR/arch/dev.txt" || return
+			load_package_manifests FREEBSD_PACKAGES "$PACKAGE_MANIFEST_DIR/freebsd/core.txt" "$PACKAGE_MANIFEST_DIR/freebsd/dev.txt" || return
+			load_package_manifests TERMUX_PACKAGES "$PACKAGE_MANIFEST_DIR/termux/core.txt" "$PACKAGE_MANIFEST_DIR/termux/dev.txt" || return
+			;;
+		desktop|*)
+			load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/core.txt" || return
+			case "${INSTALL_COMPOSITOR:-hyprland}" in
+				i3) load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/desktop-i3.txt" || return;;
+				hyprland) load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/desktop-hypr.txt" || return;;
+				*) printf 'Unsupported Arch desktop compositor: %s\n' "$INSTALL_COMPOSITOR" >&2; return 1;;
+			esac
+			load_package_manifests ARCH_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/dev.txt" "$PACKAGE_MANIFEST_DIR/arch/media.txt" || return
+			load_package_manifests FREEBSD_PACKAGES "$PACKAGE_MANIFEST_DIR/freebsd/core.txt" "$PACKAGE_MANIFEST_DIR/freebsd/desktop-i3.txt" "$PACKAGE_MANIFEST_DIR/freebsd/dev.txt" "$PACKAGE_MANIFEST_DIR/freebsd/media.txt" || return
+			load_package_manifests TERMUX_PACKAGES "$PACKAGE_MANIFEST_DIR/termux/core.txt" "$PACKAGE_MANIFEST_DIR/termux/dev.txt" "$PACKAGE_MANIFEST_DIR/termux/media.txt" || return
+			load_package_manifests AUR_PACKAGES "$PACKAGE_MANIFEST_DIR/arch/aur.txt" || return
+			;;
+	esac
+	load_package_manifests FREEBSD_AMD_PACKAGES "$PACKAGE_MANIFEST_DIR/freebsd/amd.txt" || return
 
-case "${INSTALL_PROFILE:-desktop}" in
-	minimal)
-		ARCH_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim")
-		TERMUX_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim")
-		FREEBSD_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim")
-		;;
-	terminal)
-		ARCH_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux")
-		TERMUX_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/yazi")
-		FREEBSD_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux")
-		;;
-	desktop|*)
-		if [[ "${INSTALL_COMPOSITOR:-hyprland}" == i3 ]]; then
-			ARCH_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux")
-		else
-			ARCH_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux" "$CONFIG_DIR/waybar")
-		fi
-		TERMUX_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/yazi")
-		FREEBSD_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux")
-		;;
-esac
+	case "${INSTALL_PROFILE:-desktop}" in
+		minimal)
+			ARCH_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim")
+			TERMUX_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim")
+			FREEBSD_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim")
+			;;
+		terminal)
+			ARCH_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux")
+			TERMUX_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/yazi")
+			FREEBSD_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux")
+			;;
+		desktop|*)
+			if [[ "${INSTALL_COMPOSITOR:-hyprland}" == i3 ]]; then
+				ARCH_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux")
+			else
+				ARCH_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/hypr" "$CONFIG_DIR/launcher" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux" "$CONFIG_DIR/waybar")
+			fi
+			TERMUX_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/yazi")
+			FREEBSD_DOTS=("$CONFIG_DIR/fish" "$CONFIG_DIR/nvim" "$CONFIG_DIR/kitty" "$CONFIG_DIR/tmux")
+			;;
+	esac
+}

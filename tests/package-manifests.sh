@@ -4,6 +4,8 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 PROJECT_ROOT="$ROOT"
 source "$ROOT/utils/packages"
+INSTALL_PROFILE=desktop INSTALL_COMPOSITOR=hyprland
+load_package_selection
 
 check_unique() {
 	local label="$1" package
@@ -32,12 +34,12 @@ check_unique "Termux" "${TERMUX_PACKAGES[@]}"
 
 # Arch desktop profiles must be mutually exclusive.
 INSTALL_PROFILE=desktop INSTALL_COMPOSITOR=hyprland
-source "$ROOT/utils/packages"
+load_package_selection
 [[ " ${ARCH_PACKAGES[*]} " == *" hyprland "* ]]
 [[ " ${ARCH_PACKAGES[*]} " != *" i3-wm "* ]]
 [[ " ${ARCH_DOTS[*]} " == *"/hypr "* ]]
 INSTALL_COMPOSITOR=i3
-source "$ROOT/utils/packages"
+load_package_selection
 [[ " ${ARCH_PACKAGES[*]} " == *" i3-wm "* ]]
 [[ " ${ARCH_PACKAGES[*]} " != *" hyprland "* ]]
 [[ " ${ARCH_DOTS[*]} " != *"/hypr "* && " ${ARCH_DOTS[*]} " != *"/waybar "* ]]
