@@ -26,7 +26,8 @@ function M.setup()
         }
 
         vim.opt.background = "dark"
-        vim.opt.signcolumn = "yes"
+        vim.opt.signcolumn = "no"
+        vim.opt.foldcolumn = "0"
         vim.opt.backspace = { "indent", "eol", "start" }
         -- nvim-ufo manages folds itself; marker folding prevents its providers from running.
         vim.opt.foldmethod = "manual"
