@@ -9,42 +9,32 @@ local function clear(buf)
 	end
 end
 
-local function update(buf)
-	if not state or state.changed or state.buf ~= buf then return end
+local function highlight_indent(buf, row)
 	if not vim.api.nvim_buf_is_valid(buf) then return end
 
-	local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-	row = row - 1
-
 	local line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1] or ""
+	local indent = line:match("^(%s+)")
 
 	clear(buf)
 
-	if #line == 0 then
-		vim.api.nvim_buf_set_extmark(buf, namespace, row, 0, {
-			line_hl_group = "MinMaxInsertIndent",
-			priority = 200,
-		})
+	if not indent or #indent == 0 then
+		if state then state.active = false end
 		return
 	end
 
-	local end_col = math.min(col < #line and col + 1 or col, #line)
+	vim.api.nvim_buf_set_extmark(buf, namespace, row, 0, {
+		end_row = row,
+		end_col = #indent,
+		hl_group = "MinMaxInsertIndent",
+		hl_mode = "combine",
+		priority = 200,
+	})
 
-	if end_col > 0 then
-		vim.api.nvim_buf_set_extmark(buf, namespace, row, 0, {
-			end_row = row,
-			end_col = end_col,
-			hl_group = "MinMaxInsertIndent",
-			hl_mode = "combine",
-			priority = 200,
-		})
-	end
+	if state then state.active = true end
 end
 
-local function stop(buf)
-	if not state or state.buf ~= buf then return end
-	state.changed = true
-	clear(buf)
+local function current_row()
+	return vim.api.nvim_win_get_cursor(0)[1] - 1
 end
 
 function M.setup()
@@ -53,25 +43,55 @@ function M.setup()
 	vim.api.nvim_create_autocmd("InsertEnter", {
 		group = group,
 		callback = function(args)
-			state = { buf = args.buf, changed = false }
-			vim.schedule(function()
-				update(args.buf)
-			end)
+			state = {
+				buf = args.buf,
+				row = current_row(),
+				active = false,
+			}
+			clear(args.buf)
+		end,
+	})
+
+	-- A row change in Insert mode identifies Enter creating a new line.
+	-- Highlight only auto-inserted leading whitespace, never existing text.
+	vim.api.nvim_create_autocmd("TextChangedI", {
+		group = group,
+		callback = function(args)
+			if not state or state.buf ~= args.buf then return end
+
+			local row = current_row()
+			if row ~= state.row then
+				state.active = false
+				clear(args.buf)
+				highlight_indent(args.buf, row)
+			end
+			state.row = row
 		end,
 	})
 
 	vim.api.nvim_create_autocmd("CursorMovedI", {
 		group = group,
 		callback = function(args)
-			update(args.buf)
+			if not state or state.buf ~= args.buf or not state.active then return end
+
+			local row = current_row()
+			if row ~= state.row then
+				state.active = false
+				clear(args.buf)
+				state.row = row
+				return
+			end
+
+			highlight_indent(args.buf, row)
 		end,
 	})
 
-	-- Stop only when the user types a character, not when o/O changes the buffer.
 	vim.api.nvim_create_autocmd("InsertCharPre", {
 		group = group,
 		callback = function(args)
-			stop(args.buf)
+			if not state or state.buf ~= args.buf then return end
+			state.active = false
+			clear(args.buf)
 		end,
 	})
 
