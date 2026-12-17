@@ -13,11 +13,11 @@ local function update(buf)
 	if not state or state.changed or state.buf ~= buf then return end
 	if not vim.api.nvim_buf_is_valid(buf) then return end
 
-	local row = vim.api.nvim_win_get_cursor(0)[1] - 1
-	local col = vim.api.nvim_win_get_cursor(0)[2]
+	local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+	row = row - 1
+
 	local line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1] or ""
-	local indent = line:match("^[ \t]*") or ""
-	local end_col = math.min(col, #indent)
+	local end_col = math.min(col, #line)
 
 	clear(buf)
 
