@@ -79,7 +79,7 @@ local_config="$XDG_CONFIG_HOME/git/config.local"
 [[ "$(git config --file "$local_config" --get credential.helper)" == "store" ]]
 [[ "$(git config --file "$local_config" --get core.sshCommand)" == "ssh -i /machine/private/key" ]]
 
-# Git reads ~/.gitconfig directly, so --global --get sees private identity.
+# Git reads the XDG config, which includes config.local, for global settings.
 [[ -L "$HOME/.gitconfig" ]]
 [[ "$(readlink -- "$HOME/.gitconfig")" == "$XDG_CONFIG_HOME/git/config" ]]
 [[ "$(git config --global --get user.name)" == "Local Test User" ]]
