@@ -78,7 +78,7 @@ grep -Fq 'bindsym $mod+Shift+m exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME
 grep -Fq 'volume)' config/i3/scripts/rofi-toggle || fail "shared Rofi controller must expose volume dispatch"
 grep -Fq 'exec "$script_dir/volume-menu"' config/i3/scripts/rofi-toggle || fail "shared Rofi controller must launch the volume menu script"
 grep -Fq 'bindsym $mod+Shift+p exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" power' config/i3/config || fail "session menu must use the shared Rofi toggle controller"
-grep -Fq 'bindsym $mod+Tab exec --no-startup-id sh -c' config/i3/config || fail "window switcher must use Super+Tab"
+grep -Fq 'bindsym $mod+Tab exec --no-startup-id sh "${XDG_CONFIG_HOME:-$HOME/.config}/i3/scripts/rofi-toggle" window' config/i3/config || fail "window switcher must use Super+Tab"
 grep -Fq 'bindsym $mod+Ctrl+Tab workspace back_and_forth' config/i3/config || fail "previous-workspace shortcut must move off Super+Tab"
 grep -Fq 'dunstctl history-pop' config/i3/config || fail "notification history shortcut is missing"
 grep -Fq 'animations = (' config/i3/picom-balanced.conf || fail "Picom animations are missing"
