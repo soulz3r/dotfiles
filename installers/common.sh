@@ -143,10 +143,10 @@ install_neovim_plugins() {
 	fi
 
 	# Verify Telescope itself on every platform. The native FZF sorter is
-	# optional when a minimal installation has no compiler and Make.
+	# optional; only load it when its compiled shared library exists.
 	local verify_status=0
 	nvim --headless \
-		"+lua local telescope = require('telescope'); local path = vim.fn.stdpath('data') .. '/lazy/telescope-fzf-native.nvim'; if vim.fn.isdirectory(path) == 1 then local ok, err = pcall(telescope.load_extension, 'fzf'); if not ok then io.stderr:write('Telescope FZF native verification failed: ' .. tostring(err) .. '\\n'); vim.cmd('cquit 1') end end" \
+		"+lua local telescope = require('telescope'); local path = vim.fn.stdpath('data') .. '/lazy/telescope-fzf-native.nvim/build/libfzf.so'; if vim.fn.filereadable(path) == 1 then local ok, err = pcall(telescope.load_extension, 'fzf'); if not ok then io.stderr:write('Telescope FZF native verification failed: ' .. tostring(err) .. '\\n'); vim.cmd('cquit 1') end end" \
 		+qa || verify_status=$?
 	if ((verify_status != 0)); then
 		ui_error "Neovim plugins synchronized, but required plugin verification failed"
