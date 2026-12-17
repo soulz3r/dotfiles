@@ -16,7 +16,7 @@ This repository is a portable dotfiles collection with a small, auditable instal
 
 ## Command contract
 
-The primary commands are `full`, `packages`, `link`, `repair`, and `status`. The CLI is authoritative; the interactive numbered menu selects the same commands.
+The primary commands are `full`, `packages`, `link`, `repair`, and `status`. Optional actions also have explicit command forms: `deja`, `cliamp`, `fonts`, `yt-dlp`, and `gpp0-wakeup`. Their flag forms remain available for composing optional stages with `full`. The CLI is authoritative; the interactive numbered menu selects the same commands.
 
 Mutating commands print a plan before confirmation. Non-interactive sessions require `--yes`; `--dry-run` never mutates. `--force` and `--ask` control replacement of unmanaged destinations. `--verbose` displays captured stage output; normal mode keeps it in the run log. `--quiet` suppresses routine progress.
 

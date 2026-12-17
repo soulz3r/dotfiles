@@ -41,11 +41,12 @@ if parse_installer_args full --profile desktop; then
 	exit 1
 fi
 PLATFORM=
-INSTALL_PROFILE=desktop INSTALL_COMPOSITOR=hyprland
 source "$ROOT/utils/packages"
+INSTALL_PROFILE=desktop INSTALL_COMPOSITOR=hyprland
+load_package_selection
 [[ " ${ARCH_PACKAGES[*]} " == *" hyprland "* && " ${ARCH_PACKAGES[*]} " != *" i3-wm "* ]]
 INSTALL_COMPOSITOR=i3
-source "$ROOT/utils/packages"
+load_package_selection
 [[ " ${ARCH_PACKAGES[*]} " == *" i3-wm "* && " ${ARCH_PACKAGES[*]} " != *" hyprland "* ]]
 source "$ROOT/lib/installer/main.sh"
 ui_stage_plan() { TEST_STAGE_NAMES=("$@"); }
@@ -54,17 +55,18 @@ INSTALL_OPTIONAL=(--deja --fonts)
 installer_ui_stage_plan Packages Configurations Neovim
 [[ "$INSTALL_STAGE_TOTAL" == 5 && "${TEST_STAGE_NAMES[3]}" == "Optional Deja source build" && "${TEST_STAGE_NAMES[4]}" == "Optional font package" ]]
 help_output="$(show_help)"
-[[ "$help_output" == *"--compositor i3|hyprland"* && "$help_output" == *"Unmanaged files are preserved"* ]]
+[[ "$help_output" == *"--compositor i3|hyprland"* && "$help_output" == *"Unmanaged files are preserved"* && "$help_output" == *"deja       Build and install Deja from source."* ]]
 full_help="$(show_help full)"
 [[ "$full_help" == *"package reconciliation"* ]]
 parse_installer_args full --yes --quiet --profile terminal
 [[ "$INSTALL_QUIET" == 1 ]]
 [[ "$INSTALL_PROFILE" == terminal ]]
-source "$ROOT/utils/packages"
+INSTALL_PROFILE=terminal INSTALL_COMPOSITOR=hyprland
+load_package_selection
 terminal_count="${#ARCH_PACKAGES[@]}"
 [[ "${#AUR_PACKAGES[@]}" == 0 ]]
 parse_installer_args full --profile minimal
-source "$ROOT/utils/packages"
+load_package_selection
 minimal_count="${#ARCH_PACKAGES[@]}"
 ((minimal_count < terminal_count))
 [[ "${#ARCH_DOTS[@]}" == 2 ]]
@@ -74,6 +76,10 @@ parse_installer_args link --component shells --ask
 UI_INTERACTIVE=0
 parse_installer_args --deja
 [[ "$INSTALL_COMMAND" == --deja && "${#INSTALL_OPTIONAL[@]}" == 0 ]]
+parse_installer_args deja
+[[ "$INSTALL_COMMAND" == --deja && "${#INSTALL_OPTIONAL[@]}" == 0 ]]
+parse_installer_args cliamp
+[[ "$INSTALL_COMMAND" == --cliamp && "${#INSTALL_OPTIONAL[@]}" == 0 ]]
 parse_installer_args full --deja
 [[ "$INSTALL_COMMAND" == full && "${INSTALL_OPTIONAL[0]}" == --deja ]]
 if parse_installer_args full --force --ask; then

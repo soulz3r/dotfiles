@@ -12,6 +12,11 @@ Commands:
   link       Link managed configuration files without installing packages.
   repair     Repair configuration links and synchronize Neovim plugins.
   status     Run read-only installation diagnostics.
+  deja       Build and install Deja from source.
+  cliamp     Install CLIAMP (FreeBSD build / Arch AUR).
+  fonts      Install Maple Mono.
+  yt-dlp     Set up the managed yt-dlp environment (FreeBSD).
+  gpp0-wakeup Enable the optional Arch GPP0 workaround.
 
 Profiles:
   minimal    Core packages and the smallest configuration set.
@@ -53,6 +58,11 @@ EOF
 			link) printf '\nLinks the selected profile without changing package state. Unmanaged destinations are preserved by default.\n';;
 			repair) printf '\nRepairs managed links and synchronizes Neovim plugins.\n';;
 			status) printf '\nRuns read-only checks for requested packages, required executables, and managed paths.\n';;
+			deja|--deja) printf '\nBuilds and installs Deja from its pinned source release.\n';;
+			cliamp|--cliamp) printf '\nInstalls CLIAMP using the supported platform-specific method.\n';;
+			fonts|--fonts) printf '\nInstalls the optional Maple Mono font package.\n';;
+			yt-dlp|--yt-dlp) printf '\nCreates or updates the managed FreeBSD yt-dlp environment.\n';;
+			gpp0-wakeup|--gpp0-wakeup) printf '\nEnables the optional Arch GPP0 wakeup workaround.\n';;
 			*) printf '\nUnknown help topic: %s\n' "$topic" >&2; return 2;;
 		esac
 	fi
@@ -70,6 +80,16 @@ parse_installer_args() {
 			full|packages|link|repair|status)
 				[[ -z "$INSTALL_COMMAND" ]] || { ui_error "Only one primary command may be selected"; return 2; }
 				INSTALL_COMMAND="$1"; INSTALL_COMMAND_SET=1;;
+			deja|cliamp|fonts|yt-dlp|gpp0-wakeup)
+				[[ -z "$INSTALL_COMMAND" ]] || { ui_error "Only one primary command may be selected"; return 2; }
+				case "$1" in
+					deja) INSTALL_COMMAND=--deja;;
+					cliamp) INSTALL_COMMAND=--cliamp;;
+					fonts) INSTALL_COMMAND=--fonts;;
+					yt-dlp) INSTALL_COMMAND=--yt-dlp;;
+					gpp0-wakeup) INSTALL_COMMAND=--gpp0-wakeup;;
+				esac
+				INSTALL_COMMAND_SET=1;;
 			-i|--install) INSTALL_COMMAND=packages; INSTALL_COMMAND_SET=1;;
 			-l|--link) INSTALL_COMMAND=link; INSTALL_COMMAND_SET=1;;
 			-r|--repair) INSTALL_COMMAND=repair; INSTALL_COMMAND_SET=1;;
@@ -108,7 +128,11 @@ parse_installer_args() {
 	fi
 	local optional_action
 	local -a selected_optional=()
-	if [[ "$INSTALL_COMMAND" == --* ]]; then selected_optional=("$INSTALL_COMMAND"); else selected_optional=("${INSTALL_OPTIONAL[@]}"); fi
+	if [[ "$INSTALL_COMMAND" == --* ]]; then
+		selected_optional=("$INSTALL_COMMAND" "${INSTALL_OPTIONAL[@]}")
+	else
+		selected_optional=("${INSTALL_OPTIONAL[@]}")
+	fi
 	for optional_action in "${selected_optional[@]}"; do
 		case "$optional_action:${PLATFORM:-unknown}" in
 			--deja:*) ;;

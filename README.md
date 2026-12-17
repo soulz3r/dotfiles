@@ -53,8 +53,7 @@ its plan first. Existing unmanaged files are preserved by default; use
 `--force` to replace with a backup or `--ask` for one interactive confirmation covering all unmanaged destinations encountered during linking.
 
 Options include `--profile minimal|terminal|desktop`, `--compositor i3|hyprland` (Arch desktop only), `--verbose`,
-`--quiet`, `--force`, `--ask`, and `--dry-run`. Arch desktop defaults to Hyprland; choose `--compositor i3` to install and link only the i3 desktop set. Optional integrations are
-separate commands: `--deja`, `--cliamp`, `--fonts`, `--yt-dlp`, and the Arch-only `--gpp0-wakeup` workaround. Use `./install help` for the complete command and safety reference.
+`--quiet`, `--force`, `--ask`, and `--dry-run`. Arch desktop defaults to Hyprland; choose `--compositor i3` to install and link only the i3 desktop set. Optional integrations have dedicated commands: `deja`, `cliamp`, `fonts`, `yt-dlp`, and the Arch-only `gpp0-wakeup` workaround. Their flag forms (`--deja`, `--cliamp`, `--fonts`, `--yt-dlp`, and `--gpp0-wakeup`) remain available to add stages to a full install. Use `./install help` for the complete command and safety reference.
 
 Stage output is captured rather than streamed by default. Use `--verbose` to
 display it. Every run writes a log under
