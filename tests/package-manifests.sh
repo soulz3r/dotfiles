@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 PROJECT_ROOT="$ROOT"
 source "$ROOT/utils/packages"
+[[ ! ${ARCH_PACKAGES+x} ]] || { echo "FAIL sourcing package module has side effects" >&2; exit 1; }
 INSTALL_PROFILE=desktop INSTALL_COMPOSITOR=hyprland
 load_package_selection
 

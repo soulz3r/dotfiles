@@ -35,6 +35,9 @@ jobs:
           echo "$HOME/.local/neovim/bin" >> "$GITHUB_PATH"
           "$HOME/.local/neovim/bin/nvim" --version | head -n 1
 
+      - name: Validate repository hygiene
+        run: bash tests/repository-hygiene.sh
+
       - name: Validate shell syntax, platform manifests, and themes
         run: bash tests/check.sh
 
