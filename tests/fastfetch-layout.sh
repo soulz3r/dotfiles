@@ -21,7 +21,9 @@ RAM  5144 MiB / 16258 MiB (32%)
 Colors  ████████████
 INFO
 
-LC_ALL=C awk \
+# The renderer measures UTF-8 glyphs, so use the portable C.UTF-8 locale
+# rather than C, which makes AWK count each multibyte glyph as several bytes.
+LC_ALL=C.UTF-8 awk \
     -v logo_file="$ROOT/config/tools/fastfetch/config/logo.txt" \
     -v columns=80 \
     -f "$ROOT/config/tools/fastfetch/render.awk" \
