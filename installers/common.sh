@@ -142,6 +142,18 @@ install_neovim_plugins() {
 		return 1
 	fi
 
+	# Install parsers only after Lazy has finished its :TSUpdate build.
+	# Starting installation in the plugin config races with Lazy's build hook.
+	ui_step "Installing Neovim Tree-sitter parsers"
+	local treesitter_status=0
+	nvim --headless \
+		"+lua local parsers = {'c', 'lua', 'vim', 'vimdoc', 'bash', 'query', 'markdown', 'markdown_inline', 'json', 'yaml', 'toml', 'html', 'css', 'javascript', 'typescript', 'python', 'rust', 'cmake', 'make', 'gdscript', 'typst', 'haskell'}; local process = require('nvim-treesitter').install(parsers); local result = process:wait(300000); if not result or result.code ~= 0 then io.stderr:write('Tree-sitter parser installation failed\\n'); vim.cmd('cquit 1') end" \
+		+qa || treesitter_status=$?
+	if ((treesitter_status != 0)); then
+		ui_error "Neovim Tree-sitter parser installation failed"
+		return 1
+	fi
+
 	# Verify Telescope itself on every platform. The native FZF sorter is
 	# optional; only load it when its compiled shared library exists.
 	local verify_status=0
