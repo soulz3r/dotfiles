@@ -94,12 +94,15 @@ return {
 				},
 			})
 
-			local fzf_path = vim.fn.stdpath("data") .. "/lazy/telescope-fzf-native.nvim"
-			if vim.fn.isdirectory(fzf_path) == 1 then
+			local fzf_library = vim.fn.stdpath("data")
+				.. "/lazy/telescope-fzf-native.nvim/build/libfzf.so"
+			-- The native extension is optional. A missing build artifact means
+			-- Telescope should keep using its built-in Lua sorter.
+			if vim.fn.filereadable(fzf_library) == 1 then
 				local loaded, err = pcall(telescope.load_extension, "fzf")
 				if not loaded then
 					vim.notify(
-						"Telescope FZF native extension is unavailable. Run :Lazy build telescope-fzf-native.nvim.\n" .. tostring(err),
+						"Telescope FZF native library could not be loaded:\n" .. tostring(err),
 						vim.log.levels.WARN,
 						{ title = "MinMax Neovim" }
 					)
