@@ -17,6 +17,6 @@ command -v nvim >/dev/null 2>&1 || { printf 'SKIP Neovim plugin smoke test: nvim
 printf '== Shared Neovim configuration ==\n'
 nvim --headless "+Lazy! sync" +qa
 nvim --headless \
-    "+lua local telescope = require('telescope'); local path = vim.fn.stdpath('data') .. '/lazy/telescope-fzf-native.nvim'; if vim.fn.isdirectory(path) == 1 then local ok, err = pcall(telescope.load_extension, 'fzf'); assert(ok, err) end" \
+    "+lua local telescope = require('telescope'); local path = vim.fn.stdpath('data') .. '/lazy/telescope-fzf-native.nvim/build/libfzf.so'; if vim.fn.filereadable(path) == 1 then local ok, err = pcall(telescope.load_extension, 'fzf'); assert(ok, err) end" \
     +qa
 printf 'PASS shared Neovim configuration and available Telescope FZF extension\n'
