@@ -27,15 +27,6 @@ function M.setup()
         vim.opt.wrap = false
 
         vim.opt.winborder = "rounded"
-        vim.opt.fillchars = {
-                eob = " ",
-                stl = " ",
-                vert = "│",
-                fold = " ",
-                foldopen = " ",
-                foldclose = " ",
-                foldsep = " ",
-        }
 
         -- GUI font (Neovide, etc.).
         vim.opt.guifont = "Maple Mono NF:h9"
