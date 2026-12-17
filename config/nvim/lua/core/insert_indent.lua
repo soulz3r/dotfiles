@@ -13,7 +13,7 @@ local function current_row()
 	return vim.api.nvim_win_get_cursor(0)[1] - 1
 end
 
---- Highlight only when the whole line is pure whitespace (auto-indent).
+--- Only flash when the entire line is pure whitespace (auto-indent).
 --- Never highlight lines that already contain real text.
 local function highlight_indent(buf, row)
 	if not vim.api.nvim_buf_is_valid(buf) then
@@ -22,7 +22,7 @@ local function highlight_indent(buf, row)
 
 	local line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1] or ""
 
-	-- Strict: the entire line must be whitespace (the auto-indent case).
+	-- Strict: whole line must be whitespace.
 	if line == "" or not line:match("^%s+$") then
 		clear(buf)
 		return false
@@ -54,8 +54,8 @@ function M.setup()
 		end,
 	})
 
-	-- Row change while in Insert mode is the signal that a new line was born
-	-- (Enter / o / O). Only activate the flash if that new line is pure whitespace.
+	-- Row change in Insert mode = new line was created (Enter / o / O).
+	-- Activate the flash only if that line is pure whitespace.
 	vim.api.nvim_create_autocmd("TextChangedI", {
 		group = group,
 		callback = function(args)
@@ -71,8 +71,7 @@ function M.setup()
 		end,
 	})
 
-	-- Keep the highlight alive only while the cursor stays on the pure-indent line.
-	-- Any vertical move clears it.
+	-- Keep the flash only while the cursor stays on the pure-indent line.
 	vim.api.nvim_create_autocmd("CursorMovedI", {
 		group = group,
 		callback = function(args)
@@ -88,16 +87,22 @@ function M.setup()
 				return
 			end
 
-			-- Re-validate: if the line is no longer pure whitespace, drop the highlight.
+			-- Re-validate in case content changed without a row change.
 			state.active = highlight_indent(args.buf, row)
 		end,
 	})
 
-	-- Any real character typed ends the temporary highlight immediately.
+	-- Kill the flash as soon as a real character is typed.
+	-- Do NOT clear for Enter itself (\r / \n); TextChangedI will re-apply
+	-- the highlight on the newly created pure-whitespace line.
 	vim.api.nvim_create_autocmd("InsertCharPre", {
 		group = group,
 		callback = function(args)
 			if not state or state.buf ~= args.buf then
+				return
+			end
+			local char = vim.v.char
+			if char == "\r" or char == "\n" then
 				return
 			end
 			state.active = false
