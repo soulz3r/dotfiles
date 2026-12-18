@@ -69,6 +69,12 @@ bindkey -e
 source "$ZDOTDIR/bindings.zsh"
 dotfiles_bindings
 
+# FZF
+source <(fzf --zsh)
+
+# FZF completion: Ctrl+.
+bindkey '^z' fzf-completion
+
 # zsh-syntax-highlighting must be loaded after all other plugins and widgets.
 for highlighter in \
     /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
