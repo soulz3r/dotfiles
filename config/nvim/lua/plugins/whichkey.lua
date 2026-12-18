@@ -10,7 +10,7 @@ return {
 			local diagnostics, git = icons.diagnostics, icons.git
 
 			which_key.setup({
-				preset = "modern",
+				preset = "classic",
 				spec = {
 					-- Leader groups
 					{ "<leader>b", group = "Buffers", icon = ui.Files },
@@ -162,13 +162,13 @@ return {
 					},
 					breadcrumb = ui.DoubleChevronRight,
 					separator = ui.ChevronRight,
-					group = ui.Plus,
+					group = " ",
 					ellipsis = ui.Ellipsis,
-					colors = false,
+					colors = true,
 				},
 				win = { padding = { 2, 2, 2, 2 }, border = "rounded" },
 				show_help = false,
-				show_keys = false,
+				show_keys = true,
 				plugins = {
 					marks = true,
 					registers = true,

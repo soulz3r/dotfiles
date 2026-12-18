@@ -74,7 +74,7 @@ dotfiles_bindings
 # Its native widget expects the ** trigger, so insert it before invoking the widget.
 if (( $+widgets[fzf-completion] )); then
     _dotfiles_fzf_completion() {
-        LBUFFER+="**"
+        [[ $LBUFFER == *"**" ]] || LBUFFER+="**"
         zle fzf-completion
     }
     zle -N _dotfiles_fzf_completion
