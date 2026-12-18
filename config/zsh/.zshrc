@@ -69,9 +69,17 @@ bindkey -e
 source "$ZDOTDIR/bindings.zsh"
 dotfiles_bindings
 
-# FZF completion: Ctrl+.
+# FZF completion: Ctrl+N (the terminal sends Ctrl+. as the same control code).
 # The fzf Zsh integration is loaded by config/tools/fzf/zsh.zsh.
-bindkey -M emacs '^.' fzf-completion
+# Its native widget expects the ** trigger, so insert it before invoking the widget.
+if (( $+widgets[fzf-completion] )); then
+    _dotfiles_fzf_completion() {
+        LBUFFER+="**"
+        zle fzf-completion
+    }
+    zle -N _dotfiles_fzf_completion
+    bindkey -M emacs '^N' _dotfiles_fzf_completion
+fi
 
 # zsh-syntax-highlighting must be loaded after all other plugins and widgets.
 for highlighter in \
