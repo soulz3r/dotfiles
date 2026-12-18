@@ -28,7 +28,6 @@ dotfiles_bindings() {
 
     # History
     bindkey -M emacs '^P' up-line-or-history
-    bindkey -M emacs '^N' down-line-or-history
     bindkey -M emacs '^[[A' history-substring-search-up
     bindkey -M emacs '^[[B' history-substring-search-down
 
